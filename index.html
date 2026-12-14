@@ -1,0 +1,2649 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="數學咒術師：一元二次方程式の試煉 — 台灣國中八年級 8上 4-2 配方法與公式解 Roguelike 形成性評量遊戲">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#120826">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="數學咒術師">
+<meta name="application-name" content="數學咒術師">
+<link rel="icon" type="image/svg+xml" id="faviconSvg" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27bg%27%20cx%3D%2750%25%27%20cy%3D%2736%25%27%20r%3D%2785%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%2343249e%27%2F%3E%3Cstop%20offset%3D%2752%25%27%20stop-color%3D%27%231d0f52%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%230b0620%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27gold%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23fff3b0%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23ffd34d%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23ff9d2e%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23bg%29%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%27480%27%20height%3D%27480%27%20rx%3D%2798%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%276%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C106.0%20281.3%2C195.0%20362.1%2C149.9%20317.0%2C230.7%20406.0%2C256.0%20317.0%2C281.3%20362.1%2C362.1%20281.3%2C317.0%20256.0%2C406.0%20230.7%2C317.0%20149.9%2C362.1%20195.0%2C281.3%20106.0%2C256.0%20195.0%2C230.7%20149.9%2C149.9%20230.7%2C195.0%27%20fill%3D%27%238b5cff%27%20fill-opacity%3D%270.20%27%20stroke%3D%27%23b06bff%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27188%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%275%27%20stroke-dasharray%3D%2714%2010%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%274%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C100.0%20391.1%2C334.0%20120.9%2C334.0%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C412.0%20120.9%2C178.0%20391.1%2C178.0%27%20fill%3D%27none%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27118%27%20fill%3D%27%23150a38%27%20fill-opacity%3D%270.78%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273%27%20stroke-dasharray%3D%274%209%27%2F%3E%3Cline%20x1%3D%27424.0%27%20y1%3D%27256.0%27%20x2%3D%27442.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27340.0%27%20x2%3D%27417.1%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27401.5%27%20x2%3D%27349.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%27424.0%27%20x2%3D%27256.0%27%20y2%3D%27442.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27401.5%27%20x2%3D%27163.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27340.0%27%20x2%3D%2794.9%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2788.0%27%20y1%3D%27256.0%27%20x2%3D%2770.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27172.0%27%20x2%3D%2794.9%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27110.5%27%20x2%3D%27163.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%2788.0%27%20x2%3D%27256.0%27%20y2%3D%2770.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27110.5%27%20x2%3D%27349.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27172.0%27%20x2%3D%27417.1%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%2768.0%27%20r%3D%2714%27%20fill%3D%27%23ff6a2e%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%232ee6a8%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23e0a83c%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%27444.0%27%20r%3D%2714%27%20fill%3D%27%233aa0ff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23ffe873%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%23b06bff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M92%2070%20L97.7%2090.3%20L118%2096%20L97.7%20101.7%20L92%20122%20L86.3%20101.7%20L66%2096%20L86.3%2090.3%20Z%27%20fill%3D%27%23ffe873%27%2F%3E%3Cpath%20d%3D%27M424%2099%20L428.2%20113.8%20L443%20118%20L428.2%20122.2%20L424%20137%20L419.8%20122.2%20L405%20118%20L419.8%20113.8%20Z%27%20fill%3D%27%239be1ff%27%2F%3E%3Cpath%20d%3D%27M408%20397%20L413.1%20414.9%20L431%20420%20L413.1%20425.1%20L408%20443%20L402.9%20425.1%20L385%20420%20L402.9%20414.9%20Z%27%20fill%3D%27%23ffb3d1%27%2F%3E%3Ctext%20x%3D%27256%27%20y%3D%27308%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%27158%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%237c3aed%27%20stroke-width%3D%272%27%3Ex%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%27256%27%20y%3D%27386%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%2762%27%20font-weight%3D%27700%27%20fill%3D%27url%28%23gold%29%27%3E%E2%88%9A%CE%94%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27bg%27%20cx%3D%2750%25%27%20cy%3D%2736%25%27%20r%3D%2785%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%2343249e%27%2F%3E%3Cstop%20offset%3D%2752%25%27%20stop-color%3D%27%231d0f52%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%230b0620%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27gold%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23fff3b0%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23ffd34d%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23ff9d2e%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23bg%29%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%27480%27%20height%3D%27480%27%20rx%3D%2798%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%276%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C106.0%20281.3%2C195.0%20362.1%2C149.9%20317.0%2C230.7%20406.0%2C256.0%20317.0%2C281.3%20362.1%2C362.1%20281.3%2C317.0%20256.0%2C406.0%20230.7%2C317.0%20149.9%2C362.1%20195.0%2C281.3%20106.0%2C256.0%20195.0%2C230.7%20149.9%2C149.9%20230.7%2C195.0%27%20fill%3D%27%238b5cff%27%20fill-opacity%3D%270.20%27%20stroke%3D%27%23b06bff%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27188%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%275%27%20stroke-dasharray%3D%2714%2010%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%274%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C100.0%20391.1%2C334.0%20120.9%2C334.0%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C412.0%20120.9%2C178.0%20391.1%2C178.0%27%20fill%3D%27none%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27118%27%20fill%3D%27%23150a38%27%20fill-opacity%3D%270.78%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273%27%20stroke-dasharray%3D%274%209%27%2F%3E%3Cline%20x1%3D%27424.0%27%20y1%3D%27256.0%27%20x2%3D%27442.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27340.0%27%20x2%3D%27417.1%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27401.5%27%20x2%3D%27349.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%27424.0%27%20x2%3D%27256.0%27%20y2%3D%27442.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27401.5%27%20x2%3D%27163.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27340.0%27%20x2%3D%2794.9%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2788.0%27%20y1%3D%27256.0%27%20x2%3D%2770.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27172.0%27%20x2%3D%2794.9%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27110.5%27%20x2%3D%27163.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%2788.0%27%20x2%3D%27256.0%27%20y2%3D%2770.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27110.5%27%20x2%3D%27349.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27172.0%27%20x2%3D%27417.1%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%2768.0%27%20r%3D%2714%27%20fill%3D%27%23ff6a2e%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%232ee6a8%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23e0a83c%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%27444.0%27%20r%3D%2714%27%20fill%3D%27%233aa0ff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23ffe873%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%23b06bff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M92%2070%20L97.7%2090.3%20L118%2096%20L97.7%20101.7%20L92%20122%20L86.3%20101.7%20L66%2096%20L86.3%2090.3%20Z%27%20fill%3D%27%23ffe873%27%2F%3E%3Cpath%20d%3D%27M424%2099%20L428.2%20113.8%20L443%20118%20L428.2%20122.2%20L424%20137%20L419.8%20122.2%20L405%20118%20L419.8%20113.8%20Z%27%20fill%3D%27%239be1ff%27%2F%3E%3Cpath%20d%3D%27M408%20397%20L413.1%20414.9%20L431%20420%20L413.1%20425.1%20L408%20443%20L402.9%20425.1%20L385%20420%20L402.9%20414.9%20Z%27%20fill%3D%27%23ffb3d1%27%2F%3E%3Ctext%20x%3D%27256%27%20y%3D%27308%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%27158%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%237c3aed%27%20stroke-width%3D%272%27%3Ex%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%27256%27%20y%3D%27386%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%2762%27%20font-weight%3D%27700%27%20fill%3D%27url%28%23gold%29%27%3E%E2%88%9A%CE%94%3C%2Ftext%3E%3C%2Fsvg%3E">
+<title>數學咒術師：一元二次方程式の試煉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07071a; --bg2:#10102e; --panel:rgba(20,20,52,.88); --panel2:rgba(30,28,72,.92);
+  --ink:#f2f0ff; --muted:#b9b4e6; --gold:#ffd34d; --gold2:#ff9d2e; --cyan:#39d5ff;
+  --pink:#ff4d8d; --green:#3dff8e; --red:#ff3b57; --violet:#8b5cff; --line:rgba(150,140,255,.35);
+  --fire:#ff6a2e; --wind:#2ee6a8; --earth:#e0a83c; --water:#3aa0ff; --light:#ffe873; --dark:#b06bff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:
+  radial-gradient(1100px 600px at 85% -10%,rgba(139,92,255,.35),transparent 60%),
+  radial-gradient(900px 550px at 0% 110%,rgba(57,213,255,.22),transparent 60%),
+  linear-gradient(180deg,#050514,#0c0c2a 55%,#07071a);
+  min-height:100vh;min-height:100svh;min-height:100dvh;overflow-x:hidden;
+  overscroll-behavior-y:none;touch-action:manipulation;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;min-height:48px;touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button:active:not(:disabled){transform:scale(.97)}
+.menuCard,.heroCard,.stageCard,.pickCard,.optBtn,.tabBtn,.flash{
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.menuCard:active,.heroCard:active,.stageCard:active,.pickCard:active,.optBtn:active:not(:disabled){
+  transform:scale(.98);border-color:var(--cyan)}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#app{max-width:1180px;margin:0 auto;padding:14px 16px 48px;position:relative;z-index:2}
+.screen{display:none;animation:fadeIn .35s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+@keyframes pulseGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,211,77,.5))}50%{filter:drop-shadow(0 0 20px rgba(255,211,77,.95))}}
+@keyframes shakeAnim{0%,100%{transform:translate(0,0)}10%{transform:translate(-12px,4px) rotate(-.6deg)}25%{transform:translate(11px,-6px) rotate(.6deg)}40%{transform:translate(-9px,-4px)}55%{transform:translate(8px,5px)}70%{transform:translate(-6px,2px)}85%{transform:translate(4px,-2px)}}
+.shaking{animation:shakeAnim .55s ease}
+@keyframes redFlash{0%{opacity:0}25%{opacity:.55}100%{opacity:0}}
+#redFlash{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,0,40,.25),rgba(255,0,40,.75));opacity:0;pointer-events:none;z-index:95}
+#redFlash.go{animation:redFlash .6s ease}
+@keyframes cutIn{0%{transform:translateX(-110%) skewX(-12deg)}18%{transform:translateX(0) skewX(-12deg)}80%{transform:translateX(0) skewX(-12deg);opacity:1}100%{transform:translateX(115%) skewX(-12deg);opacity:0}}
+#cutin{position:fixed;left:0;right:0;top:34%;z-index:96;pointer-events:none;display:none}
+#cutin.go{display:block;animation:cutIn 1.5s ease forwards}
+#cutin .band{background:linear-gradient(90deg,transparent,#1b0f4d 12%,#5b21b6 50%,#1b0f4d 88%,transparent);
+  border-top:3px solid var(--gold);border-bottom:3px solid var(--gold);padding:14px 10px;text-align:center;
+  box-shadow:0 0 60px rgba(139,92,255,.8)}
+#cutin .skill{font-size:clamp(26px,6vw,52px);font-weight:900;letter-spacing:.08em;color:#fff;
+  text-shadow:0 0 18px var(--cyan),3px 3px 0 #7c1d5e}
+#cutin .sub{color:var(--gold);font-weight:700;letter-spacing:.35em;font-size:13px}
+#cutin .band{display:flex;align-items:center;justify-content:center;gap:14px}
+#cutinHero{flex:none;line-height:0;filter:drop-shadow(0 8px 18px rgba(0,0,0,.65))}
+#cutinHero svg{height:clamp(76px,15vw,112px);width:auto}
+#cutinHeroName{color:#cfe9ff;font-weight:800;font-size:14px;letter-spacing:.12em}
+@keyframes blinkEye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes swayDeco{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
+.chibiEye{transform-box:fill-box;transform-origin:center;animation:blinkEye 4.2s infinite}
+.chibiDeco{transform-box:fill-box;transform-origin:top center;animation:swayDeco 2.8s ease-in-out infinite}
+.avatarBox svg{animation:floaty 3.4s ease-in-out infinite}
+.dmgNum{position:fixed;z-index:97;pointer-events:none;font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;
+  font-size:clamp(44px,9vw,84px);color:#fff;text-shadow:0 0 14px var(--gold2),4px 4px 0 #b3003b;animation:dmgFly 1.4s ease forwards}
+.dmgNum.small{font-size:clamp(26px,5vw,44px);color:var(--cyan);text-shadow:0 0 12px var(--cyan),3px 3px 0 #123}
+.dmgNum.hurt{color:#ffb3c0;text-shadow:0 0 14px var(--red),4px 4px 0 #400}
+@keyframes dmgFly{0%{transform:translateY(10px) scale(.6) rotate(-4deg);opacity:0}18%{opacity:1;transform:translateY(0) scale(1.25) rotate(2deg)}35%{transform:translateY(-14px) scale(1)}100%{transform:translateY(-90px) scale(1.05);opacity:0}}
+#beam{position:fixed;height:14px;z-index:94;pointer-events:none;border-radius:8px;display:none;
+  background:linear-gradient(90deg,transparent,#fff,var(--cyan),var(--violet),transparent);
+  box-shadow:0 0 34px 10px rgba(57,213,255,.75);transform-origin:left center}
+#beam.go{display:block;animation:beamGo .8s ease forwards}
+@keyframes beamGo{0%{opacity:0;transform:scaleX(.1)}25%{opacity:1}100%{opacity:0;transform:scaleX(1)}}
+/* ---------- generic ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.btn{border:1px solid var(--line);background:linear-gradient(180deg,#2c2a6e,#1c1a4d);color:var(--ink);
+  border-radius:12px;padding:12px 20px;min-height:52px;font-weight:700;transition:transform .12s,box-shadow .12s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(57,213,255,.3)}
+.btn.primary{background:linear-gradient(180deg,#ffb02e,#ff6a2e);color:#2a1200;border-color:#ffd34d;
+  box-shadow:0 8px 26px rgba(255,122,46,.45)}
+.btn.ghost{background:rgba(255,255,255,.06)}
+.btn.small{padding:10px 16px;min-height:48px;font-size:15px}
+.iconBtn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,52,.9);
+  color:var(--ink);font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:800;
+  border:1.5px solid currentColor;background:rgba(0,0,0,.35)}
+.el-fire{color:var(--fire)} .el-wind{color:var(--wind)} .el-earth{color:var(--earth)}
+.el-water{color:var(--water)} .el-light{color:var(--light)} .el-dark{color:var(--dark)}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)} .gold{color:var(--gold)} .small{font-size:13px}
+.bar{height:14px;border-radius:8px;background:rgba(0,0,0,.55);border:1px solid var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:8px;transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.bar.hp>i{background:linear-gradient(90deg,#17c964,var(--green));box-shadow:0 0 14px rgba(61,255,142,.8)}
+.bar.enemy>i{background:linear-gradient(90deg,#b3003b,var(--red),#ff7a5c);box-shadow:0 0 16px rgba(255,59,87,.8)}
+.bar.xp>i{background:linear-gradient(90deg,var(--violet),var(--cyan))}
+.bar.prog{height:12px}.bar.prog>i{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;padding:12px 14px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--ink);min-height:52px;font-size:16px}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+.err{color:#ff8fa5;font-size:13px;min-height:18px;margin-top:4px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(20px);z-index:120;background:#171243;border:1.5px solid var(--gold);
+  color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;
+  max-width:min(92vw,560px);text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;z-index:110;display:none;align-items:flex-start;justify-content:center;
+  background:rgba(3,3,18,.78);backdrop-filter:blur(4px);overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:max(18px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px))
+          calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+          max(12px,env(safe-area-inset-left,0px))}
+.modal.open{display:flex}
+.modal .box{width:min(920px,100%);min-width:0;max-width:100%;animation:fadeIn .3s ease}
+.modalHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.modalHead h2{font-size:24px;font-weight:900}
+#btnInstall{white-space:nowrap}
+#boardWrap,#rosterWrap{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.flashFace{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.installSteps{line-height:2;padding-left:1.4em;margin:10px 0;overflow-wrap:anywhere}
+.installSteps b{color:var(--gold)}
+/* ---------- lobby ---------- */
+.topRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.profileChip{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:8px 16px 8px 8px;flex:1;min-width:230px}
+.avatarBox{width:58px;height:58px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3b2f8f,#14123c);
+  border:2px solid var(--gold);flex:none;display:flex;align-items:flex-end;justify-content:center}
+.avatarBox svg{width:50px;height:58px}
+.titleWrap{text-align:center;padding:26px 6px 8px;position:relative}
+.magicCircle{position:absolute;left:50%;top:50%;width:min(560px,92vw);aspect-ratio:1;transform:translate(-50%,-52%);
+  pointer-events:none;opacity:.5}
+.magicCircle .ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(57,213,255,.55);animation:spinSlow 46s linear infinite}
+.magicCircle .ring2{inset:9%;border:2px solid rgba(255,211,77,.4);animation:spinRev 34s linear infinite}
+.magicCircle .ring3{inset:20%;border:1.5px dashed rgba(255,77,141,.5);animation:spinSlow 26s linear infinite}
+.gameTitle{position:relative;font-size:clamp(34px,7.5vw,64px);font-weight:900;line-height:1.15;letter-spacing:.04em;
+  background:linear-gradient(180deg,#fff 20%,var(--gold) 55%,#ff6a2e);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 18px rgba(255,157,46,.35))}
+.gameSub{position:relative;color:var(--cyan);font-weight:800;letter-spacing:.3em;margin-top:6px;font-size:clamp(12px,2.6vw,16px)}
+.menuGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:22px;position:relative}
+.menuCard{text-align:left;border-radius:18px;padding:18px;border:1.5px solid var(--line);color:var(--ink);
+  background:linear-gradient(160deg,rgba(48,42,120,.92),rgba(18,16,54,.94));transition:transform .15s,box-shadow .15s;min-height:118px}
+.menuCard:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(57,213,255,.28);border-color:var(--cyan)}
+.menuCard .ic{font-size:30px;display:block;margin-bottom:8px}
+.menuCard b{font-size:19px;display:block}
+.menuCard span{color:var(--muted);font-size:13.5px;line-height:1.5}
+.menuCard.heroCard{background:linear-gradient(160deg,#7c2d12,#431407 60%,#1c1a4d);border-color:var(--gold2)}
+.continueBanner{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  border:1.5px solid var(--gold);background:linear-gradient(90deg,rgba(255,157,46,.18),rgba(139,92,255,.18))}
+.warnBanner{border:1.5px solid var(--gold2);background:rgba(255,157,46,.14);border-radius:14px;padding:12px 16px;font-weight:700;line-height:1.6}
+/* ---------- create ---------- */
+.heroGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px;margin-top:10px}
+.heroGroup{border:1.5px solid var(--line);border-radius:18px;padding:12px;background:rgba(0,0,0,.24)}
+.heroGroupHead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px;font-weight:900}
+.heroGroupHead .skillName{color:var(--gold);font-size:13.5px}
+.heroPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.heroCard{border:2px solid var(--line);border-radius:16px;padding:12px 10px;text-align:center;color:var(--ink);
+  background:linear-gradient(180deg,rgba(40,36,104,.9),rgba(14,12,44,.95));transition:.15s}
+.heroCard:hover{transform:translateY(-3px)}
+.heroCard.sel{border-color:var(--heroColor,var(--gold));transform:translateY(-3px) scale(1.03);
+  box-shadow:0 0 0 3px var(--heroColor,var(--gold)),0 0 34px var(--heroColor,var(--gold)),0 16px 34px rgba(0,0,0,.45)}
+.heroCard svg{width:104px;height:122px;max-width:100%;animation:floaty 3.4s ease-in-out infinite}
+.heroCard b{display:block;font-size:16.5px;margin-top:4px}
+.heroCard .skillName{color:var(--gold);font-size:13px;font-weight:800}
+.stageGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:13px;margin-top:10px}
+.stageCard{text-align:left;border:2px solid var(--line);border-radius:16px;padding:15px;color:var(--ink);
+  background:linear-gradient(160deg,rgba(40,36,104,.9),rgba(14,12,44,.95));line-height:1.55}
+.stageCard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(57,213,255,.35)}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+/* ---------- battle ---------- */
+.hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hud .progWrap{flex:1;min-width:180px}
+.arena{position:relative;margin-top:14px;border-radius:22px;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(700px 380px at 78% 20%,rgba(255,59,87,.20),transparent 60%),
+             radial-gradient(600px 340px at 14% 85%,rgba(57,213,255,.20),transparent 60%),
+             linear-gradient(180deg,#12103a,#0a0926 70%)}
+.arena .floor{position:absolute;left:0;right:0;bottom:0;height:64px;
+  background:linear-gradient(180deg,transparent,rgba(57,213,255,.14));border-top:1px solid rgba(57,213,255,.25)}
+.arenaGrid{position:relative;display:grid;grid-template-columns:1fr 1.25fr;align-items:end;min-height:340px;padding:16px 18px 8px}
+.fighter{text-align:center;position:relative}
+.fighter .sprite{animation:floaty 3.2s ease-in-out infinite;display:inline-block}
+.heroSprite svg{width:clamp(118px,20vw,168px);height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.6))}
+.monsterSprite svg{width:clamp(210px,42vw,360px);height:auto;filter:drop-shadow(0 16px 30px rgba(0,0,0,.7))}
+@keyframes hitShake{0%,100%{transform:translateX(0)}20%{transform:translateX(16px) rotate(2deg)}45%{transform:translateX(-12px)}70%{transform:translateX(7px)}}
+.hitAnim{animation:hitShake .5s ease!important}
+@keyframes lunge{0%{transform:translateX(0)}35%{transform:translateX(46px) scale(1.06)}100%{transform:translateX(0)}}
+.lungeAnim{animation:lunge .55s ease!important}
+@keyframes monsterLunge{0%{transform:translateX(0)}35%{transform:translateX(-52px) scale(1.05)}100%{transform:translateX(0)}}
+.monsterLunge{animation:monsterLunge .55s ease!important}
+.fighterPlate{margin:4px auto 10px;max-width:340px;background:rgba(5,5,26,.72);border:1px solid var(--line);
+  border-radius:14px;padding:9px 13px}
+.fighterPlate .nm{font-weight:900;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.hpText{font-family:Rajdhani,sans-serif;font-weight:700;font-size:14px;color:var(--muted)}
+#bubble{position:absolute;left:6%;top:8px;max-width:min(320px,58%);background:#fff;color:#1c1440;border-radius:16px;
+  padding:11px 14px;font-weight:800;line-height:1.55;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(8px) scale(.95);transition:.3s;z-index:5}
+#bubble.show{opacity:1;transform:none}
+#bubble:after{content:"";position:absolute;left:38px;bottom:-9px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+#bubble .who{color:#7c3aed;font-size:12px;letter-spacing:.15em}
+#partnerBox{position:absolute;left:calc(24% + 40px);bottom:168px;text-align:center;z-index:4;animation:floaty 2.6s ease-in-out infinite}
+#partnerBox svg{width:66px;height:66px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+#partnerBox .pn{font-size:11.5px;font-weight:800;background:rgba(5,5,26,.75);border-radius:8px;padding:2px 7px}
+.shieldRing{position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(57,213,255,.85);
+  box-shadow:0 0 26px rgba(57,213,255,.8),inset 0 0 26px rgba(57,213,255,.4);pointer-events:none;animation:pulseGlow 1.6s infinite}
+.qPanel{margin-top:14px}
+.qMeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.qStem{font-size:clamp(19px,3.4vw,26px);font-weight:800;line-height:1.75;text-align:center;padding:10px 6px 16px}
+.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.optBtn{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:15px;
+  padding:14px 16px;background:linear-gradient(180deg,rgba(44,40,112,.92),rgba(20,18,60,.95));color:var(--ink);
+  font-size:clamp(16px,2.8vw,20px);font-weight:800;line-height:1.5;min-height:66px;transition:.13s}
+.optBtn:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 10px 24px rgba(57,213,255,.3)}
+.optBtn .letter{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1200;font-family:Rajdhani,sans-serif;font-size:19px}
+.optBtn.correctPick{border-color:var(--green);background:linear-gradient(180deg,#0d5c33,#083d22);box-shadow:0 0 26px rgba(61,255,142,.6)}
+.optBtn.wrongPick{border-color:var(--red);background:linear-gradient(180deg,#6e0f24,#42081a);box-shadow:0 0 26px rgba(255,59,87,.55)}
+.optBtn.eliminated{opacity:.28;text-decoration:line-through}
+.math{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;letter-spacing:.01em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.15;font-size:.86em}
+.frac .num{border-bottom:2px solid currentColor;padding:0 7px}
+.frac .den{padding:0 7px}
+.sqrt{white-space:nowrap}.sqrt .rad{border-top:2px solid currentColor;padding:0 3px}
+sup{font-size:.62em}
+.skillRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.trainingAlert{display:none;margin-top:14px;border:2px solid var(--red);background:linear-gradient(90deg,rgba(255,59,87,.25),rgba(139,92,255,.25));
+  border-radius:16px;padding:13px 17px;font-weight:900;font-size:17px;text-align:center;animation:pulseGlow 1.4s infinite}
+.trainingAlert.show{display:block}
+/* blessing / partner cards */
+.pickGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:14px}
+.pickCard{border:2px solid var(--gold2);border-radius:19px;padding:20px 16px;text-align:center;color:var(--ink);
+  background:linear-gradient(170deg,#3b2a7d,#171243 65%);transition:.15s;line-height:1.6;min-height:210px}
+.pickCard:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 20px 44px rgba(255,157,46,.4);border-color:var(--gold)}
+.pickCard .ic{font-size:44px;display:block;margin-bottom:8px}
+.pickCard svg{width:86px;height:86px;display:block;margin:4px auto}
+.pickCard b{font-size:19px;display:block}
+.pickCard span{color:var(--muted);font-size:14px}
+/* reward cards */
+.rewardGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:15px;margin-top:14px}
+.rewardCard{border-radius:19px;padding:20px 16px;text-align:center;border:2px solid var(--line);line-height:1.6;
+  background:linear-gradient(170deg,#2c2a6e,#12103a)}
+.rewardCard .ic{font-size:46px}
+.rewardCard b{display:block;font-size:18px;margin:6px 0}
+.rewardCard .count{font-family:Rajdhani,sans-serif;font-size:30px;font-weight:700;color:var(--gold)}
+.rewardCard.ready{border-color:var(--gold);animation:pulseGlow 1.5s infinite;
+  background:linear-gradient(170deg,#6e4a05,#2c1e04 60%,#171243)}
+.cert{border:3px double var(--gold);border-radius:18px;padding:24px;text-align:center;line-height:1.9;
+  background:linear-gradient(170deg,#fff8e1,#ffe9b8);color:#3a2a05}
+.cert .serial{font-family:Rajdhani,monospace;font-weight:700;letter-spacing:.12em}
+/* mistakes flashcards */
+.flashGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;margin-top:14px}
+.flash{perspective:1100px;min-height:300px;cursor:pointer}
+.flashInner{position:relative;width:100%;height:100%;min-height:300px;transition:transform .65s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flash.flipped .flashInner{transform:rotateY(180deg)}
+.flashFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;
+  padding:17px;border:1.5px solid var(--line);overflow-y:auto;line-height:1.65}
+.flashFront{background:linear-gradient(170deg,#332b7d,#14123c)}
+.flashBack{background:linear-gradient(170deg,#0d4d33,#0a2e20);transform:rotateY(180deg);border-color:var(--green)}
+.flashFace .tag{font-size:12px;font-weight:900;letter-spacing:.18em;color:var(--gold)}
+/* leaderboard / profile */
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.tabBtn{border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);border-radius:999px;padding:10px 20px;min-height:48px;font-weight:800}
+.tabBtn.sel{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1200;border-color:var(--gold)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(150,140,255,.18);vertical-align:middle}
+th{color:var(--gold);font-size:13.5px;letter-spacing:.06em}
+tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
+.attrRow{display:grid;grid-template-columns:118px 1fr 92px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(150,140,255,.15)}
+.attrBar{height:15px;border-radius:8px;background:rgba(0,0,0,.5);overflow:hidden}
+.attrBar>i{display:block;height:100%;transition:width .7s}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-top:14px}
+.statBox{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:15px;padding:15px;text-align:center}
+.statBox .v{font-family:Rajdhani,sans-serif;font-size:34px;font-weight:700;color:var(--gold)}
+.statBox .k{color:var(--muted);font-size:13px;font-weight:700}
+.checkRow{display:flex;gap:10px;align-items:center;padding:9px 0;min-height:48px;font-weight:700;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.checkRow input{width:26px;height:26px;flex:none}
+.testModeBox{border:1.5px solid var(--gold2);background:rgba(255,157,46,.12);border-radius:14px;padding:12px 16px;margin-top:10px}
+.rosterTable{min-width:1340px}
+.rosterTable th,.rosterTable td{white-space:nowrap;vertical-align:top}
+.rosterTable td.wrapCell{white-space:normal;min-width:170px;line-height:1.6}
+.resultHero{text-align:center;padding:10px 0 2px}
+.resultHero .big{font-size:clamp(32px,7vw,54px);font-weight:900}
+.drawCard{max-width:330px;margin:18px auto;border-radius:22px;padding:26px 20px;text-align:center;line-height:1.65;
+  border:3px solid var(--gold);background:linear-gradient(170deg,#6e4a05,#2c1e04 55%,#171243);
+  animation:pulseGlow 1.6s infinite}
+.drawCard .ic{font-size:64px}
+@media (max-width:640px){
+  #app{padding:10px 10px calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .arenaGrid{grid-template-columns:1fr 1.15fr;min-height:290px;padding:12px 8px 4px}
+  .optGrid{grid-template-columns:1fr;gap:12px}
+  .optBtn{min-height:68px;padding:15px 16px}
+  #bubble{left:3%;max-width:72%}
+  #partnerBox{left:auto;right:58%;bottom:158px}
+  #partnerBox svg{width:50px;height:50px}
+  .attrRow{grid-template-columns:96px 1fr 74px}
+  th,td{padding:9px 5px;font-size:14px}
+  .panel{padding:14px}
+  #btnInstall{flex:1 1 auto}
+  .menuGrid{grid-template-columns:1fr 1fr;gap:11px}
+  .menuCard{min-height:112px;padding:14px}
+  .menuCard.heroCard{grid-column:1/-1;min-height:96px}
+  .menuCard .ic{font-size:26px;margin-bottom:5px}
+  .menuCard b{font-size:16.5px}
+  .menuCard span{font-size:12.5px}
+  .heroCard{padding:12px 6px}
+  .heroCard svg{width:88px;height:104px}
+  .stageGrid{grid-template-columns:1fr}
+  .pickGrid{grid-template-columns:1fr;gap:12px}
+  .pickCard{min-height:0;padding:16px}
+  .skillRow .btn{flex:1 1 100%}
+  .modalHead h2{font-size:21px}
+  .gameSub{letter-spacing:.16em;font-size:13.5px;line-height:1.7}
+}
+@media (min-width:641px) and (max-width:1024px){
+  #app{padding:16px 22px calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .optBtn{min-height:70px}
+  .menuCard{min-height:128px}
+  .pickCard{min-height:224px}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #app{padding-top:8px}
+  .titleWrap{padding:10px 6px 2px}
+  .gameTitle{font-size:clamp(28px,6vh,44px)}
+  .menuGrid{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-top:12px}
+  .menuCard{min-height:92px;padding:12px}
+  .arenaGrid{min-height:238px;padding:8px 12px 2px}
+  .heroSprite svg{width:clamp(96px,17vw,132px)}
+  .monsterSprite svg{width:clamp(168px,34vw,268px)}
+  #partnerBox{bottom:128px}
+  .optGrid{grid-template-columns:1fr 1fr}
+  .optBtn{min-height:58px}
+  .qStem{padding:4px 6px 10px}
+  .pickGrid{grid-template-columns:repeat(3,1fr)}
+  .pickCard{min-height:0;padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+<div id="redFlash"></div>
+<div id="beam"></div>
+<div id="cutin"><div class="band"><div id="cutinHero"></div><div><div class="sub">ULTIMATE SKILL</div><div class="skill" id="cutinSkill">技能</div><div id="cutinHeroName"></div></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<main id="app">
+  <!-- ============ LOBBY ============ -->
+  <section class="screen active" id="scr-lobby">
+    <div class="topRow">
+      <div class="profileChip">
+        <div class="avatarBox" id="lobbyAvatar"></div>
+        <div style="flex:1;min-width:150px">
+          <div style="font-weight:900;font-size:17px"><span id="lobbyName">見習咒術師</span>
+            <span class="badge el-light" id="lobbyTitle">Lv.1 新手</span></div>
+          <div class="small muted" id="lobbyMeta">尚未創建角色，點「新開遊戲」開始冒險</div>
+          <div class="bar xp" style="margin-top:6px"><i id="lobbyXpBar" style="width:0%"></i></div>
+          <div class="small muted" id="lobbyXpText">經驗值 0</div>
+        </div>
+      </div>
+      <button class="btn ghost small" id="btnInstall" type="button">📲 加入主畫面</button>
+      <button class="iconBtn" id="btnSound" title="音效開關" aria-label="音效開關">♪</button>
+      <button class="iconBtn" id="btnSettings" title="設定 / 教師管理模式" aria-label="設定">⚙</button>
+    </div>
+
+    <div class="titleWrap">
+      <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
+      <h1 class="gameTitle">數學咒術師</h1>
+      <div class="gameSub">一元二次方程式の試煉 ・ 8上 4-2 配方法與公式解</div>
+    </div>
+
+    <div id="continueWrap"></div>
+
+    <nav class="menuGrid">
+      <button class="menuCard heroCard" id="menuNew"><span class="ic">⚔️</span><b>新開遊戲</b>
+        <span>創建角色、選擇主角與關卡，挑戰 10 題巨獸試煉</span></button>
+      <button class="menuCard" id="menuMistakes"><span class="ic">🃏</span><b>錯題回顧</b>
+        <span>記憶翻牌卡冊：翻開看逐步解析，精熟後移出</span></button>
+      <button class="menuCard" id="menuBoard"><span class="ic">🏆</span><b>榮譽排行榜</b>
+        <span>本班戰力榜與跨班總排行榜（僅顯示暱稱）</span></button>
+      <button class="menuCard" id="menuProfile"><span class="ic">📈</span><b>個人學習成效</b>
+        <span>等級經驗、六屬性熟練度與章節星等</span></button>
+      <button class="menuCard" id="menuCards"><span class="ic">🎴</span><b>我的獎勵卡冊</b>
+        <span>集滿 3 張同款卡，向老師兌換實體特權</span></button>
+    </nav>
+    <p class="muted small" style="text-align:center;margin-top:22px;line-height:1.8">
+      屬性相剋：火剋風・風剋土・土剋水・水剋火・光暗互剋（相剋 1.5 倍、被剋 0.7 倍）<br>
+      答對獲得三選一魔法祝福；連錯 2 次將觸發「結界崩壞」基礎特訓。
+    </p>
+  </section>
+
+  <!-- ============ CREATE ============ -->
+  <section class="screen" id="scr-create">
+    <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回大廳</button>
+      <h2 style="font-size:26px;font-weight:900">創建你的咒術師</h2></div>
+    <div class="panel" style="margin-top:14px">
+      <div class="formGrid">
+        <div><label class="f" for="inClass">班級 *</label><select id="inClass"></select><div class="small muted" id="classModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errClass"></div></div>
+        <div><label class="f" for="inSeat">座號 *</label><select id="inSeat"></select><div class="err" id="errSeat"></div></div>
+        <div><label class="f" for="inNick">遊戲暱稱（排行榜公開）*</label><input type="text" id="inNick" maxlength="12" placeholder="例如 蒼炎小翔"><div class="err" id="errNick"></div></div>
+        <div><label class="f" for="inReal">真實姓名 *</label><input type="text" id="inReal" maxlength="12" placeholder="請填真實姓名">
+          <div class="small muted">🔒 僅供任課老師核對獎勵與成績使用，不會顯示在排行榜上</div><div class="err" id="errReal"></div></div>
+      </div>
+      <h3 style="margin-top:16px;font-weight:900">選擇主角（六大屬性各有男／女主角，共 12 位；屬性會影響戰鬥相剋與奧義）</h3>
+      <div class="heroGrid" id="heroGrid"></div>
+      <h3 style="margin-top:20px;font-weight:900">選擇關卡</h3>
+      <div class="stageGrid" id="stageGrid"></div>
+      <div id="stageWarn" style="margin-top:14px"></div>
+      <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始試煉（10 題）</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen" id="scr-game">
+    <div class="hud panel" style="padding:12px 16px">
+      <button class="btn ghost small" id="btnQuitGame">← 大廳</button>
+      <div class="progWrap">
+        <div style="display:flex;justify-content:space-between;font-weight:900">
+          <span id="hudProgress">第 1 / 10 題</span><span id="hudStage" class="muted small"></span></div>
+        <div class="bar prog" style="margin-top:5px"><i id="hudProgBar" style="width:0%"></i></div>
+      </div>
+      <span class="badge el-light" id="hudLevel">Lv.1 基礎</span>
+      <span class="badge el-fire" id="hudStreak">連擊 ×0</span>
+      <button class="iconBtn" id="btnSettings2" title="設定" aria-label="設定">⚙</button>
+    </div>
+
+    <div class="trainingAlert" id="trainingAlert">⚠️ 結界崩壞！進入基礎特訓 — 連續答對 2 題才能回到原題（<span id="trainingCount">0 / 2</span>）</div>
+
+    <div class="arena" id="arena">
+      <div class="floor"></div>
+      <div id="bubble"><div class="who" id="bubbleWho">教練</div><div id="bubbleText"></div></div>
+      <div id="partnerBox" style="display:none"></div>
+      <div class="arenaGrid">
+        <div class="fighter">
+          <div class="sprite heroSprite" id="heroSprite" style="position:relative"></div>
+          <div class="fighterPlate">
+            <div class="nm"><span id="heroName">主角</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
+            <div class="bar hp" style="margin-top:6px"><i id="heroHpBar" style="width:100%"></i></div>
+            <div class="hpText" id="heroHpText">HP 100 / 100</div>
+          </div>
+        </div>
+        <div class="fighter">
+          <div class="fighterPlate" style="max-width:420px">
+            <div class="nm"><span id="enemyName">巨獸</span><span class="badge" id="enemyElement"></span></div>
+            <div class="bar enemy" style="margin-top:6px;height:20px"><i id="enemyHpBar" style="width:100%"></i></div>
+            <div class="hpText" id="enemyHpText">HP 1000 / 1000</div>
+          </div>
+          <div class="sprite monsterSprite" id="monsterSprite"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel qPanel">
+      <div class="qMeta"><span class="badge el-light" id="qTypeTag">題型</span>
+        <span class="muted small" id="qBuffText"></span></div>
+      <div class="qStem" id="qStem"></div>
+      <div id="mechaHint" class="warnBanner" style="display:none;margin-bottom:12px"></div>
+      <div class="optGrid" id="optGrid"></div>
+      <div class="skillRow">
+        <span class="muted small" style="font-weight:800">夥伴技能：</span>
+        <button class="btn small" id="btnWitch" style="display:none">星靈魔女・50/50 刪去兩選項</button>
+        <button class="btn small" id="btnMecha" style="display:none">數據機甲・第一步提示</button>
+        <span class="muted small" id="partnerSkillText">尚未招募夥伴</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="scr-result">
+    <div class="panel">
+      <div class="resultHero">
+        <div style="font-size:58px" id="resultIcon">🏆</div>
+        <div class="big" id="resultTitle">試煉完成！</div>
+        <p class="muted" id="resultSub" style="line-height:1.8"></p>
+      </div>
+      <div class="statGrid" id="resultStats"></div>
+      <h3 style="margin-top:20px;font-weight:900">形成性評量戰報 — 錯誤類型分析</h3>
+      <div id="resultErrors" style="margin-top:8px;line-height:1.9"></div>
+      <div id="resultReward"></div>
+      <div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:20px">
+        <button class="btn primary" id="btnResultLobby" style="flex:1">回主大廳</button>
+        <button class="btn" id="btnResultCards" style="flex:1">🎴 我的卡冊</button>
+        <button class="btn" id="btnResultAgain" style="flex:1">再戰一局</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="modalInstall"><div class="box panel" style="max-width:560px">
+  <div class="modalHead"><h2>📲 加入主畫面</h2><button class="iconBtn" data-close="modalInstall" aria-label="關閉">✕</button></div>
+  <div style="text-align:center">
+    <img id="installIconPreview" alt="數學咒術師 App 圖示：深色魔法陣與 x²、√Δ 符號" width="112" height="112"
+         style="border-radius:26px;box-shadow:0 14px 36px rgba(139,92,255,.55)">
+    <div style="font-weight:900;font-size:19px;margin-top:8px">數學咒術師</div>
+    <p class="muted small" style="line-height:1.8;margin:4px 0 0">加入後從桌面圖示開啟，即可隱藏瀏覽器網址列、以全螢幕 App 畫面遊玩。</p>
+  </div>
+  <div id="installSteps"></div>
+  <button class="btn primary" data-close="modalInstall" style="width:100%;margin-top:10px">知道了</button>
+</div></div>
+
+<div class="modal" id="modalBlessing"><div class="box panel">
+  <div class="modalHead"><h2>✨ 魔法祝福 — 三選一</h2></div>
+  <p class="muted" id="blessingSub" style="line-height:1.7"></p>
+  <div class="pickGrid" id="blessingGrid"></div>
+</div></div>
+
+<div class="modal" id="modalPartner"><div class="box panel">
+  <div class="modalHead"><h2>🐾 招募輔助夥伴</h2></div>
+  <p class="muted" style="line-height:1.7">選擇一位 Q 版使魔陪你作戰（本局有效，之後也可在答對第 2 / 5 題時招募）。</p>
+  <div class="pickGrid" id="partnerGrid"></div>
+  <button class="btn ghost" id="btnSkipPartner" style="width:100%;margin-top:14px">先不要，之後再說</button>
+</div></div>
+
+<div class="modal" id="modalCards"><div class="box panel">
+  <div class="modalHead"><h2>🎴 我的獎勵卡冊</h2><button class="iconBtn" data-close="modalCards" aria-label="關閉">✕</button></div>
+  <p class="muted" style="line-height:1.7">集滿 <b class="gold">3 張</b>同款卡即可向老師兌換實體特權。兌換時需填座號與姓名，系統會生成帶時間戳與防偽流水號的憑證，核銷後扣除 3 張。</p>
+  <div class="rewardGrid" id="rewardGrid"></div>
+</div></div>
+
+<div class="modal" id="modalRedeem"><div class="box panel" style="max-width:560px">
+  <div class="modalHead"><h2>🎫 向老師兌換</h2><button class="iconBtn" data-close="modalRedeem" aria-label="關閉">✕</button></div>
+  <div id="redeemForm">
+    <p class="muted" id="redeemWhat" style="line-height:1.7"></p>
+    <label class="f" for="redeemSeat">座號 *</label><input type="number" id="redeemSeat" min="1" max="40">
+    <label class="f" for="redeemName">姓名 *</label><input type="text" id="redeemName" maxlength="12">
+    <div class="err" id="redeemErr"></div>
+    <button class="btn primary" id="btnDoRedeem" style="width:100%;margin-top:8px">生成兌換憑證（扣除 3 張）</button>
+  </div>
+  <div id="redeemCert" style="display:none"></div>
+</div></div>
+
+<div class="modal" id="modalMistakes"><div class="box panel">
+  <div class="modalHead"><h2>🃏 錯題回顧 — 記憶翻牌卡冊</h2><button class="iconBtn" data-close="modalMistakes" aria-label="關閉">✕</button></div>
+  <p class="muted" style="line-height:1.7">正面是原題目、你選錯的選項與教練提示；點擊卡片 3D 翻轉，背面有正確答案與逐步解析。學會後按「已精熟」移出錯題本。</p>
+  <div id="mistakeWrap"></div>
+</div></div>
+
+<div class="modal" id="modalBoard"><div class="box panel">
+  <div class="modalHead"><h2>🏆 榮譽排行榜</h2><button class="iconBtn" data-close="modalBoard" aria-label="關閉">✕</button></div>
+  <p class="muted small" style="line-height:1.7">僅顯示名次、班級、暱稱、角色屬性、已通關數與等級，<b>絕不顯示真實姓名</b>。<span id="boardSource"></span></p>
+  <div class="tabs">
+    <button class="tabBtn sel" id="tabClass">本班戰力榜</button>
+    <button class="tabBtn" id="tabAll">跨班總排行榜</button>
+    <button class="btn ghost small" id="btnRefreshBoard">重新拉取</button>
+  </div>
+  <div id="boardWrap" style="overflow-x:auto"></div>
+</div></div>
+
+<div class="modal" id="modalProfile"><div class="box panel">
+  <div class="modalHead"><h2>📈 個人學習成效</h2><button class="iconBtn" data-close="modalProfile" aria-label="關閉">✕</button></div>
+  <div id="profileWrap"></div>
+</div></div>
+
+<div class="modal" id="modalSettings"><div class="box panel" style="max-width:680px">
+  <div class="modalHead"><h2>⚙ 設定</h2><button class="iconBtn" data-close="modalSettings" aria-label="關閉">✕</button></div>
+  <h3 style="font-weight:900">OpenAI API（選填）</h3>
+  <p class="muted small" style="line-height:1.7">填入後：答錯時由 AI 教練即時點出盲點、連對 3 題後由 AI 出魔王題。未填則使用離線參數化出題引擎與預設教練語錄，遊戲照常完整遊玩。Key 只存在這台裝置的瀏覽器。</p>
+  <label class="f" for="setApiKey">OpenAI API Key</label>
+  <input type="password" id="setApiKey" placeholder="sk-..." autocomplete="off">
+  <label class="f" for="setModel">模型</label>
+  <select id="setModel">
+    <option value="gpt-6.1-terra" selected>gpt-6.1-terra（預設）</option>
+    <option value="gpt-4o-mini">gpt-4o-mini</option>
+    <option value="gpt-4o">gpt-4o</option>
+    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+    <option value="gpt-4.1">gpt-4.1</option>
+  </select>
+  <button class="btn primary" id="btnSaveApi" style="width:100%;margin-top:14px">儲存 API 設定</button>
+
+  <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
+  <h3 style="font-weight:900">🔐 教師管理模式</h3>
+  <p class="warnBanner small" style="margin-top:10px">注意：單頁前端密碼僅為操作門檻、<b>不是真正資安防護</b>。公開部署（GitHub Pages）時，任何人都能查看前端程式與本機儲存內容，請勿把 API Key 或學生個資當作已被密碼保護；正式蒐集個資請使用學校核准的後端與權限控管。</p>
+  <div id="teacherLogin">
+    <label class="f" for="teacherPass">教師密碼（預設 teacher888）</label>
+    <input type="password" id="teacherPass" autocomplete="off">
+    <div class="err" id="teacherErr"></div>
+    <button class="btn" id="btnTeacherLogin" style="width:100%">進入教師模式</button>
+  </div>
+  <div id="teacherPanel" style="display:none">
+    <p class="gold" style="font-weight:900;margin-top:12px">✅ 已進入教師模式</p>
+    <h4 style="margin:18px 0 4px;font-weight:900">🧪 測試用班級模式</h4>
+    <div class="testModeBox">
+      <label class="checkRow" for="testClassToggle"><input type="checkbox" id="testClassToggle" aria-label="開啟測試用班級">
+        開啟測試用班級（新開遊戲只顯示 810、811、812 班）</label>
+      <p class="muted small" id="testClassStatus" style="line-height:1.7;margin:4px 0 0"></p>
+      <p class="muted small" style="line-height:1.7;margin:4px 0 0">新版預設開啟，方便立即測試；關閉後恢復正式班級 701～710、801～810、901～910（不顯示 811、812）。切換不會刪除既有學生資料與進度；若目前已選班級不在新選單中，會清空並要求重新選擇。</p>
+    </div>
+    <h4 style="margin:18px 0 4px;font-weight:900">當前開放發卡學期範圍</h4>
+    <p class="muted small">只有首次通關勾選範圍內的關卡，才會抽實體獎勵卡（防刷判定依此設定與學生通關紀錄）。</p>
+    <div id="rewardStageChecks"></div>
+    <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
+    <p class="muted small" style="line-height:1.7">貼入老師部署的 Web App URL 後，通關紀錄會自動上傳（真實姓名、班級、座號、暱稱、過關數、錯題統計、等級/經驗），並可拉取全校排行榜。只會傳到你填入的 URL；排行榜回傳資料仍不顯示真實姓名。離線或失敗不會阻斷遊戲，紀錄會進入重試佇列。</p>
+    <label class="f" for="setGasUrl">Apps Script Web App URL</label>
+    <input type="text" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn primary" id="btnSaveTeacher" style="flex:1">儲存教師設定</button>
+      <button class="btn" id="btnSyncNow" style="flex:1">立即同步 / 重試佇列</button>
+    </div>
+    <p class="small muted" id="syncStatus" style="margin-top:10px;line-height:1.7"></p>
+    <h4 style="margin:18px 0 4px;font-weight:900">👥 登入者資訊（本機所有登入者，真實姓名僅教師模式可見）</h4>
+    <p class="muted small" style="line-height:1.7">這裡顯示本機曾登入／創角過的所有使用者（以班級＋座號彙整）；跨裝置全體學生請看 Google 試算表「學生總覽」。未登入教師模式時不會顯示此表，排行榜也不顯示真實姓名與座號。手機上可左右滑動表格查看。</p>
+    <div id="rosterWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
+    <h4 style="margin:18px 0 4px;font-weight:900">修改教師密碼</h4>
+    <label class="f" for="newTeacherPass">新密碼（至少 6 碼）</label>
+    <input type="password" id="newTeacherPass" autocomplete="off">
+    <div class="err" id="newPassErr"></div>
+    <button class="btn" id="btnChangePass" style="width:100%">修改密碼</button>
+    <button class="btn ghost" id="btnTeacherLogout" style="width:100%;margin-top:12px">離開教師模式</button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ================================================================
+   數學咒術師：一元二次方程式の試煉
+   單頁 Roguelike 形成性評量遊戲
+   - 參數化出題引擎（Procedural Generator）+ 簽章去重
+   - Balanced Slot Allocation 選項位置配額
+   - 屬性相剋 / 三選一祝福 / 四夥伴 / 雙層鷹架（教練+特訓）
+   - 大廳 / 錯題翻牌 / 排行榜 / 成效 / 獎勵卡兌換 / 教師後台
+   ================================================================ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+const stripTags=h=>String(h).replace(/<[^>]+>/g,"").replace(/\s+/g,"").trim();
+
+/* ---------- localStorage ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+          set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+          del(k){try{localStorage.removeItem(k);}catch(e){}}};
+let profile=LS.get("mq_profile",null);              // {cls,seat,nick,real,heroId}
+let stats=LS.get("mq_stats",{xp:0,attr:{fire:0,water:0,wind:0,earth:0,light:0,dark:0},
+  cleared:{},bestAcc:{},games:0,totalCorrect:0,totalAttempts:0,errorTypes:{}});
+let cards=LS.get("mq_cards",{});
+let mistakes=LS.get("mq_mistakes",[]);
+let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated:true,
+  teacherPass:"teacher888",rewardStages:["g8"],gasUrl:"",testClassMode:true});
+/* 測試用班級模式：新版預設開啟；既有瀏覽器尚無此設定時也預設開啟 */
+if(typeof settings.testClassMode!=="boolean"){settings.testClassMode=true;LS.set("mq_settings",settings);}
+let roster=LS.get("mq_roster",[]);   // 本機登入者名冊（班級+座號 upsert，僅教師模式顯示）
+if(!Array.isArray(roster))roster=[];
+/* 舊預設模型一次性自動遷移：gpt-4o-mini → gpt-6.1-terra；
+   之後老師手動改選任何模型（含 gpt-4o-mini）都會保留 */
+if(!settings.model||(settings.model==="gpt-4o-mini"&&!settings.modelMigrated)){
+  settings.model="gpt-6.1-terra";settings.modelMigrated=true;LS.set("mq_settings",settings);}
+let syncQueue=LS.get("mq_syncQueue",[]);
+let usedSigs=LS.get("mq_usedSigs",[]);
+let usedCoefSigs=LS.get("mq_usedCoefSigs",[]);
+const saveStats=()=>LS.set("mq_stats",stats);
+const saveSettings=()=>LS.set("mq_settings",settings);
+
+/* ---------- 常數 ---------- */
+const ELEMENTS={fire:{name:"火",icon:"🔥"},wind:{name:"風",icon:"🌪️"},earth:{name:"土",icon:"⛰️"},
+  water:{name:"水",icon:"💧"},light:{name:"光",icon:"✨"},dark:{name:"暗",icon:"🌑"}};
+const BEATS={fire:"wind",wind:"earth",earth:"water",water:"fire",light:"dark",dark:"light"};
+const counterOf=el=>Object.keys(BEATS).find(k=>BEATS[k]===el); // 剋 el 的屬性
+function elementMult(att,def){if(BEATS[att]===def)return 1.5;if(BEATS[def]===att)return 0.7;return 1;}
+
+const HEROES=[
+ {id:"shota",name:"炎陽劍士・翔太",gender:"男",el:"fire",skill:"爆炎・配方一閃",hair:"#ff5a2e",hair2:"#ffb02e",eye:"#c2410c",skin:"#ffd9b8",robe:"#b3271e",robe2:"#7c1d12",accent:"#ffd34d",weapon:"sword",hairStyle:"spike"},
+ {id:"enka",name:"炎陽劍士・焰華",gender:"女",el:"fire",skill:"爆炎・配方一閃",hair:"#e11d48",hair2:"#ff8a5c",eye:"#be123c",skin:"#ffe3cf",robe:"#9f1239",robe2:"#6d0f2b",accent:"#ffb02e",weapon:"flamefan",hairStyle:"ponytail"},
+ {id:"soma",name:"疾風忍者・颯真",gender:"男",el:"wind",skill:"風神・公式連斬",hair:"#0f9d74",hair2:"#2ee6a8",eye:"#047857",skin:"#f2c79b",robe:"#0f5132",robe2:"#093d26",accent:"#2ee6a8",weapon:"kunai",hairStyle:"messy"},
+ {id:"fuuka",name:"疾風忍者・楓花",gender:"女",el:"wind",skill:"風神・公式連斬",hair:"#14b8a6",hair2:"#99f6e4",eye:"#0f766e",skin:"#ffe9d6",robe:"#115e59",robe2:"#0b3f3c",accent:"#a7f3d0",weapon:"shuriken",hairStyle:"twin"},
+ {id:"yato",name:"深淵術師・夜斗",gender:"男",el:"dark",skill:"黑洞・判別式吞噬",hair:"#312e5e",hair2:"#8b5cff",eye:"#7c3aed",skin:"#e8d5c0",robe:"#241547",robe2:"#160d30",accent:"#b06bff",weapon:"staff",hairStyle:"long"},
+ {id:"tsukuyomi",name:"深淵術師・月詠",gender:"女",el:"dark",skill:"黑洞・判別式吞噬",hair:"#6d5bd0",hair2:"#c4b5fd",eye:"#8b5cff",skin:"#ffe9f2",robe:"#3b2a7d",robe2:"#241547",accent:"#f0abfc",weapon:"moonwand",hairStyle:"bob"},
+ {id:"soshin",name:"蒼藍魔導・蒼真",gender:"男",el:"water",skill:"冰晶・完全平方結界",hair:"#2563eb",hair2:"#7dd3fc",eye:"#0369a1",skin:"#ffd9b8",robe:"#12457e",robe2:"#0b2f57",accent:"#9be1ff",weapon:"trident",hairStyle:"sweep"},
+ {id:"sena",name:"蒼藍魔導・星奈",gender:"女",el:"water",skill:"冰晶・完全平方結界",hair:"#38bdf8",hair2:"#bae6fd",eye:"#0284c7",skin:"#ffe3cf",robe:"#155e9e",robe2:"#0e4475",accent:"#e0f2fe",weapon:"crystalstaff",hairStyle:"twin"},
+ {id:"gakuto",name:"大地聖騎・岳人",gender:"男",el:"earth",skill:"岩壁・移項守護陣",hair:"#7c4a21",hair2:"#c98a3d",eye:"#92400e",skin:"#f2c79b",robe:"#7a5210",robe2:"#543806",accent:"#e0a83c",weapon:"hammer",hairStyle:"headband"},
+ {id:"rinne",name:"大地聖女・凛音",gender:"女",el:"earth",skill:"岩壁・移項守護陣",hair:"#a16207",hair2:"#e0a83c",eye:"#a16207",skin:"#ffe3cf",robe:"#8a6214",robe2:"#5f430c",accent:"#fde68a",weapon:"shield",hairStyle:"braid"},
+ {id:"haruto",name:"晨曦神官・陽翔",gender:"男",el:"light",skill:"聖光・根式淨化炮",hair:"#f59e0b",hair2:"#fde68a",eye:"#d97706",skin:"#ffe0bd",robe:"#a16207",robe2:"#713f0a",accent:"#ffe873",weapon:"scepter",hairStyle:"messy"},
+ {id:"hikari",name:"晨曦神官・光莉",gender:"女",el:"light",skill:"聖光・根式淨化炮",hair:"#f2c94c",hair2:"#fff3b0",eye:"#ca8a04",skin:"#ffe9d6",robe:"#b8860b",robe2:"#7c5a08",accent:"#fff7cc",weapon:"wand",hairStyle:"twin"}
+];
+const HERO_ELEMENT_ORDER=["fire","wind","dark","water","earth","light"];
+const EL_COLOR={fire:"#ff6a2e",wind:"#2ee6a8",dark:"#b06bff",water:"#3aa0ff",earth:"#e0a83c",light:"#ffe873"};
+const heroById=id=>HEROES.find(h=>h.id===id)||HEROES[0];
+/* 舊存檔相容：原 6 位主角 ID 不變；補上 gender 欄位 */
+if(profile&&!profile.gender){profile.gender=heroById(profile.heroId).gender;LS.set("mq_profile",profile);}
+
+const STAGES=[
+ {id:"g7",grade:7,name:"七年級先修基礎關卡",desc:"完全平方、正負數與根號化簡，先打好地基再挑戰配方。",diff:0},
+ {id:"g8",grade:8,name:"8上 4-2 配方法與公式解",desc:"當期進度：配方法、判別式與公式解的完整試煉。",diff:1},
+ {id:"g9",grade:9,name:"九年級全範圍總複習",desc:"係數更大、領導係數非 1、複雜根號的魔王級總複習。",diff:2}
+];
+const stageById=id=>STAGES.find(s=>s.id===id)||STAGES[1];
+
+const PARTNERS=[
+ {id:"dragon",name:"爆裂火龍",kind:"攻擊型",icon:"🐲",color:"#ff6a2e",desc:"答對時額外追擊 +25%，連擊越高追擊越痛。"},
+ {id:"turtle",name:"玄武岩靈",kind:"防守型",icon:"🐢",color:"#2ee6a8",desc:"每 3 回合自動生成護盾，抵銷一次答錯扣血。"},
+ {id:"witch",name:"星靈魔女",kind:"魔法型",icon:"🧙‍♀️",color:"#b06bff",desc:"主動技能每局 1 次：50/50 刪去 2 個錯誤選項。"},
+ {id:"mecha",name:"數據機甲",kind:"智能型",icon:"🤖",color:"#39d5ff",desc:"主動技能每局 1 次：顯示解題第一步關鍵公式提示（不給答案）。"}
+];
+const partnerById=id=>PARTNERS.find(p=>p.id===id);
+
+const REWARD_CARDS=[
+ {id:"notebook",name:"免寫聯絡簿札記卡",icon:"📓",desc:"今日聯絡簿札記免寫一次"},
+ {id:"duty",name:"免當值日生一次卡",icon:"🧹",desc:"免當值日生一次"},
+ {id:"callout",name:"上課回答 Callout 求救卡",icon:"🆘",desc:"被點名回答時可求救一次"},
+ {id:"late",name:"作業遲交免死金牌卡",icon:"🏅",desc:"作業遲交免責一次"}
+];
+const MONSTERS={fire:["熔岩炎魔龍","爆炎獅鷲"],wind:["颶風翼蛇","嵐牙天狗"],earth:["磐石巨像","裂地岩龜"],
+  water:["深海九頭蛇","冰潮利維坦"],light:["墮天熾天使","聖輝獨角獸"],dark:["暗影魔王","虛空吞噬者"]};
+const ATTR_SKILL={fire:"配方法常數項",water:"判別式計算",wind:"公式解代入",earth:"領導係數非1配方",light:"完全平方基礎",dark:"複雜根號化簡"};
+const COACH_LINES={
+  completeStep:"咒術師，配方先把一次項係數除以 2，再平方——別直接平方整個係數！",
+  completeSolve:"移項後兩邊同加常數，開根號記得 ±，最後別忘了把常數移回去！",
+  discriminant:"判別式 b²−4ac：先算 4ac 的正負，負負得正是最容易翻車的地方！",
+  formula:"公式解分子是 −b，分母是 2a——兩個地方都最容易漏，先檢查它們！",
+  leading:"領導係數不是 1 時，第一步先全式同除 a，再開始配方！",
+  radical:"根號先化簡到最簡，再看分子分母能不能約分，± 不能漏！",
+  perfect:"完全平方 (a+b)²＝a²＋2ab＋b²，中間的 2ab 千萬別消失！",
+  training:"穩住呼吸，基礎招式練熟，結界就會重新亮起來！"
+};
+
+/* ---------- SVG 立繪 ---------- */
+function elAccessory(el,accent){
+  const g={
+   fire:`<path d="M16 6 Q24 16 20 26 Q27 20 26 32 Q25 42 16 42 Q7 42 7 31 Q7 23 12 17 Q12 24 15 26 Q13 15 16 6Z" fill="#ff6a2e"/><path d="M16 22 Q21 28 19 35 Q17 39 13 36 Q10 30 16 22Z" fill="#ffd34d"/>`,
+   wind:`<path d="M6 16 Q20 6 27 15 Q31 22 24 25 Q18 27 17 21 M4 30 Q18 21 27 29 Q31 35 24 38" stroke="#2ee6a8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="10" cy="10" r="3" fill="#a7f3d0"/>`,
+   dark:`<path d="M24 4 A17 17 0 1 0 24 38 A13.5 13.5 0 1 1 24 4Z" fill="#e9d5ff"/><path d="M27 8 l1.8 4.4 L33 14 l-4.2 1.6 L27 20 l-1.8-4.4 L21 14 l4.2-1.6Z" fill="#f0abfc"/>`,
+   water:`<path d="M16 3 Q27 18 27 27 A11 11 0 1 1 5 27 Q5 18 16 3Z" fill="#38bdf8"/><path d="M11 25 a5.5 5.5 0 0 0 5 6" stroke="#e0f2fe" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   earth:`<path d="M6 34 L11 16 L22 9 L29 20 L27 34Z" fill="#b45309"/><path d="M11 16 L18 24 L27 20 M18 24 L17 34" stroke="#fde68a" stroke-width="2.4" fill="none"/><circle cx="9" cy="10" r="3" fill="#e0a83c"/>`,
+   light:`<ellipse cx="17" cy="16" rx="14" ry="5.5" fill="none" stroke="#ffe873" stroke-width="4"/><path d="M17 28 v8 M7 25 l-4 6 M27 25 l4 6" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>`
+  }[el]||"";
+  return `<g class="chibiDeco" transform="translate(2,2)">${g}</g>`;
+}
+function heroSVG(h){
+  /* Q版日式動漫人偶：大頭約佔全身 49%、小身體、大眼睛、腮紅、短手短腳 */
+  const female=h.gender==="女";
+  const hairBack={
+    long:`<path d="M27 42 Q19 92 28 116 L45 116 Q39 78 42 54Z M93 42 Q101 92 92 116 L75 116 Q81 78 78 54Z" fill="${h.hair}"/>`,
+    braid:`<path d="M27 42 Q20 84 30 104 L44 104 Q39 74 42 54Z" fill="${h.hair}"/>
+      <g fill="${h.hair}"><circle cx="90" cy="66" r="9"/><circle cx="94" cy="82" r="8"/><circle cx="90" cy="97" r="7"/><circle cx="94" cy="110" r="6"/></g>
+      <circle cx="95" cy="118" r="4" fill="${h.accent}"/>`,
+    twin:`<path d="M25 48 Q8 62 13 96 Q15 112 27 110 Q31 84 33 62Z M95 48 Q112 62 107 96 Q105 112 93 110 Q89 84 87 62Z" fill="${h.hair}"/>
+      <circle cx="28" cy="48" r="6" fill="${h.accent}"/><circle cx="92" cy="48" r="6" fill="${h.accent}"/>`,
+    ponytail:`<path d="M86 30 Q112 48 104 92 Q100 112 88 108 Q92 70 80 44Z" fill="${h.hair}"/>
+      <circle cx="84" cy="34" r="6.5" fill="${h.accent}"/>`,
+    bob:`<path d="M26 40 Q22 78 32 88 L44 82 Q40 60 42 48Z M94 40 Q98 78 88 88 L76 82 Q80 60 78 48Z" fill="${h.hair}"/>`
+  }[h.hairStyle]||"";
+  const hairTop={
+    spike:`<path d="M27 52 L24 24 L39 36 L45 12 L56 31 L66 10 L73 31 L87 18 L88 40 L94 34 L91 56 Q78 38 60 39 Q40 38 27 52Z" fill="${h.hair}"/><path d="M45 12 L56 31 L66 10 L70 30 Q56 22 45 12Z" fill="${h.hair2}" opacity=".8"/>`,
+    messy:`<path d="M26 54 Q22 18 52 13 Q60 6 68 14 Q96 17 93 54 Q84 36 70 40 Q76 30 64 28 Q52 38 40 34 Q30 40 26 54Z" fill="${h.hair}"/><path d="M40 20 Q58 12 78 22 Q60 24 40 20Z" fill="${h.hair2}" opacity=".75"/>`,
+    sweep:`<path d="M26 54 Q24 16 62 13 Q94 15 93 52 Q80 32 54 34 Q36 36 26 54Z" fill="${h.hair}"/><path d="M30 38 Q56 20 90 34 Q58 30 30 38Z" fill="${h.hair2}" opacity=".8"/>`,
+    headband:`<path d="M27 48 Q28 15 60 13 Q92 15 93 48 Q78 34 60 35 Q42 34 27 48Z" fill="${h.hair}"/>
+      <path d="M27 40 Q60 27 93 40 L93 49 Q60 37 27 49Z" fill="${h.accent}"/><circle cx="60" cy="40" r="5" fill="${h.robe2}"/>`,
+    ponytail:`<path d="M26 54 Q25 15 60 13 Q94 15 93 54 Q82 35 62 37 Q40 36 26 54Z" fill="${h.hair}"/>
+      <path d="M34 28 Q52 16 76 24" stroke="${h.hair2}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    twin:`<path d="M26 54 Q25 15 60 13 Q94 15 93 54 Q82 35 62 37 Q40 36 26 54Z" fill="${h.hair}"/>
+      <path d="M42 36 Q48 27 54 36 Q60 27 66 36 Q72 27 78 36" stroke="${h.hair2}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    long:`<path d="M26 56 Q24 14 60 12 Q96 14 94 56 Q86 34 66 33 Q60 42 54 33 Q34 34 26 56Z" fill="${h.hair}"/>
+      <path d="M38 24 Q52 15 70 20" stroke="${h.hair2}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`,
+    braid:`<path d="M26 54 Q25 15 60 13 Q94 15 93 54 Q82 35 62 37 Q40 36 26 54Z" fill="${h.hair}"/>
+      <circle cx="36" cy="30" r="4" fill="${h.accent}"/><circle cx="46" cy="24" r="3" fill="${h.accent}"/>`,
+    bob:`<path d="M25 58 Q22 13 60 12 Q98 13 95 58 Q88 40 76 42 L76 33 Q60 40 44 33 L44 42 Q32 40 25 58Z" fill="${h.hair}"/>
+      <path d="M84 24 a7 7 0 1 0 5 12 a5.5 5.5 0 1 1-5-12Z" fill="${h.accent}"/>`
+  }[h.hairStyle]||"";
+  const weapon={
+    sword:`<g transform="rotate(22 103 96)"><rect x="99" y="38" width="7" height="50" rx="3" fill="#dfe9ff"/><path d="M99 38 L102.5 22 L106 38Z" fill="#fff"/><rect x="92" y="86" width="21" height="6" rx="3" fill="${h.accent}"/><rect x="100" y="92" width="5" height="15" fill="#4a2c14"/><circle cx="102" cy="76" r="4" fill="#ff6a2e"/></g>`,
+    flamefan:`<g transform="rotate(18 102 96)"><path d="M102 104 L82 58 Q102 44 122 58Z" fill="${h.accent}"/><path d="M102 104 L90 56 M102 104 L102 50 M102 104 L114 56" stroke="${h.robe}" stroke-width="3"/><path d="M94 66 Q102 54 110 66 Q104 72 102 66 Q99 73 94 66Z" fill="#ff5a2e"/></g>`,
+    kunai:`<g transform="rotate(28 102 94)"><path d="M102 42 L111 78 L102 90 L93 78Z" fill="#dfe9ff"/><circle cx="102" cy="99" r="6.5" fill="none" stroke="${h.accent}" stroke-width="3.5"/><path d="M102 90 v3" stroke="#334" stroke-width="4"/></g>`,
+    shuriken:`<g class="chibiDeco"><path d="M102 62 L108 80 L126 74 L112 88 L122 102 L104 96 L98 114 L92 96 L74 102 L88 88 L78 74 L96 80Z" fill="#dfe9ff" stroke="${h.accent}" stroke-width="2.5"/><circle cx="102" cy="88" r="6" fill="${h.robe}"/></g>`,
+    staff:`<g><rect x="100" y="50" width="5.5" height="60" rx="2.7" fill="#3b2a5e"/><circle cx="103" cy="40" r="14" fill="${h.accent}" opacity=".92"/><circle cx="103" cy="40" r="6.5" fill="#1c1440"/><path d="M103 20 l3 8-3-2-3 2Z" fill="#fff"/></g>`,
+    moonwand:`<g><rect x="100" y="54" width="5" height="56" rx="2.5" fill="#5b4a8a"/><path d="M112 24 a15 15 0 1 0 6 24 a11.5 11.5 0 1 1-6-24Z" fill="#f0abfc"/><circle cx="103" cy="52" r="4" fill="#ffe873"/></g>`,
+    trident:`<g stroke="#bae6fd" stroke-width="5" stroke-linecap="round"><path d="M103 58 V112 M90 34 v22 q0 10 13 10 q13 0 13-10 V34 M103 28 v38" fill="none"/></g><path d="M90 34 l-4-10 8 4 M103 28 l0-12 6 10 M116 34 l4-10-8 4" fill="#e0f2fe"/>`,
+    crystalstaff:`<g><rect x="100" y="56" width="5" height="54" rx="2.5" fill="#155e9e"/><path d="M103 18 L116 40 L103 58 L90 40Z" fill="#9be1ff"/><path d="M103 18 L103 58 M90 40 h26" stroke="#e0f2fe" stroke-width="2.5"/></g>`,
+    hammer:`<g transform="rotate(20 102 96)"><rect x="99" y="62" width="6" height="48" rx="3" fill="#6b4423"/><rect x="82" y="38" width="42" height="26" rx="7" fill="#9a6a2f"/><rect x="82" y="38" width="42" height="9" rx="4" fill="${h.accent}"/><path d="M92 52 l7 6 M112 52 l-6 6" stroke="#5f430c" stroke-width="3"/></g>`,
+    shield:`<path d="M86 66 L114 59 L114 92 Q114 112 100 121 Q86 112 86 92Z" fill="${h.accent}" stroke="#fff2c4" stroke-width="3.5"/><path d="M100 70 l5 10 11 1-8 7 2 11-10-6-10 6 2-11-8-7 11-1Z" fill="#fff7cc"/>`,
+    scepter:`<g><rect x="100" y="56" width="5.5" height="54" rx="2.7" fill="#a16207"/><circle cx="103" cy="42" r="13" fill="#ffe873"/><path d="M103 20 v-8 M86 30 l-6-6 M120 30 l6-6 M84 46 h-9 M122 46 h9" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/><circle cx="103" cy="42" r="5.5" fill="#fff7cc"/></g>`,
+    wand:`<g><rect x="100" y="56" width="5" height="54" rx="2.5" fill="#a16207"/><path d="M103 18 l5.5 13 14 1.5-10.5 9 3 13.5-12-7.5-12 7.5 3-13.5-10.5-9 14-1.5Z" fill="#ffe873" stroke="#fff7cc" stroke-width="2"/></g>`
+  }[h.weapon]||"";
+  const body=female
+    ?`<path d="M43 88 Q60 80 77 88 L88 126 Q60 134 32 126Z" fill="${h.robe}"/>
+      <path d="M43 88 Q60 98 77 88 L80 100 Q60 108 40 100Z" fill="${h.accent}"/>
+      <path d="M52 104 h16 l-3 9 h-10Z" fill="${h.robe2}"/>
+      <circle cx="60" cy="104" r="4.5" fill="${h.accent}"/>
+      <rect x="46" y="126" width="9" height="9" rx="4" fill="#fff"/><rect x="65" y="126" width="9" height="9" rx="4" fill="#fff"/>
+      <ellipse cx="49" cy="137" rx="8" ry="4" fill="${h.robe2}"/><ellipse cx="71" cy="137" rx="8" ry="4" fill="${h.robe2}"/>`
+    :`<path d="M41 88 Q60 80 79 88 L82 118 L38 118Z" fill="${h.robe}"/>
+      <path d="M50 84 L60 102 L70 84 L64 82 L60 90 L56 82Z" fill="${h.accent}"/>
+      <rect x="39" y="108" width="42" height="8" rx="3" fill="${h.robe2}"/><rect x="55" y="109" width="10" height="6" rx="2" fill="${h.accent}"/>
+      <rect x="44" y="116" width="12" height="16" rx="5" fill="${h.robe2}"/><rect x="64" y="116" width="12" height="16" rx="5" fill="${h.robe2}"/>
+      <ellipse cx="48" cy="135" rx="9" ry="4.5" fill="#241a3d"/><ellipse cx="72" cy="135" rx="9" ry="4.5" fill="#241a3d"/>`;
+  const lashes=female?`<path d="M35 52 l-5-3 M85 52 l5-3" stroke="#241a3d" stroke-width="2.6" stroke-linecap="round"/>`:"";
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="${esc(h.name)}（${h.gender}・${ELEMENTS[h.el].name}屬性）">
+    ${elAccessory(h.el,h.accent)}${hairBack}
+    <path d="M43 92 Q28 98 24 112" stroke="${h.robe}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <path d="M77 92 Q92 96 99 104" stroke="${h.robe}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    <circle cx="24" cy="114" r="6" fill="${h.skin}"/><circle cx="100" cy="106" r="6" fill="${h.skin}"/>
+    ${body}
+    <circle cx="27" cy="54" r="7" fill="${h.skin}"/><circle cx="93" cy="54" r="7" fill="${h.skin}"/>
+    <circle cx="60" cy="50" r="34" fill="${h.skin}"/>
+    ${hairTop}
+    <path d="M38 47 Q45 43 52 47 M68 47 Q75 43 82 47" stroke="${h.hair}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g class="chibiEye"><ellipse cx="45" cy="57" rx="6.5" ry="8.5" fill="#fff"/><circle cx="45" cy="58" r="5" fill="${h.eye}"/><circle cx="45" cy="59" r="2.6" fill="#1c1440"/><circle cx="43.2" cy="54.5" r="1.8" fill="#fff"/><circle cx="47.4" cy="61" r="1.1" fill="#fff"/></g>
+    <g class="chibiEye"><ellipse cx="75" cy="57" rx="6.5" ry="8.5" fill="#fff"/><circle cx="75" cy="58" r="5" fill="${h.eye}"/><circle cx="75" cy="59" r="2.6" fill="#1c1440"/><circle cx="73.2" cy="54.5" r="1.8" fill="#fff"/><circle cx="77.4" cy="61" r="1.1" fill="#fff"/></g>
+    ${lashes}
+    <ellipse cx="36" cy="68" rx="7" ry="4" fill="#ffb3c0" opacity=".85"/>
+    <ellipse cx="84" cy="68" rx="7" ry="4" fill="#ffb3c0" opacity=".85"/>
+    <circle cx="60" cy="65" r="1.6" fill="#e0a184"/>
+    <path d="M53 72 Q60 78 67 72 Q60 75 53 72Z" fill="#b3543f"/>
+    ${weapon}</svg>`;
+}
+function monsterSVG(el,seed){
+  const c={fire:["#ff6a2e","#b3271e","#ffd34d"],wind:["#2ee6a8","#0f7a5c","#d8fff0"],
+    earth:["#e0a83c","#7a5210","#ffe9b8"],water:["#3aa0ff","#12457e","#9be1ff"],
+    light:["#ffe873","#b8860b","#ffffff"],dark:["#8b5cff","#2a1454","#ff4d8d"]}[el];
+  const variant=(seed||0)%3;
+  const wings=variant===0
+    ?`<path d="M70 78 Q8 30 6 96 Q34 84 40 116 Q58 92 76 104 Z" fill="${c[1]}" opacity=".92"/>
+       <path d="M190 78 Q252 30 254 96 Q226 84 220 116 Q202 92 184 104 Z" fill="${c[1]}" opacity=".92"/>`
+    :variant===1
+    ?`<path d="M76 60 Q30 6 66 2 Q58 34 88 48 Z M184 60 Q230 6 194 2 Q202 34 172 48 Z" fill="${c[1]}"/>`
+    :`<path d="M62 92 Q14 84 10 130 Q44 122 62 138 Z M198 92 Q246 84 250 130 Q216 122 198 138 Z" fill="${c[1]}" opacity=".9"/>`;
+  const horns=`<path d="M88 44 Q70 8 44 4 Q66 30 72 52 Z M172 44 Q190 8 216 4 Q194 30 188 52 Z" fill="${c[2]}"/>`;
+  const spikes=Array.from({length:5},(_,i)=>`<path d="M${92+i*19} 34 L${101+i*19} 8 L${110+i*19} 34 Z" fill="${c[1]}"/>`).join("");
+  return `<svg viewBox="0 0 260 220" role="img" aria-label="敵方巨獸">
+    ${wings}${horns}${spikes}
+    <ellipse cx="130" cy="150" rx="76" ry="62" fill="${c[1]}"/>
+    <ellipse cx="130" cy="166" rx="46" ry="42" fill="${c[0]}" opacity=".55"/>
+    <circle cx="130" cy="84" r="56" fill="${c[0]}"/>
+    <path d="M84 52 Q130 22 176 52 L168 70 Q130 48 92 70 Z" fill="${c[1]}"/>
+    <circle cx="106" cy="82" r="11" fill="#fff"/><circle cx="154" cy="82" r="11" fill="#fff"/>
+    <circle cx="108" cy="84" r="5.5" fill="#c4002e"/><circle cx="152" cy="84" r="5.5" fill="#c4002e"/>
+    <path d="M88 62 L118 74 M172 62 L142 74" stroke="#1c0a2e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M92 122 Q130 146 168 122 L160 140 Q130 156 100 140 Z" fill="#2a0a1e"/>
+    <path d="M104 128 L110 144 L118 130 M142 130 L150 144 L156 128" fill="#fff"/>
+    <circle cx="130" cy="104" r="5" fill="${c[1]}"/>
+    <path d="M62 150 Q30 168 26 196 M198 150 Q230 168 234 196" stroke="${c[1]}" stroke-width="20" fill="none" stroke-linecap="round"/>
+    <path d="M18 198 L34 186 L36 204 M226 204 L228 186 L244 198" stroke="${c[2]}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="130" cy="84" r="70" fill="none" stroke="${c[2]}" stroke-width="2" stroke-dasharray="7 9" opacity=".55"/>
+  </svg>`;
+}
+function partnerSVG(p){
+  const body={dragon:`<path d="M14 30 Q2 12 16 6 Q20 20 30 24 Z M62 30 Q74 12 60 6 Q56 20 46 24 Z" fill="${p.color}"/><circle cx="38" cy="42" r="24" fill="${p.color}"/><path d="M26 24 L22 10 L34 18 M50 24 L54 10 L42 18" fill="#ffd34d"/><circle cx="30" cy="40" r="3.5" fill="#241a3d"/><circle cx="46" cy="40" r="3.5" fill="#241a3d"/><path d="M30 52 Q38 58 46 52" stroke="#7c1d05" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="38" cy="60" rx="12" ry="7" fill="#ffe9b8"/>`,
+    turtle:`<ellipse cx="38" cy="46" rx="28" ry="22" fill="#14532d"/><path d="M18 42 Q38 22 58 42 Q38 54 18 42 M38 26 L38 60 M22 34 L54 52 M54 34 L22 52" stroke="${p.color}" stroke-width="3" fill="none"/><circle cx="38" cy="20" r="11" fill="#7ee2a8"/><circle cx="34" cy="19" r="2.2" fill="#123"/><circle cx="42" cy="19" r="2.2" fill="#123"/>`,
+    witch:`<path d="M38 4 L54 34 L22 34 Z" fill="#3b2a7d"/><ellipse cx="38" cy="36" rx="24" ry="6" fill="#241547"/><circle cx="38" cy="50" r="16" fill="#ffe3cf"/><path d="M24 46 Q20 68 28 72 L32 56 M52 46 Q56 68 48 72 L44 56" fill="#b06bff"/><circle cx="32" cy="50" r="2.6" fill="#241a3d"/><circle cx="44" cy="50" r="2.6" fill="#241a3d"/><circle cx="38" cy="14" r="4" fill="#ffe873"/>`,
+    mecha:`<rect x="16" y="22" width="44" height="38" rx="10" fill="#1e3a5f" stroke="${p.color}" stroke-width="3"/><rect x="24" y="34" width="28" height="12" rx="6" fill="#0a1a2e"/><circle cx="32" cy="40" r="3.4" fill="${p.color}"/><circle cx="44" cy="40" r="3.4" fill="${p.color}"/><path d="M38 22 L38 10" stroke="${p.color}" stroke-width="3"/><circle cx="38" cy="8" r="4" fill="#ffd34d"/><rect x="28" y="52" width="20" height="4" rx="2" fill="${p.color}"/>`}[p.id];
+  return `<svg viewBox="0 0 76 76" role="img" aria-label="${esc(p.name)}">${body}</svg>`;
+}
+const elBadge=el=>`<span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span>`;
+
+/* ---------- 音效（Web Audio 合成） ---------- */
+let audioCtx=null, soundOn=true;
+function ac(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+function tone(freq,dur,type,vol,slideTo,delay){
+  if(!soundOn)return;const ctx=ac();if(!ctx)return;
+  const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.02);
+}
+function noiseBurst(dur,vol){
+  if(!soundOn)return;const ctx=ac();if(!ctx)return;
+  const n=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+  const g=ctx.createGain();g.gain.value=vol||.25;
+  src.connect(f).connect(g).connect(ctx.destination);src.start();
+}
+const sfx={
+  click:()=>tone(660,.07,"triangle",.08),
+  cast:()=>{tone(320,.5,"sawtooth",.07,1400);tone(640,.5,"sine",.1,2100,.05);},
+  hit:()=>{noiseBurst(.28,.32);tone(120,.32,"sine",.3,45);},
+  hurt:()=>{tone(300,.45,"sawtooth",.14,70);noiseBurst(.3,.2);},
+  shield:()=>{tone(880,.25,"sine",.14,1320);},
+  blessing:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.13,null,i*.09));},
+  victory:()=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",.15,null,i*.13));},
+  alarm:()=>{[0,.22,.44].forEach(d=>tone(196,.2,"square",.1,185,d));}
+};
+
+/* ---------- Canvas 粒子 ---------- */
+const fx=$("fxCanvas"),fxCtx=fx.getContext("2d");let particles=[];
+function sizeFx(){fx.width=innerWidth;fx.height=innerHeight;}
+addEventListener("resize",sizeFx);sizeFx();
+function burst(x,y,colors,n,power){
+  for(let i=0;i<(n||90);i++){const a=Math.random()*Math.PI*2,sp=(Math.random()*.9+.25)*(power||7);
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.2,life:1,decay:.011+Math.random()*.02,
+      r:2+Math.random()*4.5,c:pick(colors)});}
+  if(particles.length>900)particles=particles.slice(-900);
+}
+(function fxLoop(){
+  fxCtx.clearRect(0,0,fx.width,fx.height);
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.vx*=.985;p.life-=p.decay;
+    fxCtx.globalAlpha=Math.max(p.life,0);fxCtx.fillStyle=p.c;
+    fxCtx.beginPath();fxCtx.arc(p.x,p.y,Math.max(0,p.r*p.life),0,Math.PI*2);fxCtx.fill();}
+  fxCtx.globalAlpha=1;requestAnimationFrame(fxLoop);
+})();
+function centerOf(el){const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2};}
+function showDamage(text,x,y,cls){
+  const d=document.createElement("div");d.className="dmgNum "+(cls||"");d.textContent=text;
+  d.style.left=Math.min(Math.max(x-70,8),innerWidth-190)+"px";d.style.top=Math.max(y-50,10)+"px";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1450);
+}
+let toastTimer=null;
+function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||3200);}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("scr-"+id).classList.add("active");scrollTo({top:0,behavior:"smooth"});}
+function openModal(id){$(id).classList.add("open");}
+function closeModal(id){$(id).classList.remove("open");}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{sfx.click();closeModal(b.dataset.close);}));
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{sfx.click();renderLobby();showScreen(b.dataset.back);}));
+
+/* ---------- 數學排版 ---------- */
+const MINUS="−";
+const sNum=n=>n<0?MINUS+Math.abs(n):String(n);
+function rat(n,d){d=d==null?1:d;if(d<0){n=-n;d=-d;}const g=gcd(n,d);return{n:n/g,d:d/g};}
+function ratHTML(r){if(r.d===1)return `<span class="math">${sNum(r.n)}</span>`;
+  return `<span class="math"><span class="frac"><span class="num">${sNum(r.n)}</span><span class="den">${r.d}</span></span></span>`;}
+function fracRaw(numHTML,denHTML){return `<span class="math"><span class="frac"><span class="num">${numHTML}</span><span class="den">${denHTML}</span></span></span>`;}
+const sqrtHTML=inner=>`<span class="math"><span class="sqrt">√<span class="rad">${inner}</span></span></span>`;
+function signedRat(r){ // 回傳 " + 3" / " − 1/2" 形式（HTML）
+  const a=rat(Math.abs(r.n),r.d);return (r.n<0?" "+MINUS+" ":" + ")+ratHTML(a);}
+function termHTML(coef,varHTML,first){
+  if(coef===0)return "";
+  const abs=Math.abs(coef);
+  const body=(abs===1&&varHTML)?varHTML:`<span class="math">${abs}${varHTML||""}</span>`;
+  if(first)return (coef<0?MINUS:"")+body;
+  return (coef<0?" "+MINUS+" ":" + ")+body;
+}
+function polyHTML(a,b,c){ // ax²+bx+c（不含 =0）
+  let s=termHTML(a,"x<sup>2</sup>",true);
+  s+=termHTML(b,"x",s==="");
+  if(c!==0||s==="")s+=termHTML(c,"",s==="");
+  return `<span class="math">${s}</span>`;
+}
+const eqHTML=(a,b,c)=>polyHTML(a,b,c)+` <span class="math">= 0</span>`;
+function sqrtSimplify(n){let k=1,m=n;for(let i=2;i*i<=m;i++){while(m%(i*i)===0){m/=i*i;k*=i;}}return{k,m};}
+const isSquare=n=>n>=0&&Number.isInteger(Math.sqrt(n));
+function radicalHTML(k,m){if(m===1)return `<span class="math">${k}</span>`;
+  return `<span class="math">${k===1?"":k}</span>`+sqrtHTML(m);}
+function rootsHTML(r1,r2){const a=Math.min(r1,r2),b=Math.max(r1,r2);
+  return a===b?`<span class="math">x = ${sNum(a)}</span>`:`<span class="math">x = ${sNum(a)} 或 x = ${sNum(b)}</span>`;}
+
+/* ================================================================
+   參數化出題引擎（Procedural Generator）
+   每次隨機抽非零整數 a、b、c 動態組裝，自動計算正解與
+   針對常見迷思的誘答（漏 ±、忘除 2a、配方常數未除 a、
+   b²−4ac 負負得正錯誤等），並以簽章去重。
+   ================================================================ */
+function finalizeQ(q,candidates){
+  const seen=new Set([stripTags(q.correct)]),ds=[];
+  for(const c of candidates){const key=stripTags(c);
+    if(!seen.has(key)){seen.add(key);ds.push(c);if(ds.length===3)break;}}
+  let pad=2;
+  while(ds.length<3){const c=`<span class="math">${pad*7+3}</span>`;pad++;
+    if(!seen.has(stripTags(c))){seen.add(stripTags(c));ds.push(c);}}
+  q.distractors=ds;return q;
+}
+/* ---------- 係數範圍 / 正規化簽章 / 去重 ---------- */
+const USED_SIG_LIMIT=5000;      // 精確題目簽章保留最近 5000 筆（跨局、跨重新整理）
+const USED_COEF_LIMIT=300;      // 係數組簽章保留最近 300 筆：同係數換題型短期內也不重複
+function canonicalCoef(a,b,c){ // 除以公因數並統一 a>0：-2x²+6x-4 與 2x²-6x+4 視為同一組
+  let g=gcd(gcd(a,b),c);a/=g;b/=g;c/=g;
+  if(a<0){a=-a;b=-b;c=-c;}
+  return[a,b,c];
+}
+const coefKeyOf=(a,b,c)=>"coef|"+canonicalCoef(a,b,c).join("|");
+const quadSig=(type,a,b,c)=>type+"|"+canonicalCoef(a,b,c).join("|");
+function coefKeyFromSig(sig){
+  const p=String(sig).split("|");
+  if(p.length===4&&p.slice(1).every(v=>/^-?\d+$/.test(v)))return "coef|"+p.slice(1).join("|");
+  return String(sig);
+}
+/* 舊版簽章遷移成正規化簽章，避免改版後舊題立刻重複出現 */
+(function migrateUsedSigs(){
+  if(!Array.isArray(usedSigs))usedSigs=[];
+  if(!Array.isArray(usedCoefSigs))usedCoefSigs=[];
+  const quadTypes=["completeSolve","discriminant","discNature","formulaSolve","formulaSub",
+    "leadingSolve","leadingStep","radicalSolve"];
+  const mapped=usedSigs.map(sig=>{
+    const p=String(sig).split("|"),nums=p.slice(1).map(Number);
+    if(p[0]==="completeStep"&&nums.length===1&&Number.isFinite(nums[0]))
+      return "completeStep|1|"+nums[0];
+    if(p[0]==="perfect"&&nums.length===1&&Number.isFinite(nums[0]))
+      return quadSig("perfect",1,2*nums[0],nums[0]*nums[0]);
+    if(quadTypes.includes(p[0])&&nums.length===3&&nums.every(Number.isFinite))
+      return quadSig(p[0],nums[0],nums[1],nums[2]);
+    return String(sig);
+  });
+  const dedup=[...new Set(mapped)].slice(-USED_SIG_LIMIT);
+  if(JSON.stringify(dedup)!==JSON.stringify(usedSigs)){usedSigs=dedup;LS.set("mq_usedSigs",usedSigs);}
+  if(!usedCoefSigs.length&&usedSigs.length){
+    usedCoefSigs=[...new Set(usedSigs.map(coefKeyFromSig))].slice(-USED_COEF_LIMIT);
+    LS.set("mq_usedCoefSigs",usedCoefSigs);
+  }else if(usedCoefSigs.length>USED_COEF_LIMIT){
+    usedCoefSigs=usedCoefSigs.slice(-USED_COEF_LIMIT);LS.set("mq_usedCoefSigs",usedCoefSigs);
+  }
+})();
+let usedSigSet=new Set(usedSigs),usedCoefSet=new Set(usedCoefSigs);
+function rememberQuestion(q){
+  if(q&&q.sig&&!usedSigSet.has(q.sig)){usedSigs.push(q.sig);usedSigSet.add(q.sig);}
+  const ck=q&&(q.coefKey||coefKeyFromSig(q.sig));
+  if(ck&&!usedCoefSet.has(ck)){usedCoefSigs.push(ck);usedCoefSet.add(ck);}
+  if(usedSigs.length>USED_SIG_LIMIT){usedSigs=usedSigs.slice(-USED_SIG_LIMIT);usedSigSet=new Set(usedSigs);}
+  if(usedCoefSigs.length>USED_COEF_LIMIT){usedCoefSigs=usedCoefSigs.slice(-USED_COEF_LIMIT);usedCoefSet=new Set(usedCoefSigs);}
+  LS.set("mq_usedSigs",usedSigs);LS.set("mq_usedCoefSigs",usedCoefSigs);
+}
+function isDuplicateQuestion(q,runSigs,runCoefKeys){
+  if(!q||!q.sig)return true;
+  const ck=q.coefKey||coefKeyFromSig(q.sig);
+  return usedSigSet.has(q.sig)||usedCoefSet.has(ck)
+    ||(runSigs||[]).includes(q.sig)||(runCoefKeys||[]).includes(ck);
+}
+/* 依難度分層的整數範圍（spread 為去重空間不足時自動擴大的量）：
+   Lv.1 a∈{-3..3}\{0},b∈[-16,16],c∈[-24,24]
+   Lv.2 a∈[-5,5]\{0}, b∈[-24,24],c∈[-40,40]
+   Lv.3 a∈[-6,6]\{0}, b∈[-30,30],c∈[-60,60] */
+const rangeFor=(lvl,spread)=>{const ex=typeof spread==="number"?spread:(spread?8:0),i=Math.min(3,Math.max(1,lvl))-1;
+  return{aMax:[3,5,6][i]+Math.min(6,Math.floor(ex/20)),bMax:[16,24,30][i]+ex,
+         cMax:[24,40,60][i]+ex*2,rootMax:[7,9,11][i]+Math.floor(ex/3)};};
+function nzRand(max){let v=0;while(v===0)v=rand(-max,max);return v;}
+const pickMag=max=>{max=Math.max(1,Math.floor(max));
+  return Math.random()<.45?rand(1,Math.max(1,Math.ceil(max*.55))):rand(1,max);};
+/* 每局係數配額：10 題中 a<0 佔 4~5 題、|a|>1 佔 6~7 題，
+   b 正負各半、c 正負盡量各半（c 符號受 a 決定的題型先固定，其餘補齊） */
+function buildCoeffPlan(typePlan){
+  const n=(typePlan||[]).length||10;
+  const flags=(count)=>shuffle(Array.from({length:n},(_,i)=>i<count));
+  const negFlags=flags(pick([4,4,5])),multiFlags=flags(pick([6,6,7]));
+  const bSigns=shuffle(Array.from({length:n},(_,i)=>i<Math.ceil(n/2)?1:-1));
+  const bZeroIdx=rand(0,n-1),cZeroIdx=rand(0,n-1);
+  const plan=(typePlan||Array(n).fill("")).map((type,i)=>({
+    neg:!!negFlags[i],
+    multi:type==="leading"?true:!!multiFlags[i],
+    bSign:bSigns[i],
+    cSign:["completeStep","perfect","discriminant"].includes(type)?(negFlags[i]?-1:1):null,
+    allowBZero:i===bZeroIdx,allowCZero:i===cZeroIdx}));
+  const needNegC=Math.max(0,Math.floor(n/2)-plan.filter(p=>p.cSign===-1).length);
+  shuffle(plan.map((p,i)=>i).filter(i=>plan[i].cSign===null))
+    .forEach((idx,j)=>{plan[idx].cSign=j<needNegC?-1:1;});
+  return plan;
+}
+function pickA(lvl,spread,plan,forceMulti){
+  const R=rangeFor(lvl,spread);
+  const multi=forceMulti||(plan?!!plan.multi:Math.random()<.65);
+  const mag=multi?rand(2,Math.max(2,R.aMax)):1;
+  const neg=plan?!!plan.neg:Math.random()<.42;
+  return (neg?-1:1)*mag;
+}
+function pickSigned(max,sign,allowZero){
+  if(allowZero&&Math.random()<.35)return 0;
+  return sign*pickMag(max);
+}
+const pickB=(R,plan)=>plan?pickSigned(R.bMax,plan.bSign,plan.allowBZero)
+  :(Math.random()<.04?0:(Math.random()<.5?-1:1)*pickMag(R.bMax));
+const pickC=(R,plan)=>plan?pickSigned(R.cMax,plan.cSign,plan.allowCZero)
+  :(Math.random()<.04?0:(Math.random()<.5?-1:1)*pickMag(R.cMax));
+/* 由整數根 r1、r2 反推 b、c，並盡量符合配額的 b/c 符號與範圍 */
+function pickRoots(R,a,plan){
+  for(let relax=0;relax<3;relax++){
+    for(let t=0;t<260;t++){
+      const r1=(Math.random()<.5?-1:1)*pickMag(R.rootMax);
+      const r2=(Math.random()<.5?-1:1)*pickMag(R.rootMax);
+      if(r1===r2||r1+r2===0)continue;
+      const b=-a*(r1+r2),c=a*r1*r2;
+      if(relax<2&&(Math.abs(b)>R.bMax||Math.abs(c)>R.cMax))continue;
+      if(relax<1&&plan&&(Math.sign(b)!==plan.bSign||Math.sign(c)!==plan.cSign))continue;
+      return{r1,r2,b,c};
+    }
+  }
+  const r1=1,r2=-2;return{r1,r2,b:-a*(r1+r2),c:a*r1*r2};
+}
+const ratNeg=r=>rat(-r.n,r.d);
+const ratAddInt=(r,v)=>rat(r.n+v*r.d,r.d);
+function rootsRatHTML(r1,r2){
+  const v1=r1.n/r1.d,v2=r2.n/r2.d,lo=v1<=v2?r1:r2,hi=v1<=v2?r2:r1;
+  return v1===v2?`<span class="math">x = </span>${ratHTML(lo)}`
+    :`<span class="math">x = </span>${ratHTML(lo)}<span class="math"> 或 x = </span>${ratHTML(hi)}`;
+}
+/* 求解題方程式：整數根之外也用分數根（本原係數組 a0>1），
+   讓正規化係數組的參數池大幅擴大，不會因等價方程式去重而很快耗盡 */
+function pickSolveEquation(R,aTarget,plan,lvl,spread){
+  const rationalP=plan&&!plan.multi?0:[.35,.55,.7][Math.min(3,Math.max(1,lvl))-1];
+  if(Math.random()<rationalP){
+    const sign=plan?(plan.neg?-1:1):(Math.random()<.42?-1:1);
+    for(let t=0;t<400;t++){
+      const v=pick([1,1,2,2,3]),w=pick([1,1,2,2,3]);
+      if(v*w===1)continue;
+      const u=(Math.random()<.5?-1:1)*pickMag(6+lvl*2);
+      const tt=(Math.random()<.5?-1:1)*pickMag(6+lvl*2);
+      if(gcd(u,v)>1||gcd(tt,w)>1)continue;
+      const r1=rat(u,v),r2=rat(tt,w);
+      if(r1.n*r2.d===r2.n*r1.d||u*w+tt*v===0)continue;
+      let a0=v*w,b0=-(v*tt+w*u),c0=u*tt;
+      const g=gcd(gcd(a0,b0),c0);a0/=g;b0/=g;c0/=g;
+      const maxS=Math.floor(R.aMax/a0);
+      if(maxS<1)continue;
+      const sc=rand(1,maxS),a=sign*sc*a0,b=sign*sc*b0,c=sign*sc*c0;
+      if(plan&&(Math.abs(a)>1)!==!!plan.multi)continue;
+      if(Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)continue;
+      if(plan&&(Math.sign(b)!==plan.bSign||Math.sign(c)!==plan.cSign))continue;
+      if(!isSquare(b*b-4*a*c))continue;
+      return{a,b,c,r1r:r1,r2r:r2};
+    }
+  }
+  const{r1,r2,b,c}=pickRoots(R,aTarget,plan);
+  return{a:aTarget,b,c,r1r:rat(r1,1),r2r:rat(r2,1)};
+}
+const sumProdOf=q=>({sum:rat(q.r1r.n*q.r2r.d+q.r2r.n*q.r1r.d,q.r1r.d*q.r2r.d),
+                     prod:rat(q.r1r.n*q.r2r.n,q.r1r.d*q.r2r.d)});
+const coefPrefix=(a,inner)=>a===1?inner:a===-1?MINUS+inner
+  :`<span class="math">${sNum(a)}</span>`+inner;
+const negNote=a=>a<0?`注意 a = ${sNum(a)} 是負數，同除 a 時每一項的符號都要跟著變。`:"";
+
+function genCompleteStep(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan);
+  let b=0;
+  for(let t=0;t<200&&!b;t++){
+    const cand=(plan?plan.bSign:(Math.random()<.5?-1:1))*pickMag(R.bMax);
+    /* 多數讓 △=b/(2a) 的分母不要太複雜，但奇偶 b 都會出現 */
+    if(rat(cand,2*a).d<=(lvl===1?3:4)||t>150)b=cand;
+  }
+  const half=rat(b,2*a),box=rat(b*b,4*a);
+  const opt=(bx,tri)=>`<span class="math">□ = </span>${ratHTML(bx)}<span class="math">，△ = </span>${ratHTML(tri)}`;
+  const sig=`completeStep|${a}|${b}`;
+  return finalizeQ({
+    type:"completeStep",label:"配方法步驟",attr:"fire",sig,coefKey:`coef|${a}|${b}|${box.n}/${box.d}`,a,b,c:box.n/box.d,
+    stem:`將 <span class="math">${termHTML(a,"x<sup>2</sup>",true)}${termHTML(b,"x",false)} + □</span> 配成
+      ${coefPrefix(a,`<span class="math">(x + △)<sup>2</sup></span>`)} 的形式，則 □ 與 △ 分別是多少？`,
+    correct:opt(box,half),
+    explain:`展開右邊得 ${sNum(a)}x<sup>2</sup> + 2(${sNum(a)})△x + ${sNum(a)}△<sup>2</sup>。
+      比較一次項：2a△ = b，即 △ = ${fracRaw(sNum(b),sNum(2*a))} = ${ratHTML(half)}；
+      □ = a△<sup>2</sup> = (${sNum(a)})(${ratHTML(half)})<sup>2</sup> = ${ratHTML(box)}。
+      ${a<0?"a 為負，所以 □ 也是負數，符號不要弄丟。":""}`,
+    hint:`第一步：用 2a△ = b 求 △（a = ${sNum(a)}${a<0?"，是負數":""}），再算 □ = a△²。`
+  },[opt(rat(b*b,4),half),opt(box,rat(-b,2*a)),opt(rat(b*b,4*Math.abs(a)),half),
+     opt(box,rat(b,2)),opt(box,rat(b,a)),opt(rat(b*b,2*a),half),opt(rat(Math.abs(b),1),half)]);
+}
+function genCompleteSolve(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),aTarget=pickA(lvl,spread,plan);
+  const eq=pickSolveEquation(R,aTarget,plan,lvl,spread),{a,b,c}=eq;
+  const{sum,prod}=sumProdOf(eq);
+  const halfSum=rat(sum.n,2*sum.d),diffHalf=rat(Math.abs(eq.r1r.n*eq.r2r.d-eq.r2r.n*eq.r1r.d),2*eq.r1r.d*eq.r2r.d);
+  const sig=quadSig("completeSolve",a,b,c);
+  return finalizeQ({
+    type:"completeSolve",label:"配方法求解",attr:"fire",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+    stem:`利用配方法解一元二次方程式 ${eqHTML(a,b,c)}，其解為何？`,
+    correct:rootsRatHTML(eq.r1r,eq.r2r),
+    explain:`全式同除 a = ${sNum(a)}，得 <span class="math">x<sup>2</sup></span>${signedRat(ratNeg(sum))}<span class="math">x</span>${signedRat(prod)}<span class="math"> = 0</span>。
+      移項後兩邊同加 ${ratHTML(rat(halfSum.n*halfSum.n,halfSum.d*halfSum.d))}，
+      得 (x${signedRat(ratNeg(halfSum))})<sup>2</sup> = ${ratHTML(rat(diffHalf.n*diffHalf.n,diffHalf.d*diffHalf.d))}；
+      開根號 x${signedRat(ratNeg(halfSum))} = ±${ratHTML(diffHalf)}，故 ${rootsRatHTML(eq.r1r,eq.r2r)}。${negNote(a)}`,
+    hint:`第一步：先全式同除 a = ${sNum(a)}${a<0?"（負數，每一項都要變號）":""}，讓 x² 係數變成 1，再移項配方。`
+  },[rootsRatHTML(ratNeg(eq.r1r),ratNeg(eq.r2r)),rootsRatHTML(eq.r1r,ratNeg(eq.r2r)),
+     rootsRatHTML(ratNeg(eq.r1r),eq.r2r),
+     `<span class="math">x = </span>${ratHTML(eq.r1r)}`,
+     rootsRatHTML(ratAddInt(eq.r1r,1),ratAddInt(eq.r2r,1))]);
+}
+function sampleDiscriminant(R,a,plan,category){
+  if(category==="zero"){
+    if(Math.abs(a)%4===0&&Math.random()<.6){ // 分數重根 r=p/2，增加判別式為 0 的係數變化
+      const pp=(plan?-plan.bSign*Math.sign(a):(Math.random()<.5?-1:1))*pick([1,3,5]);
+      const bb=-a*pp,cc=a*pp*pp/4;
+      if(Math.abs(bb)<=R.bMax&&Math.abs(cc)<=R.cMax)return{b:bb,c:cc};
+    }
+    const maxR=Math.max(1,Math.floor(Math.min(R.bMax/(2*Math.abs(a)),Math.sqrt(R.cMax/Math.abs(a)))));
+    const r=(plan?-plan.bSign*Math.sign(a):(Math.random()<.5?-1:1))*(Math.random()<.6?rand(Math.max(1,Math.ceil(maxR/2)),maxR):rand(1,maxR));
+    return{b:-2*a*r,c:a*r*r};
+  }
+  for(let relax=0;relax<3;relax++)for(let t=0;t<300;t++){
+    const b=relax?nzRand(R.bMax):pickB(R,plan);
+    const c=relax?(Math.random()<.5?-1:1)*pickMag(R.cMax):pickC(R,plan);
+    if(b===0&&c===0)continue;
+    const D=b*b-4*a*c;
+    if(category==="pos"&&D<=0)continue;
+    if(category==="neg"&&D>=0)continue;
+    return{b,c};
+  }
+  return category==="neg"?{b:Math.sign(a),c:Math.sign(a)*R.cMax}:{b:R.bMax,c:-Math.sign(a)*2};
+}
+function genDiscriminant(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan);
+  const roll=Math.random(),category=roll<.42?"pos":roll<.75?"neg":"zero";
+  const{b,c}=sampleDiscriminant(R,a,plan,category);
+  const D=b*b-4*a*c,sub=`<span class="math">(${sNum(b)})<sup>2</sup> ${MINUS} 4(${sNum(a)})(${sNum(c)})</span>`;
+  const explainD=`a=${sNum(a)}、b=${sNum(b)}、c=${sNum(c)}，判別式 b<sup>2</sup>${MINUS}4ac = ${sub}
+    = ${sNum(b*b)} ${MINUS} (${sNum(4*a*c)}) = ${sNum(D)}。${a<0?"a 為負，4ac 的符號會翻轉，減去負數等於加上去。":"注意 4ac 的正負：減去一個負數等於加上去。"}`;
+  if(Math.random()<.32){
+    const opts=["有兩個相異實數解","有重根（兩個相等實數解）","沒有實數解","無法判斷"];
+    const correct=D>0?opts[0]:D===0?opts[1]:opts[2];
+    const sig=quadSig("discNature",a,b,c);
+    return finalizeQ({
+      type:"discriminant",label:"判別式與解的性質",attr:"water",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem:`方程式 ${eqHTML(a,b,c)} 的判別式與解的性質為何？`,
+      correct:`<span>${correct}</span>`,
+      explain:`${explainD}判別式${D>0?"大於 0，所以有兩個相異實數解":D===0?"等於 0，所以有重根（兩個相等實數解）":"小於 0，所以沒有實數解"}。`,
+      hint:`第一步：標出 a=${sNum(a)}、b、c（含正負號），先算判別式 b²−4ac 的正負${a<0?"，小心 a 是負數":""}。`
+    },opts.filter(o=>o!==correct).map(o=>`<span>${o}</span>`));
+  }
+  const num=v=>`<span class="math">${sNum(v)}</span>`;
+  const sig=quadSig("discriminant",a,b,c);
+  return finalizeQ({
+    type:"discriminant",label:"判別式計算",attr:"water",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+    stem:`方程式 ${eqHTML(a,b,c)} 的判別式 <span class="math">b<sup>2</sup> ${MINUS} 4ac</span> 之值為何？`,
+    correct:num(D),explain:explainD,
+    hint:`第一步：先標出 a=${sNum(a)}、b、c（含正負號），再代入 b²−4ac，特別小心負負得正。`
+  },[num(b*b+4*a*c),num(b*b-2*a*c),num(b-4*a*c),num(D+8),num(D-12),num(Math.abs(D))]);
+}
+function genFormula(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan);
+  if(Math.random()<.5){ // 公式解求根（整數根或分數根）
+    const eq=pickSolveEquation(R,a,plan,lvl,spread);
+    const fa=eq.a,fb=eq.b,fc=eq.c,D=fb*fb-4*fa*fc,s=Math.sqrt(D);
+    const sig=quadSig("formulaSolve",fa,fb,fc);
+    return finalizeQ({
+      type:"formula",label:"公式解計算",attr:"wind",sig,coefKey:coefKeyOf(fa,fb,fc),a:fa,b:fb,c:fc,
+      stem:`利用公式解 <span class="math">x = </span>${fracRaw(`${MINUS}b ± ${sqrtHTML("b<sup>2</sup>"+MINUS+"4ac")}`,"2a")}
+        解 ${eqHTML(fa,fb,fc)}，其解為何？`,
+      correct:rootsRatHTML(eq.r1r,eq.r2r),
+      explain:`a=${sNum(fa)}、b=${sNum(fb)}、c=${sNum(fc)}，判別式 = ${sNum(D)}，√${D}=${s}。
+        x = ${fracRaw(`${sNum(-fb)} ± ${s}`,sNum(2*fa))}，故 ${rootsRatHTML(eq.r1r,eq.r2r)}。
+        ${fa<0?`分母 2a = ${sNum(2*fa)} 是負數，分子分母的符號要一起處理。`:""}`,
+      hint:`第一步：標出 a=${sNum(fa)}、b、c，先算判別式，再代入公式，分子是 −b、分母是 2a${fa<0?"（負數）":""}。`
+    },[rootsHTML(-fb+s,-fb-s),rootsRatHTML(ratNeg(eq.r1r),ratNeg(eq.r2r)),
+       `<span class="math">x = </span>${ratHTML(eq.r1r)}`,
+       rootsRatHTML(ratAddInt(eq.r1r,1),ratAddInt(eq.r2r,-1))]);
+  }
+  let b=0,c=0,D=0;
+  for(let relax=0;relax<3&&D<=0;relax++)for(let t=0;t<300&&D<=0;t++){
+    b=relax?nzRand(R.bMax):pickB(R,plan);
+    c=relax?(Math.random()<.5?-1:1)*pickMag(R.cMax):pickC(R,plan);
+    D=b*b-4*a*c;
+  }
+  if(D<=0){b=2*Math.sign(a);c=-8*Math.sign(a);D=b*b-4*a*c;}
+  const expr=(nb,pm,inside,den)=>`<span class="math">x = </span>`+
+    fracRaw(`${sNum(nb)} ${pm} ${sqrtHTML(sNum(inside))}`,sNum(den));
+  const sig=quadSig("formulaSub",a,b,c);
+  return finalizeQ({
+    type:"formula",label:"公式解代入",attr:"wind",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+    stem:`方程式 ${eqHTML(a,b,c)} 用公式解求解時，正確的代入寫法為何？`,
+    correct:expr(-b,"±",D,2*a),
+    explain:`a=${sNum(a)}、b=${sNum(b)}、c=${sNum(c)}：分子 ${MINUS}b = ${sNum(-b)}，
+      根號內 b<sup>2</sup>${MINUS}4ac = ${sNum(D)}，分母 2a = ${sNum(2*a)}${a<0?"（a 為負，分母也是負數）":""}，且 ± 不能漏。`,
+    hint:`第一步：標出 a=${sNum(a)}、b、c，逐一檢查分子 −b、根號內判別式、分母 2a${a<0?" 的負號":""}。`
+  },[expr(b,"±",D,2*a),expr(-b,"±",D,a),expr(-b,"+",D,2*a),
+     expr(-b,"±",Math.abs(b*b+4*a*c),2*a),expr(-b,"±",D,2*Math.abs(a)),expr(b,"+",D,a)]);
+}
+function genLeading(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan,true);
+  if(Math.random()<.42){
+    const eq=pickSolveEquation(R,a,plan,lvl,spread);
+    const la=eq.a,lb=eq.b,lc=eq.c,{sum,prod}=sumProdOf(eq);
+    const sig=quadSig("leadingSolve",la,lb,lc);
+    return finalizeQ({
+      type:"leading",label:"領導係數非1配方",attr:"earth",sig,coefKey:coefKeyOf(la,lb,lc),a:la,b:lb,c:lc,
+      stem:`解一元二次方程式 ${eqHTML(la,lb,lc)}，其解為何？`,
+      correct:rootsRatHTML(eq.r1r,eq.r2r),
+      explain:`全式同除 ${sNum(la)} 得 <span class="math">x<sup>2</sup></span>${signedRat(ratNeg(sum))}<span class="math">x</span>${signedRat(prod)}<span class="math"> = 0</span>，
+        再配方或因式分解得 (x${signedRat(ratNeg(eq.r1r))})(x${signedRat(ratNeg(eq.r2r))}) = 0，
+        故 ${rootsRatHTML(eq.r1r,eq.r2r)}。${negNote(la)}`,
+      hint:`第一步：領導係數是 ${sNum(la)}，先全式同除 ${sNum(la)}${la<0?"（負數，每一項都要變號）":""}，讓 x² 係數變成 1 再配方。`
+    },[rootsRatHTML(ratNeg(eq.r1r),ratNeg(eq.r2r)),
+       rootsRatHTML(rat(eq.r1r.n*la,eq.r1r.d),rat(eq.r2r.n*la,eq.r2r.d)),
+       `<span class="math">x = </span>${ratHTML(eq.r1r)}`,
+       rootsRatHTML(ratAddInt(eq.r1r,1),ratAddInt(eq.r2r,1)),
+       rootsRatHTML(ratNeg(eq.r1r),eq.r2r)]);
+  }
+  const maxM=Math.max(2,Math.floor(R.bMax/Math.abs(a)));
+  const m=(plan?plan.bSign*Math.sign(a):(Math.random()<.5?-1:1))*pickMag(maxM);
+  const b=a*m,c=pickC(R,plan),half=rat(m,2),sq=rat(m*m,4);
+  const sig=quadSig("leadingStep",a,b,c);
+  return finalizeQ({
+    type:"leading",label:"領導係數非1配方",attr:"earth",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+    stem:`用配方法解 ${eqHTML(a,b,c)}：全式同除 <span class="math">${sNum(a)}</span> 後配方，
+      兩邊應同時加上多少？`,
+    correct:ratHTML(sq),
+    explain:`同除 ${sNum(a)} 得 x<sup>2</sup>${termHTML(m,"x",false)} ${c===0?"":(c/a<0?"−":"+")+" "+ratHTML(rat(Math.abs(c),Math.abs(a)))} = 0；
+      一次項係數 ${sNum(m)} 的一半是 ${ratHTML(half)}，平方得 ${ratHTML(sq)}，這就是兩邊要加的數。
+      常見錯誤是忘記先除以 a，直接拿 ${sNum(b)} 去配方。${negNote(a)}`,
+    hint:`第一步：先全式同除 ${sNum(a)}${a<0?"（負數，每一項都要變號）":""}，再取新的一次項係數一半、平方。`
+  },[ratHTML(rat(b*b,4)),ratHTML(half),ratHTML(rat(m*m,1)),ratHTML(rat(-m*m,4)),
+     ratHTML(rat(sq.n+sq.d,sq.d)),ratHTML(rat(Math.abs(m),1))]);
+}
+const SQUAREFREE=[2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30];
+function genRadical(lvl,spread,plan){
+  const R=rangeFor(lvl,spread);
+  if(!plan&&Math.random()<.3){ // 純根號化簡（無 a，不排入主線配額局）
+    const ex=typeof spread==="number"?Math.floor(spread/3):0;
+    const k=rand(2,(lvl>=3?12:9)+ex),m=pick(SQUAREFREE),n=k*k*m;
+    const sig=`radSimplify|${n}`;
+    return finalizeQ({
+      type:"radical",label:"根號化簡",attr:"dark",sig,coefKey:sig,a:null,b:null,c:null,
+      stem:`將 ${sqrtHTML(n)} 化成最簡根式，結果為何？`,
+      correct:radicalHTML(k,m),
+      explain:`${n} = ${k*k} × ${m}，所以 √${n} = √${k*k} × √${m} = ${k}√${m}。`,
+      hint:"第一步：把根號內的數拆出最大的完全平方因數，再開出來。"
+    },[radicalHTML(k+1,m),radicalHTML(k,m+1),radicalHTML(Math.max(1,k-1),m),
+       `<span class="math">${n/k % 1===0?n/k:n}</span>`,radicalHTML(k,m+3)]);
+  }
+  const a=pickA(lvl,spread,plan);
+  let b=0,c=0,D=0;
+  for(let relax=0;relax<3&&!(D>0&&!isSquare(D));relax++)
+    for(let t=0;t<400&&!(D>0&&!isSquare(D));t++){
+      b=relax?nzRand(R.bMax):pickB(R,plan);
+      c=relax?(Math.random()<.5?-1:1)*pickMag(R.cMax):pickC(R,plan);
+      D=b*b-4*a*c;
+    }
+  if(!(D>0&&!isSquare(D))){b=2*Math.sign(a);c=-9*Math.sign(a);D=b*b-4*a*c;}
+  const{k,m}=sqrtSimplify(D),g=gcd(gcd(Math.abs(b),k),2*Math.abs(a));
+  /* a<0 時分子分母同乘 -1 把分母化正：(-b±k√m)/(2a) = (b±k√m)/(-2a)（± 吸收符號） */
+  const p=(a<0?b:-b)/g,kk=k/g,den=2*Math.abs(a)/g;
+  const form=(pp,pm,coef,dd)=>{
+    const core=`<span class="math">${sNum(pp)} ${pm} </span>${radicalHTML(coef,m)}`;
+    return dd===1?`<span class="math">x = </span>${core}`
+      :`<span class="math">x = </span>`+fracRaw(core,sNum(dd));};
+  const sig=quadSig("radicalSolve",a,b,c);
+  return finalizeQ({
+    type:"radical",label:"複雜根號求解",attr:"dark",sig,coefKey:coefKeyOf(a,b,c),a,b,c,
+    stem:`解一元二次方程式 ${eqHTML(a,b,c)}，其解為何？（化成最簡根式）`,
+    correct:form(p,"±",kk,den),
+    explain:`判別式 b<sup>2</sup>${MINUS}4ac = ${sNum(D)}，√${D} = ${k}√${m}。
+      x = ${fracRaw(`${sNum(-b)} ± ${k}√${m}`,sNum(2*a))}
+      ${a<0?`，分母 2a 為負，分子分母同乘 ${MINUS}1 化為正分母`:""}${g>1?`，再同除 ${g} 約分`:""}，
+      得 ${form(p,"±",kk,den)}。± 不能漏。`,
+    hint:`第一步：先算判別式並把根號化簡，再檢查分子分母能否約分${a<0?"；a 為負，分母 2a 也是負數":""}，± 不能漏。`
+  },[form(-p,"±",kk,den),form(p,"+",kk,den),form(-b,"±",k,1),
+     form(p,"±",kk+1,den),form(p+1,"±",kk,den),form(p,"±",kk,den+1)]);
+}
+function genPerfect(lvl,spread,plan){
+  const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan);
+  const maxK=Math.max(1,Math.floor(Math.min(R.bMax/(2*Math.abs(a)),Math.sqrt(R.cMax/Math.abs(a)))));
+  const k=(plan?plan.bSign*Math.sign(a):(Math.random()<.5?-1:1))*pickMag(maxK);
+  const b=2*a*k,c=a*k*k;
+  const expand=(a2,b2,c2)=>polyHTML(a2,b2,c2);
+  const sig=`perfect|${a}|${b}|${c}`;
+  return finalizeQ({
+    type:"perfect",label:"完全平方公式",attr:"light",sig,coefKey:`coef|${a}|${b}|${c}`,a,b,c,
+    stem:`展開 ${coefPrefix(a,`<span class="math">(x ${k<0?"−":"+"} ${Math.abs(k)})<sup>2</sup></span>`)}，結果為何？`,
+    correct:expand(a,b,c),
+    explain:`先展開括號：(x ${k<0?"−":"+"} ${Math.abs(k)})<sup>2</sup> = x<sup>2</sup> ${2*k<0?"−":"+"} ${Math.abs(2*k)}x + ${k*k}，
+      再乘上 ${sNum(a)}${a<0?"（負數，每一項都要變號）":""}，得 ${expand(a,b,c)}。中間的 2ab 項不能漏。`,
+    hint:`第一步：套 (x±k)²＝x²±2kx＋k² 展開括號，再把每一項乘上 ${sNum(a)}${a<0?"，注意變號":""}。`
+  },[expand(a,0,c),expand(a,a*k,c),expand(a,b,-c),expand(a,-b,c),
+     expand(Math.abs(a),2*Math.abs(a)*k,Math.abs(a)*k*k),expand(1,2*k,k*k)]);
+}
+const GENERATORS={completeStep:genCompleteStep,completeSolve:genCompleteSolve,
+  discriminant:genDiscriminant,formula:genFormula,leading:genLeading,radical:genRadical,perfect:genPerfect};
+
+/* 基礎特訓題（同樣參數化生成、擴大範圍並去重） */
+function genTraining(spread){
+  const ex=typeof spread==="number"?spread:0;
+  const kind=pick(["perfect","arith","sqrt","linear","square"]);
+  const num=v=>`<span class="math">${sNum(v)}</span>`;
+  const done=q=>{q.coefKey=q.sig;q.a=null;q.b=null;q.c=null;const ds=q._ds;delete q._ds;return finalizeQ(q,ds);};
+  if(kind==="perfect"){const a=rand(3,18+ex),b=rand(2,14+ex),minus=Math.random()<.5;
+    const ans=minus?(a-b)*(a-b):(a+b)*(a+b);
+    return done({type:"training",label:"基礎特訓・完全平方",attr:"light",sig:`trainPerfect|${a}|${minus?-b:b}`,
+      stem:`計算 <span class="math">(${a} ${minus?"−":"+"} ${b})<sup>2</sup></span> 的值。`,correct:num(ans),
+      explain:`(${a} ${minus?"−":"+"} ${b})<sup>2</sup> = ${a*a} ${minus?"−":"+"} ${2*a*b} + ${b*b} = ${ans}，中間的 2ab 不能漏。`,
+      hint:"套 (a±b)²＝a²±2ab＋b²，中間項是 2ab。",
+      _ds:[num(a*a+b*b),num(a*a+(minus?-1:1)*a*b+b*b),num(ans+2*b),num(ans-10),num((a+(minus?-b:b))*2)]});}
+  if(kind==="arith"){const a=rand(-18-ex,18+ex),b=rand(2,12+Math.floor(ex/2)),c=rand(-12-Math.floor(ex/2),-2),ans=a+b*c;
+    return done({type:"training",label:"基礎特訓・正負數運算",attr:"light",sig:`trainArith|${a}|${b}|${c}`,
+      stem:`計算 <span class="math">${sNum(a)} + ${b} × (${sNum(c)})</span> 的值。`,correct:num(ans),
+      explain:`先乘除後加減：${b} × (${sNum(c)}) = ${sNum(b*c)}，再算 ${sNum(a)} + (${sNum(b*c)}) = ${sNum(ans)}。`,
+      hint:"先乘除、後加減；正數乘負數得負數。",
+      _ds:[num((a+b)*c),num(a-b*c),num(ans+2*b),num(ans-6),num(a+b+c)]});}
+  if(kind==="sqrt"){const k=rand(2,12+Math.floor(ex/2)),m=pick(SQUAREFREE),n=k*k*m;
+    return done({type:"training",label:"基礎特訓・根號化簡",attr:"dark",sig:`trainSqrt|${n}`,
+      stem:`將 ${sqrtHTML(n)} 化成最簡根式。`,correct:radicalHTML(k,m),
+      explain:`${n} = ${k*k} × ${m}，√${n} = ${k}√${m}。`,hint:"拆出最大的完全平方因數再開根號。",
+      _ds:[radicalHTML(k+1,m),radicalHTML(k,m+2),radicalHTML(Math.max(1,k-1),m),num(n/k%1===0?n/k:k*m)]});}
+  if(kind==="linear"){const x=rand(-18-ex,20+ex),k=nzRand(18+ex),m=x+k;
+    return done({type:"training",label:"基礎特訓・移項",attr:"earth",sig:`trainLinear|${k}|${m}`,
+      stem:`解方程式 <span class="math">x ${k<0?"−":"+"} ${Math.abs(k)} = ${sNum(m)}</span>。`,
+      correct:`<span class="math">x = ${sNum(x)}</span>`,
+      explain:`把 ${sNum(k)} 移到右邊變號：x = ${sNum(m)} ${k<0?"+":"−"} ${Math.abs(k)} = ${sNum(x)}。`,
+      hint:"移項要變號：加的移過去變減、減的移過去變加。",
+      _ds:[`<span class="math">x = ${sNum(m+k)}</span>`,`<span class="math">x = ${sNum(k-m)}</span>`,
+       `<span class="math">x = ${sNum(m)}</span>`,`<span class="math">x = ${sNum(x+2)}</span>`]});}
+  const n=rand(4,25+ex),neg=Math.random()<.6;
+  return done({type:"training",label:"基礎特訓・平方",attr:"light",sig:`trainSquare|${neg?-n:n}`,
+    stem:`計算 <span class="math">(${neg?sNum(-n):n})<sup>2</sup></span> 的值。`,correct:num(n*n),
+    explain:`(${neg?sNum(-n):n})<sup>2</sup> = ${neg?sNum(-n):n} × ${neg?sNum(-n):n} = ${n*n}${neg?"，負負得正":""}。`,
+    hint:"平方是自己乘自己；負數的平方是正數。",
+    _ds:[num(neg?-n*n:n*2),num(n*2),num(n*n-n),num(n*n+2*n)]});
+}
+
+/* 去重生成：正規化簽章（5000 筆）＋係數組簽章（1000 筆）＋本局紀錄；
+   碰撞時階梯式擴大係數範圍繼續生成，絕不清空紀錄。plan 為本局係數配額。 */
+function planCompliant(q,plan){
+  return !!q&&q.a!=null&&(q.a<0)===!!plan.neg&&(Math.abs(q.a)>1)===!!plan.multi;
+}
+function generateUnique(type,lvl,run,plan){
+  const gen=type==="training"?(l,sp)=>genTraining(sp):GENERATORS[type];
+  const runSigs=Array.isArray(run)?run:((run&&run.sigs)||[]);
+  const runCoefKeys=(run&&!Array.isArray(run)&&run.coefKeys)
+    ||runSigs.map(coefKeyFromSig);
+  let q=null;
+  for(let attempt=0;attempt<140&&!q;attempt++){
+    const spread=attempt<14?0:attempt<28?6:attempt<45?14:attempt<70?28:attempt<100?55:110;
+    const cand=gen(lvl,spread,plan);
+    if(plan&&type!=="training"&&!planCompliant(cand,plan))continue;
+    if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
+  }
+  for(let i=0;i<80&&!q;i++){ // 接近參數空間上限：擴大範圍，不清紀錄
+    const cand=gen(3,180+i*40,plan);
+    if(plan&&type!=="training"&&!planCompliant(cand,plan))continue;
+    if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
+  }
+  if(!q)q=gen(3,4200,plan); // 實務上到不了的最後手段
+  rememberQuestion(q);
+  return q;
+}
+
+/* ---------- Balanced Slot Allocation ----------
+   開局建立配額 ['A','B','C','D','A','B','C','D',隨機,隨機] 並打亂，
+   第 i 題正解強制放進配額第 i 個位置（A/B/C/D 各至少 2 次）。 */
+function buildQuota(){
+  const base=["A","B","C","D","A","B","C","D",pick(["A","B","C","D"]),pick(["A","B","C","D"])];
+  return shuffle(base);
+}
+function placeOptions(q,targetIdx){
+  const opts=new Array(4);opts[targetIdx]=q.correct;
+  const ds=shuffle(q.distractors);let di=0;
+  for(let i=0;i<4;i++)if(i!==targetIdx)opts[i]=ds[di++];
+  return opts;
+}
+function newPosAvoiding(oldIdx){ // 答錯重排：新位置絕不等於舊位置
+  const pool=[0,1,2,3].filter(i=>i!==oldIdx);return pick(pool);
+}
+
+/* ---------- 等級 / 稱號 ---------- */
+const levelFromXp=xp=>Math.floor(Math.sqrt(xp/120))+1;
+const xpForLevel=lv=>120*(lv-1)*(lv-1);
+function titleForLevel(lv){return lv>=12?"傳說咒術師":lv>=9?"魔導大師":lv>=7?"結界守護者":
+  lv>=5?"配方騎士":lv>=3?"見習咒術師":"新手學徒";}
+function attrTitle(p){return p>=25?"宗師":p>=15?"達人":p>=8?"熟練":p>=3?"入門":"未修煉";}
+
+/* ---------- 班級 / 座號選單 ---------- */
+const TEST_CLASSES=["810","811","812"];
+const FORMAL_CLASSES=[7,8,9].flatMap(g=>Array.from({length:10},(_,i)=>String(g*100+i+1)));
+const classOptions=()=>settings.testClassMode?TEST_CLASSES.slice():FORMAL_CLASSES.slice();
+let classClearedByModeSwitch=false;
+function renderClassSeatOptions(){
+  const clsSel=$("inClass"),seatSel=$("inSeat"),prevCls=clsSel.value,prevSeat=seatSel.value;
+  const opts=classOptions();
+  clsSel.innerHTML=`<option value="">${settings.testClassMode?"請選擇班級（測試用）":"請選擇班級"}</option>`+
+    opts.map(c=>`<option value="${c}">${c} 班${settings.testClassMode?"（測試用）":""}</option>`).join("");
+  if(prevCls&&opts.includes(prevCls))clsSel.value=prevCls;
+  else{clsSel.value="";if(prevCls)classClearedByModeSwitch=true;}
+  $("classModeHint").textContent=settings.testClassMode
+    ?"🧪 測試用班級模式開啟：僅顯示 810、811、812 班（皆為八年級，適用 8上 4-2 當期關卡）"
+    :"正式班級：701～710、801～810、901～910";
+  seatSel.innerHTML=`<option value="">請選擇座號</option>`+
+    Array.from({length:40},(_,i)=>`<option value="${i+1}">${i+1} 號</option>`).join("");
+  if(prevSeat&&Number(prevSeat)>=1&&Number(prevSeat)<=40)seatSel.value=prevSeat;
+}
+
+/* ---------- 本機登入者名冊（教師模式專用） ---------- */
+function progressText(){
+  const prog=(typeof G!=="undefined"&&G&&!G.finished)?G:LS.get("mq_progress",null);
+  if(prog&&!prog.finished)return `${stageById(prog.stageId).name}・第 ${prog.qIndex} / 10 題・HP ${prog.hp}${prog.training&&prog.training.active?"・基礎特訓中":""}`;
+  if(typeof lastResult!=="undefined"&&lastResult)
+    return `${stageById(lastResult.stageId).name}・${lastResult.won?"已通關":"挑戰結束"}（答對率 ${Math.round(lastResult.acc*100)}%）`;
+  const clearedNames=STAGES.filter(st=>stats.cleared[st.id]).map(st=>st.name);
+  return clearedNames.length?`已通關：${clearedNames.join("、")}`:"尚未開始／無進行中進度";
+}
+function upsertRoster(isLogin){
+  if(!profile||!profile.cls||!profile.seat)return;
+  const hero=heroById(profile.heroId),now=new Date().toISOString();
+  const key=String(profile.cls)+"-"+Number(profile.seat);
+  const idx=roster.findIndex(r=>String(r.cls)+"-"+Number(r.seat)===key);
+  const prev=idx>=0?roster[idx]:{};
+  const cardCounts={};REWARD_CARDS.forEach(c=>cardCounts[c.id]=cards[c.id]||0);
+  const snap={cls:String(profile.cls),seat:Number(profile.seat),real:profile.real||"",nick:profile.nick||"",
+    heroId:profile.heroId,heroName:hero.name,gender:profile.gender||hero.gender,element:hero.el,
+    level:levelFromXp(stats.xp),xp:stats.xp,
+    clearedTotal:Object.values(stats.cleared).reduce((a,b)=>a+b,0),
+    clearedStages:Object.assign({},stats.cleared),games:stats.games||0,
+    totalCorrect:stats.totalCorrect||0,totalAttempts:stats.totalAttempts||0,
+    mistakeCount:mistakes.length,mistakeTotal:mistakes.reduce((a,m)=>a+(m.count||0),0),
+    cards:cardCounts,cardsTotal:Object.values(cardCounts).reduce((a,b)=>a+b,0),
+    progress:progressText(),
+    firstSeenAt:prev.firstSeenAt||now,
+    lastLoginAt:isLogin?now:(prev.lastLoginAt||now),updatedAt:now};
+  if(idx>=0)roster[idx]=snap;else roster.push(snap);
+  LS.set("mq_roster",roster);
+}
+
+/* ---------- 大廳 ---------- */
+function renderLobby(){
+  upsertRoster(false); // 回到大廳更新快照；舊 profile 無 roster 時自動補入
+  const hero=profile?heroById(profile.heroId):HEROES[0],lv=levelFromXp(stats.xp);
+  $("lobbyAvatar").innerHTML=heroSVG(hero);
+  $("lobbyName").textContent=profile?profile.nick:"見習咒術師";
+  $("lobbyTitle").textContent=`Lv.${lv} ${titleForLevel(lv)}`;
+  $("lobbyMeta").textContent=profile
+    ?`${profile.cls} 班 ${profile.seat} 號・${hero.name}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）`
+    :"尚未創建角色，點「新開遊戲」開始冒險";
+  const cur=xpForLevel(lv),next=xpForLevel(lv+1);
+  $("lobbyXpBar").style.width=Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))+"%";
+  $("lobbyXpText").textContent=`總經驗值 ${stats.xp} XP（距 Lv.${lv+1} 還差 ${next-stats.xp} XP）`;
+  const prog=LS.get("mq_progress",null),wrap=$("continueWrap");
+  if(prog&&!prog.finished){
+    wrap.innerHTML=`<div class="panel continueBanner">
+      <div><b style="font-size:18px">▶ 繼續冒險</b>
+      <div class="muted small">${esc(stageById(prog.stageId).name)}・第 ${prog.qIndex} / 10 題・HP ${prog.hp}・連擊 ×${prog.streak}${prog.training&&prog.training.active?"・基礎特訓中":""}</div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary" id="btnContinue">繼續冒險（第 ${prog.qIndex} 題）</button>
+        <button class="btn ghost" id="btnRestart">重新開始</button></div></div>`;
+    $("btnContinue").addEventListener("click",()=>{sfx.click();G=prog;busy=false;renderBattle();showScreen("game");
+      toast("已恢復進度：題目、配額、HP、祝福與夥伴都回來了！");});
+    $("btnRestart").addEventListener("click",()=>{sfx.click();LS.del("mq_progress");renderLobby();openCreate();});
+  }else wrap.innerHTML="";
+}
+$("menuNew").addEventListener("click",()=>{sfx.click();openCreate();});
+$("menuMistakes").addEventListener("click",()=>{sfx.click();renderMistakes();openModal("modalMistakes");});
+$("menuBoard").addEventListener("click",()=>{sfx.click();openModal("modalBoard");loadBoard();});
+$("menuProfile").addEventListener("click",()=>{sfx.click();renderProfile();openModal("modalProfile");});
+$("menuCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
+$("btnSound").addEventListener("click",()=>{soundOn=!soundOn;$("btnSound").textContent=soundOn?"♪":"✕";
+  toast(soundOn?"音效開啟":"音效關閉");if(soundOn)sfx.click();});
+$("btnSettings").addEventListener("click",()=>{sfx.click();openSettings();});
+$("btnSettings2").addEventListener("click",()=>{sfx.click();openSettings();});
+
+/* ---------- 創角 ---------- */
+let selHero=profile?profile.heroId:"shota",selStage="g8";
+function rewardEligible(stageId){return settings.rewardStages.includes(stageId)&&!stats.cleared[stageId];}
+function openCreate(){
+  renderClassSeatOptions(); // 每次開啟都依測試用班級開關重建選單，立即反映切換
+  const clsSel=$("inClass");
+  if(profile){
+    if(!classClearedByModeSwitch&&classOptions().includes(String(profile.cls)))
+      clsSel.value=String(profile.cls);
+    else clsSel.value="";
+    if(profile.seat>=1&&profile.seat<=40)$("inSeat").value=String(profile.seat);
+    $("inNick").value=profile.nick;$("inReal").value=profile.real;selHero=profile.heroId;
+  }
+  $("errClass").textContent=(classClearedByModeSwitch&&!clsSel.value)
+    ?"班級選單已切換，請重新選擇班級":"";
+  const grade=clsSel.value?Number(clsSel.value[0]):8; // 810/811/812 首碼皆為 8 → 八年級
+  selStage=grade===7?"g7":grade===9?"g9":"g8";
+  renderHeroGrid();renderStageGrid();showScreen("create");
+}
+function renderHeroGrid(){
+  $("heroGrid").innerHTML=HERO_ELEMENT_ORDER.map(el=>{
+    const pair=HEROES.filter(h=>h.el===el); // 每屬性男、女各一位並排
+    return `<div class="heroGroup">
+      <div class="heroGroupHead"><span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span>
+      <span class="skillName">奧義「${esc(pair[0].skill)}」</span></div>
+      <div class="heroPair">${pair.map(h=>`
+        <button type="button" class="heroCard ${h.id===selHero?"sel":""}" data-hero="${h.id}"
+          style="--heroColor:${EL_COLOR[h.el]}" aria-pressed="${h.id===selHero}"
+          aria-label="選擇${esc(h.name)}，${h.gender}，${ELEMENTS[h.el].name}屬性">
+          ${heroSVG(h)}<b>${esc(h.name)}</b>
+          <span class="badge el-${h.el}">${h.gender==="女"?"♀":"♂"} ${h.gender}・${ELEMENTS[h.el].name}屬性</span>
+          <div class="skillName">奧義「${esc(h.skill)}」</div></button>`).join("")}
+      </div></div>`;}).join("");
+  document.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>{
+    selHero=b.dataset.hero;sfx.click();renderHeroGrid();}));
+}
+function renderStageGrid(){
+  const cls=$("inClass").value,grade=cls?Number(cls[0]):8;
+  $("stageGrid").innerHTML=STAGES.map(s=>{
+    const isCurrent=s.grade===grade,cleared=!!stats.cleared[s.id];
+    const tags=[isCurrent?`<span class="badge el-light">當期進度</span>`:`<span class="badge el-dark">非當期</span>`,
+      cleared?`<span class="badge el-wind">已通關 ★★★</span>`:"",
+      settings.rewardStages.includes(s.id)?`<span class="badge el-fire">發卡範圍</span>`:""].join(" ");
+    return `<button type="button" class="stageCard ${s.id===selStage?"sel":""}" data-stage="${s.id}">
+      <b style="font-size:17px">${esc(s.name)}</b><div style="margin:7px 0">${tags}</div>
+      <span class="muted small">${esc(s.desc)}</span></button>`;}).join("");
+  document.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{
+    selStage=b.dataset.stage;sfx.click();renderStageGrid();}));
+  $("stageWarn").innerHTML=rewardEligible(selStage)
+    ?`<div class="warnBanner" style="border-color:var(--green)">🎴 本關卡在教師設定的發卡範圍內且尚未通關：首次通關可抽一張實體獎勵卡！</div>`
+    :`<div class="warnBanner">⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！</div>`;
+}
+$("inClass").addEventListener("change",()=>{
+  classClearedByModeSwitch=false;$("errClass").textContent="";
+  const g=$("inClass").value?Number($("inClass").value[0]):8;
+  selStage=g===7?"g7":g===9?"g9":"g8";renderStageGrid();});
+$("inSeat").addEventListener("change",()=>{$("errSeat").textContent="";});
+
+/* ---------- 遊戲狀態 ---------- */
+let G=null,busy=false,lastResult=null;
+function saveGame(){if(G&&!G.finished)LS.set("mq_progress",G);}
+function typePlanFor(stageId){
+  if(stageId==="g7")return shuffle(["perfect","perfect","completeStep","completeStep","discriminant","perfect","completeSolve","discriminant","formula","completeStep"]);
+  if(stageId==="g9")return shuffle(["leading","radical","formula","discriminant","completeSolve","leading","radical","formula","completeStep","discriminant"]);
+  return shuffle(["completeStep","completeSolve","discriminant","formula","completeStep","discriminant","formula","leading","radical","completeSolve"]);
+}
+function randomEnemy(){const el=pick(Object.keys(ELEMENTS));
+  return{el,name:pick(MONSTERS[el]),seed:rand(0,2)};}
+$("btnStart").addEventListener("click",()=>{
+  const cls=$("inClass").value,seat=Number($("inSeat").value),
+        nick=$("inNick").value.trim(),real=$("inReal").value.trim();
+  let ok=true;
+  const setErr=(id,msg)=>{$(id).textContent=msg;if(msg)ok=false;};
+  setErr("errClass",cls?"":"請選擇班級");
+  setErr("errSeat",!$("inSeat").value?"請選擇座號":(Number.isInteger(seat)&&seat>=1&&seat<=40?"":"座號需為 1～40"));
+  setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
+  setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
+  if(!ok){sfx.hurt();toast("表單還沒填完整，請檢查紅字提示");return;}
+  profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByModeSwitch=false;upsertRoster(true);
+  const hero=heroById(selHero),enemy=randomEnemy(),next=randomEnemy();
+  const typePlan=typePlanFor(selStage);
+  G={heroId:selHero,stageId:selStage,qIndex:1,hp:100,maxHp:100,playerEl:hero.el,
+    enemyEl:enemy.el,enemyName:enemy.name,enemySeed:enemy.seed,
+    nextEnemyEl:next.el,nextEnemyName:next.name,nextEnemySeed:next.seed,
+    streak:0,wrongStreak:0,qWrongCount:0,difficulty:1,quota:buildQuota(),
+    typePlan,coeffPlan:buildCoeffPlan(typePlan),runSigs:[],runCoefSigs:[],coefHistory:[],
+    currentQ:null,options:[],correctIdx:0,
+    eliminated:[],shield:0,partnerId:null,witchUsed:false,mechaUsed:false,mechaHintShown:false,
+    turn:0,critBonus:0,ignoreNext:false,mainAttempts:0,mainCorrect:0,firstTry:0,
+    trainingAttempts:0,errorsByType:{},xpEarned:0,rewardEligible:rewardEligible(selStage),
+    training:{active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0},
+    finished:false,startedAt:Date.now()};
+  newQuestion();saveGame();renderBattle();showScreen("game");
+  if(!G.rewardEligible)toast("⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！",4200);
+  openPartnerPicker(()=>{});
+});
+function effectiveLvl(){
+  let lv=G.difficulty+(G.stageId==="g9"?1:0);
+  if(G.stageId==="g7")lv=Math.min(lv,2);
+  return Math.max(1,Math.min(3,lv));
+}
+function ensureRunPlan(){ // 舊存檔相容：補上係數配額與本局去重紀錄
+  if(!Array.isArray(G.coeffPlan)||G.coeffPlan.length!==10)G.coeffPlan=buildCoeffPlan(G.typePlan);
+  if(!Array.isArray(G.runSigs))G.runSigs=[];
+  if(!Array.isArray(G.runCoefSigs))G.runCoefSigs=G.runSigs.map(coefKeyFromSig);
+  if(!Array.isArray(G.coefHistory))G.coefHistory=[];
+}
+function adjustedCoeffPlan(type){ // 尾段題目若 b/c 某符號或負 a、|a|>1 配額未達標，強制補齊
+  ensureRunPlan();
+  const plan=Object.assign({},G.coeffPlan[G.qIndex-1]);
+  const hist=G.coefHistory,remaining=10-G.qIndex+1;
+  if(hist.length&&remaining<=3){
+    const cnt=f=>hist.filter(f).length;
+    if(cnt(h=>h.b>0)===0)plan.bSign=1;else if(cnt(h=>h.b<0)===0)plan.bSign=-1;
+    if(cnt(h=>h.c>0)===0)plan.cSign=1;else if(cnt(h=>h.c<0)===0)plan.cSign=-1;
+    if(["completeStep","perfect","discriminant"].includes(type)&&(cnt(h=>h.c>0)===0||cnt(h=>h.c<0)===0))
+      plan.neg=plan.cSign<0;
+    if(cnt(h=>h.a<0)<3&&remaining<=3-cnt(h=>h.a<0))plan.neg=true;
+    if(cnt(h=>Math.abs(h.a)>1)<4&&remaining<=4-cnt(h=>Math.abs(h.a)>1))plan.multi=true;
+  }
+  if(type==="leading")plan.multi=true;
+  return plan;
+}
+function newQuestion(qOverride,planOverride){
+  const type=G.typePlan[G.qIndex-1];
+  ensureRunPlan();
+  const plan=planOverride||adjustedCoeffPlan(type);
+  G.currentQ=qOverride||generateUnique(type,effectiveLvl(),
+    {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan);
+  if(!G.runSigs.includes(G.currentQ.sig))G.runSigs.push(G.currentQ.sig);
+  const ck=G.currentQ.coefKey||coefKeyFromSig(G.currentQ.sig);
+  if(!G.runCoefSigs.includes(ck))G.runCoefSigs.push(ck);
+  if(G.currentQ.a!=null)G.coefHistory.push({a:G.currentQ.a,b:G.currentQ.b,c:G.currentQ.c});
+  G.correctIdx="ABCD".indexOf(G.quota[G.qIndex-1]);   // Balanced Slot Allocation
+  G.options=placeOptions(G.currentQ,G.correctIdx);
+  G.eliminated=[];G.qWrongCount=0;G.mechaHintShown=false;
+}
+function advanceEnemy(){
+  G.enemyEl=G.nextEnemyEl;G.enemyName=G.nextEnemyName;G.enemySeed=G.nextEnemySeed;
+  const n=randomEnemy();G.nextEnemyEl=n.el;G.nextEnemyName=n.name;G.nextEnemySeed=n.seed;
+}
+
+/* ---------- 戰鬥畫面 ---------- */
+function renderBattle(){
+  const hero=heroById(G.heroId);
+  $("hudProgress").textContent=`第 ${G.qIndex} / 10 題`;
+  $("hudStage").textContent=stageById(G.stageId).name;
+  $("hudProgBar").style.width=((G.qIndex-1)/10*100)+"%";
+  $("hudLevel").textContent=`Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}`;
+  $("hudStreak").textContent=`連擊 ×${G.streak}`;
+  $("heroSprite").innerHTML=heroSVG(hero)+(G.shield>0?`<div class="shieldRing"></div>`:"");
+  $("heroName").textContent=hero.name;
+  $("heroElement").outerHTML=elBadge(G.playerEl).replace('class="badge','id="heroElement" class="badge');
+  $("shieldBadge").style.display=G.shield>0?"":"none";
+  $("shieldBadge").textContent=`護盾 ×${G.shield}`;
+  $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
+  $("heroHpText").textContent=`HP ${Math.max(0,G.hp)} / ${G.maxHp}`;
+  $("enemyName").textContent=G.enemyName;
+  $("enemyElement").outerHTML=elBadge(G.enemyEl).replace('class="badge','id="enemyElement" class="badge');
+  $("enemyHpBar").style.width="100%";
+  $("enemyHpText").textContent="HP 1000 / 1000";
+  $("monsterSprite").innerHTML=monsterSVG(G.enemyEl,G.enemySeed);
+  const p=partnerById(G.partnerId);
+  $("partnerBox").style.display=p?"":"none";
+  if(p)$("partnerBox").innerHTML=partnerSVG(p)+`<div class="pn">${p.icon} ${p.name}</div>`;
+  $("trainingAlert").classList.toggle("show",G.training.active);
+  $("trainingCount").textContent=`${G.training.correct} / 2`;
+  renderQuestion();renderSkillButtons();
+}
+function buffText(){
+  const parts=[];
+  if(G.critBonus>0)parts.push(`暴擊傷害 +${Math.round(G.critBonus*100)}%`);
+  if(G.ignoreNext)parts.push("下次攻擊無視屬性相剋");
+  if(G.shield>0)parts.push(`護盾 ×${G.shield}`);
+  const mult=elementMult(G.playerEl,G.enemyEl);
+  parts.push(mult===1.5?"屬性相剋！傷害 1.5 倍":mult===0.7?"被屬性剋制…傷害 0.7 倍":"屬性無相剋");
+  return parts.join("・");
+}
+function renderQuestion(){
+  const inTrain=G.training.active;
+  const q=inTrain?G.training.q:G.currentQ;
+  const opts=inTrain?G.training.options:G.options;
+  $("qTypeTag").outerHTML=`<span class="badge el-${q.attr}" id="qTypeTag">${ELEMENTS[q.attr].icon} ${esc(q.label)}（${ATTR_SKILL[q.attr]}）</span>`;
+  $("qBuffText").textContent=inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText();
+  $("qStem").innerHTML=q.stem;
+  $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
+  if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
+  $("optGrid").innerHTML=opts.map((o,i)=>`
+    <button type="button" class="optBtn ${!inTrain&&G.eliminated.includes(i)?"eliminated":""}"
+      data-opt="${i}" ${!inTrain&&G.eliminated.includes(i)?"disabled":""}>
+      <span class="letter">${"ABCD"[i]}</span><span>${o}</span></button>`).join("");
+  document.querySelectorAll("[data-opt]").forEach(b=>
+    b.addEventListener("click",()=>answer(Number(b.dataset.opt),b)));
+}
+function renderSkillButtons(){
+  const p=partnerById(G.partnerId);
+  $("btnWitch").style.display=p&&p.id==="witch"?"":"none";
+  $("btnMecha").style.display=p&&p.id==="mecha"?"":"none";
+  $("btnWitch").disabled=!p||G.witchUsed||G.training.active;
+  $("btnWitch").textContent=G.witchUsed?"星靈魔女・50/50（已使用）":"星靈魔女・50/50 刪去兩選項";
+  $("btnMecha").disabled=!p||G.mechaUsed||G.training.active;
+  $("btnMecha").textContent=G.mechaUsed?"數據機甲・提示（已使用）":"數據機甲・第一步提示";
+  $("partnerSkillText").textContent=!p?"尚未招募夥伴"
+    :p.id==="dragon"?`爆裂火龍：答對追擊 +${25+G.streak*5}%（隨連擊提升）`
+    :p.id==="turtle"?`玄武岩靈：每 3 回合生成護盾（目前第 ${G.turn} 回合）`
+    :p.id==="witch"?"星靈魔女：50/50 每局 1 次":"數據機甲：第一步提示每局 1 次";
+}
+function showBubble(who,text){
+  $("bubbleWho").textContent=who;$("bubbleText").textContent=text;
+  $("bubble").classList.add("show");
+}
+function hideBubble(){$("bubble").classList.remove("show");}
+function shakeArena(){const a=$("arena");a.classList.remove("shaking");void a.offsetWidth;a.classList.add("shaking");}
+function fireBeam(){
+  const h=centerOf($("heroSprite")),m=centerOf($("monsterSprite")),beam=$("beam");
+  const dx=m.x-h.x,dy=m.y-h.y,len=Math.hypot(dx,dy);
+  beam.style.left=h.x+"px";beam.style.top=h.y+"px";beam.style.width=len+"px";
+  beam.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+  beam.classList.remove("go");void beam.offsetWidth;beam.classList.add("go");
+}
+function recordMistake(q,wrongHTML,coachText){
+  const key=q.sig,found=mistakes.find(m=>m.sig===key);
+  if(found){found.count++;found.wrong=wrongHTML;found.coach=coachText;found.time=Date.now();}
+  else mistakes.unshift({sig:key,type:q.type,label:q.label,stem:q.stem,correct:q.correct,
+    explain:q.explain,wrong:wrongHTML,coach:coachText,count:1,time:Date.now()});
+  if(mistakes.length>80)mistakes=mistakes.slice(0,80);
+  LS.set("mq_mistakes",mistakes);
+}
+function turtleCheck(){
+  if(G.partnerId==="turtle"&&G.turn>0&&G.turn%3===0&&G.shield===0){
+    G.shield=1;sfx.shield();toast("🐢 玄武岩靈生成護盾！可抵銷一次答錯扣血");
+  }
+}
+function answer(idx,btn){
+  if(busy||!G||G.finished)return;
+  ac();
+  if(G.training.active)return answerTraining(idx,btn);
+  busy=true;G.turn++;G.mainAttempts++;stats.totalAttempts++;
+  if(idx===G.correctIdx){onCorrect(btn);}
+  else{onWrong(idx,btn);}
+  saveStats();
+}
+function onCorrect(btn){
+  const hero=heroById(G.heroId);
+  btn.classList.add("correctPick");
+  G.mainCorrect++;if(G.qWrongCount===0)G.firstTry++;
+  G.streak++;G.wrongStreak=0;stats.totalCorrect++;
+  stats.attr[G.currentQ.attr]=(stats.attr[G.currentQ.attr]||0)+1;
+  const xpGain=10*G.difficulty+(G.qWrongCount===0?5:0);
+  G.xpEarned+=xpGain;stats.xp+=xpGain;
+  let mult=elementMult(G.playerEl,G.enemyEl);
+  if(G.ignoreNext){mult=Math.max(1,mult);G.ignoreNext=false;}
+  let dmg=Math.round(1000*mult*(1+G.critBonus));
+  let chase=0;
+  if(G.partnerId==="dragon")chase=Math.round(dmg*(0.25+G.streak*0.05));
+  /* 華麗特效：Cut-in、光束、震動、粒子、暴擊數字 */
+  $("cutinSkill").textContent=hero.skill;$("cutinHero").innerHTML=heroSVG(hero);
+  $("cutinHeroName").textContent=hero.name+"（"+hero.gender+"・"+ELEMENTS[hero.el].name+"屬性）";
+  const cut=$("cutin");cut.classList.remove("go");void cut.offsetWidth;cut.classList.add("go");
+  sfx.cast();fireBeam();
+  $("heroSprite").classList.add("lungeAnim");
+  setTimeout(()=>{
+    sfx.hit();shakeArena();
+    $("monsterSprite").classList.add("hitAnim");
+    const m=centerOf($("monsterSprite"));
+    burst(m.x,m.y,["#ffd34d","#ff6a2e","#39d5ff","#ff4d8d","#ffffff"],130,9);
+    showDamage((mult===1.5?"暴擊 ":"")+dmg.toLocaleString(),m.x,m.y-40,"");
+    if(chase>0){showDamage("追擊 +"+chase.toLocaleString(),m.x-30,m.y+50,"small");
+      burst(m.x-40,m.y+40,["#ff6a2e","#ffd34d"],50,6);}
+    $("enemyHpBar").style.width="0%";$("enemyHpText").textContent="HP 0 / 1000";
+    showBubble(hero.name,mult===1.5?"屬性相剋，爆發啦！這就是配方法的力量！":"命中！咒術迴路全開，下一隻！");
+  },420);
+  turtleCheck();saveGame();renderSkillButtons();
+  setTimeout(()=>{
+    $("heroSprite").classList.remove("lungeAnim");$("monsterSprite").classList.remove("hitAnim");
+    busy=false;
+    if(G.qIndex>=10){finishGame(true);return;}
+    if((G.qIndex===2||G.qIndex===5)&&!G.partnerId){
+      openPartnerPicker(()=>openBlessing());
+    }else openBlessing();
+  },1650);
+}
+function onWrong(idx,btn){
+  btn.classList.add("wrongPick");
+  G.streak=0;G.wrongStreak++;G.qWrongCount++;
+  const label=G.currentQ.label;
+  G.errorsByType[label]=(G.errorsByType[label]||0)+1;
+  stats.errorTypes[label]=(stats.errorTypes[label]||0)+1;
+  const coach=COACH_LINES[G.currentQ.type]||COACH_LINES.formula;
+  recordMistake(G.currentQ,G.options[idx],coach);
+  /* 怪物暗黑衝擊波 */
+  sfx.hurt();shakeArena();
+  const rf=$("redFlash");rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
+  $("monsterSprite").classList.add("monsterLunge");
+  const h=centerOf($("heroSprite"));
+  burst(h.x,h.y,["#8b5cff","#ff3b57","#2a1454"],80,7);
+  let dmg=G.wrongStreak>=2?30:15,shielded=false;
+  if(G.shield>0){G.shield--;shielded=true;dmg=0;sfx.shield();}
+  G.hp=Math.max(0,G.hp-dmg);
+  showDamage(shielded?"護盾抵銷！":"-"+dmg+" HP",h.x,h.y-30,"hurt");
+  showBubble("熱血教練",coach);
+  fetchCoachHint(G.currentQ,G.options[idx]); // 背景非同步 AI 教練（有 Key 時）
+  turtleCheck();saveGame();
+  setTimeout(()=>{
+    $("monsterSprite").classList.remove("monsterLunge");busy=false;
+    if(G.hp<=0){finishGame(false);return;}
+    if(G.wrongStreak>=2){enterTraining();return;}
+    /* 答錯第 1 次：同題保留，選項重排且正解位置絕不等於原位置 */
+    G.correctIdx=newPosAvoiding(G.correctIdx);
+    G.options=placeOptions(G.currentQ,G.correctIdx);
+    G.eliminated=[];
+    renderBattle();
+    showBubble("熱血教練",coach+"（選項已重新洗牌，再挑戰一次！）");
+    toast(shielded?"護盾抵銷了扣血！選項已重排":"答錯扣 15 HP，選項已重排，再挑戰一次！");
+  },1150);
+  renderBattleHudOnly();
+}
+function renderBattleHudOnly(){
+  $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
+  $("heroHpText").textContent=`HP ${Math.max(0,G.hp)} / ${G.maxHp}`;
+  $("hudStreak").textContent=`連擊 ×${G.streak}`;
+  $("shieldBadge").style.display=G.shield>0?"":"none";
+  $("shieldBadge").textContent=`護盾 ×${G.shield}`;
+}
+/* ---------- 基礎特訓（第二層鷹架） ---------- */
+function enterTraining(){
+  G.training.active=true;G.training.correct=0;G.training.prePos=G.correctIdx;
+  G.training.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});
+  G.training.correctIdx=rand(0,3);
+  G.training.options=placeOptions(G.training.q,G.training.correctIdx);
+  sfx.alarm();saveGame();renderBattle();
+  showBubble("結界警報","結界崩壞！先回基礎特訓穩住根基，連對 2 題就能回去！");
+  toast("⚠️ 結界崩壞！進入基礎特訓",3600);
+}
+function answerTraining(idx,btn){
+  busy=true;G.turn++;G.trainingAttempts++;
+  const t=G.training;
+  if(idx===t.correctIdx){
+    btn.classList.add("correctPick");sfx.blessing();
+    const h=centerOf($("heroSprite"));burst(h.x,h.y,["#3dff8e","#ffe873","#fff"],70,6);
+    t.correct++;stats.attr.light=(stats.attr.light||0)+1;stats.xp+=3;G.xpEarned+=3;
+    turtleCheck();saveStats();saveGame();
+    setTimeout(()=>{busy=false;
+      if(t.correct>=2){exitTraining();}
+      else{t.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});t.correctIdx=rand(0,3);
+        t.options=placeOptions(t.q,t.correctIdx);renderBattle();
+        showBubble("熱血教練","很好！再連對 1 題，結界就能修復！");}
+    },900);
+  }else{
+    btn.classList.add("wrongPick");sfx.hurt();shakeArena();
+    const rf=$("redFlash");rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
+    let dmg=5;if(G.shield>0){G.shield--;dmg=0;sfx.shield();}
+    G.hp=Math.max(0,G.hp-dmg);t.correct=0;
+    const h=centerOf($("heroSprite"));showDamage(dmg?"-"+dmg+" HP":"護盾抵銷！",h.x,h.y-30,"hurt");
+    showBubble("熱血教練",t.q.hint);
+    turtleCheck();saveGame();renderBattleHudOnly();
+    setTimeout(()=>{busy=false;
+      if(G.hp<=0){finishGame(false);return;}
+      t.correctIdx=newPosAvoiding(t.correctIdx);
+      t.options=placeOptions(t.q,t.correctIdx);
+      renderBattle();showBubble("熱血教練",t.q.hint+"（連對計數重新開始）");
+    },1050);
+  }
+}
+function exitTraining(){
+  const t=G.training;t.active=false;t.correct=0;G.wrongStreak=0;
+  /* 回到原題：正解位置不得回到進入特訓前的位置 */
+  G.correctIdx=newPosAvoiding(t.prePos);
+  G.options=placeOptions(G.currentQ,G.correctIdx);
+  G.eliminated=[];sfx.victory();saveGame();renderBattle();
+  showBubble("熱血教練","結界修復！回到原題，這次看準盲點再出手！");
+  toast("✨ 特訓完成，回到原本的題目！");
+}
+/* ---------- 夥伴 ---------- */
+let partnerCallback=null;
+function openPartnerPicker(cb){
+  partnerCallback=cb;
+  $("partnerGrid").innerHTML=PARTNERS.map(p=>`
+    <button type="button" class="pickCard" data-partner="${p.id}">
+      <span class="ic">${p.icon}</span>${partnerSVG(p)}
+      <b>${p.name}</b><span class="badge" style="color:${p.color}">${p.kind}</span>
+      <span style="display:block;margin-top:7px">${p.desc}</span></button>`).join("");
+  document.querySelectorAll("[data-partner]").forEach(b=>b.addEventListener("click",()=>{
+    G.partnerId=b.dataset.partner;sfx.blessing();closeModal("modalPartner");
+    saveGame();renderBattle();toast(`🐾 ${partnerById(G.partnerId).name} 加入隊伍！`);
+    if(partnerCallback)partnerCallback();
+  }));
+  openModal("modalPartner");
+}
+$("btnSkipPartner").addEventListener("click",()=>{sfx.click();closeModal("modalPartner");
+  if(partnerCallback)partnerCallback();});
+$("btnWitch").addEventListener("click",()=>{
+  if(!G||G.witchUsed||G.training.active||busy)return;
+  G.witchUsed=true;
+  const wrongs=shuffle([0,1,2,3].filter(i=>i!==G.correctIdx));
+  G.eliminated=wrongs.slice(0,2);sfx.cast();saveGame();renderQuestion();renderSkillButtons();
+  toast("🧙‍♀️ 星靈魔女刪去了 2 個錯誤選項（50/50）！");
+});
+$("btnMecha").addEventListener("click",()=>{
+  if(!G||G.mechaUsed||G.training.active||busy)return;
+  G.mechaUsed=true;G.mechaHintShown=true;sfx.shield();saveGame();
+  renderQuestion();renderSkillButtons();
+  toast("🤖 數據機甲顯示了第一步提示！");
+});
+$("btnQuitGame").addEventListener("click",()=>{sfx.click();saveGame();renderLobby();showScreen("lobby");});
+
+/* ---------- 三選一魔法祝福 ---------- */
+function openBlessing(){
+const counter=counterOf(G.nextEnemyEl);
+const attack=Math.random()<.5
+?{id:"crit",icon:"💥",name:"暴擊傷害 +50%",desc:"本局後續攻擊傷害永久 +50%（可疊加）"}
+:{id:"ignore",icon:"🌀",name:"無視屬性相剋",desc:"下一次攻擊不受被剋制的 0.7 倍影響"};
+const recovery=Math.random()<.5
+?{id:"heal",icon:"💚",name:"回復 30% HP",desc:`回復 30 HP（目前 ${G.hp} / ${G.maxHp}）`}
+:{id:"shield",icon:"🛡️",name:"結界護盾",desc:"獲得一層護盾，抵擋一次答錯扣血"};
+const enchant={id:"enchant",icon:ELEMENTS[counter].icon,
+name:`附魔：${ELEMENTS[counter].name}屬性`,
+desc:`武器附魔為${ELEMENTS[counter].name}屬性，正好剋制下一隻${ELEMENTS[G.nextEnemyEl].name}屬性巨獸「${G.nextEnemyName}」（1.5 倍）`};
+const picks=shuffle([attack,recovery,enchant]);
+$("blessingSub").innerHTML=`擊破巨獸！下一隻是 ${elBadge(G.nextEnemyEl)}「${esc(G.nextEnemyName)}」。
+選擇一項祝福強化自己（目前 HP ${G.hp}、連擊 ×${G.streak}）。`;
+$("blessingGrid").innerHTML=picks.map((p,i)=>`
+<button type="button" class="pickCard" data-bless="${p.id}">
+<span class="ic">${p.icon}</span><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("");
+document.querySelectorAll("[data-bless]").forEach(b=>b.addEventListener("click",async()=>{
+const id=b.dataset.bless;sfx.blessing();
+if(id==="crit")G.critBonus+=0.5;
+if(id==="ignore")G.ignoreNext=true;
+if(id==="heal")G.hp=Math.min(G.maxHp,G.hp+30);
+if(id==="shield")G.shield+=1;
+if(id==="enchant")G.playerEl=counter;
+document.querySelectorAll("[data-bless]").forEach(x=>x.disabled=true);
+await nextQuestionFlow();
+closeModal("modalBlessing");renderBattle();hideBubble();
+}));
+openModal("modalBlessing");
+}
+async function nextQuestionFlow(){
+G.qIndex++;advanceEnemy();
+const oldDiff=G.difficulty;
+G.difficulty=G.streak>=6?3:G.streak>=3?2:1; // 連對 3 題升難度
+let aiQ=null;
+const plan=adjustedCoeffPlan(G.typePlan[G.qIndex-1]);
+if(settings.apiKey&&G.streak>=3){
+toast("🤖 連對 "+G.streak+" 題！AI 魔王正在出更難的題目…",2600);
+aiQ=await fetchAIQuestion(G.typePlan[G.qIndex-1],G.difficulty,plan);
+if(!aiQ)toast("AI 出題未成功或與近期題目重複，改用離線參數化引擎（難度已提升）");
+}
+if(G.difficulty>oldDiff)toast(`🔥 難度提升為 Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}！係數變大、出現領導係數非 1 與複雜根號`);
+newQuestion(aiQ,plan);saveGame();
+}
+/* ---------- 結算 ---------- */
+function finishGame(won){
+if(!G||G.finished)return;
+G.finished=true;busy=false;
+const acc=G.mainAttempts?G.mainCorrect/G.mainAttempts:0;
+let drawn=null;
+if(won){
+sfx.victory();
+const bonus=50+Math.round(acc*50);G.xpEarned+=bonus;stats.xp+=bonus;
+stats.games++;
+const firstClear=!stats.cleared[G.stageId];
+stats.cleared[G.stageId]=(stats.cleared[G.stageId]||0)+1;
+stats.bestAcc[G.stageId]=Math.max(stats.bestAcc[G.stageId]||0,acc);
+if(G.rewardEligible&&firstClear){
+drawn=pick(REWARD_CARDS);cards[drawn.id]=(cards[drawn.id]||0)+1;LS.set("mq_cards",cards);
+}
+}else{stats.games++;sfx.hurt();}
+saveStats();
+lastResult={won,acc,drawn,stageId:G.stageId,mainCorrect:G.mainCorrect,
+mainAttempts:G.mainAttempts,firstTry:G.firstTry,xp:G.xpEarned,
+errors:Object.assign({},G.errorsByType),rewardEligible:G.rewardEligible,
+streak:G.streak,hp:G.hp,trainingAttempts:G.trainingAttempts};
+upsertRoster(false);syncRecord(lastResult);
+LS.del("mq_progress");upsertRoster(false);
+renderResult();showScreen("result");
+if(won){const c=centerOf($("resultIcon"));
+burst(c.x,c.y,["#ffd34d","#ff4d8d","#39d5ff","#3dff8e","#fff"],160,9);}
+}
+function renderResult(){
+const r=lastResult;
+$("resultIcon").textContent=r.won?"🏆":"💀";
+$("resultTitle").textContent=r.won?"試煉完成・巨獸全滅！":"結界崩壞・挑戰失敗";
+$("resultSub").innerHTML=r.won
+?`${esc(stageById(r.stageId).name)} 通關！你用配方法與公式解擊破了 10 隻巨獸。`
+:`HP 歸零，在第 ${G?G.qIndex:1} 題倒下。去「錯題回顧」翻牌複習，再回來復仇吧！`;
+const stat=(v,k)=>`<div class="statBox"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+$("resultStats").innerHTML=
+stat(Math.round(r.acc*100)+"%","總答對率（主線）")+
+stat(r.mainCorrect+" / "+r.mainAttempts,"答對 / 作答次數")+
+stat(r.firstTry+" / 10","一次答對題數")+
+stat("+"+r.xp,"獲得經驗值 XP")+
+stat("Lv."+levelFromXp(stats.xp),titleForLevel(levelFromXp(stats.xp)));
+const errEntries=Object.entries(r.errors).sort((a,b)=>b[1]-a[1]);
+$("resultErrors").innerHTML=errEntries.length
+?errEntries.map(([k,v],i)=>`<div>${i===0?"🔥 最常犯錯：":"・"}<b>${esc(k)}</b> — 錯 ${v} 次
+<span class="muted small">${esc(COACH_LINES[Object.keys(COACH_LINES).find(t=>k.includes({completeStep:"配方法步驟",completeSolve:"配方法求解",discriminant:"判別式",formula:"公式解",leading:"領導係數",radical:"根號",perfect:"完全平方"}[t]))]||"")}</span></div>`).join("")
++`<p class="muted small">錯題已自動收錄到大廳「錯題回顧」翻牌卡冊，翻開可看逐步解析。</p>`
+:`<p>🎉 零失誤！所有題型都完美掌握，堪稱傳說咒術師。</p>`;
+$("resultReward").innerHTML=!r.won?""
+:r.drawn?`<div class="drawCard"><div class="ic">${r.drawn.icon}</div>
+<div class="gold" style="font-weight:900;letter-spacing:.25em">通關獎勵卡</div>
+<b style="font-size:23px"></b>
+<div class="muted">${esc(r.drawn.desc)}</div>
+<div style="margin-top:8px">目前持有 <b class="gold">${cards[r.drawn.id]||0} 張</b>，集滿 3 張可向老師兌換</div></div>`
+:`<div class="warnBanner" style="margin-top:18px">⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！（首次通關教師發卡範圍內的關卡才抽卡）</div>`;
+}
+$("btnResultLobby").addEventListener("click",()=>{sfx.click();renderLobby();showScreen("lobby");});
+$("btnResultCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
+$("btnResultAgain").addEventListener("click",()=>{sfx.click();openCreate();});
+
+/* ---------- 獎勵卡冊 / 兌換 ---------- */
+let redeemCardId=null;
+function renderCards(){
+$("rewardGrid").innerHTML=REWARD_CARDS.map(c=>{
+const n=cards[c.id]||0,ready=n>=3;
+return `<div class="rewardCard ${ready?"ready":""}">
+<div class="ic">${c.icon}</div><b></b>
+<div class="muted small">${esc(c.desc)}</div>
+<div class="count">× ${n}</div>
+<div class="small ${ready?"gold":"muted"}">${ready?"✨ 已集滿 3 張，可兌換！":`還差 ${3-n} 張集滿`}</div>
+${ready?`<button class="btn primary" data-redeem="${c.id}" style="margin-top:10px;width:100%">向老師兌換</button>`:""}
+</div>`;}).join("");
+document.querySelectorAll("[data-redeem]").forEach(b=>b.addEventListener("click",()=>{
+redeemCardId=b.dataset.redeem;const c=REWARD_CARDS.find(x=>x.id===redeemCardId);
+$("redeemWhat").innerHTML=`兌換：填寫座號與姓名後生成憑證，拿給老師核銷（扣除 3 張，目前 ${cards[c.id]||0} 張）。`;
+if(profile){$("redeemSeat").value=profile.seat;$("redeemName").value=profile.real;}
+$("redeemForm").style.display="";$("redeemCert").style.display="none";$("redeemErr").textContent="";
+openModal("modalRedeem");
+}));
+}
+$("btnDoRedeem").addEventListener("click",()=>{
+const seat=Number($("redeemSeat").value),name=$("redeemName").value.trim();
+const c=REWARD_CARDS.find(x=>x.id===redeemCardId);
+if(!c||(cards[c.id]||0)<3){$("redeemErr").textContent="卡片數量不足 3 張，無法兌換";return;}
+if(!Number.isInteger(seat)||seat<1||seat>40||!name){
+$("redeemErr").textContent="請填正確座號（1～40）與姓名";return;}
+cards[c.id]-=3;LS.set("mq_cards",cards);upsertRoster(false);
+const now=new Date(),pad=n=>String(n).padStart(2,"0");
+const stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+const serial="MQ-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
+Math.random().toString(36).slice(2,8).toUpperCase()+"-"+String(seat).padStart(2,"0");
+$("redeemForm").style.display="none";
+$("redeemCert").style.display="";
+$("redeemCert").innerHTML=`<div class="cert">
+<div style="font-size:44px">${c.icon}</div>
+<div style="font-weight:900;font-size:22px">獎勵卡兌換憑證</div>
+<div></div>
+<div>${profile?esc(profile.cls)+" 班・":""}${seat} 號・${esc(name)}</div>
+<div>兌換時間：${stamp}</div>
+<div class="serial">防偽流水號：${serial}</div>
+<div class="small">請將此畫面拿給老師核銷（已扣除 3 張，剩餘 ${cards[c.id]} 張）</div></div>
+<button class="btn primary" id="btnCertDone" style="width:100%;margin-top:14px">完成</button>`;
+sfx.victory();renderCards();
+$("btnCertDone").addEventListener("click",()=>closeModal("modalRedeem"));
+});
+
+/* ---------- 錯題回顧（翻牌） ---------- */
+function renderMistakes(){
+const wrap=$("mistakeWrap");
+if(!mistakes.length){wrap.innerHTML=`<p class="muted" style="text-align:center;padding:28px 0;line-height:1.9">
+🎉 錯題本是空的！答錯的題目會自動收錄到這裡，翻牌複習後可移出。</p>`;return;}
+wrap.innerHTML=`<div class="flashGrid">${mistakes.map((m,i)=>`
+<div class="flash" data-flash="${i}" role="button" tabindex="0" aria-label="翻開錯題卡">
+<div class="flashInner">
+<div class="flashFace flashFront">
+<div class="tag">✦ ${esc(m.label)}・錯 ${m.count} 次・點擊翻面</div>
+<div style="font-weight:800;font-size:17px;margin:9px 0;line-height:1.7">${m.stem}</div>
+<div>❌ 你選的：<b>${m.wrong}</b></div>
+<div style="margin-top:9px">🧑‍🏫 教練提示：${esc(m.coach)}</div>
+</div>
+<div class="flashFace flashBack">
+<div class="tag">✦ 正確答案與解析</div>
+<div style="font-weight:900;font-size:18px;margin:9px 0">✅ ${m.correct}</div>
+<div>${m.explain}</div>
+<button class="btn primary small" data-master="${i}" style="margin-top:13px;width:100%">已精熟（移出錯題本）</button>
+</div>
+</div></div>`).join("")}</div>`;
+document.querySelectorAll("[data-flash]").forEach(card=>{
+const flip=()=>{card.classList.toggle("flipped");sfx.click();};
+card.addEventListener("click",e=>{if(!e.target.closest("[data-master]"))flip();});
+card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
+});
+document.querySelectorAll("[data-master]").forEach(b=>b.addEventListener("click",e=>{
+e.stopPropagation();
+mistakes.splice(Number(b.dataset.master),1);LS.set("mq_mistakes",mistakes);upsertRoster(false);
+sfx.blessing();toast("🎉 已精熟，移出錯題本！");renderMistakes();
+}));
+}
+
+/* ---------- 排行榜 ---------- */
+const MOCK_BOARD=[
+{cls:"801",nick:"蒼炎小翔",el:"fire",cleared:9,level:11},{cls:"802",nick:"星奈的冰晶",el:"water",cleared:8,level:10},
+{cls:"801",nick:"疾風颯真",el:"wind",cleared:8,level:9},{cls:"803",nick:"岩壁凛音",el:"earth",cleared:7,level:9},
+{cls:"801",nick:"夜斗本斗",el:"dark",cleared:7,level:8},{cls:"901",nick:"公式解大師",el:"wind",cleared:12,level:13},
+{cls:"902",nick:"判別式獵人",el:"water",cleared:11,level:12},{cls:"701",nick:"完全平方俠",el:"light",cleared:4,level:6},
+{cls:"702",nick:"根號小魔女",el:"dark",cleared:3,level:5},{cls:"804",nick:"配方騎士團",el:"fire",cleared:6,level:8},
+{cls:"805",nick:"移項守護者",el:"earth",cleared:6,level:7},{cls:"903",nick:"魔王討伐隊",el:"fire",cleared:10,level:11},
+{cls:"801",nick:"晨曦光莉",el:"light",cleared:5,level:7},{cls:"703",nick:"正負數高手",el:"wind",cleared:2,level:4},
+{cls:"806",nick:"深淵術師",el:"dark",cleared:5,level:6}];
+let boardTab="class",boardRows=null,boardSourceText="";
+function localBoardRow(){
+if(!profile)return null;
+return{cls:profile.cls,nick:profile.nick,el:heroById(profile.heroId).el,
+cleared:Object.values(stats.cleared).reduce((a,b)=>a+b,0),
+level:levelFromXp(stats.xp),me:true};
+}
+async function loadBoard(){
+let rows=null;
+if(settings.gasUrl){
+try{
+const res=await fetch(settings.gasUrl+(settings.gasUrl.includes("?")?"&":"?")+"action=leaderboard");
+if(!res.ok)throw new Error("HTTP "+res.status);
+const data=await res.json();
+const arr=Array.isArray(data)?data:(data.data||data.rows||[]);
+rows=arr.map(r=>({cls:String(r.cls||r.class||""),nick:String(r.nick||r.nickname||"未命名"),
+el:ELEMENTS[r.el||r.element]? (r.el||r.element):"light",
+cleared:Number(r.cleared||r.clears||0),level:Number(r.level||1)}))
+.filter(r=>r.cls&&r.nick); // 真實姓名欄位一律不讀取、不顯示
+if(!rows.length)throw new Error("空資料");
+boardSourceText="目前顯示：老師同步的即時排行榜。";
+}catch(e){
+rows=null;boardSourceText="⚠️ 即時排行榜拉取失敗，已退回模擬／本機數據。";
+}
+}else boardSourceText="目前顯示：內建模擬數據＋本機學生（教師設定同步 URL 後可拉取真實排名）。";
+if(!rows)rows=MOCK_BOARD.slice();
+const me=localBoardRow();
+if(me&&!rows.some(r=>r.cls===me.cls&&r.nick===me.nick))rows.push(me);
+else if(me){const f=rows.find(r=>r.cls===me.cls&&r.nick===me.nick);if(f)f.me=true;}
+boardRows=rows.sort((a,b)=>b.cleared-a.cleared||b.level-a.level);
+renderBoard();
+}
+function renderBoard(){
+$("boardSource").textContent=boardSourceText;
+$("tabClass").classList.toggle("sel",boardTab==="class");
+$("tabAll").classList.toggle("sel",boardTab==="all");
+let rows=boardRows||[];
+if(boardTab==="class"){
+const myCls=profile?profile.cls:"801";
+rows=rows.filter(r=>r.cls===myCls);
+}
+$("boardWrap").innerHTML=rows.length?`<table><thead><tr>
+<th>名次</th><th>班級</th><th>暱稱</th><th>角色屬性</th><th>已通關數</th><th>角色等級</th></tr></thead>
+<tbody>${rows.map((r,i)=>`<tr class="${r.me?"meRow":""}">
+<td>${["🥇","🥈","🥉"][i]||(i+1)}</td><td>${esc(r.cls)}</td>
+<td>${esc(r.nick)}${r.me?"（我）":""}</td>
+<td><span class="badge el-${r.el}">${ELEMENTS[r.el].icon} ${ELEMENTS[r.el].name}</span></td>
+<td>${r.cleared}</td><td>Lv.${r.level}</td></tr>`).join("")}</tbody></table>`
+:`<p class="muted" style="padding:20px 0">本班尚無排名資料，先創建角色並通關一局吧！</p>`;
+}
+$("tabClass").addEventListener("click",()=>{boardTab="class";sfx.click();renderBoard();});
+$("tabAll").addEventListener("click",()=>{boardTab="all";sfx.click();renderBoard();});
+$("btnRefreshBoard").addEventListener("click",()=>{sfx.click();loadBoard();});
+
+/* ---------- 個人學習成效 ---------- */
+function renderProfile(){
+const lv=levelFromXp(stats.xp),cur=xpForLevel(lv),next=xpForLevel(lv+1);
+const hero=profile?heroById(profile.heroId):HEROES[0];
+const attrColors={fire:"var(--fire)",water:"var(--water)",wind:"var(--wind)",
+earth:"var(--earth)",light:"var(--light)",dark:"var(--dark)"};
+const stars=sid=>{const a=stats.bestAcc[sid];if(a==null)return "☆☆☆ 未通關";
+return (a>=.9?"★★★":a>=.7?"★★☆":"★☆☆")+` 最佳答對率 ${Math.round(a*100)}%`;};
+$("profileWrap").innerHTML=`
+<div style="display:flex;gap:15px;align-items:center;flex-wrap:wrap">
+<div class="avatarBox" style="width:76px;height:76px">${heroSVG(hero)}</div>
+<div style="flex:1;min-width:210px">
+<div style="font-weight:900;font-size:20px">${profile?esc(profile.nick):"見習咒術師"}
+<span class="badge el-light">Lv.${lv} ${titleForLevel(lv)}</span></div>
+<div class="bar xp" style="margin:8px 0 5px"><i style="width:${Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))}%"></i></div>
+<div class="muted small">${esc(hero.name)}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）・奧義「${esc(hero.skill)}」</div>
+<div class="muted small">總經驗值 ${stats.xp} XP・距 Lv.${lv+1} 還差 ${next-stats.xp} XP・已玩 ${stats.games} 局・累計答對 ${stats.totalCorrect} / ${stats.totalAttempts} 次</div>
+</div></div>
+<h3 style="margin:20px 0 6px;font-weight:900">六屬性熟練度</h3>
+${Object.keys(ELEMENTS).map(el=>{const p=stats.attr[el]||0,alv=Math.floor(p/5)+1;
+return `<div class="attrRow">
+<div><span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}</span>
+<div class="small muted">${ATTR_SKILL[el]}</div></div>
+<div class="attrBar"><i style="width:${Math.min(100,p*4)}%;background:${attrColors[el]}"></i></div>
+<div class="small" style="text-align:right">Lv.${alv} ${attrTitle(p)}<br><span class="muted">${p} 點</span></div>
+</div>`;}).join("")}
+<h3 style="margin:20px 0 6px;font-weight:900">關卡進度與章節星等</h3>
+${STAGES.map(s=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(150,140,255,.15);flex-wrap:wrap">
+<span><b>${esc(s.name)}</b> <span class="muted small">通關 ${stats.cleared[s.id]||0} 次</span></span>
+<span class="gold" style="font-weight:800">${stars(s.id)}</span></div>`).join("")}
+<p class="muted small" style="line-height:1.8;margin-top:12px">答對題目會提升對應屬性熟練度：
+火＝配方法常數項、水＝判別式、風＝公式解、土＝領導係數非1、光＝完全平方、暗＝根號化簡。</p>`;
+}
+
+/* ---------- OpenAI 串接（選填；無 Key 時離線引擎完整運作） ---------- */
+function mathTextToHTML(s){
+  let t=esc(String(s)).replace(/\$/g,"");
+  t=t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+  t=t.replace(/\\sqrt\{([^{}]+)\}/g,'<span class="sqrt">√<span class="rad">$1</span></span>');
+  t=t.replace(/\\pm/g,"±").replace(/\\square/g,"□").replace(/\\times/g,"×")
+     .replace(/\\cdot/g,"・").replace(/\\triangle/g,"△").replace(/\\le/g,"≤").replace(/\\ge/g,"≥");
+  t=t.replace(/\^\{([^{}]+)\}/g,"<sup>$1</sup>").replace(/\^(\d)/g,"<sup>$1</sup>");
+  return `<span class="math">${t}</span>`;
+}
+async function openAIChat(messages,timeoutMs){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||14000);
+  try{
+    const res=await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.apiKey},
+      body:JSON.stringify({model:settings.model||"gpt-6.1-terra",messages,temperature:0.9})});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    return data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
+  }finally{clearTimeout(timer);}
+}
+async function fetchCoachHint(q,wrongHTML){
+  if(!settings.apiKey)return;
+  try{
+    const coef=q.a!=null?`\n係數 a=${q.a}、b=${q.b}、c=${q.c}（a${q.a<0?"為負數，同除 a、-b、2a 與 b²-4ac 的符號都要特別檢查":"為正數"}）`:"";
+    const text=await openAIChat([
+      {role:"system",content:"你是熱血動漫數學教練。學生答錯一元二次方程式題目時，用不超過40字的一句話精準點出計算盲點，嚴禁直接給出最終答案，語氣熱血鼓勵。若二次項係數 a 為負數，要提醒同除負數、-b、2a 為負、b²-4ac 符號翻轉等易錯點。只輸出那一句話。"},
+      {role:"user",content:`題目：${stripTags(q.stem)}\n學生選錯的選項：${stripTags(wrongHTML)}\n題型：${q.label}${coef}`}
+    ],12000);
+    const clean=String(text||"").replace(/\s+/g," ").trim().slice(0,60);
+    if(clean&&G&&!G.finished)showBubble("AI 熱血教練",clean);
+  }catch(e){/* 離線教練語錄已顯示，靜默退回 */}
+}
+const TYPE_ATTR={completeStep:"fire",completeSolve:"fire",discriminant:"water",
+  formula:"wind",leading:"earth",radical:"dark",perfect:"light"};
+const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法求解",
+  discriminant:"判別式計算與解的性質",formula:"公式解代入與計算",
+  leading:"領導係數不為1的配方法",radical:"複雜分數與根號化簡求解",perfect:"完全平方公式"};
+async function fetchAIQuestion(type,lvl,plan){
+  if(!settings.apiKey)return null;
+  try{
+    const R=rangeFor(lvl,0);
+    const aPool=[];
+    for(let v=-R.aMax;v<=R.aMax;v++){
+      if(v===0)continue;
+      if(plan&&(v<0)!==!!plan.neg)continue;
+      if(plan&&(Math.abs(v)>1)!==!!plan.multi)continue;
+      if(type==="leading"&&Math.abs(v)===1)continue;
+      aPool.push(v);
+    }
+    const planText=plan?`本題 a 必須${plan.neg?"為負數":"為正數"}且 |a|${plan.multi?">1":"=1"}，`+
+      `b 必須為${plan.bSign<0?"負":"正"}數、c 必須為${plan.cSign<0?"負":"正"}數（b、c 奇偶不限，不要用 0）。`:"";
+    const text=await openAIChat([
+      {role:"system",content:
+        "你是台灣國中八年級數學（8上4-2配方法與公式解）出題老師，正在為 Roguelike 遊戲出魔王題。"+
+        "每次必須使用不同的正負整數、分數與無理數係數，二次項係數 a 經常要是負數（如 -x²、-2x²、-3x²），"+
+        "嚴禁重複常見課本例題，嚴禁與近期已用題目數字相同；等價方程式（如 -2x²+6x-4=0 與 2x²-6x+4=0）也視為重複。"+
+        "難度要高：係數變大、領導係數不為1的配方法、答案包含複雜分數與根號；求解題須有實數解，判別式題的判別式正、零、負都可以。"+
+        "只輸出 JSON，不要其他文字，格式：{\"a\":整數,\"b\":整數,\"c\":整數,"+
+        "\"stem\":\"題目（可用 LaTeX 如 $-2x^2-8x$、$\\sqrt{5}$、$\\frac{1}{2}$，題面係數必須與 a、b、c 一致）\","+
+        "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
+        "\"explanation\":\"逐步解析（a 為負時要說明同除負數、-b、2a 為負、b²-4ac 符號）\",\"hint\":\"第一步提示（不給答案）\"}。"+
+        "3個誘答必須互不相同、不得等於正解，且針對常見錯誤（漏±、忘除2a、配方常數未除a、b²-4ac負負得正錯誤、同除負數忘記變號）。數學必須正確，根號與分數需化簡。"},
+      {role:"user",content:`題型：${TYPE_LABEL[type]||type}；難度 Lv.${lvl}（魔王級）。${planText}`+
+        `請隨機抽取新的非零整數 a∈{${aPool.join(",")}}、b∈[-${R.bMax},${R.bMax}]、c∈[-${R.cMax},${R.cMax}] 組裝題目，b、c 正負與奇偶要混合。`+
+        `近期禁用題目簽章：${usedSigs.slice(-60).join("；")||"無"}。`+
+        `近期禁用係數組（正規化 coef|a|b|c，a 已統一為正、已除公因數）：${usedCoefSigs.slice(-60).join("；")||"無"}。`}
+    ],16000);
+    const jsonText=String(text||"").replace(/```json|```/g,"").trim();
+    const obj=JSON.parse(jsonText.slice(jsonText.indexOf("{"),jsonText.lastIndexOf("}")+1));
+    if(!obj.stem||!obj.correct||!Array.isArray(obj.distractors)||obj.distractors.length!==3)return null;
+    const{a,b,c}=obj;
+    if(![a,b,c].every(Number.isInteger)||a===0)return null;
+    if(Math.abs(a)>R.aMax||Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)return null;
+    if(plan&&!planCompliant({a},plan))return null;
+    if(type==="leading"&&Math.abs(a)===1)return null;
+    const stem=mathTextToHTML(obj.stem),correct=mathTextToHTML(obj.correct);
+    const ds=obj.distractors.map(d=>mathTextToHTML(d));
+    const keys=new Set([stripTags(correct)]);
+    for(const d of ds){const k=stripTags(d);if(keys.has(k))return null;keys.add(k);}
+    const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",attr:TYPE_ATTR[type]||"dark",
+      sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem,correct,distractors:ds,
+      explain:esc(obj.explanation||"依配方法／公式解逐步計算即可。"),
+      hint:String(obj.hint||"先標出 a、b、c，再決定第一步。").slice(0,80)};
+    /* 前端驗證去重：題面簽章或正規化係數組與近期/本局重複就不合格，改用離線生成器 */
+    if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
+    rememberQuestion(q);
+    return q;
+  }catch(e){return null;}
+}
+
+/* ---------- Google Apps Script 同步 ---------- */
+function syncPayload(result){
+  return{action:"record",time:new Date().toISOString(),
+    realName:profile?profile.real:"",cls:profile?profile.cls:"",seat:profile?profile.seat:"",
+    nick:profile?profile.nick:"",hero:profile?heroById(profile.heroId).name:"",heroGender:profile?(profile.gender||heroById(profile.heroId).gender):"",
+    stage:result?result.stageId:"",won:result?!!result.won:null,
+    accuracy:result?Math.round(result.acc*100):null,
+    cleared:Object.values(stats.cleared).reduce((a,b)=>a+b,0),
+    mistakesTotal:mistakes.reduce((a,m)=>a+m.count,0),
+    errorTypes:stats.errorTypes,level:levelFromXp(stats.xp),xp:stats.xp};
+}
+async function postToGas(payload){
+  await fetch(settings.gasUrl,{method:"POST",mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+}
+async function syncRecord(result){
+  upsertRoster(false); // 同步時更新登入者快照
+  const payload=syncPayload(result);
+  if(!settings.gasUrl){updateSyncStatus("尚未設定 Apps Script URL：紀錄僅保存在本機。");return;}
+  try{await postToGas(payload);
+    updateSyncStatus("✅ 紀錄已送出至老師的 Apps Script（"+new Date().toLocaleTimeString()+"）。");}
+  catch(e){syncQueue.push(payload);LS.set("mq_syncQueue",syncQueue);
+    updateSyncStatus("⚠️ 同步失敗，紀錄已進入重試佇列（"+syncQueue.length+" 筆），遊戲不受影響。");}
+}
+async function retrySyncQueue(){
+  if(!settings.gasUrl||!syncQueue.length)return;
+  const remain=[];
+  for(const p of syncQueue){try{await postToGas(p);}catch(e){remain.push(p);}}
+  syncQueue=remain;LS.set("mq_syncQueue",syncQueue);
+  updateSyncStatus(remain.length?`⚠️ 仍有 ${remain.length} 筆紀錄等待同步。`:"✅ 同步佇列已全部送出。");
+}
+function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg;}
+
+/* ---------- 設定 / 教師模式 ---------- */
+let teacherLoggedIn=false;
+function openSettings(){
+  $("setApiKey").value=settings.apiKey||"";
+  $("setModel").value=settings.model||"gpt-6.1-terra";
+  if(!$("setModel").value)$("setModel").value="gpt-6.1-terra";
+  $("setGasUrl").value=settings.gasUrl||"";
+  renderTeacherPanel();openModal("modalSettings");
+}
+function renderTeacherPanel(){
+  $("teacherLogin").style.display=teacherLoggedIn?"none":"";
+  $("teacherPanel").style.display=teacherLoggedIn?"":"none";
+  if(!teacherLoggedIn){$("rosterWrap").innerHTML="";return;} // 未登入不留真實姓名於畫面
+  upsertRoster(false);
+  $("testClassToggle").checked=!!settings.testClassMode;
+  $("testClassStatus").textContent=settings.testClassMode
+    ?"目前：開啟中 — 新開遊戲的班級選單只顯示 810、811、812（測試用），皆視為八年級。"
+    :"目前：已關閉 — 新開遊戲的班級選單恢復正式班級 701～710、801～810、901～910，不顯示 811、812。";
+  $("rewardStageChecks").innerHTML=STAGES.map(s=>`
+    <label class="checkRow"><input type="checkbox" data-reward-stage="${s.id}"
+      ${settings.rewardStages.includes(s.id)?"checked":""}>
+      ${esc(s.name)}${s.id==="g8"?"（8上 4-2 當期進度）":""}</label>`).join("");
+  const fmtTime=t=>t?new Date(t).toLocaleString("zh-TW",{hour12:false}):"—";
+  const rows=roster.slice().sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||a.seat-b.seat);
+  $("rosterWrap").innerHTML=rows.length?`<table class="rosterTable"><thead><tr>
+    <th>班級</th><th>座號</th><th>真實姓名</th><th>暱稱</th><th>主角</th><th>屬性</th>
+    <th>性別</th><th>等級</th><th>經驗值</th><th>累計通關</th><th>錯題</th><th>獎勵卡</th>
+    <th>目前關卡／進度</th><th>最後登入／更新</th></tr></thead><tbody>${
+    rows.map(r=>{
+      const hero=heroById(r.heroId),el=r.element||hero.el;
+      const isMe=profile&&String(profile.cls)===String(r.cls)&&Number(profile.seat)===Number(r.seat);
+      const cardDetail=REWARD_CARDS.map(c=>`${c.icon} ${esc(c.name)} ×${(r.cards&&r.cards[c.id])||0}`).join("<br>");
+      return `<tr class="${isMe?"meRow":""}">
+      <td>${esc(r.cls)} 班${TEST_CLASSES.includes(String(r.cls))?"（測試用）":""}${isMe?'<br><span class="badge el-light">目前登入</span>':""}</td>
+      <td>${r.seat} 號</td><td><b>${esc(r.real)}</b></td><td>${esc(r.nick)}</td>
+      <td>${esc(r.heroName||hero.name)}</td>
+      <td><span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span></td>
+      <td>${esc(r.gender||hero.gender)}</td><td>Lv.${r.level}</td><td>${r.xp} XP</td>
+      <td>${r.clearedTotal} 次<br><span class="muted small">共玩 ${r.games||0} 局</span></td>
+      <td>${r.mistakeCount} 題<br><span class="muted small">共錯 ${r.mistakeTotal} 次</span></td>
+      <td class="wrapCell"><b>總數 ${r.cardsTotal||0} 張</b><br><span class="small muted">${cardDetail}</span></td>
+      <td class="wrapCell">${esc(r.progress||"—")}</td>
+      <td class="wrapCell">登入：${fmtTime(r.lastLoginAt)}<br>更新：${fmtTime(r.updatedAt)}</td></tr>`;}).join("")
+    }</tbody></table>`
+    :`<p class="muted small">本機尚無登入者資料（學生創建角色後會出現在這裡）。</p>`;
+  updateSyncStatus(settings.gasUrl
+    ?`已設定同步 URL；重試佇列 ${syncQueue.length} 筆。`
+    :"尚未設定 Apps Script URL：紀錄僅保存在本機，排行榜顯示模擬／本機數據。");
+}
+$("testClassToggle").addEventListener("change",()=>{
+  settings.testClassMode=$("testClassToggle").checked;saveSettings();
+  renderClassSeatOptions(); // 立即反映；已選班級不在新選單中會清空要求重選，不刪 profile/進度
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+  sfx.click();renderTeacherPanel();
+  toast(settings.testClassMode
+    ?"🧪 測試用班級模式開啟：新開遊戲只顯示 810、811、812 班"
+    :"正式班級模式：新開遊戲顯示 701～710、801～810、901～910");
+});
+$("btnSaveApi").addEventListener("click",()=>{
+  settings.apiKey=$("setApiKey").value.trim();
+  settings.model=$("setModel").value;settings.modelMigrated=true;
+  saveSettings();sfx.blessing();
+  toast(settings.apiKey?"✅ API 設定已儲存（AI 教練與魔王出題啟用）":"已清除 API Key，使用離線參數化引擎");
+});
+$("btnTeacherLogin").addEventListener("click",()=>{
+  if($("teacherPass").value===settings.teacherPass){
+    teacherLoggedIn=true;$("teacherErr").textContent="";$("teacherPass").value="";
+    sfx.blessing();renderTeacherPanel();toast("🔐 已進入教師管理模式");
+  }else{$("teacherErr").textContent="密碼錯誤，請再試一次";sfx.hurt();}
+});
+$("btnTeacherLogout").addEventListener("click",()=>{
+  teacherLoggedIn=false;sfx.click();renderTeacherPanel();toast("已離開教師模式");});
+$("btnSaveTeacher").addEventListener("click",()=>{
+  settings.rewardStages=Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
+    .map(x=>x.dataset.rewardStage);
+  settings.gasUrl=$("setGasUrl").value.trim();saveSettings();sfx.blessing();
+  toast("✅ 教師設定已儲存（發卡範圍："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")+"）");
+  retrySyncQueue();
+});
+$("btnSyncNow").addEventListener("click",async()=>{
+  sfx.click();
+  if(!settings.gasUrl){updateSyncStatus("⚠️ 尚未設定 Apps Script URL，無法同步；排行榜退回模擬／本機數據。");return;}
+  await retrySyncQueue();await syncRecord(lastResult);
+  toast("同步嘗試完成，狀態見教師面板");
+});
+$("btnChangePass").addEventListener("click",()=>{
+  const v=$("newTeacherPass").value;
+  if(v.length<6){$("newPassErr").textContent="新密碼至少 6 碼";return;}
+  settings.teacherPass=v;saveSettings();$("newTeacherPass").value="";
+  $("newPassErr").textContent="";sfx.blessing();toast("✅ 教師密碼已修改並儲存於本機");
+});
+
+
+/* ================================================================
+   PWA / 加入主畫面（單一 HTML、無額外圖檔）
+   - Head 內嵌 SVG Data URI 魔法陣圖示（favicon / apple-touch-icon）
+   - 載入時以 Canvas 繪製同風格 512×512 PNG，替換 apple-touch-icon
+     （iOS 對 SVG apple-touch-icon 支援不穩定，PNG 較可靠；失敗保留 SVG）
+   - 以 Blob URL 動態產生 Web App Manifest（standalone / fullscreen）
+   - 單檔限制：不假裝註冊 Service Worker（Blob/Data URI 無法合法註冊）；
+     Android 完整安裝提示與離線快取若瀏覽器要求，仍需同目錄
+     manifest 檔與 Service Worker 檔，單一 HTML 無法保證。
+   ================================================================ */
+const PWA_THEME="#120826";
+let pwaPngIcon=null,pwaManifestUrl=null,deferredInstallPrompt=null;
+
+function drawAppIconPng(){
+  try{
+    const S=512,c=document.createElement("canvas");c.width=S;c.height=S;
+    const x=c.getContext("2d");if(!x)return null;
+    const cx=S/2,cy=S/2;
+    const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
+      x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();};
+    const bg=x.createRadialGradient(cx,S*0.36,40,cx,cy,S*0.72);
+    bg.addColorStop(0,"#43249e");bg.addColorStop(0.52,"#1d0f52");bg.addColorStop(1,"#0b0620");
+    rr(0,0,S,S,112);x.fillStyle=bg;x.fill();
+    const gold=x.createLinearGradient(0,0,0,S);
+    gold.addColorStop(0,"#fff3b0");gold.addColorStop(0.55,"#ffd34d");gold.addColorStop(1,"#ff9d2e");
+    rr(16,16,S-32,S-32,98);x.strokeStyle=gold;x.lineWidth=6;x.stroke();
+    const poly=(r,n,rot)=>{x.beginPath();for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n;
+      const px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();};
+    /* 八芒星 */
+    x.beginPath();
+    for(let i=0;i<16;i++){const r=i%2?66:150,a=-Math.PI/2+i*Math.PI/8;
+      const px=cx+r*Math.cos(a),py=cy+r*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py);}
+    x.closePath();x.fillStyle="rgba(139,92,255,.20)";x.fill();
+    x.strokeStyle="#b06bff";x.lineWidth=3;x.lineJoin="round";x.stroke();
+    /* 雙層魔法陣 + 六芒星 */
+    x.setLineDash([14,10]);x.beginPath();x.arc(cx,cy,188,0,7);
+    x.strokeStyle="#39d5ff";x.lineWidth=5;x.stroke();x.setLineDash([]);
+    x.beginPath();x.arc(cx,cy,160,0,7);x.strokeStyle=gold;x.lineWidth=4;x.stroke();
+    poly(156,3,-Math.PI/2);x.strokeStyle="rgba(57,213,255,.85)";x.lineWidth=3.5;x.stroke();
+    poly(156,3,Math.PI/2);x.strokeStyle="rgba(255,77,141,.85)";x.stroke();
+    x.setLineDash([4,9]);x.beginPath();x.arc(cx,cy,118,0,7);
+    x.fillStyle="rgba(21,10,56,.78)";x.fill();
+    x.strokeStyle="#ff4d8d";x.lineWidth=3;x.stroke();x.setLineDash([]);
+    /* 刻度與六屬性寶石 */
+    x.lineCap="round";
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;
+      x.beginPath();x.moveTo(cx+168*Math.cos(a),cy+168*Math.sin(a));
+      x.lineTo(cx+186*Math.cos(a),cy+186*Math.sin(a));
+      x.strokeStyle=i%2?"#39d5ff":"#ffd34d";x.lineWidth=7;x.stroke();}
+    ["#ff6a2e","#2ee6a8","#e0a83c","#3aa0ff","#ffe873","#b06bff"].forEach((col,i)=>{
+      const a=-Math.PI/2+i*Math.PI/3;
+      x.beginPath();x.arc(cx+188*Math.cos(a),cy+188*Math.sin(a),14,0,7);
+      x.fillStyle=col;x.fill();x.strokeStyle="#fff";x.lineWidth=3;x.stroke();});
+    /* 星芒 */
+    const spark=(sx,sy,r,col)=>{x.beginPath();x.moveTo(sx,sy-r);
+      x.lineTo(sx+r*0.22,sy-r*0.22);x.lineTo(sx+r,sy);x.lineTo(sx+r*0.22,sy+r*0.22);
+      x.lineTo(sx,sy+r);x.lineTo(sx-r*0.22,sy+r*0.22);x.lineTo(sx-r,sy);
+      x.lineTo(sx-r*0.22,sy-r*0.22);x.closePath();x.fillStyle=col;x.fill();};
+    spark(92,96,26,"#ffe873");spark(424,118,19,"#9be1ff");spark(408,420,23,"#ffb3d1");
+    /* 數學符號 */
+    x.textAlign="center";x.textBaseline="alphabetic";
+    x.font="700 158px Georgia,'Times New Roman',serif";
+    x.lineWidth=2;x.strokeStyle="#7c3aed";x.fillStyle="#ffffff";
+    x.strokeText("x²",cx,308);x.fillText("x²",cx,308);
+    x.font="700 62px Georgia,'Times New Roman',serif";x.fillStyle=gold;
+    x.fillText("√Δ",cx,386);
+    const url=c.toDataURL("image/png");
+    return url&&url.indexOf("data:image/png")===0?url:null;
+  }catch(e){return null;}
+}
+
+function isStandaloneApp(){
+  try{
+    return window.matchMedia("(display-mode: standalone)").matches
+        || window.matchMedia("(display-mode: fullscreen)").matches
+        || window.matchMedia("(display-mode: minimal-ui)").matches
+        || window.navigator.standalone===true;
+  }catch(e){return false;}
+}
+function isIosDevice(){
+  const ua=navigator.userAgent||"";
+  return /iPhone|iPad|iPod/i.test(ua)
+      || (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function updateInstallButton(){
+  const b=$("btnInstall");if(!b)return;
+  if(isStandaloneApp()){b.textContent="✅ 已加入主畫面";b.disabled=true;b.title="目前正以全螢幕 App 模式遊玩";}
+  else{b.textContent="📲 加入主畫面";b.disabled=false;b.title="把遊戲加入手機／平板主畫面";}
+}
+function showInstallGuide(){
+  const wrap=$("installSteps");if(!wrap)return;
+  let html;
+  if(isIosDevice()){
+    html='<ol class="installSteps">'
+      +'<li>用 <b>Safari</b> 開啟這個遊戲頁面（若在其他 App 內建瀏覽器，請先改用 Safari 開啟）。</li>'
+      +'<li>點工具列的<b>「分享」</b>按鈕（方框加上箭頭的圖示）。</li>'
+      +'<li>往下滑，點<b>「加入主畫面」</b>。</li>'
+      +'<li>名稱保持<b>「數學咒術師」</b>，點右上角<b>「新增」</b>，桌面就會出現魔法陣圖示。</li></ol>';
+  }else if(/Android/i.test(navigator.userAgent||"")){
+    html='<ol class="installSteps">'
+      +'<li>用 <b>Chrome</b> 開啟這個遊戲頁面。</li>'
+      +'<li>點右上角<b>「⋮」</b>選單。</li>'
+      +'<li>點<b>「安裝應用程式」</b>或<b>「加入主畫面」</b>。</li>'
+      +'<li>確認名稱<b>「數學咒術師」</b>後點<b>「安裝／新增」</b>，即可從桌面圖示全螢幕開啟。</li></ol>'
+      +'<p class="muted small" style="line-height:1.8">若選單裡沒有安裝選項，請確認使用的是 Chrome 且網址為 https，再重新整理頁面後再試一次。</p>';
+  }else{
+    html='<ol class="installSteps">'
+      +'<li>在瀏覽器網址列右側找<b>「安裝」</b>圖示並點擊；或開<b>「⋮」</b>選單。</li>'
+      +'<li>選<b>「儲存並分享 → 建立捷徑／安裝應用程式」</b>（名稱依瀏覽器版本略有不同）。</li>'
+      +'<li>手機與平板上，請改用 <b>iOS Safari</b> 或 <b>Android Chrome</b> 開啟本頁，再依畫面步驟加入主畫面。</li></ol>';
+  }
+  wrap.innerHTML=html;
+  openModal("modalInstall");
+}
+function initPWA(){
+  /* 1) Canvas PNG 圖示 → apple-touch-icon（失敗保留 head 內嵌 SVG） */
+  pwaPngIcon=drawAppIconPng();
+  const apple=$("appleTouchIcon");
+  const svgIconHref=apple?apple.getAttribute("href"):null;
+  if(pwaPngIcon&&apple)apple.setAttribute("href",pwaPngIcon);
+  const preview=$("installIconPreview");
+  if(preview&&(pwaPngIcon||svgIconHref))preview.src=pwaPngIcon||svgIconHref;
+
+  /* 2) Blob URL 動態 Manifest（start_url/scope 依目前網址目錄推算） */
+  try{
+    let startUrl=".",scope=".";
+    if(/^https?:$/.test(window.location.protocol)){
+      const dir=new URL(".",window.location.href);
+      startUrl=dir.href;scope=dir.href;
+    }
+    const icons=[];
+    if(pwaPngIcon)icons.push({src:pwaPngIcon,sizes:"512x512",type:"image/png",purpose:"any maskable"});
+    if(svgIconHref)icons.push({src:svgIconHref,sizes:"any",type:"image/svg+xml",purpose:"any"});
+    const manifest={
+      name:"數學咒術師",short_name:"數學咒術師",
+      description:"一元二次方程式の試煉 — 8上 4-2 配方法與公式解 Roguelike 形成性評量遊戲",
+      lang:"zh-Hant",start_url:startUrl,scope:scope,
+      display:"standalone",display_override:["fullscreen","standalone","minimal-ui"],
+      orientation:"any",background_color:PWA_THEME,theme_color:PWA_THEME,
+      icons:icons
+    };
+    pwaManifestUrl=URL.createObjectURL(
+      new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"}));
+    const link=document.createElement("link");
+    link.rel="manifest";link.href=pwaManifestUrl;
+    document.head.appendChild(link);
+  }catch(e){/* Manifest 產生失敗不影響遊戲與加入主畫面引導 */}
+
+  /* 3) 安裝提示與引導按鈕 */
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();deferredInstallPrompt=e;updateInstallButton();
+  });
+  window.addEventListener("appinstalled",()=>{
+    deferredInstallPrompt=null;updateInstallButton();
+    toast("🎉 已加入主畫面！之後從桌面魔法陣圖示開啟即可全螢幕遊玩");
+  });
+  const btn=$("btnInstall");
+  if(btn)btn.addEventListener("click",async()=>{
+    if(isStandaloneApp())return;
+    sfx.click();
+    if(deferredInstallPrompt){
+      const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;
+      try{
+        /* BeforeInstallPromptEvent 的安裝提示方法（非 window 對話框） */
+        promptEvent["prompt"]();
+        const choice=await promptEvent.userChoice;
+        if(choice&&choice.outcome==="accepted")toast("🎉 安裝中…完成後就能從主畫面開啟遊戲");
+        else showInstallGuide();
+      }catch(e){showInstallGuide();}
+      updateInstallButton();
+    }else showInstallGuide();
+  });
+  updateInstallButton();
+}
+
+/* ---------- 初始化 ---------- */
+initPWA();
+renderLobby();
+if(settings.gasUrl&&syncQueue.length)retrySyncQueue();
+
+/* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題 */
+window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
+  GENERATORS,elementMult,rewardEligible,classOptions,TEST_CLASSES,FORMAL_CLASSES,HEROES,heroById,heroSVG,
+  buildCoeffPlan,canonicalCoef,coefKeyOf,coefKeyFromSig,isDuplicateQuestion,planCompliant,rangeFor,
+  usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
+  pwaState:()=>({standalone:isStandaloneApp(),ios:isIosDevice(),
+    pngIcon:!!pwaPngIcon,pngIconPrefix:pwaPngIcon?pwaPngIcon.slice(0,22):null,
+    manifest:!!pwaManifestUrl,installPromptReady:!!deferredInstallPrompt})};
+(function selfCheck(){
+  const q=buildQuota(),counts={A:0,B:0,C:0,D:0};q.forEach(x=>counts[x]++);
+  console.assert(q.length===10&&Object.values(counts).every(v=>v>=2),
+    "Balanced Slot Allocation 配額檢查失敗",q,counts);
+  for(let i=0;i<4;i++)console.assert(newPosAvoiding(i)!==i,"重排位置檢查失敗");
+  const cp=buildCoeffPlan(["completeStep","completeSolve","discriminant","formula","leading","radical","perfect","completeSolve","discriminant","formula"]);
+  console.assert(cp.filter(x=>x.neg).length>=3&&cp.filter(x=>x.multi).length>=4,
+    "係數配額檢查失敗（負 a / |a|>1）",cp);
+  console.assert(coefKeyOf(-2,6,-4)===coefKeyOf(2,-6,4),"正規化係數簽章檢查失敗");
+})();
+</script>
+</body>
+</html>
