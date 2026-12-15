@@ -102,6 +102,16 @@ button:disabled{cursor:not-allowed;opacity:.45}
 .btn.small{padding:10px 16px;min-height:48px;font-size:15px}
 .iconBtn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:rgba(20,20,52,.9);
   color:var(--ink);font-size:20px;display:inline-flex;align-items:center;justify-content:center}
+.audioPill{min-height:48px;padding:10px 15px;border-radius:999px;border:1.5px solid var(--line);
+  background:rgba(20,20,52,.9);color:var(--ink);font-weight:800;display:inline-flex;align-items:center;gap:7px;flex:none}
+.audioPill .st{font-size:12.5px;color:var(--gold);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.audioPill.off{opacity:.55;filter:grayscale(.85)}
+.audioPill.off .st{color:var(--muted)}
+.audioCtlRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.volRow{display:grid;grid-template-columns:82px 1fr 54px;align-items:center;gap:12px;margin-top:8px}
+.volRow label{font-weight:800}
+.volRow output{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;font-size:18px;color:var(--gold);text-align:right}
+input[type=range]{width:100%;min-height:48px;accent-color:var(--gold);cursor:pointer;margin:0}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:800;
   border:1.5px solid currentColor;background:rgba(0,0,0,.35)}
 .el-fire{color:var(--fire)} .el-wind{color:var(--wind)} .el-earth{color:var(--earth)}
@@ -407,7 +417,8 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
         </div>
       </div>
       <button class="btn ghost small" id="btnInstall" type="button">📲 加入主畫面</button>
-      <button class="iconBtn" id="btnSound" title="音效開關" aria-label="音效開關">♪</button>
+      <button class="audioPill" id="btnMusic" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
+      <button class="audioPill" id="btnSound" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings" title="設定 / 教師管理模式" aria-label="設定">⚙</button>
     </div>
 
@@ -472,6 +483,8 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
       </div>
       <span class="badge el-light" id="hudLevel">Lv.1 基礎</span>
       <span class="badge el-fire" id="hudStreak">連擊 ×0</span>
+      <button class="audioPill" id="btnMusicBattle" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
+      <button class="audioPill" id="btnSoundBattle" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings2" title="設定" aria-label="設定">⚙</button>
     </div>
 
@@ -605,6 +618,18 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 
 <div class="modal" id="modalSettings"><div class="box panel" style="max-width:680px">
   <div class="modalHead"><h2>⚙ 設定</h2><button class="iconBtn" data-close="modalSettings" aria-label="關閉">✕</button></div>
+  <h3 style="font-weight:900">🎵 背景音樂與音效</h3>
+  <div class="audioCtlRow">
+    <button class="audioPill" id="musicToggleBtn" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 背景音樂</span><span class="st">開</span></button>
+    <button class="audioPill" id="soundToggleBtn" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
+  </div>
+  <div class="volRow">
+    <label for="musicVolume">音樂音量</label>
+    <input type="range" id="musicVolume" min="0" max="100" step="1" value="50" aria-label="背景音樂音量">
+    <output id="musicVolumeVal" for="musicVolume">50%</output>
+  </div>
+  <p class="muted small" style="line-height:1.7;margin:4px 0 0">大廳是輕快奇幻風、戰鬥是熱血動漫風、魔王題會自動換成更緊張的配樂，切換畫面時交叉淡入淡出、不中斷。音樂預設開啟，在第一次點擊或按鍵後開始播放；音樂與音效分開控制，開關與音量會記在這台裝置，下次開啟自動套用。</p>
+  <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🤖 AI 出題與教練（後端代理）</h3>
   <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，<b>所有小節</b>都可用後端 AI 出題（出題模式由教師模式設定：混合／後端 AI 優先／純離線，預設混合＝AI 只出魔王題），學生前端只收到題目與提示、看不到 Key。後端未設定 Key、逾時、超額、回傳錯誤或題目驗證不合格時，自動改用離線題組（每小節 200 題）與預設教練語錄，遊戲不中斷；純離線模式完全不呼叫 AI。</p>
   <p class="small" id="aiBackendStatus" style="line-height:1.7;font-weight:800">後端 AI 狀態檢查中…</p>
@@ -714,6 +739,8 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
    - Balanced Slot Allocation 選項位置配額
    - 屬性相剋 / 三選一祝福 / 四夥伴 / 雙層鷹架（教練+特訓）
    - 大廳 / 錯題翻牌 / 排行榜 / 成效 / 獎勵卡兌換 / 教師後台
+   - 背景音樂：Web Audio 程序化合成大廳／戰鬥／魔王三首循環配樂，
+     切換畫面交叉淡入淡出；音樂／音效分開開關＋音樂音量，存本機設定
    ================================================================ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -743,7 +770,7 @@ const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6
 const BUILTIN_TEACHER_PASS="Chienyi";
 let settings=LS.get("mq_settings",{
   teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
-  testClassMode:true});
+  testClassMode:true,musicOn:true,musicVolume:.5,soundOn:true});
 /* 前端 API Key 覆寫已移除：清除舊版存在本機的 Key 與模型設定，
    AI 出題／教練只走後端代理，未設定或失敗時用離線題組。 */
 if("apiKey" in settings||"model" in settings||"modelMigrated" in settings){
@@ -783,6 +810,19 @@ else if(settings.gasUrlSet!==true){
   LS.set("mq_settings",settings);}
 /* 測試用班級模式：新版預設開啟；既有瀏覽器尚無此設定時也預設開啟 */
 if(typeof settings.testClassMode!=="boolean"){settings.testClassMode=true;LS.set("mq_settings",settings);}
+/* 背景音樂／音效設定：預設音樂開啟、音量 50%、音效開啟；舊裝置無此
+   設定時補上預設，老師／學生已調整過的值原樣保留（存 localStorage，
+   重開頁面自動套用）。 */
+(function migrateAudioSettings(){
+  let changed=false;
+  if(typeof settings.musicOn!=="boolean"){settings.musicOn=true;changed=true;}
+  if(typeof settings.soundOn!=="boolean"){settings.soundOn=true;changed=true;}
+  if(typeof settings.musicVolume!=="number"||!isFinite(settings.musicVolume)){
+    settings.musicVolume=.5;changed=true;}
+  const clamped=Math.min(1,Math.max(0,settings.musicVolume));
+  if(clamped!==settings.musicVolume){settings.musicVolume=clamped;changed=true;}
+  if(changed)LS.set("mq_settings",settings);
+})();
 let roster=LS.get("mq_roster",[]);   // 本機登入者名冊（班級+座號 upsert，僅教師模式顯示）
 if(!Array.isArray(roster))roster=[];
 let syncQueue=LS.get("mq_syncQueue",[]);
@@ -1251,16 +1291,40 @@ function partnerSVG(p){
 const elBadge=el=>`<span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span>`;
 
 /* ---------- 音效（Web Audio 合成） ---------- */
-let audioCtx=null, soundOn=true;
-function ac(){if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
-  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+let audioCtx=null, soundOn=settings.soundOn!==false;
+let sfxGain=null,musicMaster=null,musicDelayIn=null;
+function ac(){
+  if(!audioCtx){
+    try{
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=4;
+      comp.attack.value=.003;comp.release.value=.24;
+      comp.connect(audioCtx.destination);
+      sfxGain=audioCtx.createGain();sfxGain.gain.value=.9;sfxGain.connect(comp);
+      musicMaster=audioCtx.createGain();
+      musicMaster.gain.value=settings.musicVolume*.6; // 預設 50% 不蓋音效
+      musicMaster.connect(comp);
+      /* 回音 send：旋律／琶音送入，營造奇幻空間感（鼓組不送） */
+      musicDelayIn=audioCtx.createGain();
+      const delay=audioCtx.createDelay(1);delay.delayTime.value=.29;
+      const fb=audioCtx.createGain();fb.gain.value=.34;
+      const damp=audioCtx.createBiquadFilter();damp.type="lowpass";damp.frequency.value=1800;
+      const wet=audioCtx.createGain();wet.gain.value=.16;
+      musicDelayIn.connect(delay);delay.connect(damp);damp.connect(fb);fb.connect(delay);
+      damp.connect(wet);wet.connect(comp);
+    }catch(e){audioCtx=null;}
+  }
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+  return audioCtx;
+}
 function tone(freq,dur,type,vol,slideTo,delay){
   if(!soundOn)return;const ctx=ac();if(!ctx)return;
   const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
   o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
   if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
   g.gain.setValueAtTime(vol||.16,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.02);
+  o.connect(g).connect(sfxGain||ctx.destination);o.start(t);o.stop(t+dur+.02);
 }
 function noiseBurst(dur,vol){
   if(!soundOn)return;const ctx=ac();if(!ctx)return;
@@ -1269,7 +1333,7 @@ function noiseBurst(dur,vol){
   const src=ctx.createBufferSource();src.buffer=buf;
   const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
   const g=ctx.createGain();g.gain.value=vol||.25;
-  src.connect(f).connect(g).connect(ctx.destination);src.start();
+  src.connect(f).connect(g).connect(sfxGain||ctx.destination);src.start();
 }
 const sfx={
   click:()=>tone(660,.07,"triangle",.08),
@@ -1281,6 +1345,268 @@ const sfx={
   victory:()=>{[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,"triangle",.15,null,i*.13));},
   alarm:()=>{[0,.22,.44].forEach(d=>tone(196,.2,"square",.1,185,d));}
 };
+/* ---------- 背景音樂（Web Audio 程序化合成，無外部音樂檔） ----------
+   三首原創循環配樂以 lookahead 排程器逐 16 分音符合成：
+   - lobby 大廳：C 大調輕快奇幻（96 BPM，鋼琴感琶音＋弦樂墊＋回音旋律）
+   - battle 戰鬥：A 小調熱血動漫（152 BPM，驅動貝斯＋鼓組＋鋸齒主旋律）
+   - boss 魔王：D 小調緊張（168 BPM，16 分音符貝斯推進＋快速琶音）
+   切換畫面／難度時交叉淡入淡出換曲不中斷；音樂與音效分開控制，
+   開關與音量存 localStorage（settings.musicOn／musicVolume／soundOn）。
+   瀏覽器自動播放限制：第一次使用者互動（點擊／觸控／按鍵）後才啟動。 */
+const BGM_TRACKS={
+  lobby:{label:"大廳",bpm:96,style:"lobby",bars:[
+    {root:48,chord:[60,64,67],mel:[76,79,81,79,76,74,76,null]},
+    {root:43,chord:[59,62,67],mel:[74,79,81,79,74,71,74,null]},
+    {root:45,chord:[57,60,64],mel:[76,81,84,81,79,76,74,76]},
+    {root:41,chord:[53,57,60],mel:[77,81,79,77,76,74,72,null]},
+    {root:48,chord:[60,64,67],mel:[76,79,84,79,81,79,76,74]},
+    {root:43,chord:[59,62,67],mel:[79,74,71,74,79,81,79,74]},
+    {root:41,chord:[53,57,60],mel:[77,76,74,76,77,79,81,79]},
+    {root:43,chord:[59,62,67],mel:[74,76,74,71,74,null,null,null]}]},
+  battle:{label:"戰鬥",bpm:152,style:"battle",bars:[
+    {root:45,chord:[57,60,64],mel:[81,84,88,86,84,83,81,79]},
+    {root:41,chord:[53,57,60],mel:[81,84,89,88,86,84,81,79]},
+    {root:48,chord:[60,64,67],mel:[84,88,91,88,86,84,83,84]},
+    {root:43,chord:[55,59,62],mel:[86,83,79,83,86,88,86,83]},
+    {root:45,chord:[57,60,64],mel:[88,86,84,86,88,91,88,86]},
+    {root:41,chord:[53,57,60],mel:[89,88,86,84,86,84,81,84]},
+    {root:38,chord:[50,53,57],mel:[86,89,93,89,91,89,88,86]},
+    {root:40,chord:[52,56,59],mel:[83,80,83,88,86,84,83,80]}]},
+  boss:{label:"魔王",bpm:168,style:"boss",bars:[
+    {root:38,chord:[50,53,57],mel:[86,85,86,89,88,86,85,81]},
+    {root:38,chord:[50,53,57],mel:[86,89,93,89,91,89,88,86]},
+    {root:46,chord:[46,50,53],mel:[89,86,82,86,89,93,89,86]},
+    {root:45,chord:[45,49,52],mel:[88,85,81,85,88,92,88,85]},
+    {root:38,chord:[50,53,57],mel:[93,89,86,89,93,94,93,89]},
+    {root:43,chord:[43,46,50],mel:[91,89,86,89,91,94,91,89]},
+    {root:46,chord:[46,50,53],mel:[94,93,89,86,89,93,89,86]},
+    {root:45,chord:[45,49,52],mel:[92,88,85,88,92,93,92,88]}]}
+};
+let bgmDesired="lobby",bgmCurrent=null,bgmUnlocked=false,bgmScreen="lobby",bgmBoss=false;
+const midiHz=m=>440*Math.pow(2,(m-69)/12);
+let bgmNoiseBuf=null;
+function bgmNote(inst,midi,time,dur,type,vol,opts){
+  opts=opts||{};const ctx=audioCtx;if(!ctx||midi==null)return;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=type||"triangle";o.frequency.setValueAtTime(midiHz(midi),time);
+  if(opts.detune)o.detune.value=opts.detune;
+  const atk=opts.attack==null?.012:opts.attack;
+  g.gain.setValueAtTime(.0001,time);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol,.0002),time+atk);
+  if(opts.sustain)g.gain.setValueAtTime(vol,time+Math.max(atk,dur-.25));
+  g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+  let node=g;
+  if(opts.filter){const f=ctx.createBiquadFilter();f.type="lowpass";
+    f.frequency.value=opts.filter;f.Q.value=.7;g.connect(f);node=f;}
+  o.connect(g);node.connect(inst.gain);
+  if(opts.echo&&musicDelayIn){const send=ctx.createGain();
+    send.gain.value=opts.echo;node.connect(send);send.connect(musicDelayIn);}
+  o.start(time);o.stop(time+dur+.05);
+}
+function bgmNoise(inst,time,dur,vol,filterType,freq){
+  const ctx=audioCtx;if(!ctx)return;
+  if(!bgmNoiseBuf){bgmNoiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    const d=bgmNoiseBuf.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const src=ctx.createBufferSource();src.buffer=bgmNoiseBuf;
+  const f=ctx.createBiquadFilter();f.type=filterType;f.frequency.value=freq;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(vol,time);
+  g.gain.exponentialRampToValueAtTime(.0001,time+dur);
+  src.connect(f);f.connect(g);g.connect(inst.gain);
+  src.start(time,Math.random()*.4);src.stop(time+dur+.02);
+}
+function bgmKick(inst,time,vol,freq){
+  const ctx=audioCtx;if(!ctx)return;
+  const o=ctx.createOscillator(),g=ctx.createGain(),f0=freq||150;
+  o.type="sine";o.frequency.setValueAtTime(f0,time);
+  o.frequency.exponentialRampToValueAtTime(Math.max(40,f0*.31),time+.16);
+  g.gain.setValueAtTime(vol,time);
+  g.gain.exponentialRampToValueAtTime(.0001,time+.2);
+  o.connect(g);g.connect(inst.gain);o.start(time);o.stop(time+.22);
+}
+function bgmScheduleStep(inst,step,time){
+  const def=inst.def,barIdx=Math.floor(step/16)%def.bars.length,
+    bar=def.bars[barIdx],s=step%16,sd=60/def.bpm/4,eighth=sd*2;
+  if(def.style==="lobby"){
+    if(s===0){
+      bar.chord.forEach(m=>bgmNote(inst,m,time,sd*16,"triangle",.042,
+        {attack:.35,sustain:true,filter:1600,echo:.12}));
+      bgmNote(inst,bar.root,time,sd*7,"triangle",.15,{filter:900});
+      bgmKick(inst,time,.05,110);
+    }
+    if(s===8){bgmNote(inst,bar.root+7,time,sd*7,"triangle",.11,{filter:900});
+      bgmKick(inst,time,.04,110);}
+    if(s%2===0){
+      const idx=s/2,pat=[0,1,2,1,0,1,2,1][idx];
+      bgmNote(inst,bar.chord[pat]+12,time,eighth*1.7,"sine",.055,{echo:.3});
+      const mel=bar.mel[idx];
+      if(mel!=null){
+        bgmNote(inst,mel,time,eighth*1.9,"triangle",.115,{echo:.38});
+        bgmNote(inst,mel,time,eighth*1.9,"triangle",.032,{detune:7,echo:.38});
+      }
+    }
+    if(s%4===2)bgmNoise(inst,time,.05,.012,"highpass",6500);
+  }else if(def.style==="battle"){
+    if(s%2===0)bgmNote(inst,s===14?bar.root+12:bar.root,time,eighth*.92,
+      "sawtooth",.15,{filter:750});
+    if(s===0||s===8||(barIdx%4===3&&s===10))bgmKick(inst,time,.3);
+    if(s===4||s===12){bgmNoise(inst,time,.14,.14,"bandpass",1800);
+      bgmNote(inst,62,time,.09,"triangle",.05,{});}
+    bgmNoise(inst,time,s%4===2?.09:.04,s%4===2?.045:.02,"highpass",7500);
+    if(s===0||s===(barIdx%2?10:7))
+      bar.chord.forEach(m=>bgmNote(inst,m,time,sd*2.6,"square",.038,{filter:2200}));
+    if(s%2===0){
+      const mel=bar.mel[s/2];
+      if(mel!=null){
+        bgmNote(inst,mel,time,eighth*1.65,"sawtooth",.075,{filter:2800,echo:.22});
+        bgmNote(inst,mel-12,time,eighth*1.65,"square",.028,{filter:1600});
+      }
+    }
+  }else{ /* boss */
+    bgmNote(inst,bar.root,time,sd*.95,"sawtooth",s%4===0?.14:.105,{filter:850});
+    if(s%4===0)bgmKick(inst,time,.3);
+    if(s===4||s===12){bgmNoise(inst,time,.14,.16,"bandpass",1900);
+      bgmNote(inst,62,time,.09,"triangle",.05,{});}
+    if(s%4===2)bgmNoise(inst,time,.12,.05,"highpass",7200);
+    else bgmNoise(inst,time,.035,.015,"highpass",8000);
+    const pat=[0,1,2,1][s%4];
+    bgmNote(inst,bar.chord[pat]+12,time,sd*1.4,"square",.032,{filter:3200,echo:.15});
+    if(s===0){
+      bar.chord.forEach(m=>bgmNote(inst,m,time,sd*3,"square",.04,{filter:2400}));
+      bgmNote(inst,bar.root+18,time,sd*3,"square",.03,{filter:2400}); // 三全音緊張感
+    }
+    if(s%2===0){
+      const mel=bar.mel[s/2];
+      if(mel!=null){
+        bgmNote(inst,mel,time,eighth*1.6,"sawtooth",.08,{filter:3000,echo:.2});
+        bgmNote(inst,mel-3,time,eighth*1.6,"square",.025,{filter:1800});
+      }
+    }
+    if(barIdx===def.bars.length-1&&(s===12||s===14))
+      bgmKick(inst,time,.18,s===12?170:130); // 過門鼓
+  }
+}
+function bgmFadeOut(inst,secs){
+  if(!inst||inst.stopping)return;
+  inst.stopping=true;clearInterval(inst.timer);
+  const ctx=audioCtx,now=ctx?ctx.currentTime:0;
+  try{
+    inst.gain.gain.cancelScheduledValues(now);
+    inst.gain.gain.setValueAtTime(Math.max(inst.gain.gain.value,0),now);
+    inst.gain.gain.linearRampToValueAtTime(0,now+secs);
+  }catch(e){}
+  inst.stopTimeout=setTimeout(()=>{
+    try{inst.gain.disconnect();}catch(e){}
+    if(bgmCurrent===inst)bgmCurrent=null;
+  },secs*1000+150);
+}
+function startBgmTrack(name){
+  if(!settings.musicOn||!bgmUnlocked||!BGM_TRACKS[name])return;
+  const ctx=ac();if(!ctx||!musicMaster)return;
+  if(ctx.state==="suspended")ctx.resume();
+  if(bgmCurrent&&bgmCurrent.name===name&&!bgmCurrent.stopping)return;
+  if(bgmCurrent&&bgmCurrent.name===name&&bgmCurrent.stopping){
+    /* 剛淡出又切回同曲：取消停止、淡回來，不重頭播放 */
+    const inst=bgmCurrent;clearTimeout(inst.stopTimeout);inst.stopping=false;
+    const now=ctx.currentTime;
+    inst.gain.gain.cancelScheduledValues(now);
+    inst.gain.gain.setValueAtTime(Math.max(inst.gain.gain.value,0),now);
+    inst.gain.gain.linearRampToValueAtTime(1,now+.6);
+    inst.nextTime=Math.max(inst.nextTime,now+.05);
+    inst.timer=setInterval(inst.tick,42);inst.tick();
+    return;
+  }
+  const old=bgmCurrent,gain=ctx.createGain(),now=ctx.currentTime;
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(1,now+1.1); // 與舊曲交叉淡入淡出
+  gain.connect(musicMaster);
+  const inst={name:name,def:BGM_TRACKS[name],gain:gain,step:0,
+    nextTime:now+.07,timer:null,stopping:false,stopTimeout:null,tick:null};
+  inst.tick=function(){
+    if(inst.stopping)return;
+    if(inst.nextTime<ctx.currentTime-.12)inst.nextTime=ctx.currentTime+.05;
+    const ahead=ctx.currentTime+.16;
+    while(inst.nextTime<ahead){
+      bgmScheduleStep(inst,inst.step,inst.nextTime);
+      inst.step++;inst.nextTime+=60/inst.def.bpm/4;
+    }
+  };
+  bgmCurrent=inst;
+  inst.timer=setInterval(inst.tick,42);inst.tick();
+  if(old)bgmFadeOut(old,1.1);
+}
+function updateBgmTrack(){
+  bgmDesired=bgmScreen==="game"?(bgmBoss?"boss":"battle"):"lobby";
+  if(settings.musicOn&&bgmUnlocked)startBgmTrack(bgmDesired);
+}
+function syncAudioUI(){
+  document.querySelectorAll("[data-music-toggle]").forEach(b=>{
+    b.classList.toggle("off",!settings.musicOn);
+    b.setAttribute("aria-pressed",settings.musicOn?"true":"false");
+    b.title="背景音樂開關（目前"+(settings.musicOn?"開":"關")+"）";
+    const st=b.querySelector(".st");if(st)st.textContent=settings.musicOn?"開":"關";
+  });
+  document.querySelectorAll("[data-sound-toggle]").forEach(b=>{
+    b.classList.toggle("off",!soundOn);
+    b.setAttribute("aria-pressed",soundOn?"true":"false");
+    b.title="音效開關（目前"+(soundOn?"開":"關")+"）";
+    const st=b.querySelector(".st");if(st)st.textContent=soundOn?"開":"關";
+  });
+  const slider=$("musicVolume"),pct=Math.round(settings.musicVolume*100);
+  if(slider&&document.activeElement!==slider)slider.value=pct;
+  const out=$("musicVolumeVal");if(out)out.textContent=pct+"%";
+}
+function unlockBgm(){
+  if(bgmUnlocked){
+    if(audioCtx&&audioCtx.state==="suspended"&&!document.hidden)audioCtx.resume();
+    return;
+  }
+  bgmUnlocked=true;
+  const ctx=ac();
+  if(ctx&&ctx.state==="suspended")ctx.resume();
+  updateBgmTrack();
+}
+function setMusicOn(on,announce){
+  settings.musicOn=!!on;saveSettings();syncAudioUI();
+  if(settings.musicOn){bgmUnlocked=true;updateBgmTrack();}
+  else if(bgmCurrent)bgmFadeOut(bgmCurrent,.35);
+  if(announce)toast(settings.musicOn?"🎵 背景音樂開啟":"🎵 背景音樂關閉");
+}
+function setSoundOn(on,announce){
+  soundOn=!!on;settings.soundOn=soundOn;saveSettings();syncAudioUI();
+  unlockBgm(); // 按音效開關也算第一次互動，音樂該開始就開始
+  if(announce)toast(soundOn?"🔊 音效開啟":"🔊 音效關閉");
+  if(soundOn)sfx.click();
+}
+function setMusicVolume(v){
+  settings.musicVolume=Math.min(1,Math.max(0,Number(v)||0));
+  saveSettings();syncAudioUI();
+  if(musicMaster&&audioCtx)
+    musicMaster.gain.setTargetAtTime(settings.musicVolume*.6,audioCtx.currentTime,.05);
+}
+document.querySelectorAll("[data-music-toggle]").forEach(b=>
+  b.addEventListener("click",()=>setMusicOn(!settings.musicOn,true)));
+document.querySelectorAll("[data-sound-toggle]").forEach(b=>
+  b.addEventListener("click",()=>setSoundOn(!soundOn,true)));
+(function bindMusicVolume(){
+  const slider=$("musicVolume");if(!slider)return;
+  slider.addEventListener("input",()=>{unlockBgm();setMusicVolume(slider.value/100);});
+})();
+/* 第一次互動才啟動音樂（自動播放限制）；按音樂開關本身不先啟動，
+   避免使用者第一下就是要關音樂時還先響一聲。 */
+["pointerdown","touchstart","keydown","click"].forEach(ev=>
+  window.addEventListener(ev,e=>{
+    if(e.target&&e.target.closest&&e.target.closest("[data-music-toggle]"))return;
+    unlockBgm();
+  },{capture:true,passive:true}));
+/* 切到背景分頁／App 時暫停，切回來續播（排程時間隨 context 凍結） */
+document.addEventListener("visibilitychange",()=>{
+  if(!audioCtx)return;
+  if(document.hidden){if(audioCtx.state==="running")audioCtx.suspend();}
+  else if(bgmUnlocked&&audioCtx.state==="suspended")audioCtx.resume();
+});
+syncAudioUI();
 
 /* ---------- Canvas 粒子 ---------- */
 const fx=$("fxCanvas"),fxCtx=fx.getContext("2d");let particles=[];
@@ -1310,7 +1636,8 @@ let toastTimer=null;
 function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||3200);}
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  $("scr-"+id).classList.add("active");scrollTo({top:0,behavior:"smooth"});}
+  $("scr-"+id).classList.add("active");scrollTo({top:0,behavior:"smooth"});
+  bgmScreen=id;updateBgmTrack();} // 大廳／創角／結算播大廳曲，戰鬥播戰鬥／魔王曲
 function openModal(id){$(id).classList.add("open");}
 function closeModal(id){$(id).classList.remove("open");}
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{sfx.click();closeModal(b.dataset.close);}));
@@ -3401,8 +3728,6 @@ $("menuMistakes").addEventListener("click",()=>{sfx.click();renderMistakes();ope
 $("menuBoard").addEventListener("click",()=>{sfx.click();openModal("modalBoard");loadBoard();});
 $("menuProfile").addEventListener("click",()=>{sfx.click();renderProfile();openModal("modalProfile");});
 $("menuCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
-$("btnSound").addEventListener("click",()=>{soundOn=!soundOn;$("btnSound").textContent=soundOn?"♪":"✕";
-  toast(soundOn?"音效開啟":"音效關閉");if(soundOn)sfx.click();});
 $("btnSettings").addEventListener("click",()=>{sfx.click();openSettings();});
 $("btnSettings2").addEventListener("click",()=>{sfx.click();openSettings();});
 
@@ -3678,6 +4003,11 @@ function renderBattle(){
   $("trainingAlert").classList.toggle("show",G.training.active);
   $("trainingCount").textContent=`${G.training.correct} / 2`;
   renderQuestion();renderSkillButtons();
+  /* 魔王題（Lv.3／連對升難度，含九年級加成）換緊張配樂；
+     基礎特訓時回到一般戰鬥曲。renderBattle 每次呼叫都檢查，
+     同曲不重啟、換曲交叉淡入淡出。 */
+  bgmBoss=!G.training.active&&(G.difficulty>=3||effectiveLvl()>=3);
+  updateBgmTrack();
 }
 function buffText(){
   const parts=[];
@@ -5324,6 +5654,14 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   sessionId:()=>SESSION_ID,plainText,flushSyncQueue,checkBackendVersion,
   gasUrl:()=>settings.gasUrl,defaultGasUrl:DEFAULT_GAS_URL,
   gasUrlSet:()=>settings.gasUrlSet===true,
+  bgmState:()=>({desired:bgmDesired,current:bgmCurrent?bgmCurrent.name:null,
+    playing:!!(bgmCurrent&&!bgmCurrent.stopping),unlocked:bgmUnlocked,
+    musicOn:settings.musicOn,musicVolume:settings.musicVolume,soundOn:soundOn,
+    screen:bgmScreen,boss:bgmBoss,
+    ctxState:audioCtx?audioCtx.state:null,
+    masterGain:musicMaster?musicMaster.gain.value:null}),
+  setMusicOn:setMusicOn,setSoundOn:setSoundOn,setMusicVolume:setMusicVolume,
+  BGM_TRACKS:BGM_TRACKS,
   gameState:()=>G,profile:()=>profile,
   pwaState:()=>({standalone:isStandaloneApp(),ios:isIosDevice(),
     pngIcon:!!pwaPngIcon,pngIconPrefix:pwaPngIcon?pwaPngIcon.slice(0,22):null,
@@ -5334,6 +5672,14 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     swUpdateReady:swUpdateReady,online:navigator.onLine,
     installPromptReady:!!deferredInstallPrompt})};
 (function selfCheck(){
+  console.assert(["lobby","battle","boss"].every(k=>BGM_TRACKS[k]
+    &&BGM_TRACKS[k].bars.length>=4
+    &&BGM_TRACKS[k].bars.every(b=>b.chord.length===3&&b.mel.length===8)),
+    "背景音樂曲目檢查失敗");
+  console.assert(typeof settings.musicOn==="boolean"
+    &&typeof settings.soundOn==="boolean"
+    &&settings.musicVolume>=0&&settings.musicVolume<=1,
+    "音樂／音效設定檢查失敗",settings.musicOn,settings.musicVolume,settings.soundOn);
   const q=buildQuota(),counts={A:0,B:0,C:0,D:0};q.forEach(x=>counts[x]++);
   console.assert(q.length===10&&Object.values(counts).every(v=>v>=2),
     "Balanced Slot Allocation 配額檢查失敗",q,counts);
