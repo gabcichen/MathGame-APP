@@ -621,7 +621,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
     <p class="muted small">只有首次通關勾選範圍內的關卡，才會抽實體獎勵卡（防刷判定依此設定與學生通關紀錄）。</p>
     <div id="rewardStageChecks"></div>
     <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
-    <p class="muted small" style="line-height:1.7">貼入老師部署的 Web App URL 後，通關紀錄會自動上傳（真實姓名、班級、座號、暱稱、過關數、錯題統計、等級/經驗），並可拉取全校排行榜。只會傳到你填入的 URL；排行榜回傳資料仍不顯示真實姓名。離線或失敗不會阻斷遊戲，紀錄會進入重試佇列。</p>
+    <p class="muted small" style="line-height:1.7">貼入老師部署的 Web App URL 後，逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每局結算摘要與全校排行榜。只會傳到你填入的 URL；排行榜回傳資料仍不顯示真實姓名。未設定 URL 或離線時，事件先進本機佇列（上限 2000 筆），設定 URL／恢復連線後依序補送，不會阻斷遊戲。</p>
     <label class="f" for="setGasUrl">Apps Script Web App URL</label>
     <input type="text" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
@@ -629,6 +629,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
       <button class="btn" id="btnSyncNow" style="flex:1">立即同步 / 重試佇列</button>
     </div>
     <p class="small muted" id="syncStatus" style="margin-top:10px;line-height:1.7"></p>
+    <p class="small" id="syncQueueInfo" style="margin-top:4px;line-height:1.7;font-weight:800"></p>
     <h4 style="margin:18px 0 4px;font-weight:900">👥 登入者資訊（本機所有登入者，真實姓名僅教師模式可見）</h4>
     <p class="muted small" style="line-height:1.7">這裡顯示本機曾登入／創角過的所有使用者（以班級＋座號彙整）；跨裝置全體學生請看 Google 試算表「學生總覽」。未登入教師模式時不會顯示此表，排行榜也不顯示真實姓名與座號。手機上可左右滑動表格查看。</p>
     <div id="rosterWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
@@ -1539,7 +1540,11 @@ function renderLobby(){
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary" id="btnContinue">繼續冒險（第 ${prog.qIndex} 題）</button>
         <button class="btn ghost" id="btnRestart">重新開始</button></div></div>`;
-    $("btnContinue").addEventListener("click",()=>{sfx.click();G=prog;busy=false;renderBattle();showScreen("game");
+    $("btnContinue").addEventListener("click",()=>{sfx.click();G=prog;ensureRunTracking();
+      G.shownKey="";if(G.training)G.training.shownKey="";
+      busy=false;renderBattle();showScreen("game");
+      emitEvent("run_resumed",{},{questionIndex:G.qIndex,hp:G.hp,streak:G.streak,
+        inTraining:!!(G.training&&G.training.active)});
       toast("已恢復進度：題目、配額、HP、祝福與夥伴都回來了！");});
     $("btnRestart").addEventListener("click",()=>{sfx.click();LS.del("mq_progress");renderLobby();openCreate();});
   }else wrap.innerHTML="";
@@ -1613,7 +1618,7 @@ $("inClass").addEventListener("change",()=>{
 $("inSeat").addEventListener("change",()=>{$("errSeat").textContent="";});
 
 /* ---------- 遊戲狀態 ---------- */
-let G=null,busy=false,lastResult=null;
+let G=null,busy=false,lastResult=null,pendingAnswer=null;
 function saveGame(){if(G&&!G.finished)LS.set("mq_progress",G);}
 function typePlanFor(stageId){
   if(stageId==="g7")return shuffle(["perfect","perfect","completeStep","completeStep","discriminant","perfect","completeSolve","discriminant","formula","completeStep"]);
@@ -1632,21 +1637,32 @@ $("btnStart").addEventListener("click",()=>{
   setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
   setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
   if(!ok){sfx.hurt();toast("表單還沒填完整，請檢查紅字提示");return;}
+  const prevProfile=profile;
+  const isNewProfile=!prevProfile||String(prevProfile.cls)!==String(cls)||Number(prevProfile.seat)!==seat;
   profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByModeSwitch=false;upsertRoster(true);
   const hero=heroById(selHero),enemy=randomEnemy(),next=randomEnemy();
   const typePlan=typePlanFor(selStage);
-  G={heroId:selHero,stageId:selStage,qIndex:1,hp:100,maxHp:100,playerEl:hero.el,
+  G={runId:uuid(),heroId:selHero,stageId:selStage,qIndex:1,hp:100,maxHp:100,playerEl:hero.el,
     enemyEl:enemy.el,enemyName:enemy.name,enemySeed:enemy.seed,
     nextEnemyEl:next.el,nextEnemyName:next.name,nextEnemySeed:next.seed,
     streak:0,wrongStreak:0,qWrongCount:0,difficulty:1,quota:buildQuota(),
     typePlan,coeffPlan:buildCoeffPlan(typePlan),runSigs:[],runCoefSigs:[],coefHistory:[],
     currentQ:null,options:[],correctIdx:0,
-    eliminated:[],shield:0,partnerId:null,witchUsed:false,mechaUsed:false,mechaHintShown:false,
+    eliminated:[],shield:0,shieldSources:[],partnerId:null,witchUsed:false,mechaUsed:false,mechaHintShown:false,
+    trainingSeq:0,hintUsedThisQ:false,partnerSkillUsedThisQ:false,partnerSkillNameThisQ:"",
+    shownAt:null,shownKey:"",
     turn:0,critBonus:0,ignoreNext:false,mainAttempts:0,mainCorrect:0,firstTry:0,
     trainingAttempts:0,errorsByType:{},xpEarned:0,rewardEligible:rewardEligible(selStage),
-    training:{active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0},
+    training:{active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0,
+      attempts:0,hintShown:false,shownAt:null,shownKey:""},
     finished:false,startedAt:Date.now()};
   newQuestion();saveGame();renderBattle();showScreen("game");
+  emitEvent(isNewProfile?"profile_created":"login",{},
+    {source:"start_game",stageName:stageById(selStage).name,heroId:selHero,heroElement:hero.el},
+    {runId:"",stage:selStage});
+  emitEvent("run_started",{},{stageName:stageById(selStage).name,heroId:selHero,
+    heroElement:hero.el,enemyName:G.enemyName,enemyElement:G.enemyEl,
+    rewardEligible:G.rewardEligible,difficulty:G.difficulty,questionTypes:G.typePlan.slice()});
   if(!G.rewardEligible)toast("⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！",4200);
   openPartnerPicker(()=>{});
 });
@@ -1690,6 +1706,8 @@ function newQuestion(qOverride,planOverride){
   G.correctIdx="ABCD".indexOf(G.quota[G.qIndex-1]);   // Balanced Slot Allocation
   G.options=placeOptions(G.currentQ,G.correctIdx);
   G.eliminated=[];G.qWrongCount=0;G.mechaHintShown=false;
+  G.hintUsedThisQ=false;G.partnerSkillUsedThisQ=false;G.partnerSkillNameThisQ="";
+  G.shownAt=null;G.shownKey="";
 }
 function advanceEnemy(){
   G.enemyEl=G.nextEnemyEl;G.enemyName=G.nextEnemyName;G.enemySeed=G.nextEnemySeed;
@@ -1736,6 +1754,7 @@ function renderQuestion(){
   const inTrain=G.training.active;
   const q=inTrain?G.training.q:G.currentQ;
   const opts=inTrain?G.training.options:G.options;
+  markQuestionShown(inTrain,q,opts);
   $("qTypeTag").outerHTML=`<span class="badge el-${q.attr}" id="qTypeTag">${ELEMENTS[q.attr].icon} ${esc(q.label)}（${ATTR_SKILL[q.attr]}）</span>`;
   $("qBuffText").textContent=inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText();
   $("qStem").innerHTML=q.stem;
@@ -1784,13 +1803,32 @@ function recordMistake(q,wrongHTML,coachText){
 }
 function turtleCheck(){
   if(G.partnerId==="turtle"&&G.turn>0&&G.turn%3===0&&G.shield===0){
-    G.shield=1;sfx.shield();toast("🐢 玄武岩靈生成護盾！可抵銷一次答錯扣血");
+    G.shield=1;G.shieldSources=["turtle"];sfx.shield();
+    toast("🐢 玄武岩靈生成護盾！可抵銷一次答錯扣血");
+    emitEvent("partner_skill",{},{action:"shield_generated",partnerId:"turtle",
+      partnerName:"玄武岩靈",skillName:"護盾生成",questionIndex:G.qIndex,
+      turn:G.turn,inTraining:!!G.training.active});
   }
 }
 function answer(idx,btn){
   if(busy||!G||G.finished)return;
-  ac();
-  if(G.training.active)return answerTraining(idx,btn);
+  ac();ensureRunTracking();
+  const inTrain=G.training.active;
+  const q=inTrain?G.training.q:G.currentQ;
+  const opts=inTrain?G.training.options:G.options;
+  const shownAt=inTrain?G.training.shownAt:G.shownAt;
+  pendingAnswer={idx,q,opts:opts.slice(),
+    correctIdx:inTrain?G.training.correctIdx:G.correctIdx,
+    isTraining:inTrain,questionIndex:G.qIndex,
+    trainingIndex:inTrain?G.trainingSeq:null,
+    attempt:inTrain?(G.training.attempts||0)+1:G.qWrongCount+1,
+    elapsedMs:shownAt?Math.max(0,Date.now()-shownAt):null,
+    comboBefore:G.streak,playerHpBefore:G.hp,enemyHpBefore:1000,
+    hintUsed:inTrain?!!G.training.hintShown:!!G.hintUsedThisQ,
+    partnerSkill:inTrain?"":(G.partnerSkillNameThisQ||""),
+    partnerSkillUsed:inTrain?false:!!G.partnerSkillUsedThisQ,
+    difficulty:inTrain?1:effectiveLvl()};
+  if(inTrain){G.training.attempts=(G.training.attempts||0)+1;return answerTraining(idx,btn);}
   busy=true;G.turn++;G.mainAttempts++;stats.totalAttempts++;
   if(idx===G.correctIdx){onCorrect(btn);}
   else{onWrong(idx,btn);}
@@ -1809,6 +1847,13 @@ function onCorrect(btn){
   let dmg=Math.round(1000*mult*(1+G.critBonus));
   let chase=0;
   if(G.partnerId==="dragon")chase=Math.round(dmg*(0.25+G.streak*0.05));
+  emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:0,
+    partnerSkill:chase>0?"爆裂火龍・追擊":null,
+    extra:{damage:dmg,chaseDamage:chase,xpGain,elementMultiplier:mult,
+      firstTry:G.qWrongCount===0}});
+  if(chase>0)emitEvent("partner_skill",{},{action:"chase",partnerId:"dragon",
+    partnerName:"爆裂火龍",skillName:"追擊",questionIndex:G.qIndex,
+    chaseDamage:chase,combo:G.streak});
   /* 華麗特效：Cut-in、光束、震動、粒子、暴擊數字 */
   $("cutinSkill").textContent=hero.skill;$("cutinHero").innerHTML=heroSVG(hero);
   $("cutinHeroName").textContent=hero.name+"（"+hero.gender+"・"+ELEMENTS[hero.el].name+"屬性）";
@@ -1850,12 +1895,18 @@ function onWrong(idx,btn){
   $("monsterSprite").classList.add("monsterLunge");
   const h=centerOf($("heroSprite"));
   burst(h.x,h.y,["#8b5cff","#ff3b57","#2a1454"],80,7);
-  let dmg=G.wrongStreak>=2?30:15,shielded=false;
-  if(G.shield>0){G.shield--;shielded=true;dmg=0;sfx.shield();}
+  let dmg=G.wrongStreak>=2?30:15,shielded=false,shieldSource="";
+  if(G.shield>0){G.shield--;shieldSource=(G.shieldSources||[]).shift()||"";
+    shielded=true;dmg=0;sfx.shield();}
   G.hp=Math.max(0,G.hp-dmg);
   showDamage(shielded?"護盾抵銷！":"-"+dmg+" HP",h.x,h.y-30,"hurt");
   showBubble("熱血教練",coach);
   fetchCoachHint(G.currentQ,G.options[idx]); // 背景非同步 AI 教練（有 Key 時）
+  emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:1000,
+    shieldUsed:shielded,
+    partnerSkill:shielded&&shieldSource==="turtle"?"玄武岩靈・護盾抵銷":null,
+    extra:{damageTaken:dmg,shieldSource,wrongStreak:G.wrongStreak,coachHint:coach}});
+  G.hintUsedThisQ=true; // 教練提示已顯示，同一題下一次作答計入 hintUsed
   turtleCheck();saveGame();
   setTimeout(()=>{
     $("monsterSprite").classList.remove("monsterLunge");busy=false;
@@ -1880,11 +1931,16 @@ function renderBattleHudOnly(){
 }
 /* ---------- 基礎特訓（第二層鷹架） ---------- */
 function enterTraining(){
+  ensureRunTracking();
   G.training.active=true;G.training.correct=0;G.training.prePos=G.correctIdx;
+  G.trainingSeq=(G.trainingSeq||0)+1;
+  G.training.attempts=0;G.training.hintShown=false;G.training.shownAt=null;G.training.shownKey="";
   G.training.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});
   G.training.correctIdx=rand(0,3);
   G.training.options=placeOptions(G.training.q,G.training.correctIdx);
   sfx.alarm();saveGame();renderBattle();
+  emitEvent("training_started",{},{questionIndex:G.qIndex,trainingIndex:G.trainingSeq,
+    wrongStreak:G.wrongStreak,hp:G.hp});
   showBubble("結界警報","結界崩壞！先回基礎特訓穩住根基，連對 2 題就能回去！");
   toast("⚠️ 結界崩壞！進入基礎特訓",3600);
 }
@@ -1895,20 +1951,30 @@ function answerTraining(idx,btn){
     btn.classList.add("correctPick");sfx.blessing();
     const h=centerOf($("heroSprite"));burst(h.x,h.y,["#3dff8e","#ffe873","#fff"],70,6);
     t.correct++;stats.attr.light=(stats.attr.light||0)+1;stats.xp+=3;G.xpEarned+=3;
+    emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:1000,
+      extra:{xpGain:3,trainingCorrectStreak:t.correct}});
     turtleCheck();saveStats();saveGame();
     setTimeout(()=>{busy=false;
       if(t.correct>=2){exitTraining();}
-      else{t.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});t.correctIdx=rand(0,3);
+      else{G.trainingSeq=(G.trainingSeq||0)+1;t.attempts=0;t.hintShown=false;
+        t.shownAt=null;t.shownKey="";
+        t.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});t.correctIdx=rand(0,3);
         t.options=placeOptions(t.q,t.correctIdx);renderBattle();
         showBubble("熱血教練","很好！再連對 1 題，結界就能修復！");}
     },900);
   }else{
     btn.classList.add("wrongPick");sfx.hurt();shakeArena();
     const rf=$("redFlash");rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
-    let dmg=5;if(G.shield>0){G.shield--;dmg=0;sfx.shield();}
+    let dmg=5,shieldSource="";
+    if(G.shield>0){G.shield--;shieldSource=(G.shieldSources||[]).shift()||"";dmg=0;sfx.shield();}
     G.hp=Math.max(0,G.hp-dmg);t.correct=0;
     const h=centerOf($("heroSprite"));showDamage(dmg?"-"+dmg+" HP":"護盾抵銷！",h.x,h.y-30,"hurt");
     showBubble("熱血教練",t.q.hint);
+    emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:1000,
+      shieldUsed:dmg===0,
+      partnerSkill:dmg===0&&shieldSource==="turtle"?"玄武岩靈・護盾抵銷":null,
+      extra:{damageTaken:dmg,shieldSource,coachHint:t.q.hint}});
+    t.hintShown=true; // 特訓提示已顯示，同一題下一次作答計入 hintUsed
     turtleCheck();saveGame();renderBattleHudOnly();
     setTimeout(()=>{busy=false;
       if(G.hp<=0){finishGame(false);return;}
@@ -1919,13 +1985,17 @@ function answerTraining(idx,btn){
   }
 }
 function exitTraining(){
-  const t=G.training;t.active=false;t.correct=0;G.wrongStreak=0;
+  const t=G.training;
+  const detail={questionIndex:G.qIndex,trainingAttempts:G.trainingAttempts,
+    hp:G.hp,lastTrainingIndex:G.trainingSeq};
+  t.active=false;t.correct=0;G.wrongStreak=0;
   /* 回到原題：正解位置不得回到進入特訓前的位置 */
   G.correctIdx=newPosAvoiding(t.prePos);
   G.options=placeOptions(G.currentQ,G.correctIdx);
   G.eliminated=[];sfx.victory();saveGame();renderBattle();
   showBubble("熱血教練","結界修復！回到原題，這次看準盲點再出手！");
   toast("✨ 特訓完成，回到原本的題目！");
+  emitEvent("training_completed",{},detail);
 }
 /* ---------- 夥伴 ---------- */
 let partnerCallback=null;
@@ -1938,27 +2008,44 @@ function openPartnerPicker(cb){
       <span style="display:block;margin-top:7px">${p.desc}</span></button>`).join("");
   document.querySelectorAll("[data-partner]").forEach(b=>b.addEventListener("click",()=>{
     G.partnerId=b.dataset.partner;sfx.blessing();closeModal("modalPartner");
-    saveGame();renderBattle();toast(`🐾 ${partnerById(G.partnerId).name} 加入隊伍！`);
+    const p=partnerById(G.partnerId);G.shownKey=""; // 選夥伴的時間不計入作答時間
+    emitEvent("partner_skill",{},{action:"recruited",partnerId:p.id,
+      partnerName:p.name,partnerKind:p.kind,questionIndex:G.qIndex});
+    saveGame();renderBattle();toast(`🐾 ${p.name} 加入隊伍！`);
     if(partnerCallback)partnerCallback();
   }));
   openModal("modalPartner");
 }
 $("btnSkipPartner").addEventListener("click",()=>{sfx.click();closeModal("modalPartner");
+  if(G)G.shownAt=Date.now(); // 跳過選夥伴的時間不計入作答時間
   if(partnerCallback)partnerCallback();});
 $("btnWitch").addEventListener("click",()=>{
   if(!G||G.witchUsed||G.training.active||busy)return;
-  G.witchUsed=true;
+  G.witchUsed=true;G.partnerSkillUsedThisQ=true;G.partnerSkillNameThisQ="星靈魔女・50/50";
   const wrongs=shuffle([0,1,2,3].filter(i=>i!==G.correctIdx));
-  G.eliminated=wrongs.slice(0,2);sfx.cast();saveGame();renderQuestion();renderSkillButtons();
+  G.eliminated=wrongs.slice(0,2);sfx.cast();
+  emitEvent("partner_skill",{},{action:"fifty_fifty",partnerId:"witch",
+    partnerName:"星靈魔女",skillName:"50/50 刪去兩選項",questionIndex:G.qIndex,
+    eliminatedSlots:G.eliminated.map(i=>"ABCD"[i])});
+  saveGame();renderQuestion();renderSkillButtons();
   toast("🧙‍♀️ 星靈魔女刪去了 2 個錯誤選項（50/50）！");
 });
 $("btnMecha").addEventListener("click",()=>{
   if(!G||G.mechaUsed||G.training.active||busy)return;
-  G.mechaUsed=true;G.mechaHintShown=true;sfx.shield();saveGame();
+  G.mechaUsed=true;G.mechaHintShown=true;G.hintUsedThisQ=true;
+  G.partnerSkillUsedThisQ=true;G.partnerSkillNameThisQ="數據機甲・第一步提示";
+  sfx.shield();
+  emitEvent("partner_skill",{},{action:"hint",partnerId:"mecha",
+    partnerName:"數據機甲",skillName:"第一步提示",questionIndex:G.qIndex,
+    hintText:G.currentQ.hint});
+  saveGame();
   renderQuestion();renderSkillButtons();
   toast("🤖 數據機甲顯示了第一步提示！");
 });
-$("btnQuitGame").addEventListener("click",()=>{sfx.click();saveGame();renderLobby();showScreen("lobby");});
+$("btnQuitGame").addEventListener("click",()=>{sfx.click();
+  if(G&&!G.finished)emitEvent("run_quit",{},{questionIndex:G.qIndex,hp:G.hp,
+    streak:G.streak,inTraining:!!G.training.active});
+  saveGame();renderLobby();showScreen("lobby");});
 
 /* ---------- 三選一魔法祝福 ---------- */
 function openBlessing(){
@@ -1980,11 +2067,19 @@ $("blessingGrid").innerHTML=picks.map((p,i)=>`
 <span class="ic">${p.icon}</span><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("");
 document.querySelectorAll("[data-bless]").forEach(b=>b.addEventListener("click",async()=>{
 const id=b.dataset.bless;sfx.blessing();
+const pickObj=picks.find(p=>p.id===id);
+const hpBefore=G.hp,elBefore=G.playerEl;
 if(id==="crit")G.critBonus+=0.5;
 if(id==="ignore")G.ignoreNext=true;
 if(id==="heal")G.hp=Math.min(G.maxHp,G.hp+30);
-if(id==="shield")G.shield+=1;
+if(id==="shield"){G.shield+=1;(G.shieldSources=G.shieldSources||[]).push("blessing");}
 if(id==="enchant")G.playerEl=counter;
+emitEvent("blessing_selected",{},{blessingId:id,
+blessingName:pickObj?pickObj.name:id,questionIndex:G.qIndex,
+nextQuestionIndex:G.qIndex+1,hpBefore,hpAfter:G.hp,
+playerElementBefore:elBefore,playerElementAfter:G.playerEl,
+nextEnemyName:G.nextEnemyName,nextEnemyElement:G.nextEnemyEl,
+critBonus:G.critBonus,shield:G.shield});
 document.querySelectorAll("[data-bless]").forEach(x=>x.disabled=true);
 await nextQuestionFlow();
 closeModal("modalBlessing");renderBattle();hideBubble();
@@ -2026,8 +2121,21 @@ saveStats();
 lastResult={won,acc,drawn,stageId:G.stageId,mainCorrect:G.mainCorrect,
 mainAttempts:G.mainAttempts,firstTry:G.firstTry,xp:G.xpEarned,
 errors:Object.assign({},G.errorsByType),rewardEligible:G.rewardEligible,
-streak:G.streak,hp:G.hp,trainingAttempts:G.trainingAttempts};
-upsertRoster(false);syncRecord(lastResult);
+streak:G.streak,hp:G.hp,trainingAttempts:G.trainingAttempts,
+runId:G.runId||"",recordEventId:uuid()};
+upsertRoster(false);
+emitEvent("run_completed",{},{won,accuracy:Math.round(acc*100),accuracyRatio:acc,
+mainCorrect:G.mainCorrect,mainAttempts:G.mainAttempts,firstTry:G.firstTry,
+xpEarned:G.xpEarned,hp:G.hp,streak:G.streak,
+trainingAttempts:G.trainingAttempts,
+errorsByType:Object.assign({},G.errorsByType),
+rewardEligible:G.rewardEligible,drawnCardId:drawn?drawn.id:"",
+drawnCardName:drawn?drawn.name:"",level:levelFromXp(stats.xp),xp:stats.xp,
+stageName:stageById(G.stageId).name});
+if(drawn)emitEvent("reward_awarded",{},{cardId:drawn.id,cardName:drawn.name,
+cardCount:cards[drawn.id]||0,questionIndex:G.qIndex,
+accuracy:Math.round(acc*100)});
+syncRecord(lastResult);
 LS.del("mq_progress");upsertRoster(false);
 renderResult();showScreen("result");
 if(won){const c=centerOf($("resultIcon"));
@@ -2096,6 +2204,9 @@ const now=new Date(),pad=n=>String(n).padStart(2,"0");
 const stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 const serial="MQ-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
 Math.random().toString(36).slice(2,8).toUpperCase()+"-"+String(seat).padStart(2,"0");
+emitEvent("reward_redeemed",{},{cardId:c.id,cardName:c.name,serial,
+redeemSeat:seat,redeemName:name,remainingCards:cards[c.id]},
+{runId:"",stage:""});
 $("redeemForm").style.display="none";
 $("redeemCert").style.display="";
 $("redeemCert").innerHTML=`<div class="cert">
@@ -2139,7 +2250,12 @@ card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDe
 });
 document.querySelectorAll("[data-master]").forEach(b=>b.addEventListener("click",e=>{
 e.stopPropagation();
+const mastered=mistakes[Number(b.dataset.master)];
 mistakes.splice(Number(b.dataset.master),1);LS.set("mq_mistakes",mistakes);upsertRoster(false);
+if(mastered)emitEvent("mistake_mastered",{},{signature:mastered.sig||"",
+questionType:mastered.type||"",questionLabel:mastered.label||"",
+prompt:plainText(mastered.stem||""),correctText:plainText(mastered.correct||""),
+wrongCount:mastered.count||0},{runId:"",stage:""});
 sfx.blessing();toast("🎉 已精熟，移出錯題本！");renderMistakes();
 }));
 }
@@ -2323,7 +2439,7 @@ async function fetchAIQuestion(type,lvl,plan){
     const ds=obj.distractors.map(d=>mathTextToHTML(d));
     const keys=new Set([stripTags(correct)]);
     for(const d of ds){const k=stripTags(d);if(keys.has(k))return null;keys.add(k);}
-    const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",attr:TYPE_ATTR[type]||"dark",
+    const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",attr:TYPE_ATTR[type]||"dark",source:"openai",
       sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
       stem,correct,distractors:ds,
       explain:esc(obj.explanation||"依配方法／公式解逐步計算即可。"),
@@ -2335,11 +2451,183 @@ async function fetchAIQuestion(type,lvl,plan){
   }catch(e){return null;}
 }
 
-/* ---------- Google Apps Script 同步 ---------- */
+/* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
+   協定（與 Code.gs v2 對齊）：
+   - 每個事件一筆 POST JSON：action:"event"，共用欄位在頂層，
+     逐題欄位同時放在 detail 與頂層（detail 鍵名：questionIndex、
+     isTraining、trainingIndex、attempt、difficulty、questionType、
+     errorType、prompt、options、selectedSlot、selectedText、
+     correctSlot、correctText、isCorrect、elapsedMs、comboBefore、
+     comboAfter、playerHpBefore、playerHpAfter、enemyHpBefore、
+     enemyHpAfter、hintUsed、partnerSkill、questionSource、
+     signature、coefficients）。
+   - 結算摘要 action:"record" 保留，額外帶 eventId/sessionId/runId。
+   - 先進 localStorage 佇列再依序送出：作答當下即嘗試送出，
+     未設定 URL／離線／失敗時保留佇列，恢復連線、重新開啟或
+     按「立即同步」時依序補送；eventId 在重試時不變供後端去重。
+   - detail 不放 OpenAI API Key 或教師密碼。 */
+function uuid(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+    const r=Math.random()*16|0,v=c==="x"?r:(r&0x3|0x8);return v.toString(16);});
+}
+const SESSION_ID=uuid();
+const SYNC_QUEUE_MAX=2000;
+let syncDropped=Number(LS.get("mq_syncDropped",0))||0;
+let backendVersion=null,backendCheckedUrl="",backendCheckFailed=false;
+const sentEventIds=new Set();
+let syncFlushPromise=null;
+if(!Array.isArray(syncQueue))syncQueue=[];
+(function migrateSyncQueue(){ // 舊佇列補 eventId、去重、套上限
+  const seen=new Set();let changed=false;
+  syncQueue=syncQueue.filter(p=>{
+    if(!p||typeof p!=="object"){changed=true;return false;}
+    if(!p.eventId){p.eventId=uuid();changed=true;}
+    if(seen.has(p.eventId)){changed=true;return false;}
+    seen.add(p.eventId);return true;});
+  if(syncQueue.length>SYNC_QUEUE_MAX){
+    syncDropped+=syncQueue.length-SYNC_QUEUE_MAX;
+    syncQueue=syncQueue.slice(-SYNC_QUEUE_MAX);changed=true;
+    LS.set("mq_syncDropped",syncDropped);}
+  if(changed)LS.set("mq_syncQueue",syncQueue);
+})();
+function saveSyncQueue(){LS.set("mq_syncQueue",syncQueue);}
+function syncQueueCounts(){
+  let answers=0,records=0,events=0;
+  for(const p of syncQueue){
+    if(p.action==="record")records++;
+    else{events++;if(p.eventType==="answer_attempt")answers++;}
+  }
+  return{total:syncQueue.length,answers,records,events};
+}
+function updateSyncQueueInfo(){
+  const el=$("syncQueueInfo");if(!el)return;
+  const c=syncQueueCounts();
+  const parts=[`待同步 ${c.total} 筆（逐題作答 ${c.answers} 筆、事件 ${c.events} 筆、結算摘要 ${c.records} 筆）`];
+  if(backendVersion!=null)
+    parts.push(`後端版本 v${backendVersion}`+(backendVersion>=2
+      ?"（支援逐題完整紀錄）":"（舊版僅結算摘要，請更新 Code.gs 並重新部署）"));
+  else if(settings.gasUrl&&backendCheckFailed)
+    parts.push("後端版本檢查失敗（URL 可能未部署或非新版）");
+  if(syncDropped>0)parts.push(`⚠️ 佇列曾滿載，已捨棄最舊 ${syncDropped} 筆`);
+  el.textContent=parts.join("・");
+}
+function enqueuePayload(payload){
+  if(!payload.eventId)payload.eventId=uuid();
+  if(sentEventIds.has(payload.eventId))return false;
+  if(syncQueue.some(p=>p.eventId===payload.eventId))return false;
+  syncQueue.push(payload);
+  while(syncQueue.length>SYNC_QUEUE_MAX){ // 上限保護：先捨棄最舊的非作答事件
+    let idx=syncQueue.findIndex(p=>p.eventType!=="answer_attempt"&&p.action!=="record");
+    if(idx<0)idx=0;
+    syncQueue.splice(idx,1);syncDropped++;LS.set("mq_syncDropped",syncDropped);
+  }
+  saveSyncQueue();updateSyncQueueInfo();
+  flushSyncQueue(); // 作答當下即嘗試送出；失敗保留佇列
+  return true;
+}
+function flushSyncQueue(){
+  if(syncFlushPromise)return syncFlushPromise;
+  if(!settings.gasUrl||!syncQueue.length||!navigator.onLine){
+    updateSyncQueueInfo();return Promise.resolve();}
+  syncFlushPromise=(async()=>{
+    while(syncQueue.length&&settings.gasUrl&&navigator.onLine){
+      const payload=syncQueue[0];
+      try{await postToGas(payload);}
+      catch(e){break;} // 連線失敗：保留佇列與原 eventId，之後依序補送
+      syncQueue.shift();
+      if(payload.eventId)sentEventIds.add(payload.eventId);
+      saveSyncQueue();updateSyncQueueInfo();
+    }
+  })().finally(()=>{syncFlushPromise=null;updateSyncQueueInfo();});
+  return syncFlushPromise;
+}
+window.addEventListener("online",()=>{flushSyncQueue();});
+function emitEvent(eventType,topExtra,detail,opts){
+  if(!profile||!profile.cls||!profile.seat)return null; // 後端要求班級+座號
+  const hero=heroById(profile.heroId);
+  const payload=Object.assign({action:"event",eventId:uuid(),eventType,
+    time:new Date().toISOString(),sessionId:SESSION_ID,
+    runId:opts&&opts.runId!=null?opts.runId:(G&&G.runId?G.runId:""),
+    realName:profile.real||"",cls:String(profile.cls),seat:Number(profile.seat),
+    nick:profile.nick||"",hero:hero.name,
+    heroGender:profile.gender||hero.gender,
+    stage:opts&&opts.stage!=null?opts.stage:(G?G.stageId:"")},
+    topExtra||{});
+  payload.detail=detail||{};
+  enqueuePayload(payload);
+  return payload;
+}
+/* HTML 題幹/選項轉完整純文字：分數 (a)/(b)、根號 √(n)、次方 x^2 */
+function plainText(html){
+  let t=String(html==null?"":html);
+  t=t.replace(/<sup>([\s\S]*?)<\/sup>/gi,"^$1");
+  t=t.replace(/√<span class="rad">([\s\S]*?)<\/span>/g,"√($1)");
+  t=t.replace(/<span class="num">([\s\S]*?)<\/span>\s*<span class="den">([\s\S]*?)<\/span>/g,"($1)/($2)");
+  t=t.replace(/<[^>]+>/g," ");
+  t=t.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")
+     .replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  return t.replace(/\s+/g," ").trim();
+}
+function ensureRunTracking(){ // 舊存檔相容：補 runId 與逐題追蹤欄位
+  if(!G)return;
+  if(!G.runId)G.runId=uuid();
+  if(typeof G.trainingSeq!=="number")
+    G.trainingSeq=(G.training&&G.training.active)?1:0;
+  if(typeof G.hintUsedThisQ!=="boolean")G.hintUsedThisQ=!!G.mechaHintShown;
+  if(typeof G.partnerSkillUsedThisQ!=="boolean")G.partnerSkillUsedThisQ=false;
+  if(typeof G.partnerSkillNameThisQ!=="string")G.partnerSkillNameThisQ="";
+  if(!Array.isArray(G.shieldSources))
+    G.shieldSources=Array.from({length:G.shield||0},()=>"unknown");
+  if(!G.training)
+    G.training={active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0};
+  const t=G.training;
+  if(typeof t.attempts!=="number")t.attempts=0;
+  if(typeof t.hintShown!=="boolean")t.hintShown=false;
+}
+function markQuestionShown(inTrain,q,opts){
+  if(!G||!q)return;
+  ensureRunTracking();
+  const key=(inTrain?"train|"+G.trainingSeq:"main|"+G.qIndex)
+    +"|"+(q.sig||"")+"|"+opts.map(o=>plainText(o)).join("¦");
+  const holder=inTrain?G.training:G;
+  if(holder.shownKey!==key){holder.shownKey=key;holder.shownAt=Date.now();}
+}
+function emitAnswerAttempt(isCorrect,after){
+  const p=pendingAnswer;if(!p)return;
+  pendingAnswer=null;
+  const q=p.q;
+  const detail={questionIndex:p.questionIndex,isTraining:p.isTraining,
+    trainingIndex:p.isTraining?p.trainingIndex:null,
+    attempt:p.attempt,attemptNo:p.attempt,
+    difficulty:p.difficulty,questionType:q.type,questionLabel:q.label,
+    errorType:isCorrect?"":q.label,prompt:plainText(q.stem),
+    options:p.opts.map(o=>plainText(o)),
+    selectedSlot:"ABCD"[p.idx],selectedText:plainText(p.opts[p.idx]),
+    correctSlot:"ABCD"[p.correctIdx],correctText:plainText(p.opts[p.correctIdx]),
+    isCorrect:!!isCorrect,elapsedMs:p.elapsedMs,responseTimeMs:p.elapsedMs,
+    comboBefore:p.comboBefore,comboAfter:after.comboAfter,
+    playerHpBefore:p.playerHpBefore,playerHpAfter:after.playerHpAfter,
+    enemyHpBefore:p.enemyHpBefore,enemyHpAfter:after.enemyHpAfter,
+    hintUsed:p.hintUsed,
+    partnerSkill:after.partnerSkill!=null?after.partnerSkill:p.partnerSkill,
+    partnerSkillUsed:p.partnerSkillUsed||!!after.partnerSkill,
+    questionSource:q.source||"offline",signature:q.sig||"",
+    coefficients:q.a!=null?{a:q.a,b:q.b,c:q.c}:null,
+    partnerId:G.partnerId||"",enemyName:G.enemyName,enemyElement:G.enemyEl,
+    playerElement:G.playerEl,shieldUsed:!!after.shieldUsed};
+  if(after.extra)Object.assign(detail,after.extra);
+  emitEvent("answer_attempt",detail,detail); // 頂層與 detail 同步保留
+}
 function syncPayload(result){
-  return{action:"record",time:new Date().toISOString(),
-    realName:profile?profile.real:"",cls:profile?profile.cls:"",seat:profile?profile.seat:"",
-    nick:profile?profile.nick:"",hero:profile?heroById(profile.heroId).name:"",heroGender:profile?(profile.gender||heroById(profile.heroId).gender):"",
+  return{action:"record",
+    eventId:result&&result.recordEventId?result.recordEventId:uuid(),
+    time:new Date().toISOString(),sessionId:SESSION_ID,
+    runId:result?result.runId||"":"",
+    realName:profile?profile.real:"",cls:profile?String(profile.cls):"",
+    seat:profile?Number(profile.seat):"",
+    nick:profile?profile.nick:"",hero:profile?heroById(profile.heroId).name:"",
+    heroGender:profile?(profile.gender||heroById(profile.heroId).gender):"",
     stage:result?result.stageId:"",won:result?!!result.won:null,
     accuracy:result?Math.round(result.acc*100):null,
     cleared:Object.values(stats.cleared).reduce((a,b)=>a+b,0),
@@ -2352,21 +2640,57 @@ async function postToGas(payload){
 }
 async function syncRecord(result){
   upsertRoster(false); // 同步時更新登入者快照
+  if(!result){await flushSyncQueue();updateSyncQueueInfo();return;}
   const payload=syncPayload(result);
-  if(!settings.gasUrl){updateSyncStatus("尚未設定 Apps Script URL：紀錄僅保存在本機。");return;}
-  try{await postToGas(payload);
-    updateSyncStatus("✅ 紀錄已送出至老師的 Apps Script（"+new Date().toLocaleTimeString()+"）。");}
-  catch(e){syncQueue.push(payload);LS.set("mq_syncQueue",syncQueue);
-    updateSyncStatus("⚠️ 同步失敗，紀錄已進入重試佇列（"+syncQueue.length+" 筆），遊戲不受影響。");}
+  const already=sentEventIds.has(payload.eventId)
+    ||syncQueue.some(p=>p.eventId===payload.eventId);
+  if(!already)enqueuePayload(payload); // 未設定 URL 也先進佇列，不遺失
+  await flushSyncQueue();
+  if(sentEventIds.has(payload.eventId)&&!syncQueue.length)
+    updateSyncStatus("✅ 逐題紀錄與結算摘要已送出至老師的 Apps Script（"
+      +new Date().toLocaleTimeString()+"）。");
+  else if(!settings.gasUrl)
+    updateSyncStatus("尚未設定 Apps Script URL：紀錄已保存在本機佇列（"
+      +syncQueue.length+" 筆），設定 URL 後按「立即同步」補送。");
+  else
+    updateSyncStatus("⚠️ 同步未完成，紀錄保留在重試佇列（"
+      +syncQueue.length+" 筆），遊戲不受影響。");
+  updateSyncQueueInfo();
 }
 async function retrySyncQueue(){
-  if(!settings.gasUrl||!syncQueue.length)return;
-  const remain=[];
-  for(const p of syncQueue){try{await postToGas(p);}catch(e){remain.push(p);}}
-  syncQueue=remain;LS.set("mq_syncQueue",syncQueue);
-  updateSyncStatus(remain.length?`⚠️ 仍有 ${remain.length} 筆紀錄等待同步。`:"✅ 同步佇列已全部送出。");
+  if(!settings.gasUrl){
+    updateSyncStatus("尚未設定 Apps Script URL："+syncQueue.length
+      +" 筆紀錄保存在本機佇列，設定 URL 後可補送。");
+    updateSyncQueueInfo();return;
+  }
+  await flushSyncQueue();
+  updateSyncStatus(syncQueue.length
+    ?`⚠️ 仍有 ${syncQueue.length} 筆紀錄等待同步（離線或連線失敗時會保留佇列）。`
+    :"✅ 同步佇列已全部送出。");
+  updateSyncQueueInfo();
 }
 function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg;}
+async function checkBackendVersion(force){
+  if(!settings.gasUrl){backendVersion=null;backendCheckedUrl="";
+    backendCheckFailed=false;updateSyncQueueInfo();return null;}
+  if(!force&&backendCheckedUrl===settings.gasUrl
+    &&(backendVersion!=null||backendCheckFailed))return backendVersion;
+  backendCheckedUrl=settings.gasUrl;
+  try{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),8000);
+    const res=await fetch(settings.gasUrl
+      +(settings.gasUrl.includes("?")?"&":"?")+"action=ping",
+      {signal:ctrl.signal});
+    clearTimeout(timer);
+    const data=await res.json();
+    backendVersion=(data&&data.ok&&typeof data.version==="number")
+      ?data.version:null;
+    backendCheckFailed=backendVersion==null;
+  }catch(e){backendVersion=null;backendCheckFailed=true;}
+  updateSyncQueueInfo();
+  return backendVersion;
+}
 
 /* ---------- 設定 / 教師模式 ---------- */
 let teacherLoggedIn=false;
@@ -2414,8 +2738,10 @@ function renderTeacherPanel(){
     }</tbody></table>`
     :`<p class="muted small">本機尚無登入者資料（學生創建角色後會出現在這裡）。</p>`;
   updateSyncStatus(settings.gasUrl
-    ?`已設定同步 URL；重試佇列 ${syncQueue.length} 筆。`
-    :"尚未設定 Apps Script URL：紀錄僅保存在本機，排行榜顯示模擬／本機數據。");
+    ?`已設定同步 URL；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`
+    :"尚未設定 Apps Script URL：逐題紀錄先保存在本機佇列，設定 URL 後補送；排行榜顯示模擬／本機數據。");
+  updateSyncQueueInfo();
+  if(settings.gasUrl)checkBackendVersion();
 }
 $("testClassToggle").addEventListener("change",()=>{
   settings.testClassMode=$("testClassToggle").checked;saveSettings();
@@ -2445,12 +2771,16 @@ $("btnSaveTeacher").addEventListener("click",()=>{
     .map(x=>x.dataset.rewardStage);
   settings.gasUrl=$("setGasUrl").value.trim();saveSettings();sfx.blessing();
   toast("✅ 教師設定已儲存（發卡範圍："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")+"）");
+  checkBackendVersion(true);
   retrySyncQueue();
 });
 $("btnSyncNow").addEventListener("click",async()=>{
   sfx.click();
-  if(!settings.gasUrl){updateSyncStatus("⚠️ 尚未設定 Apps Script URL，無法同步；排行榜退回模擬／本機數據。");return;}
-  await retrySyncQueue();await syncRecord(lastResult);
+  if(!settings.gasUrl){updateSyncStatus("⚠️ 尚未設定 Apps Script URL，"+syncQueue.length+" 筆紀錄保存在本機佇列；排行榜退回模擬／本機數據。");updateSyncQueueInfo();return;}
+  await checkBackendVersion(true);
+  await retrySyncQueue();
+  if(lastResult)await syncRecord(lastResult);
+  updateSyncQueueInfo();
   toast("同步嘗試完成，狀態見教師面板");
 });
 $("btnChangePass").addEventListener("click",()=>{
@@ -2671,6 +3001,8 @@ function initPWA(){
 /* ---------- 初始化 ---------- */
 initPWA();
 renderLobby();
+if(profile)emitEvent("login",{},{source:"page_load",
+  hasUnfinishedRun:!!LS.get("mq_progress",null)},{runId:"",stage:""});
 if(settings.gasUrl&&syncQueue.length)retrySyncQueue();
 
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題 */
@@ -2678,6 +3010,9 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   GENERATORS,elementMult,rewardEligible,classOptions,TEST_CLASSES,FORMAL_CLASSES,HEROES,heroById,heroSVG,
   buildCoeffPlan,canonicalCoef,coefKeyOf,coefKeyFromSig,isDuplicateQuestion,planCompliant,rangeFor,
   usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
+  syncQueue:()=>JSON.parse(JSON.stringify(syncQueue)),
+  sessionId:()=>SESSION_ID,plainText,flushSyncQueue,checkBackendVersion,
+  gameState:()=>G,profile:()=>profile,
   pwaState:()=>({standalone:isStandaloneApp(),ios:isIosDevice(),
     pngIcon:!!pwaPngIcon,pngIconPrefix:pwaPngIcon?pwaPngIcon.slice(0,22):null,
     manifestHref:(document.querySelector('link[rel="manifest"]')||{}).getAttribute
