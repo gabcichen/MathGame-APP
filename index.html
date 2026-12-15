@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="數學咒術師：一元二次方程式の試煉 — 台灣國中八年級 8上 4-2 配方法與公式解 Roguelike 形成性評量遊戲">
+<meta name="description" content="數勇者の試煉 — 翰林版國一到國三數學 Roguelike 形成性評量遊戲，依年級與段考時段開放小節，月考範圍可升等得卡">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120826">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="數學咒術師">
-<meta name="application-name" content="數學咒術師">
+<meta name="apple-mobile-web-app-title" content="數勇者の試煉">
+<meta name="application-name" content="數勇者の試煉">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" id="appleTouchIcon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" id="faviconSvg" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27bg%27%20cx%3D%2750%25%27%20cy%3D%2736%25%27%20r%3D%2785%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%2343249e%27%2F%3E%3Cstop%20offset%3D%2752%25%27%20stop-color%3D%27%231d0f52%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%230b0620%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27gold%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23fff3b0%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23ffd34d%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23ff9d2e%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23bg%29%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%27480%27%20height%3D%27480%27%20rx%3D%2798%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%276%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C106.0%20281.3%2C195.0%20362.1%2C149.9%20317.0%2C230.7%20406.0%2C256.0%20317.0%2C281.3%20362.1%2C362.1%20281.3%2C317.0%20256.0%2C406.0%20230.7%2C317.0%20149.9%2C362.1%20195.0%2C281.3%20106.0%2C256.0%20195.0%2C230.7%20149.9%2C149.9%20230.7%2C195.0%27%20fill%3D%27%238b5cff%27%20fill-opacity%3D%270.20%27%20stroke%3D%27%23b06bff%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27188%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%275%27%20stroke-dasharray%3D%2714%2010%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%274%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C100.0%20391.1%2C334.0%20120.9%2C334.0%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C412.0%20120.9%2C178.0%20391.1%2C178.0%27%20fill%3D%27none%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27118%27%20fill%3D%27%23150a38%27%20fill-opacity%3D%270.78%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273%27%20stroke-dasharray%3D%274%209%27%2F%3E%3Cline%20x1%3D%27424.0%27%20y1%3D%27256.0%27%20x2%3D%27442.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27340.0%27%20x2%3D%27417.1%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27401.5%27%20x2%3D%27349.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%27424.0%27%20x2%3D%27256.0%27%20y2%3D%27442.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27401.5%27%20x2%3D%27163.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27340.0%27%20x2%3D%2794.9%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2788.0%27%20y1%3D%27256.0%27%20x2%3D%2770.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27172.0%27%20x2%3D%2794.9%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27110.5%27%20x2%3D%27163.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%2788.0%27%20x2%3D%27256.0%27%20y2%3D%2770.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27110.5%27%20x2%3D%27349.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27172.0%27%20x2%3D%27417.1%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%2768.0%27%20r%3D%2714%27%20fill%3D%27%23ff6a2e%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%232ee6a8%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23e0a83c%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%27444.0%27%20r%3D%2714%27%20fill%3D%27%233aa0ff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23ffe873%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%23b06bff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M92%2070%20L97.7%2090.3%20L118%2096%20L97.7%20101.7%20L92%20122%20L86.3%20101.7%20L66%2096%20L86.3%2090.3%20Z%27%20fill%3D%27%23ffe873%27%2F%3E%3Cpath%20d%3D%27M424%2099%20L428.2%20113.8%20L443%20118%20L428.2%20122.2%20L424%20137%20L419.8%20122.2%20L405%20118%20L419.8%20113.8%20Z%27%20fill%3D%27%239be1ff%27%2F%3E%3Cpath%20d%3D%27M408%20397%20L413.1%20414.9%20L431%20420%20L413.1%20425.1%20L408%20443%20L402.9%20425.1%20L385%20420%20L402.9%20414.9%20Z%27%20fill%3D%27%23ffb3d1%27%2F%3E%3Ctext%20x%3D%27256%27%20y%3D%27308%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%27158%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%237c3aed%27%20stroke-width%3D%272%27%3Ex%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%27256%27%20y%3D%27386%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%2762%27%20font-weight%3D%27700%27%20fill%3D%27url%28%23gold%29%27%3E%E2%88%9A%CE%94%3C%2Ftext%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" id="appleTouchIconFallback" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20512%20512%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27bg%27%20cx%3D%2750%25%27%20cy%3D%2736%25%27%20r%3D%2785%25%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%2343249e%27%2F%3E%3Cstop%20offset%3D%2752%25%27%20stop-color%3D%27%231d0f52%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%230b0620%27%2F%3E%3C%2FradialGradient%3E%3ClinearGradient%20id%3D%27gold%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%23fff3b0%27%2F%3E%3Cstop%20offset%3D%2755%25%27%20stop-color%3D%27%23ffd34d%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%23ff9d2e%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27512%27%20height%3D%27512%27%20rx%3D%27112%27%20fill%3D%27url%28%23bg%29%27%2F%3E%3Crect%20x%3D%2716%27%20y%3D%2716%27%20width%3D%27480%27%20height%3D%27480%27%20rx%3D%2798%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%276%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C106.0%20281.3%2C195.0%20362.1%2C149.9%20317.0%2C230.7%20406.0%2C256.0%20317.0%2C281.3%20362.1%2C362.1%20281.3%2C317.0%20256.0%2C406.0%20230.7%2C317.0%20149.9%2C362.1%20195.0%2C281.3%20106.0%2C256.0%20195.0%2C230.7%20149.9%2C149.9%20230.7%2C195.0%27%20fill%3D%27%238b5cff%27%20fill-opacity%3D%270.20%27%20stroke%3D%27%23b06bff%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27188%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%275%27%20stroke-dasharray%3D%2714%2010%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27url%28%23gold%29%27%20stroke-width%3D%274%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C100.0%20391.1%2C334.0%20120.9%2C334.0%27%20fill%3D%27none%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Cpolygon%20points%3D%27256.0%2C412.0%20120.9%2C178.0%20391.1%2C178.0%27%20fill%3D%27none%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273.5%27%20stroke-linejoin%3D%27round%27%20opacity%3D%270.85%27%2F%3E%3Ccircle%20cx%3D%27256%27%20cy%3D%27256%27%20r%3D%27118%27%20fill%3D%27%23150a38%27%20fill-opacity%3D%270.78%27%20stroke%3D%27%23ff4d8d%27%20stroke-width%3D%273%27%20stroke-dasharray%3D%274%209%27%2F%3E%3Cline%20x1%3D%27424.0%27%20y1%3D%27256.0%27%20x2%3D%27442.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27340.0%27%20x2%3D%27417.1%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27401.5%27%20x2%3D%27349.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%27424.0%27%20x2%3D%27256.0%27%20y2%3D%27442.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27401.5%27%20x2%3D%27163.0%27%20y2%3D%27417.1%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27340.0%27%20x2%3D%2794.9%27%20y2%3D%27349.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2788.0%27%20y1%3D%27256.0%27%20x2%3D%2770.0%27%20y2%3D%27256.0%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27110.5%27%20y1%3D%27172.0%27%20x2%3D%2794.9%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27172.0%27%20y1%3D%27110.5%27%20x2%3D%27163.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27256.0%27%20y1%3D%2788.0%27%20x2%3D%27256.0%27%20y2%3D%2770.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27340.0%27%20y1%3D%27110.5%27%20x2%3D%27349.0%27%20y2%3D%2794.9%27%20stroke%3D%27%23ffd34d%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27401.5%27%20y1%3D%27172.0%27%20x2%3D%27417.1%27%20y2%3D%27163.0%27%20stroke%3D%27%2339d5ff%27%20stroke-width%3D%277%27%20stroke-linecap%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%2768.0%27%20r%3D%2714%27%20fill%3D%27%23ff6a2e%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%232ee6a8%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27418.8%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23e0a83c%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%27256.0%27%20cy%3D%27444.0%27%20r%3D%2714%27%20fill%3D%27%233aa0ff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27350.0%27%20r%3D%2714%27%20fill%3D%27%23ffe873%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Ccircle%20cx%3D%2793.2%27%20cy%3D%27162.0%27%20r%3D%2714%27%20fill%3D%27%23b06bff%27%20stroke%3D%27%23ffffff%27%20stroke-width%3D%273%27%2F%3E%3Cpath%20d%3D%27M92%2070%20L97.7%2090.3%20L118%2096%20L97.7%20101.7%20L92%20122%20L86.3%20101.7%20L66%2096%20L86.3%2090.3%20Z%27%20fill%3D%27%23ffe873%27%2F%3E%3Cpath%20d%3D%27M424%2099%20L428.2%20113.8%20L443%20118%20L428.2%20122.2%20L424%20137%20L419.8%20122.2%20L405%20118%20L419.8%20113.8%20Z%27%20fill%3D%27%239be1ff%27%2F%3E%3Cpath%20d%3D%27M408%20397%20L413.1%20414.9%20L431%20420%20L413.1%20425.1%20L408%20443%20L402.9%20425.1%20L385%20420%20L402.9%20414.9%20Z%27%20fill%3D%27%23ffb3d1%27%2F%3E%3Ctext%20x%3D%27256%27%20y%3D%27308%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%27158%27%20font-weight%3D%27700%27%20fill%3D%27%23ffffff%27%20stroke%3D%27%237c3aed%27%20stroke-width%3D%272%27%3Ex%C2%B2%3C%2Ftext%3E%3Ctext%20x%3D%27256%27%20y%3D%27386%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2CTimes%20New%20Roman%2Cserif%27%20font-size%3D%2762%27%20font-weight%3D%27700%27%20fill%3D%27url%28%23gold%29%27%3E%E2%88%9A%CE%94%3C%2Ftext%3E%3C%2Fsvg%3E">
-<title>數學咒術師：一元二次方程式の試煉</title>
+<title>數勇者の試煉｜翰林版國中數學形成性評量</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -191,6 +191,23 @@ label.f{display:block;font-weight:700;margin:12px 0 6px}
 .stageCard{text-align:left;border:2px solid var(--line);border-radius:16px;padding:15px;color:var(--ink);
   background:linear-gradient(160deg,rgba(40,36,104,.9),rgba(14,12,44,.95));line-height:1.55}
 .stageCard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(57,213,255,.35)}
+.curriculumBanner{margin-top:16px;border:1.5px solid rgba(255,211,77,.65);border-radius:16px;padding:13px 16px;line-height:1.75;
+  background:linear-gradient(90deg,rgba(255,157,46,.16),rgba(57,213,255,.12),rgba(139,92,255,.16))}
+.curriculumBanner b{color:var(--gold)}
+.stageGroups{display:grid;gap:12px;margin-top:10px}
+.stageGroup{border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;background:rgba(0,0,0,.22)}
+.stageGroup summary{cursor:pointer;font-weight:900;font-size:17px;padding:8px 4px;min-height:44px}
+.stageGroupGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:8px}
+.stageCard.reward{border-color:var(--gold);background:linear-gradient(160deg,rgba(110,74,5,.92),rgba(28,20,54,.96))}
+.stageCard.review{border-color:rgba(57,213,255,.55)}
+.stageCard.locked{opacity:.58;filter:grayscale(.35)}
+.stageCard:disabled{cursor:not-allowed}
+.stageMeta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cutoffGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.rewardCheckGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 14px}
+.rewardCheckGroup{margin-top:10px}
+.rewardCheckGroup h5{margin:8px 0 2px;color:var(--gold);font-size:15px}
+@media (max-width:640px){.stageGroupGrid{grid-template-columns:1fr}.cutoffGrid{grid-template-columns:1fr 1fr}}
 .formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
 /* ---------- battle ---------- */
 .hud{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -382,7 +399,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
       <div class="profileChip">
         <div class="avatarBox" id="lobbyAvatar"></div>
         <div style="flex:1;min-width:150px">
-          <div style="font-weight:900;font-size:17px"><span id="lobbyName">見習咒術師</span>
+          <div style="font-weight:900;font-size:17px"><span id="lobbyName">見習數勇者</span>
             <span class="badge el-light" id="lobbyTitle">Lv.1 新手</span></div>
           <div class="small muted" id="lobbyMeta">尚未創建角色，點「新開遊戲」開始冒險</div>
           <div class="bar xp" style="margin-top:6px"><i id="lobbyXpBar" style="width:0%"></i></div>
@@ -396,21 +413,23 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 
     <div class="titleWrap">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
-      <h1 class="gameTitle">數學咒術師</h1>
-      <div class="gameSub">一元二次方程式の試煉 ・ 8上 4-2 配方法與公式解</div>
+      <h1 class="gameTitle">數勇者の試煉</h1>
+      <div class="gameSub">翰林版國一至國三 ・ 依段考範圍升等得卡</div>
     </div>
+
+    <div class="curriculumBanner" id="curriculumStatus" aria-live="polite"></div>
 
     <div id="continueWrap"></div>
 
     <nav class="menuGrid">
       <button class="menuCard heroCard" id="menuNew"><span class="ic">⚔️</span><b>新開遊戲</b>
-        <span>創建角色、選擇主角與關卡，挑戰 10 題巨獸試煉</span></button>
+        <span>依年級與目前段考時段選擇翰林版小節，挑戰 10 題純計算巨獸試煉</span></button>
       <button class="menuCard" id="menuMistakes"><span class="ic">🃏</span><b>錯題回顧</b>
         <span>記憶翻牌卡冊：翻開看逐步解析，精熟後移出</span></button>
       <button class="menuCard" id="menuBoard"><span class="ic">🏆</span><b>榮譽排行榜</b>
         <span>本班戰力榜與跨班總排行榜（僅顯示暱稱）</span></button>
       <button class="menuCard" id="menuProfile"><span class="ic">📈</span><b>個人學習成效</b>
-        <span>等級經驗、六屬性熟練度與章節星等</span></button>
+        <span>等級經驗、六屬性熟練度與翰林版小節星等</span></button>
       <button class="menuCard" id="menuCards"><span class="ic">🎴</span><b>我的獎勵卡冊</b>
         <span>集滿 3 張同款卡，向老師兌換實體特權</span></button>
     </nav>
@@ -423,7 +442,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
   <!-- ============ CREATE ============ -->
   <section class="screen" id="scr-create">
     <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回大廳</button>
-      <h2 style="font-size:26px;font-weight:900">創建你的咒術師</h2></div>
+      <h2 style="font-size:26px;font-weight:900">創建你的數勇者</h2></div>
     <div class="panel" style="margin-top:14px">
       <div class="formGrid">
         <div><label class="f" for="inClass">班級 *</label><select id="inClass"></select><div class="small muted" id="classModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errClass"></div></div>
@@ -434,8 +453,9 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
       </div>
       <h3 style="margin-top:16px;font-weight:900">選擇主角（六大屬性各有男／女主角，共 12 位；屬性會影響戰鬥相剋與奧義）</h3>
       <div class="heroGrid" id="heroGrid"></div>
-      <h3 style="margin-top:20px;font-weight:900">選擇關卡</h3>
-      <div class="stageGrid" id="stageGrid"></div>
+      <h3 style="margin-top:20px;font-weight:900">選擇翰林版小節關卡（依章分組）</h3>
+      <div class="curriculumBanner" id="curriculumCreateStatus" aria-live="polite"></div>
+      <div class="stageGroups" id="stageGrid"></div>
       <div id="stageWarn" style="margin-top:14px"></div>
       <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始試煉（10 題）</button>
     </div>
@@ -521,9 +541,9 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 <div class="modal" id="modalInstall"><div class="box panel" style="max-width:560px">
   <div class="modalHead"><h2>📲 加入主畫面</h2><button class="iconBtn" data-close="modalInstall" aria-label="關閉">✕</button></div>
   <div style="text-align:center">
-    <img id="installIconPreview" alt="數學咒術師 App 圖示：深色魔法陣與 x²、√Δ 符號" width="112" height="112"
+    <img id="installIconPreview" alt="數勇者の試煉 App 圖示：深色魔法陣與 x²、√Δ 符號" width="112" height="112"
          style="border-radius:26px;box-shadow:0 14px 36px rgba(139,92,255,.55)">
-    <div style="font-weight:900;font-size:19px;margin-top:8px">數學咒術師</div>
+    <div style="font-weight:900;font-size:19px;margin-top:8px">數勇者の試煉</div>
     <p class="muted small" style="line-height:1.8;margin:4px 0 0">加入後從桌面圖示開啟，即可隱藏瀏覽器網址列、以全螢幕 App 畫面遊玩；Android Chrome 安裝後還可離線開啟本機題庫。</p>
   </div>
   <div id="installSteps"></div>
@@ -586,9 +606,9 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 <div class="modal" id="modalSettings"><div class="box panel" style="max-width:680px">
   <div class="modalHead"><h2>⚙ 設定</h2><button class="iconBtn" data-close="modalSettings" aria-label="關閉">✕</button></div>
   <h3 style="font-weight:900">🤖 AI 出題與教練（後端代理）</h3>
-  <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，連對 3 題的 AI 魔王題與答錯時的 AI 教練提示會自動向後端請求，學生前端只收到題目與提示、看不到 Key，題庫無限量生成。後端未設定 Key、逾時、回傳錯誤或題目驗證不合格時，自動改用離線參數化出題引擎與預設教練語錄，遊戲不中斷。</p>
+  <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，<b>所有小節</b>都可用後端 AI 出題（出題模式由教師模式設定：混合／後端 AI 優先／純離線，預設混合＝AI 只出魔王題），學生前端只收到題目與提示、看不到 Key。後端未設定 Key、逾時、超額、回傳錯誤或題目驗證不合格時，自動改用離線題組（每小節 200 題）與預設教練語錄，遊戲不中斷；純離線模式完全不呼叫 AI。</p>
   <p class="small" id="aiBackendStatus" style="line-height:1.7;font-weight:800">後端 AI 狀態檢查中…</p>
-  <p class="muted small" style="line-height:1.7">二次項係數比例：a＝1 佔 75%、a＞1 佔 10%、a＝−1 佔 10%、a＜−1 佔 5%（20 題配額袋 15／2／2／1 洗牌依序取用，跨局與重新整理保留，主線題、基礎特訓題、離線與 AI 出題皆適用）。</p>
+  <p class="muted small" style="line-height:1.7">AI 出題會傳入年級、學期、章、小節與模式（課本型／魔王高階）；所有題目以翰林課本、習作題型為優先、簡單降難度，只有魔王題或升難度時可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。回傳題目若未對應目前小節或驗證不合格，會自動改用離線題。二次項係數比例 a＝1 75%、a＞1 10%、a＝−1 10%、a＜−1 5% 只適用於八年級上學期第 4 章「一元二次方程式」三個小節，其他小節不套用。</p>
 
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🔐 教師管理模式</h3>
@@ -608,9 +628,55 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
       <p class="muted small" id="testClassStatus" style="line-height:1.7;margin:4px 0 0"></p>
       <p class="muted small" style="line-height:1.7;margin:4px 0 0">新版預設開啟，方便立即測試；關閉後恢復正式班級 701～710、801～810、901～910（不顯示 811、812）。切換不會刪除既有學生資料與進度；若目前已選班級不在新選單中，會清空並要求重新選擇。</p>
     </div>
-    <h4 style="margin:18px 0 4px;font-weight:900">當前開放發卡學期範圍</h4>
-    <p class="muted small">只有首次通關勾選範圍內的關卡，才會抽實體獎勵卡（防刷判定依此設定與學生通關紀錄）。</p>
+    <h4 style="margin:18px 0 4px;font-weight:900">📚 翰林版課程地圖與段考時段</h4>
+    <p class="small" id="teacherCurriculumStatus" style="line-height:1.8;font-weight:800"></p>
+    <label class="f" for="manualPeriod">目前段考時段</label>
+    <select id="manualPeriod">
+      <option value="">依裝置日期自動判斷</option>
+      <option value="fall-1">手動指定：上學期第一次段考範圍</option>
+      <option value="fall-2">手動指定：上學期第二次段考範圍</option>
+      <option value="fall-3">手動指定：上學期第三次（期末考）範圍</option>
+      <option value="winter">手動指定：寒假（上學期期末考範圍獎勵）</option>
+      <option value="spring-1">手動指定：下學期第一次段考範圍</option>
+      <option value="spring-2">手動指定：下學期第二次段考範圍</option>
+      <option value="spring-3">手動指定：下學期第三次（期末考）範圍</option>
+      <option value="summer">手動指定：暑假（下學期期末考範圍獎勵）</option>
+    </select>
+    <p class="muted small" style="line-height:1.7">自動判斷預設：上學期第一次段考至 10/15、第二次至 12/02、期末考至 1/20，1/21 起寒假；下學期 2/15 開學、第一次段考至 3/31、第二次至 5/15、期末考至 6/30，7/1 起暑假。段考日當天仍屬該次範圍，隔日起進入下一次範圍。學校進度不同時，可調整下列月份／日期（格式 MM-DD），或直接手動指定時段。</p>
+    <div class="cutoffGrid">
+      <div><label class="f" for="cutoffFall1">上學期第一次段考截止</label><input type="text" id="cutoffFall1" data-cutoff="fall1" inputmode="numeric" placeholder="10-15"></div>
+      <div><label class="f" for="cutoffFall2">上學期第二次段考截止</label><input type="text" id="cutoffFall2" data-cutoff="fall2" inputmode="numeric" placeholder="12-02"></div>
+      <div><label class="f" for="cutoffFallFinal">上學期期末考截止</label><input type="text" id="cutoffFallFinal" data-cutoff="fallFinal" inputmode="numeric" placeholder="01-20"></div>
+      <div><label class="f" for="cutoffSpringStart">下學期開學日</label><input type="text" id="cutoffSpringStart" data-cutoff="springStart" inputmode="numeric" placeholder="02-15"></div>
+      <div><label class="f" for="cutoffSpring1">下學期第一次段考截止</label><input type="text" id="cutoffSpring1" data-cutoff="spring1" inputmode="numeric" placeholder="03-31"></div>
+      <div><label class="f" for="cutoffSpring2">下學期第二次段考截止</label><input type="text" id="cutoffSpring2" data-cutoff="spring2" inputmode="numeric" placeholder="05-15"></div>
+      <div><label class="f" for="cutoffSpringFinal">下學期期末考截止</label><input type="text" id="cutoffSpringFinal" data-cutoff="springFinal" inputmode="numeric" placeholder="06-30"></div>
+    </div>
+    <label class="checkRow" for="rewardOverrideToggle"><input type="checkbox" id="rewardOverrideToggle">
+      啟用獎勵範圍覆蓋（只勾選小節可升等得卡，並由教師開放）</label>
+    <p class="muted small" id="rewardOverrideStatus" style="line-height:1.7"></p>
+    <div class="formGrid">
+      <div><label class="f" for="rewardRangeStart">獎勵範圍起訖小節（起）</label><select id="rewardRangeStart"></select></div>
+      <div><label class="f" for="rewardRangeEnd">獎勵範圍起訖小節（訖）</label><select id="rewardRangeEnd"></select></div>
+    </div>
+    <button class="btn" id="btnApplyRewardRange" type="button" style="width:100%;margin-top:10px">套用起訖小節到下方勾選</button>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn small" id="btnRewardSelectAll" type="button" style="flex:1">全選小節</button>
+      <button class="btn small" id="btnRewardClearAll" type="button" style="flex:1">清除勾選</button>
+      <button class="btn small" id="btnRewardAuto" type="button" style="flex:1">回復自動判斷</button>
+    </div>
+    <p class="small" id="rewardCheckCount" style="line-height:1.7;font-weight:800"></p>
     <div id="rewardStageChecks"></div>
+    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選變更會立即儲存並即時反映學生端 ★ 標示，不需再按儲存。未啟用覆蓋時，依學生年級與目前段考時段自動判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期與手動時段需按下方「儲存教師設定」套用。</p>
+    <h4 style="margin:18px 0 4px;font-weight:900">🧩 出題模式與離線題組</h4>
+    <label class="f" for="questionMode">出題模式（所有小節皆適用，變更即儲存）</label>
+    <select id="questionMode">
+      <option value="mixed">混合（預設）：一般題離線課本型／習作型，AI 只出魔王題</option>
+      <option value="ai">後端 AI 優先：每一道主線題先向後端 AI 請求</option>
+      <option value="offline">純離線：完全不呼叫 AI 出題與 AI 教練</option>
+    </select>
+    <p class="muted small" id="questionModeStatus" style="line-height:1.7"></p>
+    <p class="muted small" style="line-height:1.7">題型原則：所有小節離線與 AI 題皆以翰林課本例題、隨堂練習與習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。題目會標記來源型態（課本型／習作型／魔王高階）。每小節離線題組 <b>200 題</b>，由程序化產生器生成並以題目簽名去重；AI 失敗、超額或回傳不合小節時，自動離線補題，遊戲不中斷。基礎特訓固定離線課本型。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
     <p class="muted small" style="line-height:1.7">已內建老師部署的預設 Web App URL，新裝置開啟遊戲即自動同步，不需逐台填寫；如需改用其他後端，可改填 URL 覆寫（老師改過的值優先，不會被預設蓋掉），清空並儲存則停用同步。逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每局結算摘要與全校排行榜。只會傳到目前生效的 URL；排行榜回傳資料仍不顯示真實姓名。停用同步或離線時，事件先進本機佇列（上限 2000 筆），恢復同步／連線後依序補送，不會阻斷遊戲。</p>
     <label class="f" for="setGasUrl">Apps Script Web App URL</label>
@@ -622,7 +688,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
     <p class="small muted" id="syncStatus" style="margin-top:10px;line-height:1.7"></p>
     <p class="small" id="syncQueueInfo" style="margin-top:4px;line-height:1.7;font-weight:800"></p>
     <h4 style="margin:18px 0 4px;font-weight:900">🤖 後端 AI 設定（學生免輸入 Key）</h4>
-    <p class="muted small" style="line-height:1.7">把 OpenAI API Key 放在後端、不要寫進前端：到 Google 試算表的 <b>擴充功能 → Apps Script → 專案設定 → 指令碼屬性</b>，新增屬性 <b>OPENAI_API_KEY</b> 並貼上 Key；再把新版 Code.gs（v3）貼上、部署為網頁應用程式的新版本（執行身分「我」、存取權「所有人」）。完成後開啟後端網址加 <b>?action=ping</b>，看到 <b>version:3</b> 且 <b>aiConfigured:true</b> 即啟用，學生裝置打開遊戲就能用 AI 魔王題與 AI 教練。後端會依前端傳入的 aCategory 出題，前端仍會驗證係數類別、選項與正解，不合格自動改用離線題庫。</p>
+    <p class="muted small" style="line-height:1.7">把 OpenAI API Key 放在後端、不要寫進前端：到 Google 試算表的 <b>擴充功能 → Apps Script → 專案設定 → 指令碼屬性</b>，新增屬性 <b>OPENAI_API_KEY</b> 並貼上 Key；再把新版 Code.gs（v3）貼上、部署為網頁應用程式的新版本（執行身分「我」、存取權「所有人」）。完成後開啟後端網址加 <b>?action=ping</b>，看到 <b>version:3</b> 且 <b>aiConfigured:true</b> 即啟用，學生裝置打開遊戲就能依出題模式使用後端 AI（所有小節）與 AI 教練。後端會收到前端傳入的 grade／semester／chapter／section／sectionName／difficulty／mode（textbook 課本型或 boss 魔王高階）與段考脈絡；八上第 4 章另傳 aCategory 並驗證係數。前端仍會驗證小節標記、係數類別、四選項與正解，不合格、超額或失敗自動改用離線題組（每小節 200 題）；純離線模式完全不呼叫 AI。</p>
     <p class="small" id="aCategoryStatus" style="line-height:1.7;font-weight:800"></p>
     <h4 style="margin:18px 0 4px;font-weight:900">前端 API Key（選填・進階覆寫）</h4>
     <p class="muted small" style="line-height:1.7">預設走後端 AI，這裡<b>不用填</b>。僅供老師在這台裝置測試：後端未設定或請求失敗時，才改用這台裝置瀏覽器裡的 Key 直接呼叫 OpenAI；學生裝置請保持空白。</p>
@@ -652,9 +718,15 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 <script>
 "use strict";
 /* ================================================================
-   數學咒術師：一元二次方程式の試煉
+   數勇者の試煉：翰林版國中數學形成性評量
    單頁 Roguelike 形成性評量遊戲
-   - 參數化出題引擎（Procedural Generator）+ 簽章去重
+   - 翰林版國一至國三 61 個小節，每小節離線題組 200 題（程序化
+     生成、簽名去重），課本型／習作型為主，魔王高階僅 Lv.3／升難度
+   - 依裝置日期（上學期 10/15、12/02、1/20；下學期 3/31、5/15、
+     6/30）、學生年級與段考時段開放小節；僅目前月考範圍升等得卡，
+     教師模式可勾選覆蓋獎勵小節
+   - 所有小節可用後端 AI 出題；出題模式：混合（預設，AI 只出魔王
+     題）／後端 AI 優先／純離線（完全不呼叫 AI）
    - Balanced Slot Allocation 選項位置配額
    - 屬性相剋 / 三選一祝福 / 四夥伴 / 雙層鷹架（教練+特訓）
    - 大廳 / 錯題翻牌 / 排行榜 / 成效 / 獎勵卡兌換 / 教師後台
@@ -686,7 +758,7 @@ const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6
    本機設定並優先於內建值，不會被新版預設蓋掉。 */
 const BUILTIN_TEACHER_PASS="Chienyi";
 let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated:true,
-  teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,rewardStages:["g8"],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
+  teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
   testClassMode:true});
 /* 教師密碼一次性遷移：仍存著舊版內建預設（含上一版短暫內建的含數字
    版本）、或尚未設定密碼的裝置，改用新的內建密碼登入；老師已自訂的
@@ -761,12 +833,281 @@ const heroById=id=>HEROES.find(h=>h.id===id)||HEROES[0];
 /* 舊存檔相容：原 6 位主角 ID 不變；補上 gender 欄位 */
 if(profile&&!profile.gender){profile.gender=heroById(profile.heroId).gender;LS.set("mq_profile",profile);}
 
-const STAGES=[
- {id:"g7",grade:7,name:"七年級先修基礎關卡",desc:"完全平方、正負數與根號化簡，先打好地基再挑戰配方。",diff:0},
- {id:"g8",grade:8,name:"8上 4-2 配方法與公式解",desc:"當期進度：配方法、判別式與公式解的完整試煉。",diff:1},
- {id:"g9",grade:9,name:"九年級全範圍總複習",desc:"係數更大、領導係數非 1、複雜根號的魔王級總複習。",diff:2}
+/* ---------- 翰林版課程地圖：學期 → 章 → 小節 ----------
+   每個小節是一個關卡；exam 為該小節預設段考歸屬（1/2/3）。
+   段考分配依台灣國中常見進度：八上第一次 1-1～2-1、第二次
+   2-2～3-2、期末 4-1～5-1，其餘學期同理依小節順序切分，
+   老師可在教師模式手動指定時段或覆蓋獎勵小節。 */
+const CURRICULUM=[
+ {grade:7,semester:"fall",semesterName:"七上",chapters:[
+  {chapter:1,name:"數與數線",sections:[[1,"正數與負數",1],[2,"正負數的加減",1],[3,"正負數的乘除",1],[4,"指數記法與科學記號",1]]},
+  {chapter:2,name:"標準分解式與分數運算",sections:[[1,"質因數分解",2],[2,"最大公因數與最小公倍數",2],[3,"分數的加減運算",2],[4,"分數的乘除運算與指數律",2]]},
+  {chapter:3,name:"一元一次方程式",sections:[[1,"式子的運算",3],[2,"解一元一次方程式",3],[3,"應用問題",3]]}]},
+ {grade:7,semester:"spring",semesterName:"七下",chapters:[
+  {chapter:1,name:"二元一次聯立方程式",sections:[[1,"二元一次方程式",1],[2,"解二元一次聯立方程式",1],[3,"應用問題",1]]},
+  {chapter:2,name:"直角坐標與二元一次方程式的圖形",sections:[[1,"直角坐標平面",1],[2,"二元一次方程式的圖形",2]]},
+  {chapter:3,name:"比例",sections:[[1,"比例式",2],[2,"正比與反比",2]]},
+  {chapter:4,name:"一元一次不等式",sections:[[1,"一元一次不等式的解及圖示",2],[2,"解一元一次不等式及其應用",3]]},
+  {chapter:5,name:"統計圖表與統計數據",sections:[[1,"統計圖表",3],[2,"平均數、中位數與眾數",3]]},
+  {chapter:6,name:"線對稱與三視圖",sections:[[1,"線對稱與三視圖",3]]}]},
+ {grade:8,semester:"fall",semesterName:"八上",chapters:[
+  {chapter:1,name:"乘法公式與多項式",sections:[[1,"乘法公式",1],[2,"多項式的加減",1],[3,"多項式的乘除",1]]},
+  {chapter:2,name:"平方根與畢氏定理",sections:[[1,"平方根的意義",1],[2,"根式的運算",2],[3,"畢氏定理",2]]},
+  {chapter:3,name:"因式分解",sections:[[1,"提公因式與乘法公式作因式分解",2],[2,"利用十字交乘法因式分解",2]]},
+  {chapter:4,name:"一元二次方程式",sections:[[1,"因式分解法解一元二次方程式",3],[2,"配方法與公式解",3],[3,"應用問題",3]]},
+  {chapter:5,name:"統計資料處理",sections:[[1,"統計資料處理",3]]}]},
+ {grade:8,semester:"spring",semesterName:"八下",chapters:[
+  {chapter:1,name:"數列與級數",sections:[[1,"認識數列與等差數列",1],[2,"等差級數",1],[3,"等比數列",1]]},
+  {chapter:2,name:"線型函數與其圖形",sections:[[1,"線型函數與其圖形",1]]},
+  {chapter:3,name:"三角形的基本性質",sections:[[1,"內角與外角",2],[2,"基本的尺規作圖",2],[3,"三角形的全等性質",2],[4,"中垂線與角平分線性質",2],[5,"三角形的邊角關係",3]]},
+  {chapter:4,name:"平行與四邊形",sections:[[1,"平行線與截角性質",3],[2,"平行四邊形",3],[3,"特殊四邊形",3]]}]},
+ {grade:9,semester:"fall",semesterName:"九上",chapters:[
+  {chapter:1,name:"相似形與三角比",sections:[[1,"連比",1],[2,"比例線段",1],[3,"相似多邊形",1],[4,"相似三角形的應用與三角比",1]]},
+  {chapter:2,name:"圓形",sections:[[1,"點、線、圓",2],[2,"圓心角與圓周角",2]]},
+  {chapter:3,name:"推理證明與三角形的心",sections:[[1,"推理證明",3],[2,"三角形的外心、內心與重心",3]]}]},
+ {grade:9,semester:"spring",semesterName:"九下",chapters:[
+  {chapter:1,name:"二次函數",sections:[[1,"基本二次函數圖形",1],[2,"二次函數圖形與最大值、最小值",1]]},
+  {chapter:2,name:"統計與機率",sections:[[1,"四分位數與盒狀圖",2],[2,"機率",2]]},
+  {chapter:3,name:"立體圖形",sections:[[1,"角柱與圓柱",3],[2,"角錐與圓錐",3]]}]}
 ];
-const stageById=id=>STAGES.find(s=>s.id===id)||STAGES[1];
+const SECTION_ATTR_ORDER=["fire","water","wind","earth","light","dark"];
+const STAGES=[];
+CURRICULUM.forEach(sem=>{
+  sem.chapters.forEach(ch=>{
+    ch.sections.forEach(sec=>{
+      const section=sec[0],sectionName=sec[1],exam=sec[2];
+      const code=ch.chapter+"-"+section;
+      STAGES.push({
+        id:"g"+sem.grade+(sem.semester==="fall"?"u":"d")+"c"+ch.chapter+"s"+section,
+        grade:sem.grade,semester:sem.semester,semesterName:sem.semesterName,
+        chapter:ch.chapter,chapterName:ch.name,section,sectionName,code,exam,
+        name:sem.semesterName+" "+code+" "+sectionName,
+        shortName:code+" "+sectionName,
+        desc:"第"+ch.chapter+"章「"+ch.name+"」・"+code+" "+sectionName+"：只出本小節純計算題。",
+        attr:SECTION_ATTR_ORDER[(sem.grade+ch.chapter+section)%SECTION_ATTR_ORDER.length],
+        diff:sem.grade-7
+      });
+    });
+  });
+});
+const LEGACY_STAGES=[
+ {id:"g7",grade:7,name:"七年級先修基礎關卡（舊版）",shortName:"舊版七年級關卡",semester:"fall",semesterName:"七上",chapter:0,chapterName:"舊版綜合",section:0,sectionName:"先修基礎",code:"舊",exam:1,desc:"舊版綜合關卡。",attr:"light",diff:0,legacy:true},
+ {id:"g9",grade:9,name:"九年級全範圍總複習（舊版）",shortName:"舊版九年級關卡",semester:"fall",semesterName:"九上",chapter:0,chapterName:"舊版綜合",section:0,sectionName:"總複習",code:"舊",exam:3,desc:"舊版綜合關卡。",attr:"dark",diff:2,legacy:true}
+];
+const stageById=id=>{
+  if(id==="g8")id="g8uc4s2"; // 舊版當期關卡即八上 4-2
+  return STAGES.find(s=>s.id===id)||LEGACY_STAGES.find(s=>s.id===id)
+    ||STAGES.find(s=>s.id==="g8uc4s2");
+};
+const isQuadraticStage=stage=>!!stage&&stage.grade===8&&stage.semester==="fall"&&stage.chapter===4;
+const stageUnitLabel=stage=>stage?stage.semesterName+" 第"+stage.chapter+"章「"+stage.chapterName+"」"+stage.code+" "+stage.sectionName:"";
+
+/* ---------- 出題模式 / 題型來源 / 離線題組 ----------
+   題型原則：所有小節（離線與 AI）皆以翰林課本例題、隨堂練習與
+   習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有
+   魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過
+   教育部 108 課綱該年級學習內容。每題標記來源型態：
+   textbook 課本型／workbook 習作型／boss 魔王高階。
+   出題模式（教師模式設定，存 localStorage）：
+   - mixed 混合（預設）：一般題用離線課本型／習作型，魔王題才
+     呼叫後端 AI（省額度、題型穩定）；AI 教練提示仍可用。
+   - ai 後端 AI 優先：每一道主線題先向後端 AI 請求（所有小節），
+     失敗／超額／不合小節自動離線補題。
+   - offline 純離線：完全不呼叫 AI 出題與 AI 教練，只用離線題組。
+   基礎特訓固定離線課本型，確保降難度鷹架不被 AI 題干擾。 */
+const OFFLINE_BANK_SIZE=200; // 每小節離線題組題數（程序化生成，簽名去重）
+const QUESTION_MODES={mixed:"混合（AI 只出魔王題）",ai:"後端 AI 優先",offline:"純離線（不呼叫 AI）"};
+const SOURCE_STYLE_LABEL={textbook:"課本型",workbook:"習作型",boss:"魔王高階"};
+const questionMode=()=>["mixed","ai","offline"].includes(settings.questionMode)
+  ?settings.questionMode:"mixed";
+/* 是否允許為這道題呼叫 AI 出題：純離線永遠不呼叫；混合只出魔王題 */
+function aiQuestionAllowed(mode,isBoss){
+  if(mode==="offline")return false;
+  if(mode==="ai")return true;
+  return !!isBoss; // mixed
+}
+function tagSourceStyle(q,lvl,forceMode){
+  if(!q||q.sourceStyle)return q;
+  const boss=forceMode?forceMode==="boss"
+    :(lvl>=3||(typeof G!=="undefined"&&G&&!G.finished&&G.difficulty>=3
+      &&q.type!=="training"));
+  if(boss)q.sourceStyle="boss";
+  else{
+    /* 課本型／習作型依簽章穩定分流，同一題標記不跳動 */
+    let h=0;const s=String(q.sig||q.stem||"");
+    for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+    q.sourceStyle=h%2?"workbook":"textbook";
+  }
+  q.sourceLabel=SOURCE_STYLE_LABEL[q.sourceStyle];
+  return q;
+}
+
+/* 課程設定遷移：舊 rewardStages:["g8"] 對應八上 4-2，但預設不啟用
+   覆蓋，讓年級＋日期自動判定生效；舊通關/最佳成績一併遷移到 4-2。 */
+const DEFAULT_EXAM_CUTOFFS={fall1:"10-15",fall2:"12-02",fallFinal:"01-20",
+  springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"};
+(function migrateCurriculumSettings(){
+  let changed=false;
+  if(typeof settings.manualPeriod!=="string"){settings.manualPeriod="";changed=true;}
+  if(!settings.examCutoffs||typeof settings.examCutoffs!=="object"){
+    settings.examCutoffs=Object.assign({},DEFAULT_EXAM_CUTOFFS);changed=true;}
+  Object.keys(DEFAULT_EXAM_CUTOFFS).forEach(k=>{
+    if(typeof settings.examCutoffs[k]!=="string"||!/^\d{1,2}-\d{1,2}$/.test(settings.examCutoffs[k])){
+      settings.examCutoffs[k]=DEFAULT_EXAM_CUTOFFS[k];changed=true;}});
+  /* 月考時程修正一次性遷移：仍存舊預設（第二次 12/05、期末 1/15）
+     的裝置改用新預設（12/02、1/20）；老師改過的其他日期原樣保留。
+     之後老師在教師模式改的任何日期都以自訂值為準，不再被遷移覆寫。 */
+  if(!settings.examCutoffsV2Migrated){
+    if(settings.examCutoffs.fall2==="12-05")settings.examCutoffs.fall2="12-02";
+    if(settings.examCutoffs.fallFinal==="01-15")settings.examCutoffs.fallFinal="01-20";
+    settings.examCutoffsV2Migrated=true;changed=true;}
+  /* 出題模式：mixed（預設，AI 只出魔王題）／ai（後端 AI 優先）／
+     offline（純離線，完全不呼叫 AI 出題與教練）。 */
+  if(!["mixed","ai","offline"].includes(settings.questionMode)){
+    settings.questionMode="mixed";changed=true;}
+  if(typeof settings.rewardOverrideEnabled!=="boolean"){
+    settings.rewardOverrideEnabled=false;changed=true;}
+  const valid=new Set(STAGES.map(s=>s.id));
+  const mapped=(Array.isArray(settings.rewardStages)?settings.rewardStages:[])
+    .map(id=>id==="g8"?"g8uc4s2":id).filter(id=>valid.has(id));
+  const dedup=[...new Set(mapped)];
+  if(JSON.stringify(dedup)!==JSON.stringify(settings.rewardStages)){
+    settings.rewardStages=dedup;changed=true;}
+  if(changed)saveSettings();
+  if(stats&&stats.cleared&&stats.cleared.g8){
+    stats.cleared.g8uc4s2=Math.max(stats.cleared.g8uc4s2||0,stats.cleared.g8);
+    delete stats.cleared.g8;saveStats();}
+  if(stats&&stats.bestAcc&&stats.bestAcc.g8!=null){
+    stats.bestAcc.g8uc4s2=Math.max(stats.bestAcc.g8uc4s2||0,stats.bestAcc.g8);
+    delete stats.bestAcc.g8;saveStats();}
+})();
+
+/* ---------- 日期 → 學期 / 段考時段 ---------- */
+function parseMDValue(v,fallback){
+  const m=/^(\d{1,2})-(\d{1,2})$/.exec(String(v||"").trim());
+  if(!m)return fallback;
+  const mo=Number(m[1]),da=Number(m[2]);
+  if(mo<1||mo>12||da<1||da>31)return fallback;
+  return mo*100+da;
+}
+function curriculumContext(date,options){
+  const opts=options||{};
+  const d=date instanceof Date?date:(date?new Date(date):new Date());
+  const validDate=isNaN(d.getTime())?new Date():d;
+  const cutoffs=Object.assign({},DEFAULT_EXAM_CUTOFFS,
+    opts.cutoffs||settings.examCutoffs||{});
+  const md=(validDate.getMonth()+1)*100+validDate.getDate();
+  const schoolYear=validDate.getMonth()>=8?validDate.getFullYear():validDate.getFullYear()-1;
+  let semester,exam,breakName="";
+  const manual=opts.manualPeriod!=null?opts.manualPeriod:settings.manualPeriod;
+  if(manual){
+    if(manual==="winter"){semester="fall";exam=3;breakName="寒假";}
+    else if(manual==="summer"){semester="spring";exam=3;breakName="暑假";}
+    else{
+      const parts=String(manual).split("-");
+      semester=parts[0]==="spring"?"spring":"fall";
+      exam=Math.min(3,Math.max(1,Number(parts[1])||1));
+    }
+  }else if(md>=901){
+    semester="fall";
+    exam=md<=parseMDValue(cutoffs.fall1,1015)?1
+      :md<=parseMDValue(cutoffs.fall2,1202)?2:3;
+  }else if(md<=parseMDValue(cutoffs.fallFinal,120)){
+    semester="fall";exam=3;
+  }else if(md<parseMDValue(cutoffs.springStart,215)){
+    semester="fall";exam=3;breakName="寒假";
+  }else if(md<=parseMDValue(cutoffs.spring1,331)){
+    semester="spring";exam=1;
+  }else if(md<=parseMDValue(cutoffs.spring2,515)){
+    semester="spring";exam=2;
+  }else if(md<=parseMDValue(cutoffs.springFinal,630)){
+    semester="spring";exam=3;
+  }else{
+    semester="spring";exam=3;breakName="暑假";
+  }
+  const semesterLabel=semester==="fall"?"上學期":"下學期";
+  const examLabel=exam===3?"第三次段考（期末考）":"第"+["","一","二"][exam]+"次段考";
+  return{date:validDate,schoolYear,semester,exam,breakName,
+    manual:!!manual,periodKey:breakName?(breakName==="寒假"?"winter":"summer"):semester+"-"+exam,
+    semesterLabel,examLabel,
+    periodLabel:(breakName?breakName+"・":"")+semesterLabel+examLabel+"範圍",
+    dateLabel:validDate.getFullYear()+"/"+(validDate.getMonth()+1)+"/"+validDate.getDate()};
+}
+const gradeFromClass=cls=>{
+  const g=Number(String(cls||"")[0]);
+  return [7,8,9].includes(g)?g:8;
+};
+function stageAccess(stage,grade,ctx,options){
+  const opts=options||{};
+  const context=ctx||curriculumContext();
+  const overrideEnabled=opts.rewardOverrideEnabled!=null
+    ?opts.rewardOverrideEnabled:settings.rewardOverrideEnabled;
+  const overrideStages=opts.rewardStages||settings.rewardStages||[];
+  if(!stage||stage.legacy)return{state:"review",open:true,reward:false,review:true,
+    label:"複習模式",reason:"舊版綜合關卡，複習模式：無經驗值與卡牌"};
+  let open=false,reward=false;
+  if(stage.grade<grade){open=true;}
+  else if(stage.grade===grade){
+    if(context.semester==="fall"){
+      if(stage.semester==="fall"&&stage.exam<=context.exam){
+        open=true;reward=stage.exam===context.exam;}
+    }else{
+      if(stage.semester==="fall"){open=true;}
+      else if(stage.exam<=context.exam){
+        open=true;reward=stage.exam===context.exam;}
+    }
+  }
+  if(overrideEnabled){
+    reward=overrideStages.includes(stage.id);
+    if(reward)open=true; // 教師指定獎勵的小節同時開放
+  }
+  const state=!open?"locked":reward?"reward":"review";
+  const openLabel=stage.grade+"年級"+(stage.semester==="fall"?"上學期":"下學期")
+    +(stage.exam===3?"第三次段考（期末考）":"第"+["","一","二"][stage.exam]+"次段考")+"範圍";
+  return{state,open,reward,review:open&&!reward,
+    label:state==="reward"?"★ 獎勵範圍":state==="review"?"複習模式":"🔒 鎖定",
+    reason:state==="reward"
+      ?(overrideEnabled?"教師指定獎勵範圍：可升等，首次通關抽卡":"目前月考範圍：可升等，首次通關抽卡")
+      :state==="review"?"複習模式：無經驗值與卡牌"
+      :"尚未教到，"+openLabel+"開放",
+    openLabel};
+}
+function accessList(grade,date,options){
+  const ctx=curriculumContext(date,options);
+  return STAGES.map(stage=>({stage,access:stageAccess(stage,grade,ctx,options)}));
+}
+function defaultStageForGrade(grade,ctx,options){
+  const context=ctx||curriculumContext();
+  const mine=STAGES.filter(s=>s.grade===grade);
+  const reward=mine.find(s=>stageAccess(s,grade,context,options).reward);
+  if(reward)return reward.id;
+  const open=mine.find(s=>stageAccess(s,grade,context,options).open);
+  return open?open.id:(mine[0]?mine[0].id:"g8uc4s2");
+}
+function rewardStagesForGrade(grade,ctx,options){
+  const context=ctx||curriculumContext();
+  return STAGES.filter(s=>stageAccess(s,grade,context,options).reward);
+}
+function curriculumSummaryHTML(grade,ctx){
+  const context=ctx||curriculumContext();
+  const list=accessList(grade,context.date);
+  const reward=list.filter(x=>x.access.reward).map(x=>x.stage);
+  const review=list.filter(x=>x.access.review).length;
+  const locked=list.filter(x=>!x.access.open).length;
+  const semName=grade===7?(context.semester==="fall"?"七上":"七下")
+    :grade===9?(context.semester==="fall"?"九上":"九下")
+    :(context.semester==="fall"?"八上":"八下");
+  return "📅 <b>"+esc(context.dateLabel)+"</b>・"+context.schoolYear+" 學年度 "
+    +esc(semName)+"・<b>"+esc(context.periodLabel)+"</b>"
+    +(context.manual?"（教師手動指定）":"（依裝置日期自動判斷）")
+    +"<br>★ 目前可升等得卡小節：<b>"
+    +(reward.length?reward.map(s=>esc(s.name)).join("、"):"無")
+    +"</b><br><span class=\"muted small\">已開放複習 "+review
+    +" 個小節（無經驗值與卡牌）・鎖定 "+locked+" 個未教小節。"
+    +"獎勵卡沿用首次通關才抽，避免刷卡。</span>"
+    +"<br><span class=\"muted small\">出題模式："+esc(QUESTION_MODES[questionMode()])
+    +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題（課本型／習作型為主，魔王高階僅 Lv.3／升難度）</span>";
+}
 
 const PARTNERS=[
  {id:"dragon",name:"爆裂火龍",kind:"攻擊型",icon:"🐲",color:"#ff6a2e",desc:"答對時額外追擊 +25%，連擊越高追擊越痛。"},
@@ -786,7 +1127,7 @@ const MONSTERS={fire:["熔岩炎魔龍","爆炎獅鷲"],wind:["颶風翼蛇","�
   water:["深海九頭蛇","冰潮利維坦"],light:["墮天熾天使","聖輝獨角獸"],dark:["暗影魔王","虛空吞噬者"]};
 const ATTR_SKILL={fire:"配方法常數項",water:"判別式計算",wind:"公式解代入",earth:"領導係數非1配方",light:"完全平方基礎",dark:"複雜根號化簡"};
 const COACH_LINES={
-  completeStep:"咒術師，配方先把一次項係數除以 2，再平方——別直接平方整個係數！",
+  completeStep:"數勇者，配方先把一次項係數除以 2，再平方——別直接平方整個係數！",
   completeSolve:"移項後兩邊同加常數，開根號記得 ±，最後別忘了把常數移回去！",
   discriminant:"判別式 b²−4ac：先算 4ac 的正負，負負得正是最容易翻車的地方！",
   formula:"公式解分子是 −b，分母是 2a——兩個地方都最容易漏，先檢查它們！",
@@ -1470,6 +1811,1345 @@ function genPerfect(lvl,spread,plan){
 const GENERATORS={completeStep:genCompleteStep,completeSolve:genCompleteSolve,
   discriminant:genDiscriminant,formula:genFormula,leading:genLeading,radical:genRadical,perfect:genPerfect};
 
+/* ================================================================
+   翰林版小節程序化出題
+   每個小節只出該小節範圍的純計算題：小整數、一步到兩步運算，
+   干擾選項取常見迷思（符號錯、漏除、比例倒置、忘記 ± 等）。
+   八上第 4 章三小節共用二次項係數配額袋；其他小節不抽 aCategory。
+   ================================================================ */
+const MHTML=v=>`<span class="math">${v}</span>`;
+const NHTML=v=>MHTML(sNum(v));
+const FHTML=(n,d)=>ratHTML(rat(n,d));
+const optHTML=v=>{
+  if(typeof v==="number")return NHTML(v);
+  const s=String(v);
+  return s.includes("<")?s:MHTML(esc(s).replace(/-/g,MINUS));
+};
+function sectionQ(stage,type,label,stem,correct,distractors,explain,hint,sigParts,extra){
+  const q=Object.assign({
+    type:stage.id+"|"+type,label,attr:stage.attr,
+    stageId:stage.id,grade:stage.grade,semester:stage.semester,
+    semesterName:stage.semesterName,chapter:stage.chapter,
+    chapterName:stage.chapterName,section:stage.section,
+    sectionName:stage.sectionName,unitName:stage.name,
+    stem,correct:optHTML(correct),
+    sig:stage.id+"|"+type+"|"+(sigParts||[]).join("|"),
+    explain,hint,coach:hint,source:"offline"
+  },extra||{});
+  q.coefKey=q.coefKey||q.sig;
+  return finalizeQ(q,(distractors||[]).map(optHTML));
+}
+const linHTML=(a,b)=>MHTML(termHTML(a,"x",true)+termHTML(b,"",a===0));
+const quadPolyHTML=(a,b,c)=>polyHTML(a,b,c);
+const pointHTML=(x,y)=>MHTML("("+sNum(x)+", "+sNum(y)+")");
+const pairHTML=(x,y)=>MHTML("x = "+sNum(x)+"，y = "+sNum(y));
+const ratioHTML=(a,b)=>MHTML(sNum(a)+" : "+sNum(b));
+const piHTML=k=>MHTML((k===1?"":sNum(k))+"π");
+const degHTML=v=>MHTML(sNum(v)+"°");
+function attachStageMeta(q,stage){
+  if(!q||!stage)return q;
+  q.stageId=stage.id;q.grade=stage.grade;q.semester=stage.semester;
+  q.semesterName=stage.semesterName;q.chapter=stage.chapter;
+  q.chapterName=stage.chapterName;q.section=stage.section;
+  q.sectionName=stage.sectionName;q.unitName=stage.name;
+  if(!q.coach)q.coach=q.hint;
+  return q;
+}
+
+/* 八上 4-1：因式分解法（計入二次項係數配額） */
+function genQuadFactorSection(stage,lvl,spread,plan){
+  const R=rangeFor(lvl,spread),aTarget=pickA(lvl,spread,plan);
+  const eq=pickSolveEquation(R,aTarget,plan,lvl,spread);
+  const{a,b,c}=eq,rootHTML=rootsRatHTML(eq.r1r,eq.r2r);
+  const variant=pick(["solve","solve","factor","rootCheck"]);
+  const extra={a,b,c,aCategory:categoryOfA(a),coefKey:coefKeyOf(a,b,c)};
+  if(variant==="factor"){
+    const f1=MHTML("(x"+signedRat(ratNeg(eq.r1r)).replace(/<[^>]+>/g,"")+")");
+    const f2=MHTML("(x"+signedRat(ratNeg(eq.r2r)).replace(/<[^>]+>/g,"")+")");
+    const correct=(a===1?"":MHTML(sNum(a)))+f1+f2;
+    const wrong1=(a===1?"":MHTML(sNum(a)))
+      +MHTML("(x"+signedRat(eq.r1r).replace(/<[^>]+>/g,"")+")")
+      +MHTML("(x"+signedRat(eq.r2r).replace(/<[^>]+>/g,"")+")");
+    return sectionQ(stage,"factorForm","因式分解法・因式形式",
+      `將 ${polyHTML(a,b,c)} 因式分解，結果為何？`,correct,
+      [wrong1,polyHTML(a,-b,c),polyHTML(1,-(eq.r1r.n/eq.r1r.d+eq.r2r.n/eq.r2r.d),eq.r1r.n*eq.r2r.n/(eq.r1r.d*eq.r2r.d))],
+      `先找兩根 ${rootHTML}，因式為 ${correct}；展開檢查一次項與常數項符號。`,
+      "先找乘積為 c、和為 −b/a 的兩根，再寫成 (x−根) 的形式，符號最容易錯。",
+      [a,b,c],extra);
+  }
+  if(variant==="rootCheck"){
+    const useFirst=Math.random()<.5,root=useFirst?eq.r1r:eq.r2r;
+    return sectionQ(stage,"rootCheck","因式分解法・根的判斷",
+      `下列哪一個數是方程式 ${eqHTML(a,b,c)} 的解？`,ratHTML(root),
+      [ratHTML(ratNeg(root)),ratHTML(ratAddInt(root,1)),ratHTML(ratAddInt(root,-1)),ratHTML(ratNeg(useFirst?eq.r2r:eq.r1r))],
+      `因式分解後由零乘積性質得 ${rootHTML}，所以 ${ratHTML(root)} 是解。`,
+      "把選項代入檢查，或先因式分解再用零乘積性質。",
+      [a,b,c,useFirst?1:2],extra);
+  }
+  return sectionQ(stage,"factorSolve","因式分解法求解",
+    `利用因式分解法解一元二次方程式 ${eqHTML(a,b,c)}，其解為何？`,rootHTML,
+    [rootsRatHTML(ratNeg(eq.r1r),ratNeg(eq.r2r)),
+     rootsRatHTML(eq.r1r,ratNeg(eq.r2r)),
+     MHTML("x = ")+ratHTML(eq.r1r),
+     rootsRatHTML(ratAddInt(eq.r1r,1),ratAddInt(eq.r2r,1))],
+    `因式分解後，兩個因式至少一個為 0，由零乘積性質得 ${rootHTML}。${negNote(a)}`,
+    "先因式分解，再令每個因式等於 0；根的正負號不要抄反。",
+    [a,b,c],extra);
+}
+
+/* 八上 4-3：簡單應用問題（計入二次項係數配額，情境只做純計算） */
+function genQuadApplicationSection(stage,lvl,spread,plan){
+  const a=pickA(lvl,spread,plan);
+  const variant=pick(["area","consecutive","square","equation"]);
+  if(variant==="consecutive"&&a===1){
+    const x=rand(3,12+Math.floor((spread||0)/8)),prod=x*(x+1);
+    return sectionQ(stage,"consecutive","應用問題・連續整數",
+      `兩個連續正整數的乘積是 ${prod}，較小的正整數是多少？`,x,
+      [x+1,-x-1,x-1,prod-x],
+      `設較小數為 x，則 x(x+1)=${prod}，即 x²+x−${prod}=0，解得 x=${x} 或 x=${-x-1}；正整數取 ${x}。`,
+      "設較小數為 x，列 x(x+1)=乘積，再捨去負根。",
+      [x],{a:1,b:1,c:-prod,aCategory:"one",coefKey:coefKeyOf(1,1,-prod)});
+  }
+  if(variant==="square"&&a===1){
+    const x=rand(3,14),k=rand(1,6),area=(x+k)*(x+k);
+    return sectionQ(stage,"squareArea","應用問題・正方形面積",
+      `正方形邊長增加 ${k} 公分後，面積變成 ${area} 平方公分。原邊長是多少公分？`,x,
+      [x+k,x-k,Math.sqrt(area),area-k],
+      `設原邊長 x，則 (x+${k})²=${area}，x+${k}=${x+k}（取正值），所以 x=${x}。`,
+      "先列 (x+增加量)²=新面積，開根號後取正值。",
+      [x,k],{a:1,b:2*k,c:k*k-area,aCategory:"one",coefKey:coefKeyOf(1,2*k,k*k-area)});
+  }
+  if(variant==="area"){
+    const x=rand(3,12),k=rand(1,8),area=x*(x+k);
+    const b=a*k,c=-a*area;
+    return sectionQ(stage,"rectangleArea","應用問題・長方形面積",
+      `長方形長比寬多 ${k} 公分，面積是 ${area} 平方公分。設寬為 x 公分，下列哪個方程式正確？`,
+      MHTML("x(x + "+k+") = "+area),
+      [MHTML("x(x "+MINUS+" "+k+") = "+area),
+       MHTML("2x + "+(2*k)+" = "+area),
+       MHTML("x + (x + "+k+") = "+area),
+       MHTML("x<sup>2</sup> + "+k+" = "+area)],
+      `寬 x、長 x+${k}，面積＝長×寬，所以 x(x+${k})=${area}。`,
+      "面積問題先寫長與寬，再用長×寬，不要誤用周長。",
+      [x,k,a],{a,b,c,aCategory:categoryOfA(a),coefKey:coefKeyOf(a,b,c)});
+  }
+  const R=rangeFor(lvl,spread);
+  const eq=pickSolveEquation(R,a,plan,lvl,spread);
+  const positive=eq.r1r.n/eq.r1r.d>0?eq.r1r:eq.r2r;
+  const other=positive===eq.r1r?eq.r2r:eq.r1r;
+  return sectionQ(stage,"positiveRoot","應用問題・取正根",
+    `某面積問題列式為 ${eqHTML(eq.a,eq.b,eq.c)}，其中 x 表示長度（x &gt; 0）。x 是多少？`,
+    ratHTML(positive),
+    [ratHTML(other),ratHTML(ratNeg(positive)),ratHTML(ratAddInt(positive,1)),ratHTML(ratAddInt(positive,-1))],
+    `解方程式得 ${rootsRatHTML(eq.r1r,eq.r2r)}；x 表示長度必須為正，所以取 ${ratHTML(positive)}。`,
+    "先解方程式，再依長度為正捨去不合的根。",
+    [eq.a,eq.b,eq.c],
+    {a:eq.a,b:eq.b,c:eq.c,aCategory:categoryOfA(eq.a),coefKey:coefKeyOf(eq.a,eq.b,eq.c)});
+}
+
+function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
+  if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4&&stage.section===2){
+    const types=["completeStep","completeSolve","discriminant","formula","leading","radical","perfect"];
+    const type=types.includes(typeOverride)?typeOverride
+      :(plan&&types.includes(plan.effectiveType)?plan.effectiveType:pick(types));
+    return attachStageMeta(GENERATORS[type](lvl,spread,plan),stage);
+  }
+  if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4&&stage.section===1)
+    return genQuadFactorSection(stage,lvl,spread,plan);
+  if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4&&stage.section===3)
+    return genQuadApplicationSection(stage,lvl,spread,plan);
+
+  const ex=Math.min(24,Math.floor((spread||0)/5));
+  const key=stage.grade+(stage.semester==="fall"?"u":"d")+stage.chapter+"-"+stage.section;
+  const Q=(type,label,stem,correct,ds,explain,hint,sig)=>sectionQ(stage,type,label,stem,correct,ds,explain,hint,sig);
+  let a,b,c,d,x,y,n,m,k,x2;
+
+  switch(key){
+  case "7u1-1": {
+    a=nzRand(18+ex);b=nzRand(18+ex);if(b===a)b=a+3;
+    const v=pick(["opposite","abs","compare","distance"]);
+    if(v==="opposite")return Q(v,"相反數",`下列哪一個數是 ${sNum(a)} 的相反數？`,-a,[a,Math.abs(a),-Math.abs(a),0],
+      `${sNum(a)} 的相反數是 ${sNum(-a)}，兩數和為 0。`,"相反數只改符號，絕對值不變。",[a]);
+    if(v==="abs")return Q(v,"絕對值",`<span class="math">|${sNum(a)}|</span> 的值是多少？`,Math.abs(a),[a,-Math.abs(a),0,Math.abs(a)+1],
+      `絕對值表示與 0 的距離，所以 |${sNum(a)}|=${Math.abs(a)}。`,"絕對值不會是負數。",[a]);
+    if(v==="compare")return Q(v,"正負數大小",`下列哪一個數最大？`,Math.max(a,b,0),[Math.min(a,b,0),a===Math.max(a,b,0)?b:a,-Math.abs(a),-Math.abs(b)],
+      `正數大於 0，0 大於負數；負數絕對值越大反而越小。`,"先分正、零、負，再比絕對值。",[a,b]);
+    return Q(v,"數線距離",`數線上 ${sNum(a)} 與 ${sNum(b)} 兩點的距離是多少？`,Math.abs(a-b),[a-b,a+b,Math.abs(a)+Math.abs(b),Math.abs(a-b)+2],
+      `距離＝|${sNum(a)}−(${sNum(b)})|=${Math.abs(a-b)}。`,"距離要用大數減小數，結果為正。",[a,b]);
+  }
+  case "7u1-2": {
+    a=nzRand(20+ex);b=nzRand(20+ex);
+    const v=pick(["add","sub","subNeg"]);
+    if(v==="add")return Q(v,"正負數加法",`計算 <span class="math">(${sNum(a)}) + (${sNum(b)})</span>。`,a+b,[a-b,-(a+b),Math.abs(a)+Math.abs(b),a+b+2],
+      `同號相加取同號、異號相減取絕對值較大者的符號，結果 ${sNum(a+b)}。`,"先看兩數符號，再決定加或減絕對值。",[a,b]);
+    if(v==="sub")return Q(v,"正負數減法",`計算 <span class="math">(${sNum(a)}) ${MINUS} (${sNum(b)})</span>。`,a-b,[a+b,-(a-b),Math.abs(a-b),a-b-2],
+      `減去 ${sNum(b)} 等於加上 ${sNum(-b)}，結果 ${sNum(a-b)}。`,"減法先改成加相反數。",[a,b]);
+    return Q(v,"減去負數",`計算 <span class="math">${sNum(a)} ${MINUS} (${MINUS}${Math.abs(b)})</span>。`,a+Math.abs(b),[a-Math.abs(b),-(a+Math.abs(b)),Math.abs(a)+Math.abs(b),a],
+      `減去負數等於加上正數：${sNum(a)}+${Math.abs(b)}=${sNum(a+Math.abs(b))}。`,"看到 −(−) 要變成 +。",[a,b]);
+  }
+  case "7u1-3": {
+    a=nzRand(9+Math.floor(ex/2));b=nzRand(9+Math.floor(ex/2));
+    const v=pick(["mul","div","mul3"]);
+    if(v==="mul")return Q(v,"正負數乘法",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)})</span>。`,a*b,[-a*b,Math.abs(a*b),a+b,a*b+Math.abs(a)],
+      `先乘絕對值 ${Math.abs(a)}×${Math.abs(b)}=${Math.abs(a*b)}，再依同號得正、異號得負，結果 ${sNum(a*b)}。`,"先決定符號，再乘絕對值。",[a,b]);
+    if(v==="div"){c=a*b;return Q(v,"正負數除法",`計算 <span class="math">(${sNum(c)}) ÷ (${sNum(a)})</span>。`,b,[-b,Math.abs(b),c-a,b+1],
+      `${sNum(c)}÷${sNum(a)}=${sNum(b)}，符號依同號得正、異號得負。`,"先決定符號，再除絕對值。",[a,b]);}
+    c=nzRand(5);return Q(v,"三數乘法符號",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)}) × (${sNum(c)})</span>。`,a*b*c,[-a*b*c,Math.abs(a*b*c),a+b+c,a*b*c+2],
+      `負因數個數決定符號，絕對值相乘得 ${Math.abs(a*b*c)}，結果 ${sNum(a*b*c)}。`,"先數負號個數：奇數個為負、偶數個為正。",[a,b,c]);
+  }
+  case "7u1-4": {
+    a=rand(2,12+Math.floor(ex/2));k=a<=5?rand(2,5):rand(2,4);
+    const v=pick(["power","negPower","scientific","coef","tenPower","expandPow"]);
+    if(v==="power")return Q(v,"指數記法",`計算 <span class="math">${a}<sup>${k}</sup></span>。`,Math.pow(a,k),[a*k,Math.pow(a,k-1),Math.pow(k,a),Math.pow(a,k)+a],
+      `${a}^${k} 表示 ${k} 個 ${a} 相乘，結果 ${Math.pow(a,k)}。`,"指數是相乘次數，不是乘上指數。",[a,k]);
+    if(v==="negPower"){const e2=pick([2,2,3]),val=e2===2?a*a:-a*a*a;
+      return Q(v,e2===2?"負數平方":"負數立方",`計算 <span class="math">(${MINUS}${a})<sup>${e2}</sup></span>。`,val,[-val,e2*a,-e2*a,val+a],
+      `(${MINUS}${a})^${e2} 是 ${e2} 個 ${MINUS}${a} 相乘，結果 ${sNum(val)}。`,"括號內的負號也要一起乘，奇次方為負、偶次方為正。",[a,e2]);}
+    if(v==="tenPower"){const e3=rand(2,8+Math.floor(ex/3));
+      return Q(v,"10 的次方",`計算 <span class="math">10<sup>${e3}</sup></span>。`,Math.pow(10,e3),
+        [10*e3,Math.pow(10,e3-1),Math.pow(10,e3+1),e3*100],
+        `10^${e3} 是 1 後面有 ${e3} 個 0，結果 ${Math.pow(10,e3)}。`,"10 的幾次方，1 後面就有幾個 0。",[e3]);}
+    if(v==="expandPow")return Q(v,"指數記法展開",`<span class="math">${a}<sup>${k}</sup></span> 展開後是哪一個算式？`,
+      MHTML(Array(k).fill(a).join(" × ")),
+      [MHTML(a+" × "+k),MHTML(Array(k).fill(a).join(" + ")),MHTML(k+"<sup>"+a+"</sup>"),MHTML(a+" + "+k)],
+      `${a}^${k} 表示 ${k} 個 ${a} 相乘。`,"底數是被乘的數，指數是相乘次數。",[a,k]);
+    const tenths=rand(11,99),coef=tenths/10,kk=rand(2,7);
+    if(v==="scientific")return Q(v,"科學記號",`用科學記號表示 ${tenths*Math.pow(10,kk-1)}，結果為何？`,
+      MHTML(coef+" × 10<sup>"+kk+"</sup>"),
+      [MHTML(coef+" × 10<sup>"+(kk-1)+"</sup>"),MHTML(tenths+" × 10<sup>"+kk+"</sup>"),
+       MHTML(coef+" × 10<sup>"+(kk+1)+"</sup>"),MHTML((tenths/100)+" × 10<sup>"+kk+"</sup>")],
+      `小數點向左移 ${kk} 位，寫成 ${coef}×10^${kk}。`,"科學記號的係數要在 1 以上、10 以下。",[tenths,kk]);
+    return Q(v,"科學記號係數",`<span class="math">${coef} × 10<sup>${kk}</sup></span> 中，10 的指數是多少？`,kk,[kk-1,kk+1,coef,10],
+      `10^${kk} 的指數是 ${kk}。`,"看 10 右上角的數字。",[tenths,kk]);
+  }
+  case "7u2-1": {
+    /* 課本型：由質因數指數組裝合數，參數池足夠產生 200 題 */
+    const primes=[2,3,5,7];
+    let exps,n=1,tries=0;
+    do{exps=primes.map((p,i)=>rand(0,i<2?4:2));
+       n=exps.reduce((s,e,i)=>s*Math.pow(primes[i],e),1);tries++;}
+    while((n<12||n>240+ex*10||exps.filter(e=>e>0).length<2)&&tries<200);
+    const facHTML=es=>es.map((e,i)=>e===0?"":e===1?String(primes[i])
+      :primes[i]+"<sup>"+e+"</sup>").filter(Boolean).join(" × ");
+    const used=primes.filter((p,i)=>exps[i]>0);
+    const v=pick(["factor","primeFactor","isPrime","expCount","smallestPrime"]);
+    if(v==="factor"){
+      const mut=idx=>{const es=exps.slice();
+        es[idx]=es[idx]===0?1:Math.max(0,es[idx]+pick([-1,1]));
+        return facHTML(es)||"1";};
+      return Q(v,"質因數分解",`將 ${n} 作質因數分解，結果為何？`,MHTML(facHTML(exps)),
+        [MHTML(mut(0)),MHTML(mut(1)),MHTML(mut(2)),MHTML(n+" × 1")],
+        `${n}=${facHTML(exps).replace(/<[^>]+>/g,"")}，每個因數都是質數。`,"一直除以質數，直到商是質數。",[n]);
+    }
+    if(v==="primeFactor"){
+      const pf=Math.max(...used);
+      return Q(v,"質因數",`${n} 的最大質因數是多少？`,pf,[Math.min(...used),pf+2,n/2,1],
+        `${n} 的質因數分解為 ${facHTML(exps).replace(/<[^>]+>/g,"")}，最大質因數是 ${pf}。`,"先作質因數分解，再看最大的質數。",[n]);
+    }
+    if(v==="smallestPrime"){
+      const pf=Math.min(...used);
+      return Q(v,"質因數",`${n} 的最小質因數是多少？`,pf,[Math.max(...used),pf+1,1,n],
+        `${n} 的質因數分解為 ${facHTML(exps).replace(/<[^>]+>/g,"")}，最小質因數是 ${pf}。`,"先作質因數分解，再看最小的質數。",[n]);
+    }
+    if(v==="expCount"){
+      const idx=pick(used.map(p=>primes.indexOf(p)));
+      return Q(v,"質因數分解・指數",`${n} 的質因數分解中，質因數 ${primes[idx]} 的指數是多少？`,
+        exps[idx],[exps[idx]+1,Math.max(0,exps[idx]-1),primes[idx],used.length],
+        `${n}=${facHTML(exps).replace(/<[^>]+>/g,"")}，${primes[idx]} 的指數是 ${exps[idx]}。`,
+        "先作質因數分解，再看該質數右上角的指數。",[n,primes[idx]]);
+    }
+    const prime=pick([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]);
+    const comp=pick([4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,26,27,28,30,32,33,34,35,36,38,39,40]);
+    return Q(v,"質數判斷",`下列哪一個數是質數？`,prime,[comp,prime*2,prime+1,1],
+      `${prime} 只有 1 和自己兩個因數，是質數。`,"質數只有 1 和自己兩個因數，1 不是質數。",[prime,comp]);
+  }
+  case "7u2-2": {
+    const g=rand(2,9+Math.floor(ex/2)),pair=pick([[2,3],[3,4],[4,5],[3,5],[5,6],[2,5],[4,7]]);
+    a=g*pair[0];b=g*pair[1];
+    if(Math.random()<.5)return Q("gcd","最大公因數",`${a} 與 ${b} 的最大公因數是多少？`,g,[g*pair[0],g*pair[1],1,g+1],
+      `${a}=${g}×${pair[0]}、${b}=${g}×${pair[1]}，最大公因數是 ${g}。`,"找兩數共同因數中最大的。",[a,b]);
+    const lcm=g*pair[0]*pair[1];
+    return Q("lcm","最小公倍數",`${a} 與 ${b} 的最小公倍數是多少？`,lcm,[a*b,g,a+b,lcm+g],
+      `最小公倍數＝${a}×${b}÷最大公因數 ${g}＝${lcm}。`,"可用兩數乘積除以最大公因數。",[a,b]);
+  }
+  case "7u2-3": {
+    a=rand(1,8);b=pick([2,3,4,5,6,8]);c=rand(1,8);d=pick([2,3,4,5,6,8]);
+    const add=Math.random()<.5,r=rat(add?a*d+c*b:a*d-c*b,b*d);
+    return Q(add?"fracAdd":"fracSub","分數加減",
+      `計算 ${FHTML(a,b)} ${add?"+":MINUS} ${FHTML(c,d)}。`,ratHTML(r),
+      [FHTML(add?a+c:a-c,b+d),FHTML(add?a+c:a-c,b*d),ratHTML(rat(r.n+1,r.d)),ratHTML(rat(-r.n,r.d))],
+      `先通分成分母 ${b*d}，再分子相${add?"加":"減"}，約分得 ${ratHTML(r)}。`,
+      "分數加減先通分，分母不能直接相加。",[a,b,c,d,add?1:0]);
+  }
+  case "7u2-4": {
+    a=rand(1,9);b=pick([2,3,4,5,6]);c=rand(1,9);d=pick([2,3,4,5,6]);
+    const v=pick(["mul","div","power","law"]);
+    if(v==="mul"){const r=rat(a*c,b*d);return Q(v,"分數乘法",`計算 ${FHTML(a,b)} × ${FHTML(c,d)}。`,ratHTML(r),
+      [FHTML(a+c,b+d),FHTML(a*d,b*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*c,b+d)],
+      `分子乘分子、分母乘分母，約分得 ${ratHTML(r)}。`,"分數乘法不用通分。",[a,b,c,d]);}
+    if(v==="div"){const r=rat(a*d,b*c);return Q(v,"分數除法",`計算 ${FHTML(a,b)} ÷ ${FHTML(c,d)}。`,ratHTML(r),
+      [FHTML(a*c,b*d),FHTML(b*d,a*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*d,b+d)],
+      `除以 ${FHTML(c,d)} 等於乘上倒數 ${FHTML(d,c)}，結果 ${ratHTML(r)}。`,"除法先把除數上下顛倒再乘。",[a,b,c,d]);}
+    if(v==="power"){const r=rat(a*a,b*b);return Q(v,"分數平方",`計算 <span class="math">(${a}/${b})<sup>2</sup></span>。`,ratHTML(r),
+      [FHTML(a*a,b),FHTML(a,b*b),FHTML(2*a,2*b),ratHTML(rat(r.n+1,r.d))],
+      `分子分母都要平方：${a}²/${b}²=${ratHTML(r)}。`,"分數平方，分子分母一起平方。",[a,b]);}
+    m=rand(2,6);n=rand(2,6);
+    return Q(v,"指數律",`<span class="math">x<sup>${m}</sup> × x<sup>${n}</sup></span> 化簡後為何？`,
+      MHTML("x<sup>"+(m+n)+"</sup>"),
+      [MHTML("x<sup>"+(m*n)+"</sup>"),MHTML("x<sup>"+Math.abs(m-n)+"</sup>"),
+       MHTML((m+n)+"x"),MHTML("x<sup>"+(m+n+1)+"</sup>")],
+      `同底數相乘，指數相加：x^${m}×x^${n}=x^${m+n}。`,"同底數乘法是指數相加，不是相乘。",[m,n]);
+  }
+  case "7u3-1": {
+    a=nzRand(8);b=nzRand(12);c=nzRand(8);d=nzRand(12);
+    const v=pick(["combine","evaluate","distribute"]);
+    if(v==="combine")return Q(v,"式子的運算",`化簡 <span class="math">(${termHTML(a,"x",true)}${termHTML(b,"",false)}) + (${termHTML(c,"x",true)}${termHTML(d,"",false)})</span>。`,
+      linHTML(a+c,b+d),[linHTML(a+c,b-d),linHTML(a-c,b+d),linHTML(a*c,b*d),linHTML(a+c+1,b+d)],
+      `x 項合併為 ${sNum(a+c)}x，常數合併為 ${sNum(b+d)}。`,"同類項才能合併，x 項與常數分開算。",[a,b,c,d]);
+    if(v==="evaluate"){x=nzRand(6);return Q(v,"代入求值",`若 <span class="math">x = ${sNum(x)}</span>，${linHTML(a,b)} 的值是多少？`,
+      a*x+b,[a*x-b,-(a*x+b),a+b+x,a*x+b+2],
+      `代入 x=${sNum(x)}：${sNum(a)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(a*x+b)}。`,"代入時負數要加括號。",[a,b,x]);}
+    return Q(v,"分配律",`展開 <span class="math">${sNum(a)}(${termHTML(1,"x",true)}${termHTML(b,"",false)})</span>。`,
+      linHTML(a,a*b),[linHTML(a,b),linHTML(a,-a*b),linHTML(1,a*b),linHTML(a,a+b)],
+      `括號內每一項都要乘 ${sNum(a)}，得 ${linHTML(a,a*b)}。`,"分配律不能漏乘常數項。",[a,b]);
+  }
+  case "7u3-2": {
+    a=nzRand(9);x=nzRand(12);b=nzRand(15);c=a*x+b;
+    if(Math.random()<.6)return Q("linearEq","解一元一次方程式",`解方程式 ${linHTML(a,b)} <span class="math">= ${sNum(c)}</span>，x 是多少？`,
+      x,[-x,x+1,c-b,ratHTML(rat(c+b,a))],
+      `移項得 ${sNum(a)}x=${sNum(c-b)}，同除 ${sNum(a)} 得 x=${sNum(x)}。`,"先移常數項，再同除 x 的係數。",[a,b,x]);
+    const den=pick([2,3,4,5]),rhs=x+rand(1,8);b=den*rhs-x;
+    return Q("fracEq","解一元一次方程式",`解方程式 ${fracRaw(MHTML("x"+(b<0?" − "+Math.abs(b):" + "+b)),den)} <span class="math">= ${rhs}</span>，x 是多少？`,
+      x,[-x,rhs-b,den*rhs+b,x+den],
+      `兩邊同乘 ${den} 得 x${b<0?"−":"+"}${Math.abs(b)}=${den*rhs}，所以 x=${sNum(x)}。`,"先同乘分母去掉分數。",[den,b,x]);
+  }
+  case "7u3-3": {
+    const v=pick(["price","consecutive","age"]);
+    if(v==="price"){a=rand(2,9);x=rand(5,30);b=rand(5,50);c=a*x+b;
+      return Q(v,"應用問題・價格",`買 ${a} 本筆記本和一支 ${b} 元的筆，共付 ${c} 元。每本筆記本多少元？`,x,[x+b,c-a,x-1,c-b],
+        `設每本 x 元，${a}x+${b}=${c}，解得 x=${x}。`,"先設未知數，再列總價方程式。",[a,b,x]);}
+    if(v==="consecutive"){x=rand(5,40);c=2*x+1;
+      return Q(v,"應用問題・連續整數",`兩個連續整數的和是 ${c}，較小的整數是多少？`,x,[x+1,c-x,x-1,c-1],
+        `設較小數 x，則 x+(x+1)=${c}，解得 x=${x}。`,"連續整數相差 1。",[x]);}
+    x=rand(8,20);k=rand(15,35);c=x+k;
+    return Q(v,"應用問題・年齡",`小明今年 x 歲，爸爸比他大 ${k} 歲，兩人年齡和是 ${c} 歲。小明今年幾歲？`,x,[x+k,c-x,x-1,k],
+      `x+(x+${k})=${c}，解得 x=${x}。`,"爸爸年齡是 x+年齡差。",[x,k]);
+  }
+  case "7d1-1": {
+    a=nzRand(6);b=nzRand(6);x=nzRand(8);y=nzRand(8);c=a*x+b*y;
+    const v=pick(["evaluate","solveY","pair"]);
+    if(v==="evaluate")return Q(v,"二元一次式求值",`若 ${pairHTML(x,y)}，${MHTML(termHTML(a,"x",true)+termHTML(b,"y",false))} 的值是多少？`,
+      c,[-c,a*x-b*y,a+b+x+y,c+2],
+      `代入得 ${sNum(a)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}×(${sNum(y)})=${sNum(c)}。`,"兩個未知數都要代入，負數加括號。",[a,b,x,y]);
+    if(v==="solveY")return Q(v,"二元一次方程式",`方程式 ${MHTML(termHTML(a,"x",true)+termHTML(b,"y",false))} <span class="math">= ${sNum(c)}</span> 中，若 x = ${sNum(x)}，y 是多少？`,
+      y,[-y,y+1,c-a*x,ratHTML(rat(c+a*x,b))],
+      `代入 x=${sNum(x)} 後移項，同除 ${sNum(b)} 得 y=${sNum(y)}。`,"先代入已知數，再解一元一次方程式。",[a,b,x,y]);
+    return Q(v,"解的判斷",`下列哪一組是方程式 ${MHTML(termHTML(a,"x",true)+termHTML(b,"y",false))} <span class="math">= ${sNum(c)}</span> 的解？`,
+      pairHTML(x,y),[pairHTML(-x,y),pairHTML(x,-y),pairHTML(y,x),pairHTML(x+1,y)],
+      `代入 ${pairHTML(x,y)}，左邊等於 ${sNum(c)}，所以是解。`,"把每組 x、y 代入檢查。",[a,b,x,y]);
+  }
+  case "7d1-2": {
+    x=nzRand(15);y=nzRand(15);if(x===y)y++;
+    const s=x+y,diff=x-y,askX=Math.random()<.5;
+    return Q("system","解聯立方程式",
+      `解聯立方程式 <span class="math">x + y = ${sNum(s)}</span>、<span class="math">x ${MINUS} y = ${sNum(diff)}</span>，${askX?"x":"y"} 是多少？`,
+      askX?x:y,[askX?y:x,-(askX?x:y),(askX?x:y)+1,s],
+      `兩式相加得 2x=${sNum(2*x)}，x=${sNum(x)}；代回得 y=${sNum(y)}。`,
+      "兩式相加先消去 y。",[x,y,askX?1:0]);
+  }
+  case "7d1-3": {
+    x=rand(5,40);y=rand(3,35);if(x===y)y++;
+    const v=pick(["sumDiff","tickets"]);
+    if(v==="sumDiff")return Q(v,"應用問題・兩數",`兩數和是 ${x+y}，差是 ${Math.abs(x-y)}，較大的數是多少？`,
+      Math.max(x,y),[Math.min(x,y),x+y,Math.abs(x-y),Math.max(x,y)+1],
+      `設兩數為 x、y，解聯立方程式得較大數 ${Math.max(x,y)}。`,"和與差相加除以 2 是較大數。",[x,y]);
+    a=pick([30,40,50,60]);b=a+pick([20,30,40]);c=a*x+b*y;
+    return Q(v,"應用問題・票價",`全票每張 ${b} 元、半票每張 ${a} 元，買全票與半票共 ${x+y} 張，花了 ${c} 元。全票買了幾張？`,
+      y,[x,x+y,y+1,Math.abs(x-y)],
+      `設全票 y 張、半票 x 張，由張數與金額兩式解得全票 ${y} 張。`,"張數一式、金額一式。",[a,b,x,y]);
+  }
+  case "7d2-1": {
+    x=nzRand(9);y=nzRand(9);
+    const v=pick(["quadrant","distance","midpoint","move"]);
+    if(v==="quadrant"){
+      const quad=x>0?(y>0?"第一象限":"第四象限"):(y>0?"第二象限":"第三象限");
+      return Q(v,"坐標象限",`點 ${pointHTML(x,y)} 在第幾象限？`,quad,
+        ["第一象限","第二象限","第三象限","第四象限"].filter(q=>q!==quad),
+        `x ${x>0?"為正":"為負"}、y ${y>0?"為正":"為負"}，所以在${quad}。`,"先看 x 正負，再看 y 正負。",[x,y]);}
+    if(v==="distance"){
+      const axis=Math.random()<.5;
+      return Q(v,"點到坐標軸距離",`點 ${pointHTML(x,y)} 到 ${axis?"x 軸":"y 軸"} 的距離是多少？`,
+        axis?Math.abs(y):Math.abs(x),[axis?Math.abs(x):Math.abs(y),x,y,Math.abs(x)+Math.abs(y)],
+        `到 ${axis?"x 軸看 |y|":"y 軸看 |x|"}，距離是 ${axis?Math.abs(y):Math.abs(x)}。`,
+        "到 x 軸看 y 坐標絕對值，到 y 軸看 x 坐標絕對值。",[x,y,axis?1:0]);}
+    const x2=x+2*rand(1,5)*(Math.random()<.5?-1:1),y2=y+2*rand(1,5)*(Math.random()<.5?-1:1);
+    if(v==="midpoint")return Q(v,"中點坐標",`${pointHTML(x,y)} 與 ${pointHTML(x2,y2)} 的中點坐標為何？`,
+      pointHTML((x+x2)/2,(y+y2)/2),
+      [pointHTML(x+x2,y+y2),pointHTML((x-x2)/2,(y-y2)/2),pointHTML((y+y2)/2,(x+x2)/2),pointHTML(x,y)],
+      `中點 x 坐標取平均、y 坐標取平均，得 ${pointHTML((x+x2)/2,(y+y2)/2)}。`,
+      "中點是兩端點坐標的平均。",[x,y,x2,y2]);
+    a=nzRand(6);b=nzRand(6);
+    return Q(v,"點的平移",`點 ${pointHTML(x,y)} 向${a>0?"右":"左"}移 ${Math.abs(a)} 單位、向${b>0?"上":"下"}移 ${Math.abs(b)} 單位後，新坐標為何？`,
+      pointHTML(x+a,y+b),[pointHTML(x-a,y-b),pointHTML(x+b,y+a),pointHTML(x+a,y-b),pointHTML(x,y)],
+      `x 坐標${a>0?"加":"減"} ${Math.abs(a)}，y 坐標${b>0?"加":"減"} ${Math.abs(b)}。`,
+      "左右移改 x，上下移改 y。",[x,y,a,b]);
+  }
+  case "7d2-2": {
+    m=nzRand(5);b=nzRand(9);x=nzRand(6);y=m*x+b;
+    const v=pick(["yIntercept","xIntercept","value","slope"]);
+    if(v==="yIntercept")return Q(v,"圖形截距",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 與 y 軸交點的 y 坐標是多少？`,
+      b,[-b,m,0,b+1],`x=0 時 y=${sNum(b)}，所以 y 截距是 ${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
+    if(v==="xIntercept"){
+      const root=rat(-b,m);
+      return Q(v,"圖形截距",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 與 x 軸交點的 x 坐標是多少？`,
+        ratHTML(root),[ratHTML(rat(b,m)),NHTML(b),NHTML(m),ratHTML(rat(-m,b))],
+        `令 y=0，${sNum(m)}x${b<0?"−":"+"}${Math.abs(b)}=0，x=${ratHTML(root)}。`,"與 x 軸交點的 y=0。",[m,b]);}
+    if(v==="value")return Q(v,"直線上的點",`點 ${pointHTML(x,"y")} 在直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 上，y 是多少？`,
+      y,[-y,m*x-b,x+b,y+1],`代入 x=${sNum(x)}，y=${sNum(m)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(y)}。`,
+      "把 x 代入直線方程式。",[m,b,x]);
+    return Q(v,"直線斜率",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 的斜率是多少？`,
+      m,[-m,b,ratHTML(rat(1,m)),0],`y=mx+b 中 x 的係數就是斜率，所以是 ${sNum(m)}。`,
+      "看 x 前面的係數。",[m,b]);
+  }
+  case "7d3-1": {
+    const g=rand(2,15+Math.floor(ex/2)),pair=pick([[2,3],[3,4],[4,5],[3,5],[5,6],[2,7],[3,7],[4,7],[5,7],[5,8],[7,8],[2,9],[4,9],[5,9],[7,9],[3,8]]);
+    a=g*pair[0];b=g*pair[1];
+    const v=pick(["simplify","solve","value","ratioSum","ratioDiff"]);
+    if(v==="simplify")return Q(v,"比例式化簡",`將 ${ratioHTML(a,b)} 化成最簡整數比，結果為何？`,
+      ratioHTML(pair[0],pair[1]),
+      [ratioHTML(pair[1],pair[0]),ratioHTML(a,b),ratioHTML(pair[0]+1,pair[1]),ratioHTML(pair[0],pair[1]+1)],
+      `兩項同除最大公因數 ${g}，得 ${ratioHTML(pair[0],pair[1])}。`,"比的兩項同除公因數。",[a,b]);
+    if(v==="ratioSum"){const s=rand(2,15),total=(pair[0]+pair[1])*s;
+      return Q(v,"比例式・和",`兩數的比是 ${ratioHTML(pair[0],pair[1])}，兩數和是 ${total}。較大的數是多少？`,
+        pair[1]*s,[pair[0]*s,total-pair[1]*s+1,pair[1]*(s+1),total/2],
+        `共 ${pair[0]+pair[1]} 份，每份 ${total}÷${pair[0]+pair[1]}=${s}，較大數=${pair[1]}×${s}=${pair[1]*s}。`,
+        "先算總份數，再求每份是多少。",[pair[0],pair[1],s]);}
+    if(v==="ratioDiff"){const s=rand(2,15),diff=(pair[1]-pair[0])*s;
+      return Q(v,"比例式・差",`兩數的比是 ${ratioHTML(pair[0],pair[1])}，兩數差是 ${diff}。較小的數是多少？`,
+        pair[0]*s,[pair[1]*s,diff,pair[0]*(s+1),pair[0]*s+1],
+        `差 ${pair[1]-pair[0]} 份，每份 ${diff}÷${pair[1]-pair[0]}=${s}，較小數=${pair[0]}×${s}=${pair[0]*s}。`,
+        "先算相差份數，再求每份是多少。",[pair[0],pair[1],s]);}
+    if(v==="solve")return Q(v,"比例式求值",`若 <span class="math">x : ${a} = ${pair[0]} : ${pair[1]}</span>，x 是多少？`,
+      ratHTML(rat(a*pair[0],pair[1])),
+      [ratHTML(rat(a*pair[1],pair[0])),NHTML(a),NHTML(pair[0]),ratHTML(rat(a*pair[0],pair[1]+1))],
+      `交叉相乘：${pair[1]}x=${a}×${pair[0]}，x=${ratHTML(rat(a*pair[0],pair[1]))}。`,
+      "比例式用交叉相乘，不要把比倒置。",[a,pair[0],pair[1]]);
+    return Q(v,"比值",`${ratioHTML(a,b)} 的比值是多少？`,FHTML(pair[0],pair[1]),
+      [FHTML(pair[1],pair[0]),FHTML(a,b+1),NHTML(g),FHTML(pair[0]+1,pair[1])],
+      `比值＝前項÷後項＝${a}÷${b}=${FHTML(pair[0],pair[1])}。`,"比值是前項除以後項。",[a,b]);
+  }
+  case "7d3-2": {
+    k=rand(2,9);x=rand(2,12);x2=rand(2,12);if(x2===x)x2++;
+    const direct=Math.random()<.5;
+    if(direct)return Q("direct","正比",`y 與 x 成正比，當 x=${x} 時 y=${k*x}。當 x=${x2} 時，y 是多少？`,
+      k*x2,[k*x,k+x2,ratHTML(rat(k*x,x2)),k*x2+1],
+      `正比關係 y=${k}x，代入 x=${x2} 得 y=${k*x2}。`,"正比先求 y=kx 的 k。",[k,x,x2]);
+    const prod=k*x;
+    return Q("inverse","反比",`y 與 x 成反比，當 x=${x} 時 y=${k}。當 x=${x2} 時，y 是多少？`,
+      FHTML(prod,x2),[NHTML(k*x2),FHTML(prod,x),NHTML(prod),FHTML(x2,prod)],
+      `反比關係 xy=${prod}，x=${x2} 時 y=${prod}÷${x2}=${FHTML(prod,x2)}。`,
+      "反比是乘積固定 xy=k。",[k,x,x2]);
+  }
+  case "7d4-1": {
+    a=nzRand(30+ex);
+    const v=pick(["smallest","largest","satisfy","translate","countInt"]);
+    if(v==="smallest")return Q(v,"不等式的解",`滿足 <span class="math">x &gt; ${sNum(a)}</span> 的最小整數是多少？`,
+      a+1,[a,a-1,-a,0],`比 ${sNum(a)} 大的最小整數是 ${sNum(a+1)}。`,"嚴格大於不能等於邊界。",[a]);
+    if(v==="largest")return Q(v,"不等式的解",`滿足 <span class="math">x &lt; ${sNum(a)}</span> 的最大整數是多少？`,
+      a-1,[a,a+1,-a,0],`比 ${sNum(a)} 小的最大整數是 ${sNum(a-1)}。`,"嚴格小於不能等於邊界。",[a]);
+    if(v==="countInt"){const lo=rand(-15,5),hi=lo+rand(3,15);
+      return Q(v,"不等式的解",`滿足 <span class="math">${sNum(lo)} &lt; x ≤ ${sNum(hi)}</span> 的整數有幾個？`,
+        hi-lo,[hi-lo+1,hi-lo-1,hi+lo,hi],
+        `整數從 ${sNum(lo+1)} 到 ${sNum(hi)}，共 ${hi}−${sNum(lo)}=${hi-lo} 個。`,
+        "左邊嚴格大於不含邊界，右邊 ≤ 含邊界。",[lo,hi]);}
+    if(v==="satisfy"){const le=Math.random()<.5;
+      return Q(v,"不等式的解",`下列哪一個數滿足 <span class="math">x ${le?"≤":"≥"} ${sNum(a)}</span>？`,
+      a,le?[a+1,a+2,Math.abs(a)+2,a+5]:[a-1,a-2,-Math.abs(a)-2,a-5],
+      `${sNum(a)} ${le?"小於或等於":"大於或等於"} ${sNum(a)}，所以滿足。`,
+      (le?"≤":"≥")+" 包含等於邊界。",[a,le?1:0]);}
+    const phrase=pick([["不小於","≥"],["不大於","≤"],["至少","≥"],["至多","≤"],["超過",">"],["未滿","<"]]);
+    return Q(v,"不等式表示",`「x ${phrase[0]} ${sNum(a)}」用不等式表示為何？`,
+      MHTML("x "+phrase[1]+" "+sNum(a)),
+      [">","<","≥","≤","="].filter(s=>s!==phrase[1]).slice(0,4)
+        .map(s=>MHTML("x "+s+" "+sNum(a))),
+      `「${phrase[0]}」寫成 x${phrase[1]}${sNum(a)}。`,"不小於／至少含等於；超過／未滿不含等於。",[a,phrase[0]]);
+  }
+  case "7d4-2": {
+    a=nzRand(8);x=nzRand(10);b=nzRand(12);c=a*x+b;
+    const greater=Math.random()<.5;
+    const sign=a>0?(greater?">":"<"):(greater?"<":">");
+    const signEq=sign===">"?"≥":"≤";
+    return Q("solveIneq","解一元一次不等式",
+      `解不等式 ${linHTML(a,b)} <span class="math">${greater?"&gt;":"&lt;"} ${sNum(c)}</span>，結果為何？`,
+      MHTML("x "+sign+" "+sNum(x)),
+      [MHTML("x "+(sign===">"?"<":">")+" "+sNum(x)),
+       MHTML("x "+signEq+" "+sNum(x)),
+       MHTML("x "+sign+" "+sNum(-x)),
+       MHTML("x "+sign+" "+sNum(x+1))],
+      `移項得 ${sNum(a)}x ${greater?">":"<"} ${sNum(c-b)}；同除 ${sNum(a)}${a<0?"（負數，不等號方向改變）":""}，得 x ${sign} ${sNum(x)}。`,
+      a<0?"同除負數時，不等號方向要反過來。":"先移項，再同除 x 的係數。",
+      [a,b,x,greater?1:0]);
+  }
+  case "7d5-1": {
+    const counts=[rand(4,18),rand(4,18),rand(4,18)],total=counts.reduce((s,v)=>s+v,0);
+    const v=pick(["total","percent","angle","diff"]);
+    if(v==="total")return Q(v,"統計圖表",`某班喜歡三種運動的人數依序是 ${counts.join("、")} 人，總人數是多少？`,
+      total,[total-counts[0],counts[0]+counts[1],total+1,Math.max(...counts)],
+      `總人數＝${counts.join("+")}=${total}。`,"把各類人數相加。",counts);
+    const whole=pick([20,25,40,50,100]);
+    const pct=pick([10,20,25,40,50,60,75,80].filter(z=>whole*z%100===0));
+    const part=whole*pct/100;
+    if(v==="percent")return Q(v,"統計圖表・百分比",`全班 ${whole} 人中有 ${part} 人喜歡籃球，占全班百分之幾？`,
+      MHTML(pct+"%"),
+      [MHTML(part+"%"),MHTML((100-pct)+"%"),
+       MHTML(Math.round(pct/10)+"%"),MHTML(whole+"%")],
+      `${part}÷${whole}=${part/whole}，換成百分比是 ${pct}%。`,
+      "百分比＝部分÷全部×100%。",[part,whole]);
+    const frac=pick([[1,2],[1,3],[1,4],[2,5],[3,10],[1,5]]);
+    if(v==="angle")return Q(v,"圓形圖圓心角",`圓形圖中某類別占全部的 ${FHTML(frac[0],frac[1])}，它的圓心角是多少度？`,
+      degHTML(360*frac[0]/frac[1]),
+      [degHTML(180*frac[0]/frac[1]),degHTML(360*frac[1]/frac[0]>360?90:360*frac[1]/frac[0]),
+       degHTML(90),degHTML(360*frac[0]/frac[1]+10)],
+      `圓心角＝360°×${frac[0]}/${frac[1]}=${360*frac[0]/frac[1]}°。`,
+      "圓形圖用 360° 乘上所占比例。",frac);
+    return Q(v,"統計圖表",`三種運動人數依序是 ${counts.join("、")} 人，最多與最少相差幾人？`,
+      Math.max(...counts)-Math.min(...counts),
+      [total,Math.max(...counts),Math.min(...counts),Math.max(...counts)-Math.min(...counts)+1],
+      `最多 ${Math.max(...counts)} 人、最少 ${Math.min(...counts)} 人，相差 ${Math.max(...counts)-Math.min(...counts)} 人。`,
+      "先找最大值與最小值再相減。",counts);
+  }
+  case "7d5-2": {
+    const base=rand(3,15),data=[base,base+rand(1,4),base+rand(2,6),base+rand(3,8),base+rand(4,10)]
+      .sort((p,q)=>p-q);
+    const mean=data.reduce((s,v)=>s+v,0)/data.length;
+    const v=pick(["mean","median","mode","range"]);
+    if(v==="mean")return Q(v,"平均數",`資料 ${data.join("、")} 的平均數是多少？`,
+      Number.isInteger(mean)?mean:FHTML(data.reduce((s,v)=>s+v,0),data.length),
+      [data[2],data[4]-data[0],mean+1,mean-1],
+      `總和 ${data.reduce((s,v)=>s+v,0)}÷${data.length}=${mean}。`,"平均數＝總和÷個數。",data);
+    if(v==="median")return Q(v,"中位數",`資料 ${data.join("、")} 的中位數是多少？`,
+      data[2],[data[1],data[3],mean,data[4]-data[0]],
+      `排序後中間的數是 ${data[2]}。`,"先排序，再找正中間。",data);
+    const modeVal=rand(2,12),data2=[modeVal,modeVal,modeVal+2,modeVal+5,modeVal+2,modeVal];
+    return Q(v==="mode"?"mode":"range",v==="mode"?"眾數":"全距",
+      v==="mode"?`資料 ${data2.join("、")} 的眾數是多少？`:`資料 ${data.join("、")} 的全距是多少？`,
+      v==="mode"?modeVal:data[4]-data[0],
+      v==="mode"?[modeVal+2,modeVal+5,modeVal+1,modeVal-1]:[data[2],mean,data[4],data[4]-data[0]+1],
+      v==="mode"?`${modeVal} 出現次數最多，是眾數。`:`全距＝最大值−最小值＝${data[4]}−${data[0]}=${data[4]-data[0]}。`,
+      v==="mode"?"眾數是出現次數最多的數。":"全距是最大值減最小值。",v==="mode"?data2:data);
+  }
+  case "7d6-1": {
+    const v=pick(["axes","reflect","viewArea","polygon"]);
+    if(v==="axes"){
+      const shape=pick([["正方形",4],["長方形（長≠寬）",2],["等腰三角形（非等邊）",1],["圓形", "無限多條"]]);
+      return Q(v,"線對稱",`${shape[0]}有幾條對稱軸？`,shape[1],
+        [1,2,4,"無限多條"].filter(z=>z!==shape[1]),
+        `${shape[0]}的對稱軸有 ${shape[1]}${typeof shape[1]==="number"?" 條":""}。`,
+        "沿著對稱軸對折，兩邊要完全重合。",[shape[0]]);}
+    if(v==="reflect"){x=nzRand(9);y=nzRand(9);
+      const axis=Math.random()<.5;
+      return Q(v,"線對稱坐標",`點 ${pointHTML(x,y)} 對 ${axis?"x 軸":"y 軸"} 作線對稱，新的坐標為何？`,
+        axis?pointHTML(x,-y):pointHTML(-x,y),
+        [pointHTML(-x,-y),pointHTML(y,x),pointHTML(x,y),axis?pointHTML(-x,y):pointHTML(x,-y)],
+        `對 ${axis?"x 軸對稱，x 不變、y 變號":"y 軸對稱，y 不變、x 變號"}。`,
+        "對 x 軸變 y 的符號；對 y 軸變 x 的符號。",[x,y,axis?1:0]);}
+    a=rand(2,9);b=rand(2,9);c=rand(2,9);
+    if(v==="viewArea")return Q(v,"三視圖",`長方體長 ${a}、寬 ${b}、高 ${c}。從正前方看到的長方形面積是多少？`,
+      a*c,[a*b,b*c,2*(a*b+b*c+c*a),a+b+c],
+      `前視圖是長×高＝${a}×${c}=${a*c}。`,"前視圖看長與高，不看寬。",[a,b,c]);
+    n=pick([3,4,5,6,8,10,12]);
+    return Q(v,"線對稱",`正 ${n} 邊形有幾條對稱軸？`,n,[n-1,n+1,2*n,Math.floor(n/2)],
+      `正 n 邊形有 n 條對稱軸，所以正 ${n} 邊形有 ${n} 條。`,"正多邊形的對稱軸數等於邊數。",[n]);
+  }
+  case "8u1-1": {
+    a=nzRand(12);
+    const v=pick(["square","diffSquare","numeric","product"]);
+    if(v==="square")return Q(v,"乘法公式",`展開 <span class="math">(x ${a<0?"−":"+"} ${Math.abs(a)})<sup>2</sup></span>。`,
+      quadPolyHTML(1,2*a,a*a),[quadPolyHTML(1,0,a*a),quadPolyHTML(1,a,a*a),quadPolyHTML(1,2*a,-a*a),quadPolyHTML(1,-2*a,a*a)],
+      `(x${a<0?"−":"+"}${Math.abs(a)})²=x²${2*a<0?"−":"+"}${Math.abs(2*a)}x+${a*a}，中間項不能漏。`,
+      "套 (x±a)²=x²±2ax+a²。",[a]);
+    if(v==="diffSquare")return Q(v,"平方差公式",`展開 <span class="math">(x + ${Math.abs(a)})(x ${MINUS} ${Math.abs(a)})</span>。`,
+      quadPolyHTML(1,0,-a*a),[quadPolyHTML(1,2*Math.abs(a),-a*a),quadPolyHTML(1,0,a*a),quadPolyHTML(1,-2*Math.abs(a),a*a),MHTML("x<sup>2</sup> − "+Math.abs(a))],
+      `平方差公式：(x+${Math.abs(a)})(x−${Math.abs(a)})=x²−${a*a}。`,
+      "套 (a+b)(a−b)=a²−b²。",[a]);
+    if(v==="numeric"){const base=pick([100,1000]),k=rand(1,9),num=base+k;
+      return Q(v,"乘法公式速算",`利用乘法公式計算 <span class="math">${num}<sup>2</sup></span>。`,
+        num*num,[base*base+k*k,base*base+2*k,num*num+base,base*base],
+        `(${base}+${k})²=${base}²+2×${base}×${k}+${k}²=${num*num}。`,
+        "拆成整百加個位數，再套完全平方公式。",[num]);}
+    b=nzRand(12);
+    return Q(v,"乘法公式",`展開 <span class="math">(x ${a<0?"−":"+"} ${Math.abs(a)})(x ${b<0?"−":"+"} ${Math.abs(b)})</span>。`,
+      quadPolyHTML(1,a+b,a*b),[quadPolyHTML(1,a*b,a+b),quadPolyHTML(1,a-b,a*b),quadPolyHTML(1,a+b,-a*b),quadPolyHTML(1,-(a+b),a*b)],
+      `一次項係數是 ${sNum(a)}+${sNum(b)}=${sNum(a+b)}，常數項是 ${sNum(a)}×${sNum(b)}=${sNum(a*b)}。`,
+      "(x+a)(x+b)=x²+(a+b)x+ab。",[a,b]);
+  }
+  case "8u1-2": {
+    a=nzRand(8);b=nzRand(10);c=nzRand(12);d=nzRand(8);const e=nzRand(10),f=nzRand(12);
+    const add=Math.random()<.5,s=add?1:-1;
+    return Q(add?"polyAdd":"polySub","多項式的加減",
+      `計算 <span class="math">(${polyHTML(a,b,c).replace(/<[^>]+>/g,"")}) ${add?"+":MINUS} (${polyHTML(d,e,f).replace(/<[^>]+>/g,"")})</span>，化簡後 x 的係數是多少？`,
+      b+s*e,[b-s*e,a+s*d,c+s*f,b+e],
+      `只看 x 項：${sNum(b)}${add?"+":"−"}(${sNum(e)})=${sNum(b+s*e)}。`,
+      "同次項才能相加減，先只找 x 項。",[a,b,c,d,e,f,add?1:0]);
+  }
+  case "8u1-3": {
+    a=nzRand(9);b=nzRand(9);
+    const v=pick(["mul","monoMul","div","degree"]);
+    if(v==="mul")return Q(v,"多項式乘法",`展開 <span class="math">(x ${a<0?"−":"+"} ${Math.abs(a)})(x ${b<0?"−":"+"} ${Math.abs(b)})</span>，常數項是多少？`,
+      a*b,[a+b,-a*b,a-b,Math.abs(a*b)],
+      `常數項＝${sNum(a)}×${sNum(b)}=${sNum(a*b)}。`,"常數項是兩括號常數相乘。",[a,b]);
+    if(v==="monoMul")return Q(v,"多項式乘法",`計算 <span class="math">${sNum(a)}x(${termHTML(b,"x",true)}${termHTML(c=nzRand(9),"",false)})</span>，x² 項係數是多少？`,
+      a*b,[-a*b,a+b,a*c,b*c],`${sNum(a)}x×${sNum(b)}x=${sNum(a*b)}x²。`,
+      "每一項都要乘，x×x=x²。",[a,b,c]);
+    if(v==="div"){c=nzRand(12);
+      return Q(v,"多項式除法",`計算 <span class="math">(${polyHTML(a,b,0).replace(/<[^>]+>/g,"")}) ÷ x</span>，結果為何？`,
+        linHTML(a,b),[linHTML(b,a),linHTML(a,-b),MHTML(sNum(a)+"x<sup>2</sup>"),linHTML(1,b)],
+        `每一項同除 x：${sNum(a)}x²÷x=${sNum(a)}x，${sNum(b)}x÷x=${sNum(b)}。`,
+        "多項式除以單項式，每一項都要除。",[a,b]);}
+    const deg=pick([2,3,4]);
+    return Q(v,"多項式次數",`多項式 <span class="math">${sNum(a)}x<sup>${deg}</sup>${termHTML(b,"x",false)}${termHTML(c=nzRand(9),"",false)}</span> 是幾次多項式？`,
+      deg,[deg-1,deg+1,Math.abs(a),1],
+      `最高次項是 x^${deg}，所以是 ${deg} 次多項式。`,"看 x 的最高指數。",[a,b,c,deg]);
+  }
+  case "8u2-1": {
+    a=rand(2,15);
+    const v=pick(["sqrtSquare","roots","between","negSqrt"]);
+    if(v==="sqrtSquare")return Q(v,"平方根的意義",`計算 ${sqrtHTML(a*a)}。`,a,[-a,a*a,2*a,a+1],
+      `√${a*a}=${a}，根號表示非負的平方根。`,"√ 記號取非負值。",[a]);
+    if(v==="roots")return Q(v,"平方根的意義",`${a*a} 的平方根為何？`,MHTML("±"+a),
+      [NHTML(a),NHTML(-a),NHTML(a*a),MHTML("±"+(a*a))],
+      `平方等於 ${a*a} 的數有 ${a} 與 −${a}，所以平方根是 ±${a}。`,
+      "「平方根」有正負兩個；「√」只取正的。",[a]);
+    if(v==="between"){const n=a*a+rand(1,2*a);
+      return Q(v,"平方根估計",`${sqrtHTML(n)} 介於哪兩個連續整數之間？`,
+        MHTML(a+" 與 "+(a+1)),
+        [MHTML((a-1)+" 與 "+a),MHTML((a+1)+" 與 "+(a+2)),MHTML(a+" 與 "+(a+2)),MHTML("0 與 "+a)],
+        `${a}²=${a*a}、${a+1}²=${(a+1)*(a+1)}，${n} 在兩者之間。`,
+        "找最接近的完全平方數。",[n]);}
+    return Q(v,"平方根的意義",`計算 <span class="math">${MINUS}${sqrtHTML(a*a).replace(/<[^>]+>/g,"")}</span>。`,
+      -a,[a,-a*a,0,a+1],`√${a*a}=${a}，前面有負號，所以是 −${a}。`,
+      "先算根號，再處理前面的負號。",[a]);
+  }
+  case "8u2-2": {
+    const m=pick([2,3,5,6,7,10]);k=rand(2,8);
+    const v=pick(["simplify","mul","add","rationalize"]);
+    if(v==="simplify")return Q(v,"根式化簡",`化簡 ${sqrtHTML(k*k*m)}。`,radicalHTML(k,m),
+      [radicalHTML(k+1,m),radicalHTML(k,m+1),NHTML(k*m),sqrtHTML(k*m)],
+      `√${k*k*m}=√(${k}²×${m})=${k}√${m}。`,"把完全平方因數提出根號。",[k,m]);
+    if(v==="mul"){const n2=pick([2,3,5,6,8,12]);
+      const prod=m*n2,sq=sqrtSimplify(prod);
+      return Q(v,"根式乘法",`計算 ${sqrtHTML(m)} × ${sqrtHTML(n2)}，化成最簡根式。`,
+        radicalHTML(sq.k,sq.m),
+        [sqrtHTML(m+n2),radicalHTML(sq.k+1,sq.m),NHTML(prod),radicalHTML(sq.k,sq.m+1)],
+        `√${m}×√${n2}=√${prod}=${radicalHTML(sq.k,sq.m).replace(/<[^>]+>/g,"")}。`,
+        "根號相乘，根號內相乘後再化簡。",[m,n2]);}
+    if(v==="add"){const k2=rand(1,7);
+      return Q(v,"根式加減",`計算 <span class="math">${k}${sqrtHTML(m).replace(/<[^>]+>/g,"")} + ${k2}${sqrtHTML(m).replace(/<[^>]+>/g,"")}</span>。`,
+        radicalHTML(k+k2,m),[radicalHTML(k*k2,m),sqrtHTML(2*m),radicalHTML(k+k2,2*m),NHTML(k+k2)],
+        `同類根式係數相加：(${k}+${k2})√${m}=${k+k2}√${m}。`,
+        "根號內相同才能合併係數。",[k,k2,m]);}
+    return Q(v,"分母有理化",`將 ${fracRaw("1",sqrtHTML(m).replace(/<[^>]+>/g,""))} 分母有理化，結果為何？`,
+      fracRaw(sqrtHTML(m).replace(/<[^>]+>/g,""),m),
+      [fracRaw("1",m),fracRaw(sqrtHTML(m).replace(/<[^>]+>/g,""),1),
+       fracRaw(m,sqrtHTML(m).replace(/<[^>]+>/g,"")),sqrtHTML(m)],
+      `分子分母同乘 √${m}，得 √${m}/${m}。`,"分母有根號，分子分母同乘該根號。",[m]);
+  }
+  case "8u2-3": {
+    const triple=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[12,35,37]]);
+    const scale=triple[2]>25?rand(1,2):rand(1,4),p=triple[0]*scale,q2=triple[1]*scale,r=triple[2]*scale;
+    const v=pick(["hyp","leg","area","distance","perimeter","hypRadical"]);
+    if(v==="hypRadical"){const m=rand(2,15),nn=rand(2,15),ss=sqrtSimplify(m*m+nn*nn);
+      return Q(v,"畢氏定理",`直角三角形兩股長 ${m}、${nn}，斜邊長是多少？`,
+        radicalHTML(ss.k,ss.m),
+        [NHTML(m+nn),radicalHTML(1,m*m+nn*nn),NHTML(Math.abs(nn-m)),radicalHTML(ss.k,ss.m+1)],
+        `斜邊²=${m}²+${nn}²=${m*m+nn*nn}，斜邊=${stripTags(radicalHTML(ss.k,ss.m))}（化為最簡根式）。`,
+        "先用畢氏定理，再把根號化簡。",[m,nn]);}
+    if(v==="hyp")return Q(v,"畢氏定理",`直角三角形兩股長 ${p}、${q2}，斜邊長是多少？`,r,
+      [p+q2,Math.abs(q2-p),r+scale,Math.sqrt(p+q2)],
+      `斜邊²=${p}²+${q2}²=${r*r}，斜邊=${r}。`,"斜邊平方等於兩股平方和。",[p,q2]);
+    if(v==="leg")return Q(v,"畢氏定理",`直角三角形斜邊長 ${r}、一股長 ${p}，另一股長是多少？`,q2,
+      [r-p,r+p,p,q2+scale],
+      `另一股²=${r}²−${p}²=${q2*q2}，另一股=${q2}。`,"求股長用斜邊平方減已知股平方。",[p,q2,r]);
+    if(v==="area")return Q(v,"畢氏定理與面積",`直角三角形兩股長 ${p}、${q2}，面積是多少？`,
+      p*q2/2,[p*q2,p+q2,r*r/2,p*q2/2+scale],
+      `面積＝${p}×${q2}÷2=${p*q2/2}。`,"直角三角形面積是兩股乘積的一半。",[p,q2]);
+    if(v==="perimeter")return Q(v,"畢氏定理與周長",`直角三角形兩股長 ${p}、${q2}，周長是多少？`,
+      p+q2+r,[p+q2,p*q2/2,p+q2+r+scale,2*(p+q2)],
+      `斜邊=${r}，周長=${p}+${q2}+${r}=${p+q2+r}。`,"先用畢氏定理求斜邊，再把三邊相加。",[p,q2]);
+    const x0=rand(-6,6),y0=rand(-6,6);
+    return Q(v,"兩點距離",`${pointHTML(x0,y0)} 與 ${pointHTML(x0+p,y0+q2)} 的距離是多少？`,r,
+      [p+q2,Math.abs(q2-p),r+1,p*q2],
+      `水平差 ${p}、鉛直差 ${q2}，距離＝√(${p}²+${q2}²)=${r}。`,"水平差與鉛直差是直角三角形兩股。",[x0,y0,p,q2]);
+  }
+  case "8u3-1": {
+    a=nzRand(9);b=nzRand(9);
+    const v=pick(["common","diffSquare","perfect","commonNum"]);
+    if(v==="common")return Q(v,"提公因式",`將 ${polyHTML(a,b,0)} 因式分解，結果為何？`,
+      MHTML("x("+termHTML(a,"x",true)+termHTML(b,"",false)+")"),
+      [MHTML("x("+termHTML(b,"x",true)+termHTML(a,"",false)+")"),
+       MHTML(a+"x(x"+termHTML(b,"",false)+")"),
+       polyHTML(a,-b,0),MHTML("x("+termHTML(a,"x",true)+termHTML(-b,"",false)+")")],
+      `兩項都有 x，提出 x 得 x(${termHTML(a,"x",true)}${termHTML(b,"",false)})。`,
+      "先找每一項共同的因式。",[a,b]);
+    if(v==="diffSquare"){k=rand(2,12);
+      return Q(v,"乘法公式因式分解",`將 <span class="math">x<sup>2</sup> ${MINUS} ${k*k}</span> 因式分解，結果為何？`,
+        MHTML("(x + "+k+")(x − "+k+")"),
+        [MHTML("(x − "+k+")<sup>2</sup>"),MHTML("(x + "+k+")<sup>2</sup>"),
+         MHTML("x(x − "+(k*k)+")"),MHTML("(x + "+(k*k)+")(x − 1)")],
+        `x²−${k*k}=x²−${k}²=(x+${k})(x−${k})。`,"套平方差公式 a²−b²=(a+b)(a−b)。",[k]);}
+    if(v==="perfect"){k=nzRand(10);
+      return Q(v,"乘法公式因式分解",`將 ${polyHTML(1,2*k,k*k)} 因式分解，結果為何？`,
+        MHTML("(x "+(k<0?"−":"+")+" "+Math.abs(k)+")<sup>2</sup>"),
+        [MHTML("(x "+(k<0?"+":"−")+" "+Math.abs(k)+")<sup>2</sup>"),
+         MHTML("(x + "+Math.abs(2*k)+")(x + 1)"),
+         MHTML("x(x "+(2*k<0?"−":"+")+" "+Math.abs(2*k)+")"),
+         MHTML("(x "+(k<0?"−":"+")+" "+Math.abs(k)+")(x "+(k<0?"+":"−")+" "+Math.abs(k)+")")],
+        `它符合 (x${k<0?"−":"+"}${Math.abs(k)})² 的展開。`,
+        "看常數項是不是一次項係數一半的平方。",[k]);}
+    const g=rand(2,9);a=g*rand(2,8);b=g*rand(2,8);
+    return Q(v,"提公因式",`${a}x + ${b}y 的公因式中，數字部分最大是多少？`,gcd(a,b),
+      [a,b,gcd(a,b)+1,1],`${a} 與 ${b} 的最大公因數是 ${gcd(a,b)}。`,
+      "先找係數的最大公因數。",[a,b]);
+  }
+  case "8u3-2": {
+    a=nzRand(9);b=nzRand(9);if(a===b)b++;
+    const sum=a+b,prod=a*b;
+    const factorPair=(p,q2)=>MHTML("(x "+(p<0?"−":"+")+" "+Math.abs(p)+")(x "+(q2<0?"−":"+")+" "+Math.abs(q2)+")");
+    if(Math.random()<.65)return Q("cross","十字交乘法",
+      `將 ${polyHTML(1,sum,prod)} 因式分解，結果為何？`,factorPair(a,b),
+      [factorPair(-a,-b),factorPair(a,-b),factorPair(-a,b),factorPair(a+1,b)],
+      `找兩數和為 ${sNum(sum)}、積為 ${sNum(prod)}，是 ${sNum(a)} 與 ${sNum(b)}。`,
+      "十字交乘找和為一次項係數、積為常數項的兩數。",[a,b]);
+    return Q("crossCoef","十字交乘法",
+      `若 ${polyHTML(1,sum,prod)} = (x ${a<0?"−":"+"} ${Math.abs(a)})(x + □)，□ 是多少？`,
+      b,[-b,a,sum,prod],
+      `兩數和要等於 ${sNum(sum)}，${sNum(a)}+□=${sNum(sum)}，□=${sNum(b)}。`,
+      "括號內兩數和等於一次項係數。",[a,b]);
+  }
+  case "8u5-1": {
+    const total=pick([20,25,40,50,100]),part=rand(1,total-1);
+    const v=pick(["relative","cumulative","midpoint","count"]);
+    if(v==="relative")return Q(v,"相對次數",`全班 ${total} 人中有 ${part} 人在某組，該組相對次數是多少？`,
+      FHTML(part,total),[FHTML(total,part),FHTML(part,total-part),MHTML(part+"%"),FHTML(part+1,total)],
+      `相對次數＝${part}÷${total}=${FHTML(part,total)}。`,"相對次數＝該組人數÷總人數。",[part,total]);
+    const counts=[rand(2,12),rand(2,12),rand(2,12)];
+    if(v==="cumulative")return Q(v,"累積次數",`三組次數依序是 ${counts.join("、")}，前兩組的累積次數是多少？`,
+      counts[0]+counts[1],[counts[1]+counts[2],counts.reduce((s,z)=>s+z,0),counts[0],counts[0]+counts[1]+1],
+      `累積到第二組＝${counts[0]}+${counts[1]}=${counts[0]+counts[1]}。`,
+      "累積次數把前面各組加起來。",counts);
+    a=rand(0,50);b=a+pick([5,10,15,20]);
+    if(v==="midpoint")return Q(v,"組中點",`資料分組 ${a}～${b}（不含 ${b}）的組中點是多少？`,
+      (a+b)/2,[b-a,a,b,(a+b)/2+1],
+      `組中點＝(${a}+${b})÷2=${(a+b)/2}。`,"組中點是上下限的平均。",[a,b]);
+    const pct=pick([10,20,25,40,50,60,75,80].filter(z=>total*z%100===0));
+    return Q(v,"相對次數求人數",`全班 ${total} 人，某組相對次數是 ${pct}%，該組有幾人？`,
+      total*pct/100,[pct,total-pct,total*pct/10,total*pct/100+1],
+      `${total}×${pct}%=${total*pct/100} 人。`,"人數＝總人數×相對次數。",[total,pct]);
+  }
+  case "8d1-1": {
+    a=nzRand(20);d=nzRand(9);n=rand(4,15);
+    const v=pick(["nth","diff","next"]);
+    if(v==="nth")return Q(v,"等差數列",`等差數列首項 ${sNum(a)}、公差 ${sNum(d)}，第 ${n} 項是多少？`,
+      a+(n-1)*d,[a+n*d,a+(n-1)*Math.abs(d),a+d,a+(n-1)*d+1],
+      `第 n 項＝首項+(n−1)×公差＝${sNum(a)}+${n-1}×(${sNum(d)})=${sNum(a+(n-1)*d)}。`,
+      "第 n 項只加 (n−1) 次公差。",[a,d,n]);
+    if(v==="diff")return Q(v,"等差數列",`等差數列 ${a}、${a+d}、${a+2*d}、… 的公差是多少？`,
+      d,[-d,a,Math.abs(d),d+1],`後項減前項＝${a+d}−${a}=${sNum(d)}。`,
+      "公差＝後項−前項，符號不要弄反。",[a,d]);
+    return Q(v,"等差數列",`等差數列 ${a}、${a+d}、${a+2*d}、… 的下一項是多少？`,
+      a+3*d,[a+2*d,a+4*d,a-d,a+3*Math.abs(d)],
+      `每次加公差 ${sNum(d)}，下一項=${a+2*d}+(${sNum(d)})=${sNum(a+3*d)}。`,
+      "先找相鄰兩項差多少。",[a,d]);
+  }
+  case "8d1-2": {
+    a=rand(1,20);d=nzRand(8);n=rand(4,15);
+    const sum=n*a+n*(n-1)/2*d;
+    if(Math.random()<.65)return Q("seriesSum","等差級數",
+      `等差級數首項 ${a}、公差 ${sNum(d)}，前 ${n} 項的和是多少？`,sum,
+      [n*(a+(a+(n-1)*d)),sum+n,sum-d,n*a],
+      `末項=${a+(n-1)*d}，和＝${n}×(${a}+${a+(n-1)*d})÷2=${sum}。`,
+      "等差級數和＝項數×(首項+末項)÷2，別忘除以 2。",[a,d,n]);
+    return Q("oddSum","等差級數",`計算 1+3+5+…+${2*n-1}（共 ${n} 項）。`,n*n,
+      [n*(n+1),(2*n-1)*n/2,n*n+n,2*n],
+      `前 ${n} 個奇數和＝${n}²=${n*n}。`,"首項 1、末項 "+(2*n-1)+"，套級數和公式。",[n]);
+  }
+  case "8d1-3": {
+    a=nzRand(8);const r=pick([-3,-2,2,3,4]);n=rand(3,6);
+    const v=pick(["nth","ratio","next"]);
+    if(v==="nth")return Q(v,"等比數列",`等比數列首項 ${sNum(a)}、公比 ${sNum(r)}，第 ${n} 項是多少？`,
+      a*Math.pow(r,n-1),[a*Math.pow(r,n),a+(n-1)*r,a*Math.pow(Math.abs(r),n-1),a*Math.pow(r,n-1)+1],
+      `第 n 項＝首項×公比^(n−1)=${sNum(a)}×(${sNum(r)})^${n-1}=${sNum(a*Math.pow(r,n-1))}。`,
+      "第 n 項乘 (n−1) 次公比。",[a,r,n]);
+    if(v==="ratio")return Q(v,"等比數列",`等比數列 ${a}、${a*r}、${a*r*r}、… 的公比是多少？`,
+      r,[-r,a,Math.abs(r),r+1],`後項除以前項＝${a*r}÷${a}=${sNum(r)}。`,
+      "公比＝後項÷前項。",[a,r]);
+    return Q(v,"等比數列",`等比數列 ${a}、${a*r}、${a*r*r}、… 的下一項是多少？`,
+      a*r*r*r,[a*r*r,a+r,a*r*r*r*-1,a*(r+1)],
+      `每次乘公比 ${sNum(r)}，下一項=${a*r*r}×(${sNum(r)})=${sNum(a*r*r*r)}。`,
+      "先找相鄰兩項的倍數關係。",[a,r]);
+  }
+  case "8d2-1": {
+    m=nzRand(6);b=nzRand(12);x=nzRand(10);
+    const v=pick(["evaluate","slope","intercept","findM"]);
+    if(v==="evaluate")return Q(v,"線型函數求值",`函數 <span class="math">f(x) = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span>，f(${sNum(x)}) 是多少？`,
+      m*x+b,[m*x-b,-(m*x+b),m+b+x,m*x+b+1],
+      `f(${sNum(x)})=${sNum(m)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(m*x+b)}。`,
+      "把 x 代入函數式。",[m,b,x]);
+    if(v==="slope")return Q(v,"線型函數圖形",`函數 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 圖形的斜率是多少？`,
+      m,[-m,b,0,ratHTML(rat(1,m))],`x 的係數就是斜率，所以是 ${sNum(m)}。`,
+      "看 x 前面的係數。",[m,b]);
+    if(v==="intercept")return Q(v,"線型函數圖形",`函數 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 圖形與 y 軸交點的 y 坐標是多少？`,
+      b,[-b,m,0,b+1],`x=0 時 y=${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
+    const x2=x+rand(1,6),y1=m*x+b,y2=m*x2+b;
+    return Q(v,"線型函數斜率",`直線通過 ${pointHTML(x,y1)} 與 ${pointHTML(x2,y2)}，斜率是多少？`,
+      m,[-m,ratHTML(rat(1,m)),y2-y1,b],
+      `斜率＝(${sNum(y2)}−${sNum(y1)})÷(${sNum(x2)}−${sNum(x)})=${sNum(m)}。`,
+      "斜率＝y 變化量÷x 變化量，不要倒置。",[m,b,x,x2]);
+  }
+  case "8d3-1": {
+    a=rand(25,80);b=rand(25,120-a);
+    const v=pick(["third","exterior","isosceles"]);
+    if(v==="third")return Q(v,"三角形內角和",`三角形兩內角是 ${a}°、${b}°，第三個內角是多少度？`,
+      degHTML(180-a-b),[degHTML(a+b),degHTML(90-a),degHTML(180-a),degHTML(180-a-b+10)],
+      `內角和 180°，第三角=180−${a}−${b}=${180-a-b}°。`,"三角形內角和是 180°。",[a,b]);
+    if(v==="exterior")return Q(v,"三角形外角",`三角形兩內角是 ${a}°、${b}°，第三個頂點的外角是多少度？`,
+      degHTML(a+b),[degHTML(180-a-b),degHTML(Math.abs(a-b)),degHTML(180-a),degHTML(a+b+10)],
+      `外角等於不相鄰兩內角和：${a}+${b}=${a+b}°。`,
+      "外角＝兩個遠內角相加。",[a,b]);
+    const vertex=pick([20,30,40,50,60,70,80,100,120]);
+    return Q(v,"等腰三角形角度",`等腰三角形頂角是 ${vertex}°，一個底角是多少度？`,
+      degHTML((180-vertex)/2),[degHTML(180-vertex),degHTML(vertex/2),degHTML(90-vertex/2),degHTML((180-vertex)/2+10)],
+      `兩底角相等，(180−${vertex})÷2=${(180-vertex)/2}°。`,
+      "先用 180 減頂角，再除以 2。",[vertex]);
+  }
+  case "8d3-2": {
+    a=rand(4,60+ex);
+    const v=pick(["midpoint","bisector","radius","diameter","perpBisector","copyAngle"]);
+    if(v==="midpoint")return Q(v,"尺規作圖・中點",`線段 AB 長 ${2*a}，用尺規作圖作出中點 M，AM 長是多少？`,
+      a,[2*a,a/2,a+1,4*a],`中點把線段平分，AM=${2*a}÷2=${a}。`,
+      "中點到兩端距離相等。",[a]);
+    if(v==="bisector"){const ang=2*rand(10,85);
+      return Q(v,"尺規作圖・角平分線",`角平分線把 ${ang}° 的角平分，每一份是多少度？`,
+        degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90-ang/2)],
+        `${ang}°÷2=${ang/2}°。`,"角平分線把角分成兩個相等角。",[ang]);}
+    if(v==="copyAngle"){const ang=rand(15,165);
+      return Q(v,"尺規作圖・複製角",`用尺規作圖複製一個 ${ang}° 的角，複製出的角是多少度？`,
+        degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang/2),degHTML(ang+10)],
+        `複製角與原角相等，是 ${ang}°。`,"尺規作圖複製角，大小不變。",[ang]);}
+    if(v==="radius")return Q(v,"尺規作圖・圓規",`用圓規以 O 為圓心、${a} 為半徑畫圓，圓上任一點 P 到 O 的距離是多少？`,
+      a,[2*a,a/2,0,a+1],`圓上每點到圓心距離都等於半徑 ${a}。`,
+      "半徑是圓心到圓上任一點的距離。",[a]);
+    if(v==="diameter")return Q(v,"尺規作圖・圓規",`用圓規畫圓時，圓規兩腳距離是 ${a}（半徑）。這個圓的直徑是多少？`,
+      2*a,[a,a/2,4*a,2*a+1],`直徑＝半徑×2＝${a}×2=${2*a}。`,
+      "圓規兩腳距離是半徑，直徑是半徑的 2 倍。",[a]);
+    return Q(v,"尺規作圖・中垂線",`線段 AB 長 ${2*a}，作 AB 的中垂線交 AB 於 M。MB 長是多少？`,
+      a,[2*a,a/2,a+1,4*a],`中垂線通過中點 M，MB=AB÷2=${a}，且中垂線與 AB 垂直。`,
+      "中垂線通過中點且與線段垂直。",[a]);
+  }
+  case "8d3-3": {
+    a=rand(3,20);b=rand(3,20);c=rand(3,20);
+    const v=pick(["side","angle","perimeter"]);
+    if(v==="side")return Q(v,"全等三角形",`△ABC ≅ △DEF，AB=${a}，DE 是 AB 的對應邊。DE 長是多少？`,
+      a,[b,c,a+b,a+1],`全等三角形對應邊相等，DE=AB=${a}。`,
+      "全等先找對應邊。",[a,b,c]);
+    if(v==="angle"){const ang=rand(25,110);
+      return Q(v,"全等三角形",`△ABC ≅ △DEF，∠A=${ang}°，∠D 是 ∠A 的對應角。∠D 是多少度？`,
+        degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang+10),degHTML(ang/2)],
+        `全等三角形對應角相等，∠D=∠A=${ang}°。`,"全等先找對應角。",[ang]);}
+    return Q(v,"全等三角形",`△ABC ≅ △DEF，△ABC 三邊長 ${a}、${b}、${c}。△DEF 周長是多少？`,
+      a+b+c,[a*b*c,a+b,a+b+c+1,2*(a+b+c)],
+      `全等三角形周長相等，${a}+${b}+${c}=${a+b+c}。`,
+      "全等圖形大小完全相同。",[a,b,c]);
+  }
+  case "8d3-4": {
+    a=rand(3,60+ex);
+    const v=pick(["midperp","angleBisectorDist","angleHalf","segment","midperpPerim","bisectorAngle"]);
+    if(v==="midperp")return Q(v,"中垂線性質",`點 P 在線段 AB 的中垂線上，PA=${a}。PB 長是多少？`,
+      a,[2*a,a/2,a+1,0],`中垂線上任一點到 A、B 等距，所以 PB=PA=${a}。`,
+      "中垂線上的點到兩端點等距。",[a]);
+    if(v==="midperpPerim"){const b2=rand(4,40);
+      return Q(v,"中垂線性質",`點 P 在線段 AB 的中垂線上，PA=${a}，AB=${b2}。△PAB 的周長是多少？`,
+        2*a+b2,[a+b2,2*a,2*(a+b2),2*a+b2+1],
+        `PB=PA=${a}，周長=${a}+${a}+${b2}=${2*a+b2}。`,
+        "中垂線上的點到兩端點等距，先求 PB 再加周長。",[a,b2]);}
+    if(v==="angleBisectorDist")return Q(v,"角平分線性質",`點 P 在角平分線上，P 到角一邊的距離是 ${a}。P 到另一邊的距離是多少？`,
+      a,[2*a,a/2,a+1,0],`角平分線上任一點到兩邊等距，所以也是 ${a}。`,
+      "角平分線上的點到兩邊等距。",[a]);
+    if(v==="angleHalf"){const ang=2*rand(10,85);
+      return Q(v,"角平分線性質",`角平分線把 ${ang}° 的角分成兩份，每份是多少度？`,
+        degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90)],
+        `${ang}°÷2=${ang/2}°。`,"角平分線分成兩個相等角。",[ang]);}
+    if(v==="bisectorAngle"){const half=rand(10,80);
+      return Q(v,"角平分線性質",`AP 是 ∠BAC 的角平分線，∠BAP=${half}°。∠BAC 是多少度？`,
+        degHTML(2*half),[degHTML(half),degHTML(180-half),degHTML(90),degHTML(2*half+10)],
+        `∠BAC=2×∠BAP=2×${half}°=${2*half}°。`,"角平分線把角分成兩個相等角。",[half]);}
+    return Q(v,"中垂線性質",`M 是線段 AB 的中點，AB=${2*a}。AM 長是多少？`,
+      a,[2*a,a/2,a+1,4*a],`AM=AB÷2=${a}。`,"中點平分線段。",[a]);
+  }
+  case "8d3-5": {
+    const v=pick(["largestAngle","inequality","exteriorCompare","range"]);
+    if(v==="largestAngle"){
+      const sides=[rand(4,9),rand(10,15),rand(16,22)];
+      return Q(v,"邊角關係",`三角形三邊長 ${sides[0]}、${sides[1]}、${sides[2]}，最大角對的是哪一邊？`,
+        MHTML("長 "+sides[2]+" 的邊"),
+        [MHTML("長 "+sides[0]+" 的邊"),MHTML("長 "+sides[1]+" 的邊"),MHTML("三邊對角一樣大"),MHTML("無法判斷")],
+        `大邊對大角，最長邊 ${sides[2]} 對的角最大。`,"邊越長，對角越大。",sides);}
+    a=rand(4,15);b=rand(4,15);
+    if(v==="inequality"){
+      const third=Math.random()<.45?a+b+rand(0,5)
+        :Math.abs(a-b)+rand(1,Math.min(a,b));
+      const can=third<a+b&&third>Math.abs(a-b);
+      return Q(v,"三角形邊長關係",`三邊長 ${a}、${b}、${third} 能否組成三角形？`,
+        can?"可以":"不可以",[can?"不可以":"可以","不一定","只有直角三角形可以"],
+        `兩邊和 ${a}+${b}=${a+b}，${can?"大於":"不大於"}第三邊 ${third}，所以${can?"可以":"不可以"}。`,
+        "任兩邊和要大於第三邊。",[a,b,third]);}
+    if(v==="range")return Q(v,"三角形邊長關係",`三角形兩邊長 ${a}、${b}，第三邊長 x 必須滿足下列哪個範圍？`,
+      MHTML(Math.abs(a-b)+" < x < "+(a+b)),
+      [MHTML("x > "+(a+b)),MHTML("x < "+Math.abs(a-b)),
+       MHTML(Math.abs(a-b)+" ≤ x ≤ "+(a+b)),MHTML("0 < x < "+Math.abs(a-b))],
+      `第三邊大於兩邊差、小於兩邊和：${Math.abs(a-b)} &lt; x &lt; ${a+b}。`,
+      "第三邊介於兩邊差與兩邊和之間。",[a,b]);
+    const ang1=rand(30,80),ang2=rand(30,80);
+    return Q(v,"外角與內角關係",`三角形一個外角等於兩個遠內角 ${ang1}° 與 ${ang2}° 的和，這個外角是多少度？`,
+      degHTML(ang1+ang2),[degHTML(Math.abs(ang1-ang2)),degHTML(180-ang1-ang2),degHTML(ang1),degHTML(ang1+ang2+10)],
+      `外角=${ang1}+${ang2}=${ang1+ang2}°。`,"外角等於兩遠內角和。",[ang1,ang2]);
+  }
+  case "8d4-1": {
+    const ang=rand(25,155);
+    const v=pick(["corresponding","alternate","supplementary","vertical"]);
+    const labels={corresponding:"同位角",alternate:"內錯角",supplementary:"同側內角",vertical:"對頂角"};
+    const ans=v==="supplementary"?180-ang:ang;
+    return Q(v,"平行線與截角",`兩平行線被截線所截，一個${labels[v]}是 ${ang}°，另一個${labels[v]}是多少度？`,
+      degHTML(ans),[degHTML(180-ans),degHTML(90),degHTML(ans+10),degHTML(Math.abs(ans-10))],
+      v==="supplementary"?`同側內角互補，180−${ang}=${ans}°。`:`${labels[v]}相等，所以是 ${ang}°。`,
+      "同位角、內錯角相等；同側內角互補。",[ang,v]);
+  }
+  case "8d4-2": {
+    a=rand(4,25);b=rand(4,25);const ang=rand(35,145);
+    const v=pick(["oppositeAngle","consecutive","diagonal","area"]);
+    if(v==="oppositeAngle")return Q(v,"平行四邊形",`平行四邊形一個內角是 ${ang}°，它的對角是多少度？`,
+      degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang+10),degHTML(ang/2)],
+      `平行四邊形對角相等，所以是 ${ang}°。`,"平行四邊形對邊平行、對角相等。",[ang]);
+    if(v==="consecutive")return Q(v,"平行四邊形",`平行四邊形一個內角是 ${ang}°，與它相鄰的內角是多少度？`,
+      degHTML(180-ang),[degHTML(ang),degHTML(90),degHTML(180-ang+10),degHTML(ang/2)],
+      `相鄰內角互補，180−${ang}=${180-ang}°。`,"平行四邊形鄰角互補。",[ang]);
+    if(v==="diagonal")return Q(v,"平行四邊形對角線",`平行四邊形一條對角線長 ${2*a}，兩對角線交點把這條對角線分成兩段，每段長是多少？`,
+      a,[2*a,a/2,a+1,4*a],`平行四邊形對角線互相平分，每段=${2*a}÷2=${a}。`,
+      "對角線交點是每條對角線的中點。",[a]);
+    return Q(v,"平行四邊形面積",`平行四邊形底 ${a}、高 ${b}，面積是多少？`,
+      a*b,[2*(a+b),a*b/2,a+b,a*b+a],
+      `面積＝底×高＝${a}×${b}=${a*b}。`,"平行四邊形面積不用除以 2。",[a,b]);
+  }
+  case "8d4-3": {
+    const v=pick(["rectangleDiag","rhombusArea","trapezoidArea","midline","squareDiag"]);
+    if(v==="rectangleDiag"){
+      const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+      return Q(v,"特殊四邊形・長方形",`長方形長 ${triple[1]}、寬 ${triple[0]}，對角線長是多少？`,
+        triple[2],[triple[0]+triple[1],triple[2]+1,triple[1]-triple[0],triple[0]*triple[1]],
+        `對角線是直角三角形斜邊，√(${triple[0]}²+${triple[1]}²)=${triple[2]}。`,
+        "長方形對角線用畢氏定理。",triple);}
+    a=rand(4,24);b=rand(4,24);
+    if(v==="rhombusArea")return Q(v,"特殊四邊形・菱形",`菱形兩對角線長 ${a}、${b}，面積是多少？`,
+      a*b/2,[a*b,2*(a+b),a+b,a*b/2+1],
+      `菱形面積＝兩對角線乘積÷2＝${a}×${b}÷2=${a*b/2}。`,
+      "菱形面積用對角線乘積的一半。",[a,b]);
+    if(v==="trapezoidArea"){const h=rand(3,15);
+      return Q(v,"特殊四邊形・梯形",`梯形上底 ${a}、下底 ${b}、高 ${h}，面積是多少？`,
+        (a+b)*h/2,[(a+b)*h,a*b*h/2,(a+b+h)/2,(a+b)*h/2+1],
+        `梯形面積＝(上底+下底)×高÷2＝(${a}+${b})×${h}÷2=${(a+b)*h/2}。`,
+        "梯形面積別忘除以 2。",[a,b,h]);}
+    if(v==="midline")return Q(v,"特殊四邊形・梯形中線",`梯形上底 ${a}、下底 ${b}，中線長是多少？`,
+      (a+b)/2,[a+b,Math.abs(a-b),(a+b)/2+1,a*b/2],
+      `梯形中線＝(上底+下底)÷2=${(a+b)/2}。`,"中線是兩底和的一半。",[a,b]);
+    a=rand(2,12);
+    return Q(v,"特殊四邊形・正方形",`正方形邊長 ${a}，對角線長是多少？`,
+      radicalHTML(a,2),[NHTML(2*a),NHTML(a),radicalHTML(a,3),NHTML(a*a)],
+      `對角線＝√(${a}²+${a}²)=${a}√2。`,"正方形對角線是邊長的 √2 倍。",[a]);
+  }
+  case "9u1-1": {
+    const base=pick([[2,3,5],[1,2,3],[3,4,5],[2,5,7],[1,3,4]]),g=rand(2,9);
+    const parts=base.map(z=>z*g),total=parts.reduce((s,z)=>s+z,0);
+    const v=pick(["simplify","part","value"]);
+    if(v==="simplify")return Q(v,"連比化簡",`將連比 ${parts.join(" : ")} 化成最簡整數比，結果為何？`,
+      MHTML(base.join(" : ")),
+      [MHTML(parts.join(" : ")),MHTML(base.slice().reverse().join(" : ")),
+       MHTML(base.map(z=>z+1).join(" : ")),MHTML(base.map(z=>z*2).join(" : "))],
+      `三項同除 ${g}，得 ${base.join(" : ")}。`,"連比每一項同除公因數。",parts);
+    const idx=rand(0,2);
+    if(v==="part")return Q(v,"連比分配",`三數比為 ${base.join(" : ")}，總和是 ${total}。第 ${idx+1} 個數是多少？`,
+      parts[idx],[total-parts[idx],base[idx],total,parts[idx]+g],
+      `總份數 ${base.reduce((s,z)=>s+z,0)} 份，每份 ${g}，第 ${idx+1} 個數=${base[idx]}×${g}=${parts[idx]}。`,
+      "先算總份數，再求每份多少。",[...base,total,idx]);
+    return Q(v,"連比",`若 x : y : z = ${base.join(" : ")}，且 x=${parts[0]}，z 是多少？`,
+      parts[2],[parts[1],base[2],total,parts[2]+g],
+      `每份 ${g}，z=${base[2]}×${g}=${parts[2]}。`,"先由 x 求每份大小。",[...base,g]);
+  }
+  case "9u1-2": {
+    const ratio=pick([[1,2],[2,3],[3,4],[2,5],[3,5],[1,3],[2,7],[3,7],[4,5],[5,6],[3,8],[5,8]]),scale=rand(2,15);
+    a=ratio[0]*scale;b=ratio[1]*scale;
+    const v=pick(["segment","midpoint","solve","parallelLen","wholePart"]);
+    if(v==="segment")return Q(v,"比例線段",`三角形中一線段平行底邊，把一邊分成 ${a} 與 ${b} 兩段。較短段占整邊的比例是多少？`,
+      FHTML(ratio[0],ratio[0]+ratio[1]),
+      [FHTML(ratio[0],ratio[1]),FHTML(ratio[1],ratio[0]+ratio[1]),FHTML(a,b),FHTML(ratio[0]+1,ratio[0]+ratio[1])],
+      `整邊=${a}+${b}=${a+b}，較短段比例=${a}/${a+b}=${FHTML(ratio[0],ratio[0]+ratio[1])}。`,
+      "比例的分母是整邊，不是另一段。",[a,b]);
+    if(v==="midpoint"){const baseLen=2*rand(4,50);
+      return Q(v,"中點連線",`三角形兩邊中點連線長是底邊的一半。若底邊長 ${baseLen}，中點連線長是多少？`,
+        baseLen/2,[baseLen,baseLen/4,baseLen+2,baseLen/2+1],
+        `中點連線=${baseLen}÷2=${baseLen/2}。`,"中點連線平行底邊且為一半。",[baseLen]);}
+    if(v==="parallelLen"){const s2=rand(2,12),base=(ratio[0]+ratio[1])*s2;
+      return Q(v,"比例線段",`△ABC 中 DE 平行 BC，AD : DB = ${ratio[0]} : ${ratio[1]}，BC=${base}。DE 長是多少？`,
+        ratio[0]*s2,[ratio[1]*s2,base,base/2,ratio[0]*s2+1],
+        `DE : BC = AD : AB = ${ratio[0]} : ${ratio[0]+ratio[1]}，DE=${base}×${ratio[0]}/${ratio[0]+ratio[1]}=${ratio[0]*s2}。`,
+        "平行線截出相似三角形，DE 與 BC 的比等於 AD 與 AB 的比。",[ratio[0],ratio[1],s2]);}
+    if(v==="wholePart"){const total=(ratio[0]+ratio[1])*scale;
+      return Q(v,"比例線段",`平行線把一邊分成 ${ratio[0]} : ${ratio[1]} 兩段，整邊長 ${total}。較長段是多少？`,
+        b,[a,total/2,b+scale,total-a+1],
+        `共 ${ratio[0]+ratio[1]} 份，每份 ${scale}，較長段=${ratio[1]}×${scale}=${b}。`,
+        "先算總份數，再求每份是多少。",[ratio[0],ratio[1],scale]);}
+    x=ratio[0]*scale;
+    return Q(v,"比例線段求值",`平行線截比例線段：<span class="math">x : ${b} = ${ratio[0]} : ${ratio[1]}</span>，x 是多少？`,
+      x,[b,ratio[0],x+scale,ratHTML(rat(b*ratio[1],ratio[0]))],
+      `交叉相乘得 x=${b}×${ratio[0]}÷${ratio[1]}=${x}。`,
+      "比例式交叉相乘，不要倒置。",[b,...ratio]);
+  }
+  case "9u1-3": {
+    const scale=pick([2,3,4,5]),side=rand(3,15);
+    const v=pick(["side","perimeter","areaRatio","scale"]);
+    if(v==="side")return Q(v,"相似多邊形",`兩相似多邊形邊長比 1 : ${scale}，小圖形一邊長 ${side}，大圖形對應邊長是多少？`,
+      side*scale,[side+scale,side/scale,side*scale+1,scale],
+      `對應邊乘上 ${scale} 倍：${side}×${scale}=${side*scale}。`,
+      "相似比是對應邊的倍數。",[side,scale]);
+    if(v==="perimeter"){const per=rand(10,40);
+      return Q(v,"相似多邊形周長比",`兩相似多邊形邊長比 1 : ${scale}，小圖形周長 ${per}，大圖形周長是多少？`,
+        per*scale,[per*scale*scale,per+scale,per/scale,per*scale+1],
+        `周長比等於邊長比，所以大周長=${per}×${scale}=${per*scale}。`,
+        "周長比等於相似比，不用平方。",[per,scale]);}
+    if(v==="areaRatio")return Q(v,"相似多邊形面積比",`兩相似多邊形邊長比 1 : ${scale}，面積比是多少？`,
+      MHTML("1 : "+(scale*scale)),
+      [MHTML("1 : "+scale),MHTML("1 : "+(2*scale)),MHTML(scale+" : 1"),MHTML("1 : "+(scale*scale+1))],
+      `面積比是邊長比的平方：1² : ${scale}² = 1 : ${scale*scale}。`,
+      "面積比要平方，邊長比不用。",[scale]);
+    return Q(v,"相似比",`兩相似三角形對應邊長 ${side} 與 ${side*scale}，小對大的相似比是多少？`,
+      MHTML("1 : "+scale),
+      [MHTML(scale+" : 1"),MHTML("1 : "+(scale*scale)),MHTML(side+" : 1"),MHTML("1 : "+(scale+1))],
+      `${side} : ${side*scale} 同除 ${side} 得 1 : ${scale}。`,
+      "相似比是對應邊長的比。",[side,scale]);
+  }
+  case "9u1-4": {
+    const v=pick(["shadow","sin","cos","tan","special"]);
+    if(v==="shadow"){
+      const h=rand(2,8),shadow=rand(2,10),shadow2=shadow*rand(2,5);
+      return Q(v,"相似三角形應用",`同一時間，${h} 公尺高竹竿影長 ${shadow} 公尺；大樹影長 ${shadow2} 公尺。大樹高多少公尺？`,
+        h*shadow2/shadow,[h+shadow2/shadow,h*shadow/shadow2,shadow2,h*shadow2/shadow+1],
+        `高度與影長成比例：樹高=${h}×${shadow2}÷${shadow}=${h*shadow2/shadow} 公尺。`,
+        "同一時間高度與影長成正比。",[h,shadow,shadow2]);}
+    const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+    const opp=triple[0],adj=triple[1],hyp=triple[2];
+    if(v==="sin")return Q(v,"三角比 sin",`直角三角形中，角 A 的對邊 ${opp}、斜邊 ${hyp}。sin A 是多少？`,
+      FHTML(opp,hyp),[FHTML(adj,hyp),FHTML(opp,adj),FHTML(hyp,opp),FHTML(adj,opp)],
+      `sin A＝對邊÷斜邊＝${opp}/${hyp}。`,"sin 是對邊比斜邊。",triple);
+    if(v==="cos")return Q(v,"三角比 cos",`直角三角形中，角 A 的鄰邊 ${adj}、斜邊 ${hyp}。cos A 是多少？`,
+      FHTML(adj,hyp),[FHTML(opp,hyp),FHTML(adj,opp),FHTML(hyp,adj),FHTML(opp,adj)],
+      `cos A＝鄰邊÷斜邊＝${adj}/${hyp}。`,"cos 是鄰邊比斜邊。",triple);
+    if(v==="tan")return Q(v,"三角比 tan",`直角三角形中，角 A 的對邊 ${opp}、鄰邊 ${adj}。tan A 是多少？`,
+      FHTML(opp,adj),[FHTML(adj,opp),FHTML(opp,hyp),FHTML(adj,hyp),FHTML(hyp,opp)],
+      `tan A＝對邊÷鄰邊＝${opp}/${adj}。`,"tan 是對邊比鄰邊。",triple);
+    const item=pick([["sin 30°",FHTML(1,2)],["cos 60°",FHTML(1,2)],
+      ["tan 45°",NHTML(1)],["sin 45°",fracRaw(sqrtHTML(2).replace(/<[^>]+>/g,""),2)],
+      ["cos 30°",fracRaw(sqrtHTML(3).replace(/<[^>]+>/g,""),2)]]);
+    return Q(v,"特殊角三角比",`${item[0]} 的值是多少？`,item[1],
+      [FHTML(1,2),NHTML(1),fracRaw(sqrtHTML(2).replace(/<[^>]+>/g,""),2),
+       fracRaw(sqrtHTML(3).replace(/<[^>]+>/g,""),2),sqrtHTML(3)]
+       .filter(z=>stripTags(z)!==stripTags(item[1])),
+      `${item[0]}=${stripTags(item[1])}。`,"記住 30°、45°、60° 特殊角三角比。",[item[0]]);
+  }
+  case "9u2-1": {
+    const r=rand(3,30+ex);
+    const v=pick(["position","chord","circumference","area","tangentLen","diameter"]);
+    if(v==="position"){
+      const dist=Math.max(0,r+pick([-3,-2,-1,0,1,2,3,5]));
+      const pos=dist<r?"圓內":dist===r?"圓上":"圓外";
+      return Q(v,"點與圓",`圓半徑 ${r}，點 P 到圓心距離 ${dist}。點 P 在哪裡？`,pos,
+        ["圓內","圓上","圓外","圓心"].filter(z=>z!==pos),
+        `距離 ${dist} ${dist<r?"小於":dist===r?"等於":"大於"}半徑 ${r}，所以在${pos}。`,
+        "比較點到圓心距離與半徑。",[r,dist]);}
+    if(v==="chord"){
+      const triple=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]]);
+      const sc=triple[2]>20?1:rand(1,3);
+      return Q(v,"弦長",`圓半徑 ${triple[2]*sc}，圓心到一弦的距離 ${triple[0]*sc}。這條弦長是多少？`,
+        2*triple[1]*sc,[triple[1]*sc,triple[2]*sc,2*triple[0]*sc,2*triple[1]*sc+2],
+        `半弦長=√(${(triple[2]*sc)}²−${(triple[0]*sc)}²)=${triple[1]*sc}，弦長=${2*triple[1]*sc}。`,
+        "圓心到弦的垂線平分弦，先算半弦。",[...triple,sc]);}
+    if(v==="circumference")return Q(v,"圓周長",`圓半徑 ${r}，圓周長是多少？`,
+      piHTML(2*r),[piHTML(r),piHTML(r*r),NHTML(2*r),piHTML(2*r+2)],
+      `圓周長=2πr=2π×${r}=${2*r}π。`,"圓周長用 2πr。",[r]);
+    if(v==="area")return Q(v,"圓面積",`圓半徑 ${r}，圓面積是多少？`,
+      piHTML(r*r),[piHTML(2*r),piHTML(r),NHTML(r*r),piHTML(r*r+1)],
+      `圓面積=πr²=π×${r}²=${r*r}π。`,"圓面積用 πr²，不要和周長混淆。",[r]);
+    if(v==="diameter")return Q(v,"點、線、圓",`圓的直徑是 ${2*r}，半徑是多少？`,
+      r,[2*r,4*r,r+1,r/2],`半徑＝直徑÷2＝${2*r}÷2=${r}。`,
+      "直徑是半徑的 2 倍。",[r]);
+    const triple=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]]);
+    const sc=triple[2]>20?1:rand(1,3);
+    return Q(v,"切線長",`圓半徑 ${triple[0]*sc}，圓外一點 P 到圓心距離 ${triple[2]*sc}。P 到切點的切線長是多少？`,
+      triple[1]*sc,[triple[0]*sc,triple[2]*sc,triple[1]*sc+1,(triple[2]-triple[0])*sc],
+      `切線與半徑垂直，切線長=√(${(triple[2]*sc)}²−${(triple[0]*sc)}²)=${triple[1]*sc}。`,
+      "切線垂直於通過切點的半徑，用畢氏定理。",[...triple,sc]);
+  }
+  case "9u2-2": {
+    const central=2*rand(10,160);
+    const v=pick(["inscribed","central","arc","cyclic","sameArc"]);
+    if(v==="inscribed")return Q(v,"圓周角",`圓心角 ${central}°，同弧所對的圓周角是多少度？`,
+      degHTML(central/2),[degHTML(central),degHTML(180-central/2),degHTML(central/2+10),degHTML(90)],
+      `圓周角是同弧圓心角的一半：${central}÷2=${central/2}°。`,
+      "同弧圓周角是圓心角一半。",[central]);
+    if(v==="central"){const insc=rand(10,170);
+      return Q(v,"圓心角",`圓周角 ${insc}°，同弧所對的圓心角是多少度？`,
+      degHTML(2*insc),[degHTML(insc),degHTML(180-insc),degHTML(2*insc+10),degHTML(90)],
+      `圓心角是同弧圓周角的 2 倍：${insc}×2=${2*insc}°。`,
+      "同弧圓心角是圓周角兩倍。",[insc]);}
+    if(v==="arc"){const r2=pick([6,9,12,18,36]),arcAng=pick([30,40,60,90,120,150,180]);
+      const arcLen=rat(arcAng*r2,180);
+      const arcHTML=arcLen.d===1?piHTML(arcLen.n)
+        :fracRaw(piHTML(arcLen.n).replace(/<[^>]+>/g,""),arcLen.d);
+      return Q(v,"弧長",`圓半徑 ${r2}，圓心角 ${arcAng}° 所對的弧長是多少？`,
+        arcHTML,
+        [piHTML(2*r2),piHTML(r2),NHTML(arcAng),piHTML(arcLen.n+1)],
+        `弧長＝圓周長×${arcAng}/360＝2π×${r2}×${arcAng}/360=${stripTags(arcHTML)}。`,
+        "弧長是圓周長乘上圓心角占 360° 的比例。",[r2,arcAng]);}
+    if(v==="sameArc"){const ang=rand(15,165);
+      return Q(v,"同弧圓周角",`兩圓周角對同一弧，其中一個是 ${ang}°。另一個是多少度？`,
+        degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang/2),degHTML(2*ang)],
+        `同弧所對的圓周角相等，所以也是 ${ang}°。`,
+        "同弧圓周角相等。",[ang]);}
+    const ang=rand(20,160);
+    return Q(v,"圓內接四邊形",`圓內接四邊形一內角 ${ang}°，它的對角是多少度？`,
+      degHTML(180-ang),[degHTML(ang),degHTML(90),degHTML(180-ang+10),degHTML(ang/2)],
+      `圓內接四邊形對角互補，180−${ang}=${180-ang}°。`,
+      "圓內接四邊形對角和 180°。",[ang]);
+  }
+  case "9u3-1": {
+    a=rand(25,85);b=rand(25,120-a);
+    const v=pick(["angleChase","algebraAngle","parallelProof"]);
+    if(v==="angleChase")return Q(v,"推理證明・角度計算",
+      `三角形兩內角 ${a}°、${b}°。由內角和可推得第三角是多少度？`,
+      degHTML(180-a-b),[degHTML(a+b),degHTML(180-a),degHTML(90-a),degHTML(180-a-b+10)],
+      `第三角=180−${a}−${b}=${180-a-b}°。`,"推理第一步先用內角和 180°。",[a,b]);
+    if(v==="algebraAngle"){
+      x=rand(10,50);const coef=pick([2,3]),known=180-coef*x-x;
+      if(known>0)return Q(v,"推理證明・代數角度",
+        `三角形三內角分別是 x°、${coef}x°、${known}°。x 是多少？`,x,
+        [x+10,180-known,known,coef*x],
+        `x+${coef}x+${known}=180，${coef+1}x=${180-known}，x=${x}。`,
+        "三內角和列成方程式。",[x,coef,known]);}
+    const ang=rand(35,145);
+    return Q(v,"推理證明・平行線角度",
+      `兩平行線被截線所截，同位角之一是 ${ang}°。由平行線性質，另一同位角是多少度？`,
+      degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang+10),degHTML(ang/2)],
+      `平行線同位角相等，所以是 ${ang}°。`,"先判斷角的關係，再計算。",[ang]);
+  }
+  case "9u3-2": {
+    const v=pick(["centroid","centroidPart","circumcenter","rightCircum","incenterAngle","incenterDist","incenterBIC"]);
+    if(v==="centroid"||v==="centroidPart"){
+      const part=rand(2,30),median=3*part;
+      if(v==="centroid")return Q(v,"重心",`三角形一中線長 ${median}，重心把中線分成 2 : 1。重心到頂點的距離是多少？`,
+        2*part,[part,median,part*2+1,median/2],
+        `中線分 3 份，每份 ${part}，靠頂點 2 份=${2*part}。`,
+        "重心到頂點是中線的 2/3。",[median]);
+      return Q(v,"重心",`重心到頂點距離 ${2*part}，重心把中線分成 2 : 1。這條中線長是多少？`,
+        median,[2*part,part,median+part,4*part],
+        `靠頂點 2 份是 ${2*part}，每份 ${part}，中線共 3 份=${median}。`,
+        "重心到頂點是中線的 2/3。",[part]);}
+    a=rand(3,40+ex);
+    if(v==="circumcenter")return Q(v,"外心",`三角形外心 O 到一頂點距離 ${a}。O 到其他頂點的距離是多少？`,
+      a,[2*a,a/2,a+1,0],`外心到三頂點等距，都是外接圓半徑 ${a}。`,
+      "外心是外接圓圓心。",[a]);
+    if(v==="rightCircum")return Q(v,"外心",`直角三角形斜邊長 ${2*a}。它的外接圓半徑是多少？`,
+      a,[2*a,4*a,a+1,a/2],`直角三角形外心在斜邊中點，半徑＝斜邊÷2＝${a}。`,
+      "直角三角形斜邊是外接圓直徑。",[a]);
+    if(v==="incenterAngle"){
+      const ang=2*rand(10,80);
+      return Q(v,"內心",`三角形一內角 ${ang}°，內心在角平分線上。頂點與內心連線把此角分成每份多少度？`,
+        degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90)],
+        `內心在角平分線上，每份=${ang}÷2=${ang/2}°。`,
+        "內心是三條角平分線交點。",[ang]);}
+    if(v==="incenterBIC"){
+      const ang=2*rand(10,70);
+      return Q(v,"內心",`△ABC 中 ∠A=${ang}°，I 是內心。∠BIC 是多少度？`,
+        degHTML(90+ang/2),[degHTML(ang),degHTML(180-ang),degHTML(90),degHTML(90-ang/2)],
+        `∠BIC=90°+∠A/2=90+${ang/2}=${90+ang/2}°。`,
+        "內心與兩頂點的夾角是 90° 加上第三角的一半。",[ang]);}
+    return Q(v,"內心",`三角形內心到一邊距離 ${a}。它到其他邊的距離是多少？`,
+      a,[2*a,a/2,a+1,0],`內心到三邊等距，都是內切圓半徑 ${a}。`,
+      "內心是內切圓圓心。",[a]);
+  }
+  case "9d1-1": {
+    a=nzRand(6);x=nzRand(8);
+    const v=pick(["evaluate","opening","vertex","axis"]);
+    if(v==="evaluate")return Q(v,"二次函數求值",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span>，當 x=${sNum(x)} 時，y 是多少？`,
+      a*x*x,[-a*x*x,a*x,a+x,a*x*x+1],
+      `y=${sNum(a)}×(${sNum(x)})²=${sNum(a*x*x)}。`,"先平方，再乘係數。",[a,x]);
+    if(v==="opening")return Q(v,"二次函數圖形",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的圖形開口方向為何？`,
+      a>0?"向上":"向下",[a>0?"向下":"向上","向左","向右"],
+      `x² 係數 ${sNum(a)} ${a>0?"為正，開口向上":"為負，開口向下"}。`,
+      "看 x² 係數正負。",[a]);
+    if(v==="vertex")return Q(v,"二次函數頂點",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的頂點坐標為何？`,
+      pointHTML(0,0),[pointHTML(a,0),pointHTML(0,a),pointHTML(1,0),pointHTML(0,1)],
+      `基本二次函數 y=ax² 的頂點在原點 (0, 0)。`,"y=ax² 頂點是原點。",[a]);
+    return Q(v,"二次函數對稱軸",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的對稱軸為何？`,
+      MHTML("x = 0"),[MHTML("y = 0"),MHTML("x = "+sNum(a)),MHTML("y = "+sNum(a)),MHTML("x = 1")],
+      `圖形對 y 軸對稱，對稱軸 x=0。`,"y=ax² 對稱軸是 y 軸。",[a]);
+  }
+  case "9d1-2": {
+    a=nzRand(5);const h=nzRand(8),kk=nzRand(12);
+    const v=pick(["vertex","axis","extreme","evaluate"]);
+    const form=MHTML("y = "+sNum(a)+"(x "+(h<0?"+":"−")+" "+Math.abs(h)+")<sup>2</sup> "+(kk<0?"−":"+")+" "+Math.abs(kk));
+    if(v==="vertex")return Q(v,"二次函數頂點",`函數 ${form} 的頂點坐標為何？`,
+      pointHTML(h,kk),[pointHTML(-h,kk),pointHTML(h,-kk),pointHTML(kk,h),pointHTML(0,kk)],
+      `頂點式 y=a(x−h)²+k 的頂點是 (h, k)=${pointHTML(h,kk)}。`,
+      "括號內 x−h，h 的符號要看清楚。",[a,h,kk]);
+    if(v==="axis")return Q(v,"二次函數對稱軸",`函數 ${form} 的對稱軸為何？`,
+      MHTML("x = "+sNum(h)),
+      [MHTML("x = "+sNum(-h)),MHTML("y = "+sNum(kk)),MHTML("x = 0"),MHTML("y = "+sNum(h))],
+      `對稱軸通過頂點 x 坐標：x=${sNum(h)}。`,"對稱軸是 x=h。",[a,h,kk]);
+    if(v==="extreme")return Q(v,a>0?"二次函數最小值":"二次函數最大值",
+      `函數 ${form} 的${a>0?"最小值":"最大值"}是多少？`,kk,
+      [-kk,h,a,kk+1],
+      `頂點 y 坐標是 ${sNum(kk)}，開口${a>0?"向上所以是最小值":"向下所以是最大值"}。`,
+      "最值就是頂點的 y 坐標。",[a,h,kk]);
+    x=h+rand(1,5);
+    return Q(v,"二次函數求值",`函數 ${form}，當 x=${sNum(x)} 時，y 是多少？`,
+      a*(x-h)*(x-h)+kk,[a*(x+h)*(x+h)+kk,a*(x-h)+kk,-(a*(x-h)*(x-h)+kk),a*(x-h)*(x-h)-kk],
+      `代入得 y=${sNum(a)}×(${sNum(x-h)})²${kk<0?"−":"+"}${Math.abs(kk)}=${sNum(a*(x-h)*(x-h)+kk)}。`,
+      "先算括號，再平方。",[a,h,kk,x]);
+  }
+  case "9d2-1": {
+    const start=rand(1,20),step=rand(2,6);
+    const data=Array.from({length:9},(_,i)=>start+i*step);
+    const v=pick(["median","q1","q3","iqr","range"]);
+    const q1=(data[1]+data[2])/2,q3=(data[5]+data[6])/2;
+    const ans={median:data[4],q1,q3,iqr:q3-q1,range:data[8]-data[0]}[v];
+    const label={median:"中位數",q1:"第一四分位數 Q1",q3:"第三四分位數 Q3",iqr:"四分位距",range:"全距"}[v];
+    return Q(v,"四分位數與盒狀圖",`資料 ${data.join("、")} 的${label}是多少？`,ans,
+      [data[4],q1,q3,data[8]-data[0],ans+step].filter(z=>z!==ans),
+      v==="iqr"?`Q3−Q1=${q3}−${q1}=${ans}。`
+        :v==="range"?`最大值−最小值=${data[8]}−${data[0]}=${ans}。`
+        :`排序後依位置找${label}，是 ${ans}。`,
+      "先排序，再找中位數與四分位數位置。",[...data,v]);
+  }
+  case "9d2-2": {
+    const v=pick(["dice","diceGreater","balls","ballsBlue","coin","complement","cards"]);
+    if(v==="dice"){
+      const target=rand(1,6);
+      return Q(v,"機率",`擲一顆公正骰子，出現 ${target} 點的機率是多少？`,FHTML(1,6),
+        [FHTML(1,5),FHTML(target,6),FHTML(5,6),FHTML(1,3)],
+        `共有 6 種等可能結果，${target} 點有 1 種，機率 1/6。`,
+        "機率＝有利結果數÷全部結果數。",[target]);}
+    if(v==="diceGreater"){
+      const k2=rand(1,5),fav=6-k2;
+      return Q(v,"機率",`擲一顆公正骰子，出現點數大於 ${k2} 的機率是多少？`,FHTML(fav,6),
+        [FHTML(k2,6),FHTML(fav,5),FHTML(1,6),FHTML(6-fav,6)],
+        `大於 ${k2} 的點數有 ${fav} 種，機率=${FHTML(fav,6)}。`,
+        "先數符合條件的點數有幾種。",[k2]);}
+    if(v==="balls"||v==="ballsBlue"){
+      const red=rand(1,15),blue=rand(1,15),total=red+blue;
+      const askRed=v==="balls",fav=askRed?red:blue,other=askRed?blue:red;
+      return Q(v,"機率",`袋中有紅球 ${red} 顆、藍球 ${blue} 顆，隨機抽一顆是${askRed?"紅":"藍"}球的機率是多少？`,
+        FHTML(fav,total),[FHTML(other,total),FHTML(fav,other),FHTML(total,fav),FHTML(fav+1,total)],
+        `${askRed?"紅":"藍"}球 ${fav} 顆、總共 ${total} 顆，機率=${FHTML(fav,total)}。`,
+        "分母是全部球數。",[red,blue]);}
+    if(v==="coin"){
+      const n=pick([2,3,4,5]);
+      return Q(v,"機率",`連擲 ${n} 枚公正硬幣，全部都是正面的機率是多少？`,
+        FHTML(1,Math.pow(2,n)),[FHTML(1,n),FHTML(n,Math.pow(2,n)),FHTML(1,2),FHTML(Math.pow(2,n)-1,Math.pow(2,n))],
+        `全部結果 ${Math.pow(2,n)} 種，全正面 1 種，機率=${FHTML(1,Math.pow(2,n))}。`,
+        "每枚硬幣 2 種結果，總數相乘。",[n]);}
+    if(v==="cards"){
+      const total=pick([10,12,15,20,24,30,40]),even=Math.floor(total/2);
+      return Q(v,"機率",`編號 1 到 ${total} 的卡片中隨機抽一張，抽到偶數的機率是多少？`,
+        FHTML(even,total),[FHTML(total-even,total),FHTML(1,total),FHTML(even,total-1),FHTML(2,total)],
+        `偶數有 ${even} 張，機率=${even}/${total}=${FHTML(even,total)}。`,
+        "先數偶數有幾張，再除以總張數。",[total]);}
+    const total=rand(4,20),part=rand(1,total-1);
+    return Q(v,"機率・互補事件",`某事件發生機率是 ${FHTML(part,total)}，不發生的機率是多少？`,
+      FHTML(total-part,total),[FHTML(part,total),FHTML(total,part),FHTML(part+1,total),NHTML(1)],
+      `不發生機率=1−${part}/${total}=${FHTML(total-part,total)}。`,
+      "發生與不發生機率和是 1。",[part,total]);
+  }
+  case "9d3-1": {
+    const v=pick(["boxVolume","cylinderVolume","cylinderLateral","prismVolume"]);
+    a=rand(2,12);b=rand(2,12);c=rand(2,12);
+    if(v==="boxVolume")return Q(v,"角柱體積",`長方體長 ${a}、寬 ${b}、高 ${c}，體積是多少？`,
+      a*b*c,[2*(a*b+b*c+c*a),a+b+c,a*b,a*b*c+1],
+      `體積＝長×寬×高＝${a}×${b}×${c}=${a*b*c}。`,"角柱體積＝底面積×高。",[a,b,c]);
+    const r=rand(2,10),h=rand(2,15);
+    if(v==="cylinderVolume")return Q(v,"圓柱體積",`圓柱底面半徑 ${r}、高 ${h}，體積是多少？`,
+      piHTML(r*r*h),[piHTML(2*r*h),piHTML(r*h),piHTML(r*r),NHTML(r*r*h)],
+      `體積＝πr²h=π×${r}²×${h}=${r*r*h}π。`,"圓柱體積是底圓面積乘高。",[r,h]);
+    if(v==="cylinderLateral")return Q(v,"圓柱側面積",`圓柱底面半徑 ${r}、高 ${h}，側面積是多少？`,
+      piHTML(2*r*h),[piHTML(r*r*h),piHTML(r*h),piHTML(2*r),NHTML(2*r*h)],
+      `側面積＝底面圓周長×高＝2π×${r}×${h}=${2*r*h}π。`,
+      "側面展開是長方形，長是圓周長。",[r,h]);
+    const base=a*b/2;
+    return Q(v,"角柱體積",`三角柱底面三角形底 ${a}、高 ${b}，柱高 ${c}。體積是多少？`,
+      base*c,[a*b*c,base,base*c/2,base*c+1],
+      `底面積=${a}×${b}÷2=${base}，體積=${base}×${c}=${base*c}。`,
+      "先算三角形底面積，再乘柱高。",[a,b,c]);
+  }
+  case "9d3-2": {
+    const v=pick(["pyramidVolume","coneVolume","slant","coneLateral"]);
+    a=rand(2,15);b=rand(2,15);c=rand(2,15);
+    if(v==="pyramidVolume"){
+      const base=a*b;
+      return Q(v,"角錐體積",`四角錐底面長 ${a}、寬 ${b}，高 ${c}。體積是多少？`,
+        FHTML(base*c,3),[NHTML(base*c),FHTML(base*c,2),NHTML(base),FHTML(base*c,3)==="x"?0:base*c/3+1],
+        `錐體體積＝底面積×高÷3＝${a}×${b}×${c}÷3=${base*c/3}。`,
+        "錐體體積要除以 3。",[a,b,c]);}
+    const r=rand(2,10),h=rand(2,15);
+    if(v==="coneVolume")return Q(v,"圓錐體積",`圓錐底面半徑 ${r}、高 ${h}，體積是多少？`,
+      fracRaw(piHTML(r*r*h).replace(/<[^>]+>/g,""),3),
+      [piHTML(r*r*h),piHTML(2*r*h),fracRaw(piHTML(r*h).replace(/<[^>]+>/g,""),3),NHTML(r*r*h/3)],
+      `圓錐體積＝πr²h÷3=π×${r}²×${h}÷3=${r*r*h}π/3。`,
+      "圓錐體積是同底同高圓柱的 1/3。",[r,h]);
+    const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+    if(v==="slant")return Q(v,"圓錐母線",`圓錐底面半徑 ${triple[0]}、高 ${triple[1]}，母線長是多少？`,
+      triple[2],[triple[0]+triple[1],triple[2]+1,triple[1]-triple[0],triple[0]*triple[1]],
+      `母線是斜邊，√(${triple[0]}²+${triple[1]}²)=${triple[2]}。`,
+      "半徑、高、母線形成直角三角形。",triple);
+    const slant=triple[2],rr=triple[0];
+    return Q(v,"圓錐側面積",`圓錐底面半徑 ${rr}、母線長 ${slant}，側面積是多少？`,
+      piHTML(rr*slant),[piHTML(rr*rr),piHTML(2*rr*slant),piHTML(rr+slant),NHTML(rr*slant)],
+      `圓錐側面積＝π×半徑×母線＝π×${rr}×${slant}=${rr*slant}π。`,
+      "圓錐側面積公式 πrl。",triple);
+  }
+  default:
+    return Q("basic","基礎計算",`計算 ${a=rand(3,20)} + ${b=rand(3,20)}。`,a+b,
+      [a-b,a*b,a+b+1,Math.abs(a-b)],`${a}+${b}=${a+b}。`,"直接相加。",[a,b]);
+  }
+}
+
+/* 基礎特訓：同小節更簡單題；八上第 4 章仍計入係數配額。 */
+function genSectionTraining(stage,spread,plan){
+  if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4&&stage.section===2){
+    const tq=attachStageMeta(genTraining(spread,plan),stage);
+    tq.sourceStyle="textbook";tq.sourceLabel=SOURCE_STYLE_LABEL.textbook;
+    return tq;}
+  let q;
+  if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4){
+    q=stage.section===1?genQuadFactorSection(stage,1,spread,plan)
+      :genQuadApplicationSection(stage,1,spread,plan);
+  }else{
+    q=genSectionQuestion(stage,1,spread,null);
+  }
+  q.type="training";
+  q.label="基礎特訓・"+stage.sectionName;
+  q.sourceStyle="textbook";q.sourceLabel=SOURCE_STYLE_LABEL.textbook;
+  q.sig="train|"+q.sig;
+  if(!isQuadraticStage(stage))q.coefKey=q.sig;
+  return attachStageMeta(q,stage);
+}
+
 /* 基礎特訓題：同樣先抽 aCategory 計入二次項係數比例，每題都帶 a；
    內容降為基礎步驟（辨認係數、展開、同除 a、配方常數、判別式、開根號求解），
    參數化生成、擴大範圍並去重。plan 由 generateUnique 傳入。 */
@@ -1551,33 +3231,76 @@ function genTraining(spread,plan){
    碰撞時階梯式擴大 b/c 範圍繼續生成（a 類別不變），絕不清空紀錄。
    未傳 plan 時先從配額袋抽 aCategory，確保每一道新題都計入比例。 */
 function planCompliant(q,plan){
-  if(!q||q.a==null||!plan)return false;
-  if(plan.aCategory)return categoryOfA(q.a)===plan.aCategory;
-  return (q.a<0)===!!plan.neg&&(Math.abs(q.a)>1)===!!plan.multi;
+  if(!q||!plan)return false;
+  if(!plan.aCategory)return true; // 非一元二次小節不套係數配額
+  if(q.a==null)return false;
+  return categoryOfA(q.a)===plan.aCategory;
 }
-function generateUnique(type,lvl,run,plan){
-  if(!plan)plan=makeQuestionPlan(type);
+function generateUnique(type,lvl,run,plan,stage){
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
+  if(!plan){
+    plan=isQuadraticStage(runStage)?makeQuestionPlan(type)
+      :{stageId:runStage.id,effectiveType:type};
+  }
   const effType=plan.effectiveType||type;
-  const gen=effType==="training"?(l,sp)=>genTraining(sp,plan):GENERATORS[effType];
+  const gen=(l,sp)=>{
+    if(effType==="training")return genSectionTraining(runStage,sp,plan);
+    if(runStage.legacy&&GENERATORS[effType])
+      return attachStageMeta(GENERATORS[effType](l,sp,plan),runStage);
+    return genSectionQuestion(runStage,l,sp,plan,effType);
+  };
   const runSigs=Array.isArray(run)?run:((run&&run.sigs)||[]);
   const runCoefKeys=(run&&!Array.isArray(run)&&run.coefKeys)
     ||runSigs.map(coefKeyFromSig);
   let q=null;
-  for(let attempt=0;attempt<140&&!q;attempt++){
+  for(let attempt=0;attempt<160&&!q;attempt++){
     const spread=attempt<14?0:attempt<28?6:attempt<45?14:attempt<70?28:attempt<100?55:110;
-    const cand=gen(lvl,spread,plan);
+    const cand=gen(lvl,spread);
     if(!planCompliant(cand,plan))continue;
     if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
   }
-  for(let i=0;i<80&&!q;i++){ // 接近參數空間上限：擴大 b/c 範圍，不清紀錄
-    const cand=gen(3,180+i*40,plan);
+  for(let i=0;i<90&&!q;i++){ // 接近參數空間上限：擴大範圍，不清紀錄
+    const cand=gen(3,180+i*40);
     if(!planCompliant(cand,plan))continue;
     if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
   }
-  if(!q)q=gen(3,4200,plan); // 實務上到不了的最後手段（a 類別仍符合）
-  q.aCategory=categoryOfA(q.a);
+  if(!q)q=gen(3,4200); // 實務上到不了的最後手段（小節與 a 類別仍符合）
+  attachStageMeta(q,runStage);
+  if(isQuadraticStage(runStage))q.aCategory=categoryOfA(q.a);
+  tagSourceStyle(q,lvl);
   rememberQuestion(q);
   return q;
+}
+/* 離線題組：每小節程序化產生 OFFLINE_BANK_SIZE（200）題不重複題目，
+   以題目簽名去重、驗證四選項互不相同；不寫死題目、不佔檔案。
+   難度 Lv.1～3 輪替（Lv.3 標記魔王高階，其餘課本型／習作型），
+   參數池不足時階梯式擴大 spread。八上第 4 章依 aCategory 輪替
+   驗證係數類別。回傳題目陣列（不足時回傳實際題數供檢查）。 */
+function buildOfflineBank(stage,count){
+  const target=count||OFFLINE_BANK_SIZE;
+  const bank=[],sigs=new Set();
+  const quadTypes=["completeStep","completeSolve","discriminant","formula",
+    "leading","radical","perfect"];
+  let attempts=0;
+  while(bank.length<target&&attempts<80000){
+    attempts++;
+    const lvl=1+(attempts%3);
+    const spread=attempts<800?0:attempts<2500?30:attempts<6000?120:600;
+    let plan=null,type=stage.id;
+    if(isQuadraticStage(stage)){
+      type=stage.section===2?quadTypes[attempts%quadTypes.length]
+        :stage.section===1?"factorSolve":"equation";
+      plan=planForCategory(type,A_CATEGORIES[attempts%A_CATEGORIES.length]);
+    }
+    const q=genSectionQuestion(stage,lvl,spread,plan,type);
+    if(!q||sigs.has(q.sig))continue;
+    const opts=[q.correct,...(q.distractors||[])].map(stripTags);
+    if(opts.length!==4||new Set(opts).size!==4)continue;
+    if(isQuadraticStage(stage)&&categoryOfA(q.a)!==plan.aCategory)continue;
+    tagSourceStyle(q,lvl);
+    sigs.add(q.sig);bank.push(q);
+  }
+  return bank;
 }
 
 /* ---------- Balanced Slot Allocation ----------
@@ -1600,8 +3323,8 @@ function newPosAvoiding(oldIdx){ // 答錯重排：新位置絕不等於舊位�
 /* ---------- 等級 / 稱號 ---------- */
 const levelFromXp=xp=>Math.floor(Math.sqrt(xp/120))+1;
 const xpForLevel=lv=>120*(lv-1)*(lv-1);
-function titleForLevel(lv){return lv>=12?"傳說咒術師":lv>=9?"魔導大師":lv>=7?"結界守護者":
-  lv>=5?"配方騎士":lv>=3?"見習咒術師":"新手學徒";}
+function titleForLevel(lv){return lv>=12?"傳說數勇者":lv>=9?"魔導大師":lv>=7?"結界守護者":
+  lv>=5?"配方騎士":lv>=3?"見習數勇者":"新手學徒";}
 function attrTitle(p){return p>=25?"宗師":p>=15?"達人":p>=8?"熟練":p>=3?"入門":"未修煉";}
 
 /* ---------- 班級 / 座號選單 ---------- */
@@ -1617,8 +3340,8 @@ function renderClassSeatOptions(){
   if(prevCls&&opts.includes(prevCls))clsSel.value=prevCls;
   else{clsSel.value="";if(prevCls)classClearedByModeSwitch=true;}
   $("classModeHint").textContent=settings.testClassMode
-    ?"🧪 測試用班級模式開啟：僅顯示 810、811、812 班（皆為八年級，適用 8上 4-2 當期關卡）"
-    :"正式班級：701～710、801～810、901～910";
+    ?"🧪 測試用班級模式開啟：僅顯示 810、811、812 班（皆為八年級，依日期開放八年級小節）"
+    :"正式班級：701～710、801～810、901～910（依班級首碼判斷年級）";
   seatSel.innerHTML=`<option value="">請選擇座號</option>`+
     Array.from({length:40},(_,i)=>`<option value="${i+1}">${i+1} 號</option>`).join("");
   if(prevSeat&&Number(prevSeat)>=1&&Number(prevSeat)<=40)seatSel.value=prevSeat;
@@ -1630,7 +3353,8 @@ function progressText(){
   if(prog&&!prog.finished)return `${stageById(prog.stageId).name}・第 ${prog.qIndex} / 10 題・HP ${prog.hp}${prog.training&&prog.training.active?"・基礎特訓中":""}`;
   if(typeof lastResult!=="undefined"&&lastResult)
     return `${stageById(lastResult.stageId).name}・${lastResult.won?"已通關":"挑戰結束"}（答對率 ${Math.round(lastResult.acc*100)}%）`;
-  const clearedNames=STAGES.filter(st=>stats.cleared[st.id]).map(st=>st.name);
+  const clearedNames=STAGES.concat(LEGACY_STAGES)
+    .filter(st=>stats.cleared[st.id]).map(st=>st.name);
   return clearedNames.length?`已通關：${clearedNames.join("、")}`:"尚未開始／無進行中進度";
 }
 function upsertRoster(isLogin){
@@ -1660,7 +3384,7 @@ function renderLobby(){
   upsertRoster(false); // 回到大廳更新快照；舊 profile 無 roster 時自動補入
   const hero=profile?heroById(profile.heroId):HEROES[0],lv=levelFromXp(stats.xp);
   $("lobbyAvatar").innerHTML=heroSVG(hero);
-  $("lobbyName").textContent=profile?profile.nick:"見習咒術師";
+  $("lobbyName").textContent=profile?profile.nick:"見習數勇者";
   $("lobbyTitle").textContent=`Lv.${lv} ${titleForLevel(lv)}`;
   $("lobbyMeta").textContent=profile
     ?`${profile.cls} 班 ${profile.seat} 號・${hero.name}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）`
@@ -1668,6 +3392,8 @@ function renderLobby(){
   const cur=xpForLevel(lv),next=xpForLevel(lv+1);
   $("lobbyXpBar").style.width=Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))+"%";
   $("lobbyXpText").textContent=`總經驗值 ${stats.xp} XP（距 Lv.${lv+1} 還差 ${next-stats.xp} XP）`;
+  const lobbyGrade=profile?gradeFromClass(profile.cls):8;
+  $("curriculumStatus").innerHTML=curriculumSummaryHTML(lobbyGrade);
   const prog=LS.get("mq_progress",null),wrap=$("continueWrap");
   if(prog&&!prog.finished){
     wrap.innerHTML=`<div class="panel continueBanner">
@@ -1696,8 +3422,13 @@ $("btnSettings").addEventListener("click",()=>{sfx.click();openSettings();});
 $("btnSettings2").addEventListener("click",()=>{sfx.click();openSettings();});
 
 /* ---------- 創角 ---------- */
-let selHero=profile?profile.heroId:"shota",selStage="g8";
-function rewardEligible(stageId){return settings.rewardStages.includes(stageId)&&!stats.cleared[stageId];}
+let selHero=profile?profile.heroId:"shota";
+let selStage=defaultStageForGrade(profile?gradeFromClass(profile.cls):8);
+function rewardEligible(stageId,grade,ctx){
+  const stage=stageById(stageId);
+  const g=grade||(profile?gradeFromClass(profile.cls):stage.grade);
+  return stageAccess(stage,g,ctx).reward&&!stats.cleared[stage.id];
+}
 function openCreate(){
   renderClassSeatOptions(); // 每次開啟都依測試用班級開關重建選單，立即反映切換
   const clsSel=$("inClass");
@@ -1710,8 +3441,9 @@ function openCreate(){
   }
   $("errClass").textContent=(classClearedByModeSwitch&&!clsSel.value)
     ?"班級選單已切換，請重新選擇班級":"";
-  const grade=clsSel.value?Number(clsSel.value[0]):8; // 810/811/812 首碼皆為 8 → 八年級
-  selStage=grade===7?"g7":grade===9?"g9":"g8";
+  const grade=clsSel.value?gradeFromClass(clsSel.value)
+    :(profile?gradeFromClass(profile.cls):8); // 810/811/812 首碼皆為 8 → 八年級
+  selStage=defaultStageForGrade(grade);
   renderHeroGrid();renderStageGrid();showScreen("create");
 }
 function renderHeroGrid(){
@@ -1732,38 +3464,80 @@ function renderHeroGrid(){
     selHero=b.dataset.hero;sfx.click();renderHeroGrid();}));
 }
 function renderStageGrid(){
-  const cls=$("inClass").value,grade=cls?Number(cls[0]):8;
-  $("stageGrid").innerHTML=STAGES.map(s=>{
-    const isCurrent=s.grade===grade,cleared=!!stats.cleared[s.id];
-    const tags=[isCurrent?`<span class="badge el-light">當期進度</span>`:`<span class="badge el-dark">非當期</span>`,
-      cleared?`<span class="badge el-wind">已通關 ★★★</span>`:"",
-      settings.rewardStages.includes(s.id)?`<span class="badge el-fire">發卡範圍</span>`:""].join(" ");
-    return `<button type="button" class="stageCard ${s.id===selStage?"sel":""}" data-stage="${s.id}">
-      <b style="font-size:17px">${esc(s.name)}</b><div style="margin:7px 0">${tags}</div>
-      <span class="muted small">${esc(s.desc)}</span></button>`;}).join("");
+  const cls=$("inClass").value;
+  const grade=cls?gradeFromClass(cls):(profile?gradeFromClass(profile.cls):8);
+  const ctx=curriculumContext();
+  const selectedAccess=stageAccess(stageById(selStage),grade,ctx);
+  if(!selectedAccess.open)selStage=defaultStageForGrade(grade,ctx);
+  $("curriculumCreateStatus").innerHTML=curriculumSummaryHTML(grade,ctx);
+  $("stageGrid").innerHTML=CURRICULUM.map(sem=>{
+    const semStages=STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester);
+    const rewardCount=semStages.filter(st=>stageAccess(st,grade,ctx).reward).length;
+    const openCount=semStages.filter(st=>stageAccess(st,grade,ctx).open).length;
+    const semOpen=sem.grade===grade&&sem.semester===ctx.semester;
+    return `<details class="stageGroup" ${semOpen||semStages.some(st=>st.id===selStage)?"open":""}>
+      <summary>${esc(sem.semesterName)}（${semStages.length} 小節・開放 ${openCount}・★獎勵 ${rewardCount}）</summary>
+      ${sem.chapters.map(ch=>{
+        const chapterStages=semStages.filter(st=>st.chapter===ch.chapter);
+        return `<h4 style="margin:14px 0 4px;font-weight:900">第${ch.chapter}章 ${esc(ch.name)}</h4>
+        <div class="stageGroupGrid">${chapterStages.map(st=>{
+          const access=stageAccess(st,grade,ctx);
+          const best=stats.bestAcc[st.id];
+          const cleared=stats.cleared[st.id]||0;
+          const statusBadge=access.state==="reward"
+            ?`<span class="badge el-light">★ 獎勵範圍・可升等得卡</span>`
+            :access.state==="review"
+            ?`<span class="badge el-water">複習模式・無經驗值與卡牌</span>`
+            :`<span class="badge el-dark">🔒 鎖定・${esc(access.openLabel)}開放</span>`;
+          return `<button type="button" class="stageCard ${access.state} ${st.id===selStage?"sel":""}"
+            data-stage="${st.id}" ${access.open?"":"disabled"}
+            aria-label="${esc(st.name)}，${esc(access.label)}">
+            <b style="font-size:17px">${esc(st.code)} ${esc(st.sectionName)}</b>
+            <div class="stageMeta">${statusBadge}
+              <span class="badge el-dark">${st.exam===3?"期末考範圍":"第"+["","一","二"][st.exam]+"次段考範圍"}</span>
+              <span class="badge el-water">離線題組 ${OFFLINE_BANK_SIZE} 題</span>
+              ${cleared?`<span class="badge el-wind">已通關 ${cleared} 次</span>`:""}
+            </div>
+            <span class="muted small">${esc(st.desc)}</span>
+            <div class="small" style="margin-top:8px;font-weight:800">
+              ${best==null?"最佳成績：尚未通關":"最佳正確率："+Math.round(best*100)+"%"}
+            </div></button>`;
+        }).join("")}</div>`;
+      }).join("")}
+    </details>`;
+  }).join("");
   document.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.disabled)return;
     selStage=b.dataset.stage;sfx.click();renderStageGrid();}));
-  $("stageWarn").innerHTML=rewardEligible(selStage)
-    ?`<div class="warnBanner" style="border-color:var(--green)">🎴 本關卡在教師設定的發卡範圍內且尚未通關：首次通關可抽一張實體獎勵卡！</div>`
-    :`<div class="warnBanner">⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！</div>`;
+  const stage=stageById(selStage),access=stageAccess(stage,grade,ctx);
+  $("stageWarn").innerHTML=access.reward
+    ?`<div class="warnBanner" style="border-color:var(--green)">★ <b>${esc(stage.name)}</b> 是目前月考（段考）獎勵範圍：答對可獲得經驗值升等${stats.cleared[stage.id]?"；本小節已通關，重玩仍可得經驗值，但不重複抽卡":"，首次通關可抽一張獎勵卡"}。</div>`
+    :`<div class="warnBanner">📘 <b>${esc(stage.name)}</b> 為複習模式：可自由練習、進錯題本並記錄最佳正確率，但<b>無經驗值與卡牌</b>，六屬性熟練度也不增加。</div>`;
 }
 $("inClass").addEventListener("change",()=>{
   classClearedByModeSwitch=false;$("errClass").textContent="";
-  const g=$("inClass").value?Number($("inClass").value[0]):8;
-  selStage=g===7?"g7":g===9?"g9":"g8";renderStageGrid();});
+  const g=$("inClass").value?gradeFromClass($("inClass").value):8;
+  selStage=defaultStageForGrade(g);renderStageGrid();});
 $("inSeat").addEventListener("change",()=>{$("errSeat").textContent="";});
 
 /* ---------- 遊戲狀態 ---------- */
 let G=null,busy=false,lastResult=null,pendingAnswer=null;
 function saveGame(){if(G&&!G.finished)LS.set("mq_progress",G);}
 function typePlanFor(stageId){
-  if(stageId==="g7")return shuffle(["perfect","perfect","completeStep","completeStep","discriminant","perfect","completeSolve","discriminant","formula","completeStep"]);
-  if(stageId==="g9")return shuffle(["leading","radical","formula","discriminant","completeSolve","leading","radical","formula","completeStep","discriminant"]);
-  return shuffle(["completeStep","completeSolve","discriminant","formula","completeStep","discriminant","formula","leading","radical","completeSolve"]);
+  const stage=stageById(stageId);
+  if(stage.id==="g8uc4s2")
+    return shuffle(["completeStep","completeSolve","discriminant","formula","completeStep","discriminant","formula","leading","radical","completeSolve"]);
+  if(stage.id==="g8uc4s1")
+    return shuffle(["factorSolve","factorSolve","factorForm","rootCheck","factorSolve","factorForm","factorSolve","rootCheck","factorSolve","factorForm"]);
+  if(stage.id==="g8uc4s3")
+    return shuffle(["area","consecutive","square","equation","area","equation","consecutive","square","equation","area"]);
+  if(stage.legacy)
+    return shuffle(["perfect","completeStep","discriminant","formula","completeSolve","leading","radical","perfect","discriminant","formula"]);
+  return Array(10).fill(stage.id);
 }
 function randomEnemy(){const el=pick(Object.keys(ELEMENTS));
   return{el,name:pick(MONSTERS[el]),seed:rand(0,2)};}
-$("btnStart").addEventListener("click",()=>{
+$("btnStart").addEventListener("click",async()=>{
   const cls=$("inClass").value,seat=Number($("inSeat").value),
         nick=$("inNick").value.trim(),real=$("inReal").value.trim();
   let ok=true;
@@ -1773,6 +3547,13 @@ $("btnStart").addEventListener("click",()=>{
   setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
   setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
   if(!ok){sfx.hurt();toast("表單還沒填完整，請檢查紅字提示");return;}
+  const startGrade=gradeFromClass(cls),startStage=stageById(selStage);
+  const startCtx=curriculumContext();
+  const startAccess=stageAccess(startStage,startGrade,startCtx);
+  if(!startAccess.open){
+    sfx.hurt();toast("🔒 "+startStage.name+" 尚未開放："+startAccess.reason,4200);
+    renderStageGrid();return;
+  }
   const prevProfile=profile;
   const isNewProfile=!prevProfile||String(prevProfile.cls)!==String(cls)||Number(prevProfile.seat)!==seat;
   profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByModeSwitch=false;upsertRoster(true);
@@ -1788,23 +3569,51 @@ $("btnStart").addEventListener("click",()=>{
     trainingSeq:0,hintUsedThisQ:false,partnerSkillUsedThisQ:false,partnerSkillNameThisQ:"",
     shownAt:null,shownKey:"",
     turn:0,critBonus:0,ignoreNext:false,mainAttempts:0,mainCorrect:0,firstTry:0,
-    trainingAttempts:0,errorsByType:{},xpEarned:0,rewardEligible:rewardEligible(selStage),
+    trainingAttempts:0,errorsByType:{},xpEarned:0,
+    grade:startGrade,curriculumContext:startCtx,periodLabel:startCtx.periodLabel,
+    rewardRange:startAccess.reward,reviewMode:startAccess.review,
+    cardEligible:startAccess.reward&&!stats.cleared[startStage.id],
+    rewardEligible:startAccess.reward&&!stats.cleared[startStage.id],
     training:{active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0,
       attempts:0,hintShown:false,shownAt:null,shownKey:""},
     finished:false,startedAt:Date.now()};
-  newQuestion();saveGame();renderBattle();showScreen("game");
+  /* 後端 AI 優先模式：第一題也先向後端 AI 請求課本型題（所有小節）；
+     混合／純離線第一題用離線課本型／習作型。AI 失敗自動離線補題。 */
+  const plan1=adjustedCoeffPlan(typePlan[0]);
+  let aiQ1=null;
+  if(questionMode()==="ai"){
+    $("btnStart").disabled=true;
+    toast("🤖 AI 正在依「"+startStage.name+"」出課本型題目…",2600);
+    if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
+      await checkBackendVersion();
+    if(settings.apiKey||(settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed))
+      aiQ1=await fetchAIQuestion(plan1.effectiveType,effectiveLvl(),plan1,startStage,"textbook");
+    if(!aiQ1)toast("AI 出題未成功或未對應本小節，改用離線題組補題");
+    $("btnStart").disabled=false;
+  }
+  newQuestion(aiQ1,plan1);saveGame();renderBattle();showScreen("game");
+  const stageMeta={stageId:startStage.id,stageName:startStage.name,
+    grade:startStage.grade,semester:startStage.semester,semesterName:startStage.semesterName,
+    chapter:startStage.chapter,chapterName:startStage.chapterName,
+    section:startStage.section,sectionName:startStage.sectionName,sectionCode:startStage.code,
+    exam:startStage.exam,periodLabel:startCtx.periodLabel,periodKey:startCtx.periodKey,
+    rewardRange:G.rewardRange,reviewMode:G.reviewMode,cardEligible:G.cardEligible};
   emitEvent(isNewProfile?"profile_created":"login",{},
-    {source:"start_game",stageName:stageById(selStage).name,heroId:selHero,heroElement:hero.el},
+    Object.assign({source:"start_game",heroId:selHero,heroElement:hero.el},stageMeta),
     {runId:"",stage:selStage});
-  emitEvent("run_started",{},{stageName:stageById(selStage).name,heroId:selHero,
+  emitEvent("run_started",{},Object.assign({heroId:selHero,
     heroElement:hero.el,enemyName:G.enemyName,enemyElement:G.enemyEl,
-    rewardEligible:G.rewardEligible,difficulty:G.difficulty,questionTypes:G.typePlan.slice()});
-  if(!G.rewardEligible)toast("⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！",4200);
+    rewardEligible:G.rewardEligible,difficulty:G.difficulty,
+    questionTypes:G.typePlan.slice()},stageMeta));
+  toast(G.rewardRange
+    ?"★ "+startStage.name+" 是目前月考範圍：可升等"+(G.cardEligible?"，首次通關抽卡！":"，已通關不重複抽卡")
+    :"📘 "+startStage.name+" 為複習模式：無經驗值與卡牌",4200);
   openPartnerPicker(()=>{});
 });
 function effectiveLvl(){
-  let lv=G.difficulty+(G.stageId==="g9"?1:0);
-  if(G.stageId==="g7")lv=Math.min(lv,2);
+  const stage=stageById(G.stageId);
+  let lv=G.difficulty+(stage.grade===9?1:0);
+  if(stage.grade===7)lv=Math.min(lv,2);
   return Math.max(1,Math.min(3,lv));
 }
 function ensureRunPlan(){ // 舊存檔相容：補上係數配額與本局去重紀錄
@@ -1814,9 +3623,12 @@ function ensureRunPlan(){ // 舊存檔相容：補上係數配額與本局去重
   if(!Array.isArray(G.coefHistory))G.coefHistory=[];
 }
 function adjustedCoeffPlan(type){
-  /* 每一道新主線題先從 20 題配額袋抽 aCategory（75/10/10/5），
-     b/c 符號沿用本局配額，尾段若某符號未出現則補齊；
-     a 類別不因尾段補齊而改變。 */
+  const stage=stageById(G.stageId);
+  if(!isQuadraticStage(stage))
+    return{stageId:stage.id,effectiveType:type}; // 其他小節不抽 aCategory
+  /* 八上第 4 章每一道新主線題先從 20 題配額袋抽 aCategory
+     （75/10/10/5），b/c 符號沿用本局配額，尾段若某符號未出現
+     則補齊；a 類別不因尾段補齊而改變。 */
   ensureRunPlan();
   const base=Object.assign({},G.coeffPlan[G.qIndex-1]);
   delete base.neg;delete base.multi; // 舊存檔欄位不干擾新比例
@@ -1833,8 +3645,10 @@ function newQuestion(qOverride,planOverride){
   ensureRunPlan();
   const plan=planOverride||adjustedCoeffPlan(type);
   G.currentQ=qOverride||generateUnique(plan.effectiveType||type,effectiveLvl(),
-    {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan);
-  if(!G.currentQ.aCategory)G.currentQ.aCategory=categoryOfA(G.currentQ.a);
+    {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan,stageById(G.stageId));
+  attachStageMeta(G.currentQ,stageById(G.stageId));
+  if(isQuadraticStage(stageById(G.stageId))&&!G.currentQ.aCategory)
+    G.currentQ.aCategory=categoryOfA(G.currentQ.a);
   if(!G.runSigs.includes(G.currentQ.sig))G.runSigs.push(G.currentQ.sig);
   const ck=G.currentQ.coefKey||coefKeyFromSig(G.currentQ.sig);
   if(!G.runCoefSigs.includes(ck))G.runCoefSigs.push(ck);
@@ -1853,9 +3667,11 @@ function advanceEnemy(){
 
 /* ---------- 戰鬥畫面 ---------- */
 function renderBattle(){
+  ensureRunTracking();
   const hero=heroById(G.heroId);
   $("hudProgress").textContent=`第 ${G.qIndex} / 10 題`;
-  $("hudStage").textContent=stageById(G.stageId).name;
+  $("hudStage").textContent=stageById(G.stageId).name
+    +(G.rewardRange?"・★獎勵範圍":"・複習模式");
   $("hudProgBar").style.width=((G.qIndex-1)/10*100)+"%";
   $("hudLevel").textContent=`Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
@@ -1892,8 +3708,10 @@ function renderQuestion(){
   const q=inTrain?G.training.q:G.currentQ;
   const opts=inTrain?G.training.options:G.options;
   markQuestionShown(inTrain,q,opts);
-  $("qTypeTag").outerHTML=`<span class="badge el-${q.attr}" id="qTypeTag">${ELEMENTS[q.attr].icon} ${esc(q.label)}（${ATTR_SKILL[q.attr]}）</span>`;
-  $("qBuffText").textContent=inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText();
+  if(!q.sourceStyle)tagSourceStyle(q,inTrain?1:effectiveLvl(),inTrain?"textbook":null);
+  $("qTypeTag").outerHTML=`<span class="badge el-${q.attr}" id="qTypeTag">${ELEMENTS[q.attr].icon} ${esc(stageById(G.stageId).name)}・${esc(q.label)}・${esc(q.sourceLabel||SOURCE_STYLE_LABEL[q.sourceStyle]||"課本型")}${q.source==="openai"?"・AI":"・離線"}</span>`;
+  $("qBuffText").textContent=(inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText())
+    +(G.rewardRange?"・★目前月考範圍：可升等得卡":"・複習模式：無經驗值與卡牌");
   $("qStem").innerHTML=q.stem;
   $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
   if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
@@ -1932,9 +3750,15 @@ function fireBeam(){
 }
 function recordMistake(q,wrongHTML,coachText){
   const key=q.sig,found=mistakes.find(m=>m.sig===key);
-  if(found){found.count++;found.wrong=wrongHTML;found.coach=coachText;found.time=Date.now();}
-  else mistakes.unshift({sig:key,type:q.type,label:q.label,stem:q.stem,correct:q.correct,
-    explain:q.explain,wrong:wrongHTML,coach:coachText,count:1,time:Date.now()});
+  const stage=stageById(q.stageId||(G&&G.stageId));
+  const meta={stageId:stage.id,unitName:stage.name,grade:stage.grade,
+    semester:stage.semester,semesterName:stage.semesterName,
+    chapter:stage.chapter,chapterName:stage.chapterName,
+    section:stage.section,sectionName:stage.sectionName,sectionCode:stage.code};
+  if(found){found.count++;found.wrong=wrongHTML;found.coach=coachText;found.time=Date.now();
+    Object.assign(found,meta);}
+  else mistakes.unshift(Object.assign({sig:key,type:q.type,label:q.label,stem:q.stem,correct:q.correct,
+    explain:q.explain,wrong:wrongHTML,coach:coachText,count:1,time:Date.now()},meta));
   if(mistakes.length>80)mistakes=mistakes.slice(0,80);
   LS.set("mq_mistakes",mistakes);
 }
@@ -1976,8 +3800,9 @@ function onCorrect(btn){
   btn.classList.add("correctPick");
   G.mainCorrect++;if(G.qWrongCount===0)G.firstTry++;
   G.streak++;G.wrongStreak=0;stats.totalCorrect++;
-  stats.attr[G.currentQ.attr]=(stats.attr[G.currentQ.attr]||0)+1;
-  const xpGain=10*G.difficulty+(G.qWrongCount===0?5:0);
+  if(G.rewardRange)
+    stats.attr[G.currentQ.attr]=(stats.attr[G.currentQ.attr]||0)+1;
+  const xpGain=G.rewardRange?10*G.difficulty+(G.qWrongCount===0?5:0):0;
   G.xpEarned+=xpGain;stats.xp+=xpGain;
   let mult=elementMult(G.playerEl,G.enemyEl);
   if(G.ignoreNext){mult=Math.max(1,mult);G.ignoreNext=false;}
@@ -1987,6 +3812,7 @@ function onCorrect(btn){
   emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:0,
     partnerSkill:chase>0?"爆裂火龍・追擊":null,
     extra:{damage:dmg,chaseDamage:chase,xpGain,elementMultiplier:mult,
+      rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,
       firstTry:G.qWrongCount===0}});
   if(chase>0)emitEvent("partner_skill",{},{action:"chase",partnerId:"dragon",
     partnerName:"爆裂火龍",skillName:"追擊",questionIndex:G.qIndex,
@@ -2024,7 +3850,8 @@ function onWrong(idx,btn){
   const label=G.currentQ.label;
   G.errorsByType[label]=(G.errorsByType[label]||0)+1;
   stats.errorTypes[label]=(stats.errorTypes[label]||0)+1;
-  const coach=COACH_LINES[G.currentQ.type]||COACH_LINES.formula;
+  const coach=G.currentQ.coach||G.currentQ.hint
+    ||COACH_LINES[G.currentQ.type]||"先看清本小節的關鍵步驟，再重新計算一次！";
   recordMistake(G.currentQ,G.options[idx],coach);
   /* 怪物暗黑衝擊波 */
   sfx.hurt();shakeArena();
@@ -2072,7 +3899,7 @@ function enterTraining(){
   G.training.active=true;G.training.correct=0;G.training.prePos=G.correctIdx;
   G.trainingSeq=(G.trainingSeq||0)+1;
   G.training.attempts=0;G.training.hintShown=false;G.training.shownAt=null;G.training.shownKey="";
-  G.training.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});
+  G.training.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]},null,stageById(G.stageId));
   G.training.correctIdx=rand(0,3);
   G.training.options=placeOptions(G.training.q,G.training.correctIdx);
   sfx.alarm();saveGame();renderBattle();
@@ -2087,15 +3914,19 @@ function answerTraining(idx,btn){
   if(idx===t.correctIdx){
     btn.classList.add("correctPick");sfx.blessing();
     const h=centerOf($("heroSprite"));burst(h.x,h.y,["#3dff8e","#ffe873","#fff"],70,6);
-    t.correct++;stats.attr.light=(stats.attr.light||0)+1;stats.xp+=3;G.xpEarned+=3;
+    t.correct++;
+    const trainXp=G.rewardRange?3:0;
+    if(G.rewardRange)stats.attr.light=(stats.attr.light||0)+1;
+    stats.xp+=trainXp;G.xpEarned+=trainXp;
     emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:1000,
-      extra:{xpGain:3,trainingCorrectStreak:t.correct}});
+      extra:{xpGain:trainXp,rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,
+        trainingCorrectStreak:t.correct}});
     turtleCheck();saveStats();saveGame();
     setTimeout(()=>{busy=false;
       if(t.correct>=2){exitTraining();}
       else{G.trainingSeq=(G.trainingSeq||0)+1;t.attempts=0;t.hintShown=false;
         t.shownAt=null;t.shownKey="";
-        t.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]});t.correctIdx=rand(0,3);
+        t.q=generateUnique("training",1,{sigs:G.runSigs,coefKeys:G.runCoefSigs||[]},null,stageById(G.stageId));t.correctIdx=rand(0,3);
         t.options=placeOptions(t.q,t.correctIdx);renderBattle();
         showBubble("熱血教練","很好！再連對 1 題，結界就能修復！");}
     },900);
@@ -2229,17 +4060,29 @@ const oldDiff=G.difficulty;
 G.difficulty=G.streak>=6?3:G.streak>=3?2:1; // 連對 3 題升難度
 let aiQ=null;
 const plan=adjustedCoeffPlan(G.typePlan[G.qIndex-1]);
-/* AI 優先走後端代理（Key 在 Apps Script，學生免輸入）；後端未設定
-   Key 時不嘗試、不打擾，直接用離線參數化題庫。前端 Key 僅為老師
-   在本機的選填覆寫。AI 題與離線題共用同一個 aCategory 計畫。 */
+const stage=stageById(G.stageId);
+/* 出題模式（教師設定）：mixed 混合＝AI 只出魔王題（Lv.3／連對升
+   難度），一般題離線課本型／習作型；ai＝每一道主線題先向後端 AI
+   請求（所有小節）；offline 純離線＝完全不呼叫 AI。AI 走後端代理
+   （Key 在 Apps Script，學生免輸入），前端 Key 僅為老師本機選填
+   覆寫。八上第 4 章 AI 題與離線題共用 aCategory 計畫；其他小節
+   傳入小節脈絡，未對應小節的回傳一律驗證失敗改離線題。後端未
+   設定 Key／連線失敗時不嘗試、不打擾，直接用離線題組補題。 */
+const mode=questionMode();
+const isBoss=G.difficulty>=3||effectiveLvl()>=3;
+const aiMode=isBoss?"boss":"textbook";
+if(aiQuestionAllowed(mode,isBoss)){
 if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
   await checkBackendVersion();
 const aiLikely=!!settings.apiKey
   ||(!!settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed);
-if(aiLikely&&G.streak>=3){
-toast("🤖 連對 "+G.streak+" 題！AI 魔王正在出更難的題目…",2600);
-aiQ=await fetchAIQuestion(plan.effectiveType,effectiveLvl(),plan);
-if(!aiQ)toast("AI 出題未成功或與近期題目重複，改用離線參數化引擎（難度已提升）");
+if(aiLikely){
+toast(isBoss
+  ?"🤖 連對 "+G.streak+" 題！AI 魔王正在依「"+stage.name+"」出魔王高階題…"
+  :"🤖 AI 正在依「"+stage.name+"」出課本型題目…",2600);
+aiQ=await fetchAIQuestion(plan.effectiveType,effectiveLvl(),plan,stage,aiMode);
+if(!aiQ)toast("AI 出題未成功、超額、未對應本小節或與近期題目重複，改用離線題組補題");
+}
 }
 if(G.difficulty>oldDiff)toast(`🔥 難度提升為 Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}！係數與根號更複雜`);
 newQuestion(aiQ,plan);saveGame();
@@ -2250,21 +4093,25 @@ if(!G||G.finished)return;
 G.finished=true;busy=false;
 const acc=G.mainAttempts?G.mainCorrect/G.mainAttempts:0;
 let drawn=null;
+let bonus=0;
 if(won){
 sfx.victory();
-const bonus=50+Math.round(acc*50);G.xpEarned+=bonus;stats.xp+=bonus;
+bonus=G.rewardRange?50+Math.round(acc*50):0;
+G.xpEarned+=bonus;stats.xp+=bonus;
 stats.games++;
 const firstClear=!stats.cleared[G.stageId];
 stats.cleared[G.stageId]=(stats.cleared[G.stageId]||0)+1;
 stats.bestAcc[G.stageId]=Math.max(stats.bestAcc[G.stageId]||0,acc);
-if(G.rewardEligible&&firstClear){
+if(G.cardEligible&&firstClear){
 drawn=pick(REWARD_CARDS);cards[drawn.id]=(cards[drawn.id]||0)+1;LS.set("mq_cards",cards);
 }
 }else{stats.games++;sfx.hurt();}
 saveStats();
 lastResult={won,acc,drawn,stageId:G.stageId,mainCorrect:G.mainCorrect,
-mainAttempts:G.mainAttempts,firstTry:G.firstTry,xp:G.xpEarned,
+mainAttempts:G.mainAttempts,firstTry:G.firstTry,xp:G.xpEarned,bonus,
 errors:Object.assign({},G.errorsByType),rewardEligible:G.rewardEligible,
+rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,
+periodLabel:G.periodLabel||"",
 streak:G.streak,hp:G.hp,trainingAttempts:G.trainingAttempts,
 runId:G.runId||"",recordEventId:uuid()};
 upsertRoster(false);
@@ -2273,9 +4120,16 @@ mainCorrect:G.mainCorrect,mainAttempts:G.mainAttempts,firstTry:G.firstTry,
 xpEarned:G.xpEarned,hp:G.hp,streak:G.streak,
 trainingAttempts:G.trainingAttempts,
 errorsByType:Object.assign({},G.errorsByType),
-rewardEligible:G.rewardEligible,drawnCardId:drawn?drawn.id:"",
+rewardEligible:G.rewardEligible,rewardRange:!!G.rewardRange,
+reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,bonus,
+drawnCardId:drawn?drawn.id:"",
 drawnCardName:drawn?drawn.name:"",level:levelFromXp(stats.xp),xp:stats.xp,
-stageName:stageById(G.stageId).name});
+stageId:G.stageId,stageName:stageById(G.stageId).name,
+grade:stageById(G.stageId).grade,semester:stageById(G.stageId).semester,
+semesterName:stageById(G.stageId).semesterName,
+chapter:stageById(G.stageId).chapter,chapterName:stageById(G.stageId).chapterName,
+section:stageById(G.stageId).section,sectionName:stageById(G.stageId).sectionName,
+sectionCode:stageById(G.stageId).code,periodLabel:G.periodLabel||""});
 if(drawn)emitEvent("reward_awarded",{},{cardId:drawn.id,cardName:drawn.name,
 cardCount:cards[drawn.id]||0,questionIndex:G.qIndex,
 accuracy:Math.round(acc*100)});
@@ -2290,8 +4144,8 @@ const r=lastResult;
 $("resultIcon").textContent=r.won?"🏆":"💀";
 $("resultTitle").textContent=r.won?"試煉完成・巨獸全滅！":"結界崩壞・挑戰失敗";
 $("resultSub").innerHTML=r.won
-?`${esc(stageById(r.stageId).name)} 通關！你用配方法與公式解擊破了 10 隻巨獸。`
-:`HP 歸零，在第 ${G?G.qIndex:1} 題倒下。去「錯題回顧」翻牌複習，再回來復仇吧！`;
+?`${esc(stageById(r.stageId).name)} 通關！${r.rewardRange?"★ 目前月考範圍，經驗值已入帳。":"📘 複習模式完成：無經驗值與卡牌，但最佳正確率已記錄。"}`
+:`HP 歸零，在第 ${G?G.qIndex:1} 題倒下。去「錯題回顧」翻牌複習 ${esc(stageById(r.stageId).name)}，再回來復仇吧！`;
 const stat=(v,k)=>`<div class="statBox"><div class="v">${v}</div><div class="k">${k}</div></div>`;
 $("resultStats").innerHTML=
 stat(Math.round(r.acc*100)+"%","總答對率（主線）")+
@@ -2301,17 +4155,17 @@ stat("+"+r.xp,"獲得經驗值 XP")+
 stat("Lv."+levelFromXp(stats.xp),titleForLevel(levelFromXp(stats.xp)));
 const errEntries=Object.entries(r.errors).sort((a,b)=>b[1]-a[1]);
 $("resultErrors").innerHTML=errEntries.length
-?errEntries.map(([k,v],i)=>`<div>${i===0?"🔥 最常犯錯：":"・"}<b>${esc(k)}</b> — 錯 ${v} 次
-<span class="muted small">${esc(COACH_LINES[Object.keys(COACH_LINES).find(t=>k.includes({completeStep:"配方法步驟",completeSolve:"配方法求解",discriminant:"判別式",formula:"公式解",leading:"領導係數",radical:"根號",perfect:"完全平方"}[t]))]||"")}</span></div>`).join("")
+?errEntries.map(([k,v],i)=>`<div>${i===0?"🔥 最常犯錯：":"・"}<b>${esc(stageById(r.stageId).name)}・${esc(k)}</b> — 錯 ${v} 次</div>`).join("")
 +`<p class="muted small">錯題已自動收錄到大廳「錯題回顧」翻牌卡冊，翻開可看逐步解析。</p>`
-:`<p>🎉 零失誤！所有題型都完美掌握，堪稱傳說咒術師。</p>`;
+:`<p>🎉 零失誤！所有題型都完美掌握，堪稱傳說數勇者。</p>`;
 $("resultReward").innerHTML=!r.won?""
 :r.drawn?`<div class="drawCard"><div class="ic">${r.drawn.icon}</div>
 <div class="gold" style="font-weight:900;letter-spacing:.25em">通關獎勵卡</div>
-<b style="font-size:23px"></b>
+<b style="font-size:23px">${esc(r.drawn.name)}</b>
 <div class="muted">${esc(r.drawn.desc)}</div>
 <div style="margin-top:8px">目前持有 <b class="gold">${cards[r.drawn.id]||0} 張</b>，集滿 3 張可向老師兌換</div></div>`
-:`<div class="warnBanner" style="margin-top:18px">⚠️ 本關卡已通關或非屬本學期進度，通關僅獲得經驗值，無法領取實體獎勵卡！（首次通關教師發卡範圍內的關卡才抽卡）</div>`;
+:r.reviewMode?`<div class="warnBanner" style="margin-top:18px">📘 複習模式：本小節不是目前月考範圍，通關不給經驗值、不抽獎勵卡；最佳正確率與錯題已記錄，方便階段形成性評量。</div>`
+:`<div class="warnBanner" style="margin-top:18px">★ 本小節在目前月考獎勵範圍，經驗值已入帳；但已通關過，不重複抽獎勵卡（首次通關才抽，避免刷卡）。</div>`;
 }
 $("btnResultLobby").addEventListener("click",()=>{sfx.click();renderLobby();showScreen("lobby");});
 $("btnResultCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
@@ -2323,7 +4177,7 @@ function renderCards(){
 $("rewardGrid").innerHTML=REWARD_CARDS.map(c=>{
 const n=cards[c.id]||0,ready=n>=3;
 return `<div class="rewardCard ${ready?"ready":""}">
-<div class="ic">${c.icon}</div><b></b>
+<div class="ic">${c.icon}</div><b>${esc(c.name)}</b>
 <div class="muted small">${esc(c.desc)}</div>
 <div class="count">× ${n}</div>
 <div class="small ${ready?"gold":"muted"}">${ready?"✨ 已集滿 3 張，可兌換！":`還差 ${3-n} 張集滿`}</div>
@@ -2356,7 +4210,7 @@ $("redeemCert").style.display="";
 $("redeemCert").innerHTML=`<div class="cert">
 <div style="font-size:44px">${c.icon}</div>
 <div style="font-weight:900;font-size:22px">獎勵卡兌換憑證</div>
-<div></div>
+<div style="font-weight:900;font-size:19px">${esc(c.name)}</div>
 <div>${profile?esc(profile.cls)+" 班・":""}${seat} 號・${esc(name)}</div>
 <div>兌換時間：${stamp}</div>
 <div class="serial">防偽流水號：${serial}</div>
@@ -2375,7 +4229,7 @@ wrap.innerHTML=`<div class="flashGrid">${mistakes.map((m,i)=>`
 <div class="flash" data-flash="${i}" role="button" tabindex="0" aria-label="翻開錯題卡">
 <div class="flashInner">
 <div class="flashFace flashFront">
-<div class="tag">✦ ${esc(m.label)}・錯 ${m.count} 次・點擊翻面</div>
+<div class="tag">✦ ${esc(m.unitName||m.label)}・${esc(m.label)}・錯 ${m.count} 次・點擊翻面</div>
 <div style="font-weight:800;font-size:17px;margin:9px 0;line-height:1.7">${m.stem}</div>
 <div>❌ 你選的：<b>${m.wrong}</b></div>
 <div style="margin-top:9px">🧑‍🏫 教練提示：${esc(m.coach)}</div>
@@ -2398,6 +4252,11 @@ const mastered=mistakes[Number(b.dataset.master)];
 mistakes.splice(Number(b.dataset.master),1);LS.set("mq_mistakes",mistakes);upsertRoster(false);
 if(mastered)emitEvent("mistake_mastered",{},{signature:mastered.sig||"",
 questionType:mastered.type||"",questionLabel:mastered.label||"",
+stageId:mastered.stageId||"",unitName:mastered.unitName||"",
+grade:mastered.grade||null,semester:mastered.semester||"",
+chapter:mastered.chapter||null,chapterName:mastered.chapterName||"",
+section:mastered.section||null,sectionName:mastered.sectionName||"",
+sectionCode:mastered.sectionCode||"",
 prompt:plainText(mastered.stem||""),correctText:plainText(mastered.correct||""),
 wrongCount:mastered.count||0},{runId:"",stage:""});
 sfx.blessing();toast("🎉 已精熟，移出錯題本！");renderMistakes();
@@ -2480,7 +4339,7 @@ $("profileWrap").innerHTML=`
 <div style="display:flex;gap:15px;align-items:center;flex-wrap:wrap">
 <div class="avatarBox" style="width:76px;height:76px">${heroSVG(hero)}</div>
 <div style="flex:1;min-width:210px">
-<div style="font-weight:900;font-size:20px">${profile?esc(profile.nick):"見習咒術師"}
+<div style="font-weight:900;font-size:20px">${profile?esc(profile.nick):"見習數勇者"}
 <span class="badge el-light">Lv.${lv} ${titleForLevel(lv)}</span></div>
 <div class="bar xp" style="margin:8px 0 5px"><i style="width:${Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))}%"></i></div>
 <div class="muted small">${esc(hero.name)}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）・奧義「${esc(hero.skill)}」</div>
@@ -2494,12 +4353,17 @@ return `<div class="attrRow">
 <div class="attrBar"><i style="width:${Math.min(100,p*4)}%;background:${attrColors[el]}"></i></div>
 <div class="small" style="text-align:right">Lv.${alv} ${attrTitle(p)}<br><span class="muted">${p} 點</span></div>
 </div>`;}).join("")}
-<h3 style="margin:20px 0 6px;font-weight:900">關卡進度與章節星等</h3>
-${STAGES.map(s=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(150,140,255,.15);flex-wrap:wrap">
-<span><b>${esc(s.name)}</b> <span class="muted small">通關 ${stats.cleared[s.id]||0} 次</span></span>
-<span class="gold" style="font-weight:800">${stars(s.id)}</span></div>`).join("")}
-<p class="muted small" style="line-height:1.8;margin-top:12px">答對題目會提升對應屬性熟練度：
-火＝配方法常數項、水＝判別式、風＝公式解、土＝領導係數非1、光＝完全平方、暗＝根號化簡。</p>`;
+<h3 style="margin:20px 0 6px;font-weight:900">翰林版小節進度與星等（形成性評量）</h3>
+${CURRICULUM.map(sem=>`<details class="stageGroup" ${profile&&sem.grade===gradeFromClass(profile.cls)?"open":""}>
+<summary>${esc(sem.semesterName)}小節最佳成績</summary>
+${sem.chapters.map(ch=>`<h4 style="margin:12px 0 2px;font-weight:900">第${ch.chapter}章 ${esc(ch.name)}</h4>
+${STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter===ch.chapter)
+.map(st=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(150,140,255,.15);flex-wrap:wrap">
+<span><b>${esc(st.code)} ${esc(st.sectionName)}</b> <span class="muted small">通關 ${stats.cleared[st.id]||0} 次</span></span>
+<span class="gold" style="font-weight:800">${stars(st.id)}</span></div>`).join("")}`).join("")}
+</details>`).join("")}
+<p class="muted small" style="line-height:1.8;margin-top:12px">只有目前月考（段考）獎勵範圍小節答對才增加經驗值與六屬性熟練度；複習小節只記錄最佳正確率、通關次數與錯題，方便老師看階段形成性評量結果。
+</p>`;
 }
 
 /* ---------- AI 串接：後端代理優先，學生免輸入 Key ----------
@@ -2527,7 +4391,10 @@ const TYPE_ATTR={completeStep:"fire",completeSolve:"fire",discriminant:"water",
   formula:"wind",leading:"earth",radical:"dark",perfect:"light"};
 const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法求解",
   discriminant:"判別式計算與解的性質",formula:"公式解代入與計算",
-  leading:"領導係數不為1的配方法",radical:"複雜分數與根號化簡求解",perfect:"完全平方公式"};
+  leading:"領導係數不為1的配方法",radical:"複雜分數與根號化簡求解",perfect:"完全平方公式",
+  factorSolve:"因式分解法求解",factorForm:"因式分解形式",rootCheck:"根的判斷",
+  area:"長方形面積列式",consecutive:"連續整數應用",square:"正方形面積應用",
+  equation:"應用問題取正根"};
 const A_CATEGORY_TEXT={one:"a 必須恰好等於 1",pos_gt1:"a 必須大於 1（2～6）",
   neg_one:"a 必須恰好等於 −1",neg_lt_neg1:"a 必須小於 −1（−6～−2）"};
 
@@ -2548,59 +4415,111 @@ function noteBackendAiResult(data){
     backendAiConfigured=false;renderAiBackendStatus();updateSyncQueueInfo();
   }
 }
-/* 驗證後端 AI 題目並組裝成遊戲題目物件；不合格回 null 改用離線題庫 */
-function buildBackendQuestion(data,type,plan){
+/* 驗證後端 AI 題目並組裝成遊戲題目物件；不合格回 null 改用離線題庫。
+   mode：textbook 課本型（翰林課本／習作基礎題型優先、降難度）或
+   boss 魔王高階（高階綜合題型，不超過 108 課綱該年級學習內容）。 */
+function buildBackendQuestion(data,type,plan,stage,mode){
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
+  const qMode=mode==="boss"?"boss":"textbook";
   const qd=data&&data.question;
   if(!data||data.ok!==true||!qd||typeof qd!=="object")return null;
+  if(qd.mode&&qd.mode!==qMode)return null;
+  if(qd.sourceStyle&&!["textbook","workbook","boss"].includes(qd.sourceStyle))return null;
+  if(qMode==="textbook"&&qd.sourceStyle==="boss")return null;
+  if(qd.stageId&&qd.stageId!==runStage.id)return null;
   const prompt=typeof qd.prompt==="string"?qd.prompt.trim():"";
   const options=Array.isArray(qd.options)?qd.options.map(o=>String(o==null?"":o).trim()):[];
   const coef=qd.coefficients||{};
-  const{a,b,c}=coef;
+  let{a,b,c}=coef;
   if(!prompt||prompt.length>600)return null;
   if(options.length!==4||options.some(o=>!o||o.length>300))return null;
   if(!Number.isInteger(qd.correctIndex)||qd.correctIndex<0||qd.correctIndex>3)return null;
-  if(![a,b,c].every(Number.isInteger)||a===0)return null;
-  if(Math.abs(a)>6||Math.abs(b)>100||Math.abs(c)>200)return null;
-  if(plan&&plan.aCategory&&categoryOfA(a)!==plan.aCategory)return null;
-  if(type==="leading"&&Math.abs(a)===1)return null;
+  if(isQuadraticStage(runStage)){
+    if(![a,b,c].every(Number.isInteger)||a===0)return null;
+    if(Math.abs(a)>6||Math.abs(b)>100||Math.abs(c)>200)return null;
+    if(plan&&plan.aCategory&&categoryOfA(a)!==plan.aCategory)return null;
+    if(type==="leading"&&Math.abs(a)===1)return null;
+  }else{
+    const unitText=String(qd.unitName||qd.unit||qd.sectionName||qd.stageName||"");
+    const matches=qd.stageId===runStage.id||qd.sectionCode===runStage.code
+      ||unitText.includes(runStage.sectionName)||unitText.includes(runStage.code);
+    if(!matches)return null; // 後端未明確對應本小節，不採用
+    a=null;b=null;c=null;
+  }
   const stem=mathTextToHTML(prompt);
   const optHTML=options.map(o=>mathTextToHTML(o));
   const keys=new Set();
   for(const o of optHTML){const k=stripTags(o);if(!k||keys.has(k))return null;keys.add(k);}
   const correct=optHTML[qd.correctIndex];
   const ds=optHTML.filter((_,i)=>i!==qd.correctIndex);
-  const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",
-    attr:TYPE_ATTR[type]||"dark",source:"openai",
-    sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
-    aCategory:categoryOfA(a),errorType:String(qd.errorType||"").slice(0,80),
+  const sourceStyle=qMode==="boss"?"boss"
+    :(qd.sourceStyle==="workbook"?"workbook":"textbook");
+  const q={type,label:(TYPE_LABEL[type]||runStage.sectionName)
+      +"（AI"+SOURCE_STYLE_LABEL[sourceStyle]+"）",
+    attr:TYPE_ATTR[type]||runStage.attr,source:"openai",
+    sourceStyle,sourceLabel:SOURCE_STYLE_LABEL[sourceStyle],
+    sig:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),
+    coefKey:a==null?"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80):coefKeyOf(a,b,c),
+    a,b,c,aCategory:a==null?null:categoryOfA(a),
+    errorType:String(qd.errorType||"").slice(0,80),
     stem,correct,distractors:ds,
-    explain:mathTextToHTML(String(qd.explanation||"依配方法／公式解逐步計算即可。").slice(0,600)),
-    hint:`先標出 a=${sNum(a)}、b=${sNum(b)}、c=${sNum(c)}（含正負號），再決定第一步。`};
+    explain:mathTextToHTML(String(qd.explanation||"依本小節關鍵步驟逐步計算即可。").slice(0,600)),
+    hint:a==null?`先想「${runStage.sectionName}」的關鍵公式或第一步，再計算。`
+      :`先標出 a=${sNum(a)}、b=${sNum(b)}、c=${sNum(c)}（含正負號），再決定第一步。`};
+  attachStageMeta(q,runStage);
   /* 簽章或正規化係數組與近期/本局重複就不合格，改用離線生成器 */
   if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
   rememberQuestion(q);
   return q;
 }
-async function fetchBackendAIQuestion(type,lvl,plan){
+/* 後端 AI 出題參數（所有小節）：grade/semester/chapter/section/
+   sectionName/difficulty/mode(textbook|boss)，八上第 4 章另傳
+   aCategory。instruction 明示課本／習作題型優先與課綱上限。 */
+function buildAiQuestionParams(type,lvl,plan,stage,mode){
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
+  const qMode=mode==="boss"?"boss":"textbook";
+  return{action:"ai_question",difficulty:lvl,mode:qMode,
+    sourceStyle:qMode==="boss"?"boss":"textbook",
+    questionType:type,
+    aCategory:isQuadraticStage(runStage)&&plan&&plan.aCategory?plan.aCategory:"",
+    stage:runStage.id,stageId:runStage.id,grade:runStage.grade,
+    semester:runStage.semester,semesterName:runStage.semesterName,
+    chapter:runStage.chapter,chapterName:runStage.chapterName,
+    section:runStage.section,sectionName:runStage.sectionName,
+    sectionCode:runStage.code,unitName:runStage.name,
+    curriculum:"翰林版",
+    instruction:qMode==="boss"
+      ?"魔王高階綜合題型，只出本小節範圍，不超過教育部108課綱該年級學習內容，純計算四選一，干擾選項用常見迷思，回傳請標記stageId與sourceStyle=boss"
+      :"以翰林課本例題、隨堂練習與習作基礎題型為優先，簡單降難度，只出本小節範圍，不超過教育部108課綱該年級學習內容，純計算四選一，干擾選項用常見迷思，回傳請標記stageId與sourceStyle=textbook或workbook",
+    periodLabel:G?G.periodLabel||"":"",rewardRange:G?!!G.rewardRange:"",
+    nonce:uuid()};
+}
+async function fetchBackendAIQuestion(type,lvl,plan,stage,mode){
+  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
   try{
-    const data=await backendGet({action:"ai_question",difficulty:lvl,
-      questionType:type,aCategory:plan&&plan.aCategory?plan.aCategory:"",
-      stage:G?G.stageId:"",nonce:uuid()},22000);
+    const data=await backendGet(
+      buildAiQuestionParams(type,lvl,plan,runStage,mode),22000);
     noteBackendAiResult(data);
-    const q=buildBackendQuestion(data,type,plan);
+    const q=buildBackendQuestion(data,type,plan,runStage,mode);
     if(q){backendAiConfigured=true;renderAiBackendStatus();}
     return q;
-  }catch(e){return null;} // 逾時/網路錯誤：靜默 fallback 離線題庫
+  }catch(e){return null;} // 逾時/網路錯誤：靜默 fallback 離線題組
 }
 async function fetchBackendCoachHint(q,wrongHTML){
+  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
   try{
+    const stage=stageById(q.stageId||(G&&G.stageId));
     const data=await backendGet({action:"ai_coach",
       prompt:plainText(q.stem).slice(0,500),
       selectedText:plainText(wrongHTML).slice(0,200),
       correctText:plainText(q.correct).slice(0,200),
       errorType:String(q.errorType||q.label||"").slice(0,80),
+      stageId:stage.id,grade:stage.grade,semesterName:stage.semesterName,
+      chapterName:stage.chapterName,sectionCode:stage.code,
+      sectionName:stage.sectionName,unitName:stage.name,
       difficulty:G?effectiveLvl():1},16000);
     noteBackendAiResult(data);
     if(data&&data.ok===true&&typeof data.hint==="string"){
@@ -2626,25 +4545,72 @@ async function openAIChat(messages,timeoutMs){
   }finally{clearTimeout(timer);}
 }
 async function fetchFrontendCoachHint(q,wrongHTML){
+  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.apiKey)return null;
   try{
     const coef=q.a!=null?`\n係數 a=${q.a}、b=${q.b}、c=${q.c}（a${q.a<0?"為負數，同除 a、-b、2a 與 b²-4ac 的符號都要特別檢查":"為正數"}）`:"";
+    const stage=stageById(q.stageId||(G&&G.stageId));
     const text=await openAIChat([
-      {role:"system",content:"你是熱血動漫數學教練。學生答錯一元二次方程式題目時，用不超過40字的一句話精準點出計算盲點，嚴禁直接給出最終答案，語氣熱血鼓勵。若二次項係數 a 為負數，要提醒同除負數、-b、2a 為負、b²-4ac 符號翻轉等易錯點。只輸出那一句話。"},
-      {role:"user",content:`題目：${stripTags(q.stem)}\n學生選錯的選項：${stripTags(wrongHTML)}\n題型：${q.label}${coef}`}
+      {role:"system",content:"你是熱血動漫數學教練。學生答錯翰林版國中數學小節純計算題時，用不超過40字的一句話精準點出計算盲點，嚴禁直接給出最終答案，語氣熱血鼓勵。若二次項係數 a 為負數，要提醒同除負數、-b、2a 為負、b²-4ac 符號翻轉等易錯點。只輸出那一句話。"},
+      {role:"user",content:`小節：${stage.name}（第${stage.chapter}章 ${stage.chapterName}）\n題目：${stripTags(q.stem)}\n學生選錯的選項：${stripTags(wrongHTML)}\n題型：${q.label}${coef}`}
     ],12000);
     return String(text||"").replace(/\s+/g," ").trim().slice(0,80)||null;
   }catch(e){return null;}
 }
 async function fetchCoachHint(q,wrongHTML){
+  if(questionMode()==="offline")return null; // 純離線：保留離線教練語錄
   /* 後端代理優先 → 前端 Key 覆寫 → 離線教練語錄（已顯示，不覆蓋） */
   const hint=await fetchBackendCoachHint(q,wrongHTML)
     ||await fetchFrontendCoachHint(q,wrongHTML);
   if(hint&&G&&!G.finished)showBubble("AI 熱血教練",hint);
   return hint;
 }
-async function fetchFrontendAIQuestion(type,lvl,plan){
+async function fetchFrontendAIQuestion(type,lvl,plan,stage,mode){
+  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.apiKey)return null;
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
+  const qMode=mode==="boss"?"boss":"textbook";
+  const sourceStyle=qMode==="boss"?"boss":"textbook";
+  if(!isQuadraticStage(runStage)){
+    try{
+      const text=await openAIChat([
+        {role:"system",content:
+          "你是台灣國中數學老師，依翰林版小節出純計算四選一題。"+
+          (qMode==="boss"
+            ?"本題是魔王高階題：可給高階綜合題型，但只能出指定小節範圍，不超過教育部108課綱該年級學習內容，不要證明題或長篇圖形判讀；"
+            :"本題是課本型題：以翰林課本例題、隨堂練習與習作基礎題型為優先，簡單降難度，小整數、一步到兩步運算，不要複雜應用題、證明題或長篇圖形判讀，不超過教育部108課綱該年級學習內容；")+
+          "干擾選項用常見迷思。只輸出 JSON：{\"unitName\":\"小節名稱\",\"sourceStyle\":\""+sourceStyle+"\",\"stem\":\"題目\","+
+          "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
+          "\"explanation\":\"逐步解析\",\"hint\":\"第一步提示（不給答案）\"}。數學必須正確。"},
+        {role:"user",content:`年級：${runStage.grade} 年級；學期：${runStage.semesterName}；章：第${runStage.chapter}章 ${runStage.chapterName}；小節：${runStage.code} ${runStage.sectionName}；難度 Lv.${lvl}；模式：${qMode}。`+
+          `近期禁用題目簽章：${usedSigs.slice(-40).join("；")||"無"}。`}
+      ],16000);
+      const jsonText=String(text||"").replace(/```json|```/g,"").trim();
+      const obj=JSON.parse(jsonText.slice(jsonText.indexOf("{"),jsonText.lastIndexOf("}")+1));
+      const unitText=String(obj.unitName||obj.unit||"");
+      if(!unitText.includes(runStage.sectionName)&&!unitText.includes(runStage.code))return null;
+      if(qMode==="textbook"&&obj.sourceStyle==="boss")return null;
+      if(!obj.stem||!obj.correct||!Array.isArray(obj.distractors)||obj.distractors.length!==3)return null;
+      const stem=mathTextToHTML(obj.stem),correct=mathTextToHTML(obj.correct);
+      const ds=obj.distractors.map(d=>mathTextToHTML(d));
+      const keys=new Set([stripTags(correct)]);
+      for(const d of ds){const kk=stripTags(d);if(!kk||keys.has(kk))return null;keys.add(kk);}
+      const qStyle=qMode==="boss"?"boss"
+        :(obj.sourceStyle==="workbook"?"workbook":"textbook");
+      const q={type,label:runStage.sectionName+"（AI"+SOURCE_STYLE_LABEL[qStyle]+"）",
+        attr:runStage.attr,source:"openai",
+        sourceStyle:qStyle,sourceLabel:SOURCE_STYLE_LABEL[qStyle],
+        sig:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),
+        coefKey:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),
+        a:null,b:null,c:null,aCategory:null,stem,correct,distractors:ds,
+        explain:esc(obj.explanation||"依本小節關鍵步驟逐步計算即可。"),
+        hint:String(obj.hint||"先想本小節的關鍵公式或第一步。").slice(0,80)};
+      attachStageMeta(q,runStage);
+      if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
+      rememberQuestion(q);
+      return q;
+    }catch(e){return null;}
+  }
   try{
     const R=rangeFor(lvl,0);
     const aPool=[];
@@ -2660,16 +4626,18 @@ async function fetchFrontendAIQuestion(type,lvl,plan){
       `b 必須為${plan.bSign<0?"負":"正"}數、c 必須為${plan.cSign<0?"負":"正"}數（b、c 奇偶不限，不要用 0）。`:"";
     const text=await openAIChat([
       {role:"system",content:
-        "你是台灣國中八年級數學（8上4-2配方法與公式解）出題老師，正在為 Roguelike 遊戲出魔王題。"+
+        "你是台灣國中八年級數學（翰林版八上第4章一元二次方程式）出題老師，正在為 Roguelike 遊戲出題。"+
         "二次項係數 a 必須嚴格遵守使用者指定的比例類別（a=1、a>1、a=-1 或 a<-1），題面與回傳的 a 必須一致；"+
-        "嚴禁重複常見課本例題，嚴禁與近期已用題目數字相同；等價方程式（如 -2x²+6x-4=0 與 2x²-6x+4=0）也視為重複。"+
-        "難度要高：b、c 係數變大、答案包含複雜分數與根號；求解題須有實數解，判別式題的判別式正、零、負都可以。"+
+        "嚴禁與近期已用題目數字相同；等價方程式（如 -2x²+6x-4=0 與 2x²-6x+4=0）也視為重複。"+
+        (qMode==="boss"
+          ?"本題是魔王高階題：可給高階綜合題型，b、c 係數可較大、答案可含分數與根號，但不超過教育部108課綱八年級學習內容；求解題須有實數解，判別式題的判別式正、零、負都可以。"
+          :"本題是課本型題：以翰林課本例題、隨堂練習與習作基礎題型為優先，簡單降難度、小整數為主，不超過教育部108課綱八年級學習內容；求解題須有實數解。")+
         "只輸出 JSON，不要其他文字，格式：{\"a\":整數,\"b\":整數,\"c\":整數,"+
         "\"stem\":\"題目（可用 LaTeX 如 $-2x^2-8x$、$\\sqrt{5}$、$\\frac{1}{2}$，題面係數必須與 a、b、c 一致）\","+
         "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
         "\"explanation\":\"逐步解析（a 為負時要說明同除負數、-b、2a 為負、b²-4ac 符號）\",\"hint\":\"第一步提示（不給答案）\"}。"+
         "3個誘答必須互不相同、不得等於正解，且針對常見錯誤（漏±、忘除2a、配方常數未除a、b²-4ac負負得正錯誤、同除負數忘記變號）。數學必須正確，根號與分數需化簡。"},
-      {role:"user",content:`題型：${TYPE_LABEL[type]||type}；難度 Lv.${lvl}（魔王級）。${planText}`+
+      {role:"user",content:`小節：${runStage.code} ${runStage.sectionName}；題型：${TYPE_LABEL[type]||type}；難度 Lv.${lvl}；模式：${qMode}。${planText}`+
         `請隨機抽取新的非零整數 a∈{${aPool.join(",")}}、b∈[-${R.bMax},${R.bMax}]、c∈[-${R.cMax},${R.cMax}] 組裝題目，b、c 正負與奇偶要混合。`+
         `近期禁用題目簽章：${usedSigs.slice(-60).join("；")||"無"}。`+
         `近期禁用係數組（正規化 coef|a|b|c，a 已統一為正、已除公因數）：${usedCoefSigs.slice(-60).join("；")||"無"}。`}
@@ -2686,23 +4654,31 @@ async function fetchFrontendAIQuestion(type,lvl,plan){
     const ds=obj.distractors.map(d=>mathTextToHTML(d));
     const keys=new Set([stripTags(correct)]);
     for(const d of ds){const k=stripTags(d);if(keys.has(k))return null;keys.add(k);}
-    const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",attr:TYPE_ATTR[type]||"dark",source:"openai",
-      sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
+    const q={type,label:(TYPE_LABEL[type]||type)+"（AI"+SOURCE_STYLE_LABEL[sourceStyle]+"）",
+      attr:TYPE_ATTR[type]||"dark",source:"openai",
+      sourceStyle,sourceLabel:SOURCE_STYLE_LABEL[sourceStyle],
+      sig:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
       aCategory:categoryOfA(a),
       stem,correct,distractors:ds,
       explain:esc(obj.explanation||"依配方法／公式解逐步計算即可。"),
       hint:String(obj.hint||"先標出 a、b、c，再決定第一步。").slice(0,80)};
+    attachStageMeta(q,runStage);
     /* 前端驗證去重：題面簽章或正規化係數組與近期/本局重複就不合格，改用離線生成器 */
     if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
     rememberQuestion(q);
     return q;
   }catch(e){return null;}
 }
-async function fetchAIQuestion(type,lvl,plan){
-  /* 後端代理優先（學生免 Key）→ 前端 Key 覆寫 → null 改用離線題庫；
-     三者共用同一個 aCategory 計畫，比例不受 AI 成敗影響。 */
-  return await fetchBackendAIQuestion(type,lvl,plan)
-    ||await fetchFrontendAIQuestion(type,lvl,plan);
+async function fetchAIQuestion(type,lvl,plan,stage,mode){
+  /* 所有小節：後端代理優先（學生免 Key）→ 前端 Key 覆寫 → null
+     改用離線題組補題。八上第 4 章共用 aCategory 計畫並驗證係數；
+     其他小節傳小節脈絡，後端回傳未明確對應小節時驗證失敗。
+     純離線模式完全不呼叫 AI，直接回 null 用離線題組。 */
+  if(questionMode()==="offline")return null;
+  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
+  const qMode=mode==="boss"?"boss":"textbook";
+  const backendQ=await fetchBackendAIQuestion(type,lvl,plan,runStage,qMode);
+  return backendQ||await fetchFrontendAIQuestion(type,lvl,plan,runStage,qMode);
 }
 
 /* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
@@ -2810,13 +4786,23 @@ window.addEventListener("online",()=>{flushSyncQueue();});
 function emitEvent(eventType,topExtra,detail,opts){
   if(!profile||!profile.cls||!profile.seat)return null; // 後端要求班級+座號
   const hero=heroById(profile.heroId);
+  const stageId=opts&&opts.stage!=null?opts.stage:(G?G.stageId:"");
+  const stage=stageId?stageById(stageId):null;
   const payload=Object.assign({action:"event",eventId:uuid(),eventType,
     time:new Date().toISOString(),sessionId:SESSION_ID,
     runId:opts&&opts.runId!=null?opts.runId:(G&&G.runId?G.runId:""),
     realName:profile.real||"",cls:String(profile.cls),seat:Number(profile.seat),
     nick:profile.nick||"",hero:hero.name,
     heroGender:profile.gender||hero.gender,
-    stage:opts&&opts.stage!=null?opts.stage:(G?G.stageId:"")},
+    stage:stageId,stageId,stageName:stage?stage.name:"",
+    grade:stage?stage.grade:null,semester:stage?stage.semester:"",
+    semesterName:stage?stage.semesterName:"",
+    chapter:stage?stage.chapter:null,chapterName:stage?stage.chapterName:"",
+    section:stage?stage.section:null,sectionName:stage?stage.sectionName:"",
+    sectionCode:stage?stage.code:"",
+    periodLabel:G?G.periodLabel||"":"",
+    rewardRange:G?!!G.rewardRange:null,reviewMode:G?!!G.reviewMode:null,
+    cardEligible:G?!!G.cardEligible:null},
     topExtra||{});
   payload.detail=detail||{};
   enqueuePayload(payload);
@@ -2835,6 +4821,16 @@ function plainText(html){
 }
 function ensureRunTracking(){ // 舊存檔相容：補 runId 與逐題追蹤欄位
   if(!G)return;
+  if(G.stageId==="g8")G.stageId="g8uc4s2";
+  if(typeof G.rewardRange!=="boolean"||typeof G.reviewMode!=="boolean"){
+    const stage=stageById(G.stageId);
+    const grade=G.grade||(profile?gradeFromClass(profile.cls):stage.grade);
+    const access=stageAccess(stage,grade,curriculumContext());
+    G.grade=grade;G.rewardRange=access.reward;G.reviewMode=access.review;
+    G.cardEligible=access.reward&&!stats.cleared[stage.id];
+    G.rewardEligible=G.cardEligible;
+    G.periodLabel=curriculumContext().periodLabel;
+  }
   if(!G.runId)G.runId=uuid();
   if(typeof G.trainingSeq!=="number")
     G.trainingSeq=(G.training&&G.training.active)?1:0;
@@ -2876,8 +4872,20 @@ function emitAnswerAttempt(isCorrect,after){
     hintUsed:p.hintUsed,
     partnerSkill:after.partnerSkill!=null?after.partnerSkill:p.partnerSkill,
     partnerSkillUsed:p.partnerSkillUsed||!!after.partnerSkill,
-    questionSource:q.source||"offline",signature:q.sig||"",
-    aCategory:q.aCategory||categoryOfA(q.a)||"",
+    questionSource:q.source||"offline",sourceStyle:q.sourceStyle||"",
+    questionMode:questionMode(),signature:q.sig||"",
+    stageId:q.stageId||G.stageId,unitName:q.unitName||stageById(G.stageId).name,
+    grade:q.grade!=null?q.grade:stageById(G.stageId).grade,
+    semester:q.semester||stageById(G.stageId).semester,
+    semesterName:q.semesterName||stageById(G.stageId).semesterName,
+    chapter:q.chapter!=null?q.chapter:stageById(G.stageId).chapter,
+    chapterName:q.chapterName||stageById(G.stageId).chapterName,
+    section:q.section!=null?q.section:stageById(G.stageId).section,
+    sectionName:q.sectionName||stageById(G.stageId).sectionName,
+    sectionCode:q.sectionCode||stageById(G.stageId).code,
+    periodLabel:G.periodLabel||"",rewardRange:!!G.rewardRange,
+    reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,
+    aCategory:q.aCategory||(q.a!=null?categoryOfA(q.a):"")||"",
     coefficients:q.a!=null?{a:q.a,b:q.b,c:q.c}:null,
     partnerId:G.partnerId||"",enemyName:G.enemyName,enemyElement:G.enemyEl,
     playerElement:G.playerEl,shieldUsed:!!after.shieldUsed};
@@ -2893,7 +4901,21 @@ function syncPayload(result){
     seat:profile?Number(profile.seat):"",
     nick:profile?profile.nick:"",hero:profile?heroById(profile.heroId).name:"",
     heroGender:profile?(profile.gender||heroById(profile.heroId).gender):"",
-    stage:result?result.stageId:"",won:result?!!result.won:null,
+    stage:result?result.stageId:"",stageId:result?result.stageId:"",
+    stageName:result?stageById(result.stageId).name:"",
+    grade:result?stageById(result.stageId).grade:null,
+    semester:result?stageById(result.stageId).semester:"",
+    semesterName:result?stageById(result.stageId).semesterName:"",
+    chapter:result?stageById(result.stageId).chapter:null,
+    chapterName:result?stageById(result.stageId).chapterName:"",
+    section:result?stageById(result.stageId).section:null,
+    sectionName:result?stageById(result.stageId).sectionName:"",
+    sectionCode:result?stageById(result.stageId).code:"",
+    periodLabel:result?result.periodLabel||"":"",
+    rewardRange:result?!!result.rewardRange:null,
+    reviewMode:result?!!result.reviewMode:null,
+    cardEligible:result?!!result.cardEligible:null,
+    won:result?!!result.won:null,
     accuracy:result?Math.round(result.acc*100):null,
     cleared:Object.values(stats.cleared).reduce((a,b)=>a+b,0),
     mistakesTotal:mistakes.reduce((a,m)=>a+m.count,0),
@@ -2939,20 +4961,23 @@ function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg
 function renderAiBackendStatus(){
   const el=$("aiBackendStatus");
   if(el){
-    el.textContent=!settings.gasUrl
-      ?"目前狀態：同步後端已停用，使用離線參數化題庫與預設教練語錄，遊戲照常完整遊玩。"
+    const modeText="出題模式："+QUESTION_MODES[questionMode()]+"。";
+    el.textContent=questionMode()==="offline"
+      ?"目前狀態："+modeText+"完全不呼叫 AI 出題與 AI 教練，所有小節使用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題）與預設教練語錄，遊戲照常完整遊玩。"
+      :!settings.gasUrl
+      ?"目前狀態："+modeText+"同步後端已停用，使用離線題組與預設教練語錄，遊戲照常完整遊玩。"
       :backendAiConfigured===true
-      ?`目前狀態：✅ 後端 AI 已設定${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key，AI 魔王題與 AI 教練自動啟用。`
+      ?`目前狀態：${modeText}✅ 後端 AI 已設定${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key，所有小節依模式使用後端 AI 與 AI 教練。`
       :backendAiConfigured===false
-      ?`目前狀態：後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v3）`:""}，自動使用離線參數化題庫；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
+      ?`目前狀態：${modeText}後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v3）`:""}，自動使用離線題組；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
       :backendCheckFailed
-      ?"目前狀態：後端連線檢查失敗，先使用離線參數化題庫，遊戲不受影響。"
-      :"目前狀態：後端 AI 狀態檢查中…";
+      ?"目前狀態："+modeText+"後端連線檢查失敗，先使用離線題組，遊戲不受影響。"
+      :"目前狀態："+modeText+"後端 AI 狀態檢查中…";
   }
   const bagEl=$("aCategoryStatus");
   if(bagEl){
     const s=aCategoryQueueState();
-    bagEl.textContent=`二次項係數比例 a＝1 75%／a＞1 10%／a＝−1 10%／a＜−1 5%；`
+    bagEl.textContent=`八上第 4 章一元二次方程式二次項係數比例 a＝1 75%／a＞1 10%／a＝−1 10%／a＜−1 5%（其他小節不套用）；`
       +`本袋剩餘 ${s.remaining} 題（a＝1：${s.counts.one}、a＞1：${s.counts.pos_gt1}、`
       +`a＝−1：${s.counts.neg_one}、a＜−1：${s.counts.neg_lt_neg1}），用完自動補新袋。`;
   }
@@ -2993,6 +5018,44 @@ function openSettings(){
   renderTeacherPanel();renderAiBackendStatus();openModal("modalSettings");
   if(settings.gasUrl)checkBackendVersion(true); // 開啟設定時刷新後端版本/AI 狀態
 }
+function questionModeStatusText(){
+  const m=questionMode();
+  return m==="offline"
+    ?"目前：純離線 — 完全不呼叫 AI 出題與 AI 教練，所有小節只用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題，課本型／習作型為主，魔王高階僅 Lv.3／升難度）。"
+    :m==="ai"
+    ?"目前：後端 AI 優先 — 所有小節每一道主線題先向後端 AI 請求（一般題課本型、魔王題高階，不超過 108 課綱）；失敗、超額或不合小節自動離線補題。AI 教練提示可用。"
+    :"目前：混合（預設）— 一般題用離線課本型／習作型，魔王題（Lv.3／連對升難度）才呼叫後端 AI 出高階題，省額度且題型穩定；AI 失敗自動離線補題，AI 教練提示可用。";
+}
+function updateQuestionModeStatus(){
+  const sel=$("questionMode");if(sel)sel.value=questionMode();
+  const el=$("questionModeStatus");if(el)el.textContent=questionModeStatusText();
+}
+function updateRewardCheckCount(){
+  const el=$("rewardCheckCount");if(!el)return;
+  el.textContent=settings.rewardOverrideEnabled
+    ?"★ 獎勵範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選即儲存，學生端 ★ 即時反映）"
+    :"獎勵範圍自動判斷中（依年級＋段考時段）；勾選任一小節即自動啟用覆蓋、改為教師指定。";
+}
+function updateRewardOverrideStatus(){
+  const rewardNames=settings.rewardStages.map(id=>stageById(id).name);
+  $("rewardOverrideStatus").textContent=settings.rewardOverrideEnabled
+    ?"目前啟用覆蓋：只有勾選小節可升等得卡，並由教師開放。已勾選："
+      +(rewardNames.join("、")||"無")
+    :"目前未啟用覆蓋：依學生年級與目前段考時段自動判定獎勵小節。";
+  updateRewardCheckCount();
+}
+/* 獎勵勾選即時儲存：讀取面板勾選 → 存 localStorage → 學生端
+   大廳與關卡畫面 ★ 標示立即反映，不需按儲存教師設定。 */
+function saveRewardOverrideFromPanel(){
+  settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
+  settings.rewardStages=Array.from(
+    document.querySelectorAll("[data-reward-stage]:checked"))
+    .map(x=>x.dataset.rewardStage);
+  saveSettings();
+  updateRewardOverrideStatus();
+  renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+}
 function renderTeacherPanel(){
   $("teacherLogin").style.display=teacherLoggedIn?"none":"";
   $("teacherPanel").style.display=teacherLoggedIn?"":"none";
@@ -3002,10 +5065,40 @@ function renderTeacherPanel(){
   $("testClassStatus").textContent=settings.testClassMode
     ?"目前：開啟中 — 新開遊戲的班級選單只顯示 810、811、812（測試用），皆視為八年級。"
     :"目前：已關閉 — 新開遊戲的班級選單恢復正式班級 701～710、801～810、901～910，不顯示 811、812。";
-  $("rewardStageChecks").innerHTML=STAGES.map(s=>`
-    <label class="checkRow"><input type="checkbox" data-reward-stage="${s.id}"
-      ${settings.rewardStages.includes(s.id)?"checked":""}>
-      ${esc(s.name)}${s.id==="g8"?"（8上 4-2 當期進度）":""}</label>`).join("");
+  const ctx=curriculumContext();
+  $("manualPeriod").value=settings.manualPeriod||"";
+  document.querySelectorAll("[data-cutoff]").forEach(input=>{
+    input.value=settings.examCutoffs[input.dataset.cutoff]||"";});
+  $("rewardOverrideToggle").checked=!!settings.rewardOverrideEnabled;
+  const rewardNames=settings.rewardStages.map(id=>stageById(id).name);
+  $("teacherCurriculumStatus").innerHTML=
+    "目前判定："+esc(ctx.dateLabel)+"・"+ctx.schoolYear+" 學年度 "
+    +esc(ctx.periodLabel)+(ctx.manual?"（教師手動指定）":"（依裝置日期自動判斷）")
+    +"<br>課程地圖共 61 個小節；段考分配：七上 4/4/3、七下 4/4/4、八上 4/4/4"
+    +"（第一次 1-1～2-1、第二次 2-2～3-2、期末 4-1～5-1）、八下 4/4/4、九上 4/2/2、九下 2/2/2。"
+    +"<br>八年級目前獎勵小節："
+    +esc(rewardStagesForGrade(8,ctx).map(st=>st.name).join("、")||"無")
+    +"<br>出題模式："+esc(QUESTION_MODES[questionMode()])
+    +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題";
+  updateRewardOverrideStatus();
+  updateQuestionModeStatus();
+  const stageOptions=STAGES.map(st=>
+    `<option value="${st.id}">${esc(st.name)}</option>`).join("");
+  const prevStart=$("rewardRangeStart").value,prevEnd=$("rewardRangeEnd").value;
+  $("rewardRangeStart").innerHTML=stageOptions;
+  $("rewardRangeEnd").innerHTML=stageOptions;
+  $("rewardRangeStart").value=STAGES.some(st=>st.id===prevStart)?prevStart:"g8uc4s1";
+  $("rewardRangeEnd").value=STAGES.some(st=>st.id===prevEnd)?prevEnd:"g8uc4s3";
+  $("rewardStageChecks").innerHTML=CURRICULUM.map(sem=>
+    sem.chapters.map(ch=>`<div class="rewardCheckGroup">
+      <h5>${esc(sem.semesterName)} 第${ch.chapter}章 ${esc(ch.name)}</h5>
+      <div class="rewardCheckGrid">${STAGES
+        .filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter===ch.chapter)
+        .map(st=>`<label class="checkRow"><input type="checkbox" data-reward-stage="${st.id}"
+          ${settings.rewardStages.includes(st.id)?"checked":""}>
+          ${esc(st.code)} ${esc(st.sectionName)}
+          <span class="muted small">（${st.exam===3?"期末考":"第"+["","一","二"][st.exam]+"次段考"}・離線${OFFLINE_BANK_SIZE}題）</span>
+          </label>`).join("")}</div></div>`).join("")).join("");
   const fmtTime=t=>t?new Date(t).toLocaleString("zh-TW",{hour12:false}):"—";
   const rows=roster.slice().sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||a.seat-b.seat);
   $("rosterWrap").innerHTML=rows.length?`<table class="rosterTable"><thead><tr>
@@ -3060,7 +5153,72 @@ $("btnTeacherLogin").addEventListener("click",()=>{
 });
 $("btnTeacherLogout").addEventListener("click",()=>{
   teacherLoggedIn=false;sfx.click();renderTeacherPanel();toast("已離開教師模式");});
+$("btnApplyRewardRange").addEventListener("click",()=>{
+  const startId=$("rewardRangeStart").value,endId=$("rewardRangeEnd").value;
+  let a=STAGES.findIndex(st=>st.id===startId);
+  let b=STAGES.findIndex(st=>st.id===endId);
+  if(a<0||b<0)return;
+  if(a>b)[a,b]=[b,a];
+  const ids=new Set(STAGES.slice(a,b+1).map(st=>st.id));
+  document.querySelectorAll("[data-reward-stage]").forEach(box=>{
+    box.checked=ids.has(box.dataset.rewardStage);});
+  $("rewardOverrideToggle").checked=true;
+  saveRewardOverrideFromPanel();
+  sfx.click();
+  toast("★ 已套用獎勵範圍："+STAGES[a].name+" ～ "+STAGES[b].name+"（已儲存，學生端即時反映）");
+});
+$("btnRewardSelectAll").addEventListener("click",()=>{
+  document.querySelectorAll("[data-reward-stage]").forEach(box=>{box.checked=true;});
+  $("rewardOverrideToggle").checked=true;
+  saveRewardOverrideFromPanel();sfx.click();
+  toast("★ 已全選 "+STAGES.length+" 個小節為獎勵範圍（已儲存）");
+});
+$("btnRewardClearAll").addEventListener("click",()=>{
+  document.querySelectorAll("[data-reward-stage]").forEach(box=>{box.checked=false;});
+  $("rewardOverrideToggle").checked=true;
+  saveRewardOverrideFromPanel();sfx.click();
+  toast("已清除勾選：覆蓋啟用中，目前無獎勵小節（已儲存）");
+});
+$("btnRewardAuto").addEventListener("click",()=>{
+  $("rewardOverrideToggle").checked=false;
+  saveRewardOverrideFromPanel();sfx.click();
+  toast("已回復自動判斷：依年級與段考時段判定獎勵小節（已儲存）");
+});
+/* 勾選變更即時儲存（事件委派，勾選清單重繪後仍有效） */
+$("rewardStageChecks").addEventListener("change",e=>{
+  if(e.target&&e.target.matches&&e.target.matches("[data-reward-stage]")){
+    if(e.target.checked)$("rewardOverrideToggle").checked=true;
+    saveRewardOverrideFromPanel();
+  }
+});
+$("rewardOverrideToggle").addEventListener("change",()=>{
+  saveRewardOverrideFromPanel();
+  toast(settings.rewardOverrideEnabled
+    ?"★ 獎勵範圍覆蓋已啟用（已儲存，學生端即時反映）"
+    :"已回復自動判斷獎勵小節（已儲存）");
+});
+$("questionMode").addEventListener("change",()=>{
+  settings.questionMode=$("questionMode").value;
+  saveSettings();updateQuestionModeStatus();renderAiBackendStatus();
+  renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+  sfx.click();
+  toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
+});
 $("btnSaveTeacher").addEventListener("click",()=>{
+  const cutoffInputs=Array.from(document.querySelectorAll("[data-cutoff]"));
+  const invalid=cutoffInputs.find(input=>!/^\d{1,2}-\d{1,2}$/.test(input.value.trim()));
+  if(invalid){
+    sfx.hurt();toast("段考日期格式需為 MM-DD，例如 10-15",4200);
+    invalid.focus();return;
+  }
+  settings.manualPeriod=$("manualPeriod").value;
+  settings.examCutoffs={};
+  cutoffInputs.forEach(input=>{
+    settings.examCutoffs[input.dataset.cutoff]=input.value.trim();});
+  settings.examCutoffsV2Migrated=true; // 老師儲存的日期為準，不再遷移
+  settings.questionMode=$("questionMode").value;
+  settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
   settings.rewardStages=Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
     .map(x=>x.dataset.rewardStage);
   settings.gasUrl=$("setGasUrl").value.trim();
@@ -3069,7 +5227,14 @@ $("btnSaveTeacher").addEventListener("click",()=>{
   saveSettings();sfx.blessing();
   backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
   renderAiBackendStatus();
-  toast("✅ 教師設定已儲存（發卡範圍："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")+"）");
+  renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+  renderTeacherPanel();
+  toast("✅ 教師設定已儲存（"+curriculumContext().periodLabel+"；出題模式："
+    +QUESTION_MODES[questionMode()]+"；"
+    +(settings.rewardOverrideEnabled
+      ?"獎勵覆蓋小節："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")
+      :"獎勵小節依年級與段考時段自動判定")+"）",4200);
   checkBackendVersion(true);
   retrySyncQueue();
 });
@@ -3186,13 +5351,13 @@ function showInstallGuide(){
       +'<li>用 <b>Safari</b> 開啟這個遊戲頁面（若在其他 App 內建瀏覽器，請先改用 Safari 開啟）。</li>'
       +'<li>點工具列的<b>「分享」</b>按鈕（方框加上箭頭的圖示）。</li>'
       +'<li>往下滑，點<b>「加入主畫面」</b>。</li>'
-      +'<li>名稱保持<b>「數學咒術師」</b>，點右上角<b>「新增」</b>，桌面就會出現魔法陣圖示，之後從圖示開啟即為全螢幕。</li></ol>';
+      +'<li>名稱保持<b>「數勇者の試煉」</b>，點右上角<b>「新增」</b>，桌面就會出現魔法陣圖示，之後從圖示開啟即為全螢幕。</li></ol>';
   }else if(/Android/i.test(navigator.userAgent||"")){
     html='<ol class="installSteps">'
       +'<li>用 <b>Chrome</b> 開啟這個遊戲頁面。</li>'
       +'<li>點右上角<b>「⋮」</b>選單。</li>'
       +'<li>點<b>「安裝應用程式」</b>或<b>「加入主畫面」</b>。</li>'
-      +'<li>確認名稱<b>「數學咒術師」</b>後點<b>「安裝／新增」</b>，即可從桌面圖示全螢幕開啟。</li></ol>'
+      +'<li>確認名稱<b>「數勇者の試煉」</b>後點<b>「安裝／新增」</b>，即可從桌面圖示全螢幕開啟。</li></ol>'
       +'<p class="muted small" style="line-height:1.8">安裝完成後，即使沒有網路也能離線開啟並遊玩本機題庫（AI 教練與排行榜同步需要連線）。若選單裡沒有安裝選項，請確認使用的是 Chrome 且網址為 https，再重新整理頁面後再試一次。</p>';
   }else{
     html='<ol class="installSteps">'
@@ -3307,11 +5472,19 @@ if(settings.gasUrl)checkBackendVersion(); // 預先確認後端版本與 AI 是�
 
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
 window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
+  CURRICULUM,STAGES,stageById,isQuadraticStage,curriculumContext,stageAccess,
+  accessList,defaultStageForGrade,rewardStagesForGrade,genSectionQuestion,
+  genSectionTraining,
   GENERATORS,elementMult,rewardEligible,classOptions,TEST_CLASSES,FORMAL_CLASSES,HEROES,heroById,heroSVG,
   buildCoeffPlan,canonicalCoef,coefKeyOf,coefKeyFromSig,isDuplicateQuestion,planCompliant,rangeFor,
   makeACategoryBag,drawACategory,categoryOfA,aCategoryQueueState,planForCategory,
   fetchAIQuestion,fetchBackendAIQuestion,fetchCoachHint,fetchBackendCoachHint,
-  buildBackendQuestion,
+  buildBackendQuestion,buildAiQuestionParams,aiQuestionAllowed,
+  questionMode:()=>questionMode(),QUESTION_MODES,SOURCE_STYLE_LABEL,
+  OFFLINE_BANK_SIZE,buildOfflineBank,DEFAULT_EXAM_CUTOFFS,
+  examCutoffs:()=>Object.assign({},settings.examCutoffs),
+  rewardOverride:()=>({enabled:!!settings.rewardOverrideEnabled,
+    stages:settings.rewardStages.slice()}),
   backendAiState:()=>({version:backendVersion,aiConfigured:backendAiConfigured,
     checkFailed:backendCheckFailed}),
   usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
@@ -3345,6 +5518,59 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     &&categoryOfA(-1)==="neg_one"&&categoryOfA(-2)==="neg_lt_neg1",
     "aCategory 分類檢查失敗");
   console.assert(coefKeyOf(-2,6,-4)===coefKeyOf(2,-6,4),"正規化係數簽章檢查失敗");
+  console.assert(STAGES.length===61,"翰林版小節數應為 61",STAGES.length);
+  const dec15=accessList(8,new Date(2026,11,15),{manualPeriod:"",rewardOverrideEnabled:false});
+  console.assert(dec15.filter(x=>x.access.reward).map(x=>x.stage.code).join(",")==="4-1,4-2,4-3,5-1",
+    "八年級 12/15 獎勵小節檢查失敗",dec15.filter(x=>x.access.reward).map(x=>x.stage.name));
+  const oct1=accessList(7,new Date(2026,9,1),{manualPeriod:"",rewardOverrideEnabled:false});
+  console.assert(oct1.filter(x=>x.access.open).length===4
+    &&oct1.filter(x=>x.access.reward).length===4,
+    "七年級 10/1 開放小節檢查失敗");
+  const may20=accessList(9,new Date(2027,4,20),{manualPeriod:"",rewardOverrideEnabled:false});
+  console.assert(may20.filter(x=>x.access.reward).map(x=>x.stage.code).join(",")==="3-1,3-2",
+    "九年級 5/20 獎勵小節檢查失敗");
+  /* 月考日期邊界：段考日當天屬該次範圍，隔日進下一次範圍 */
+  const ctxAt=(y,m,d)=>curriculumContext(new Date(y,m-1,d),
+    {manualPeriod:"",cutoffs:DEFAULT_EXAM_CUTOFFS});
+  const dateCases=[[2026,10,15,"fall",1,""],[2026,10,16,"fall",2,""],
+    [2026,12,2,"fall",2,""],[2026,12,3,"fall",3,""],
+    [2027,1,20,"fall",3,""],[2027,1,21,"fall",3,"寒假"],
+    [2027,3,31,"spring",1,""],[2027,4,1,"spring",2,""],
+    [2027,5,15,"spring",2,""],[2027,5,16,"spring",3,""],
+    [2027,6,30,"spring",3,""],[2027,7,1,"spring",3,"暑假"]];
+  dateCases.forEach(([y,m,d,sem,exam,brk])=>{
+    const c=ctxAt(y,m,d);
+    console.assert(c.semester===sem&&c.exam===exam&&c.breakName===brk,
+      "月考日期邊界檢查失敗 "+y+"/"+m+"/"+d,c);});
+  /* 教師勾選獎勵範圍覆蓋自動判斷 */
+  const override=accessList(8,new Date(2026,11,15),
+    {manualPeriod:"",rewardOverrideEnabled:true,rewardStages:["g8uc1s1"]});
+  console.assert(override.filter(x=>x.access.reward).map(x=>x.stage.id).join(",")==="g8uc1s1",
+    "勾選獎勵範圍覆蓋檢查失敗");
+  /* 出題模式：純離線不呼叫 AI、混合只出魔王題、AI 優先每題可呼叫 */
+  console.assert(aiQuestionAllowed("offline",true)===false
+    &&aiQuestionAllowed("offline",false)===false
+    &&aiQuestionAllowed("mixed",false)===false
+    &&aiQuestionAllowed("mixed",true)===true
+    &&aiQuestionAllowed("ai",false)===true
+    &&aiQuestionAllowed("ai",true)===true,"出題模式檢查失敗");
+  /* AI 參數：所有小節帶 grade/semester/chapter/section/mode，
+     八上第 4 章另帶 aCategory，其他小節不帶 */
+  const pQuad=buildAiQuestionParams("formula",3,
+    planForCategory("formula","one"),stageById("g8uc4s2"),"boss");
+  console.assert(pQuad.grade===8&&pQuad.semester==="fall"&&pQuad.chapter===4
+    &&pQuad.section===2&&pQuad.sectionName&&pQuad.mode==="boss"
+    &&pQuad.aCategory==="one","AI 參數檢查失敗（八上第4章）",pQuad);
+  const pOther=buildAiQuestionParams("g7uc1s1",1,null,stageById("g7uc1s1"),"textbook");
+  console.assert(pOther.grade===7&&pOther.chapter===1&&pOther.section===1
+    &&pOther.mode==="textbook"&&pOther.aCategory==="",
+    "AI 參數檢查失敗（其他小節）",pOther);
+  /* 離線題組抽查：機率小節可產生 200 題不重複且四選項互異 */
+  const bank=buildOfflineBank(stageById("g9dc2s2"),OFFLINE_BANK_SIZE);
+  console.assert(bank.length===OFFLINE_BANK_SIZE
+    &&new Set(bank.map(q=>q.sig)).size===OFFLINE_BANK_SIZE
+    &&bank.every(q=>q.sourceStyle&&q.distractors.length===3),
+    "離線題組 200 題檢查失敗",bank.length);
 })();
 </script>
 </body>
