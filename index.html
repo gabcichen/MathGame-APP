@@ -27,7 +27,7 @@
   --fire:#ff6a2e; --wind:#2ee6a8; --earth:#e0a83c; --water:#3aa0ff; --light:#ffe873; --dark:#b06bff;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
 body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:
   radial-gradient(1100px 600px at 85% -10%,rgba(139,92,255,.35),transparent 60%),
   radial-gradient(900px 550px at 0% 110%,rgba(57,213,255,.22),transparent 60%),
@@ -48,7 +48,7 @@ button:active:not(:disabled){transform:scale(.97)}
   transform:scale(.98);border-color:var(--cyan)}
 button:disabled{cursor:not-allowed;opacity:.45}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;max-width:100vw;pointer-events:none;z-index:90}
 #app{max-width:1180px;margin:0 auto;padding:14px 16px 48px;position:relative;z-index:2}
 .screen{display:none;animation:fadeIn .35s ease}
 .screen.active{display:block}
@@ -585,23 +585,14 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 
 <div class="modal" id="modalSettings"><div class="box panel" style="max-width:680px">
   <div class="modalHead"><h2>⚙ 設定</h2><button class="iconBtn" data-close="modalSettings" aria-label="關閉">✕</button></div>
-  <h3 style="font-weight:900">OpenAI API（選填）</h3>
-  <p class="muted small" style="line-height:1.7">填入後：答錯時由 AI 教練即時點出盲點、連對 3 題後由 AI 出魔王題。未填則使用離線參數化出題引擎與預設教練語錄，遊戲照常完整遊玩。Key 只存在這台裝置的瀏覽器。</p>
-  <label class="f" for="setApiKey">OpenAI API Key</label>
-  <input type="password" id="setApiKey" placeholder="sk-..." autocomplete="off">
-  <label class="f" for="setModel">模型</label>
-  <select id="setModel">
-    <option value="gpt-6.1-terra" selected>gpt-6.1-terra（預設）</option>
-    <option value="gpt-4o-mini">gpt-4o-mini</option>
-    <option value="gpt-4o">gpt-4o</option>
-    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-    <option value="gpt-4.1">gpt-4.1</option>
-  </select>
-  <button class="btn primary" id="btnSaveApi" style="width:100%;margin-top:14px">儲存 API 設定</button>
+  <h3 style="font-weight:900">🤖 AI 出題與教練（後端代理）</h3>
+  <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，連對 3 題的 AI 魔王題與答錯時的 AI 教練提示會自動向後端請求，學生前端只收到題目與提示、看不到 Key，題庫無限量生成。後端未設定 Key、逾時、回傳錯誤或題目驗證不合格時，自動改用離線參數化出題引擎與預設教練語錄，遊戲不中斷。</p>
+  <p class="small" id="aiBackendStatus" style="line-height:1.7;font-weight:800">後端 AI 狀態檢查中…</p>
+  <p class="muted small" style="line-height:1.7">二次項係數比例：a＝1 佔 75%、a＞1 佔 10%、a＝−1 佔 10%、a＜−1 佔 5%（20 題配額袋 15／2／2／1 洗牌依序取用，跨局與重新整理保留，主線題、基礎特訓題、離線與 AI 出題皆適用）。</p>
 
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🔐 教師管理模式</h3>
-  <p class="warnBanner small" style="margin-top:10px">注意：單頁前端密碼僅為操作門檻、<b>不是真正資安防護</b>。公開部署（GitHub Pages）時，任何人都能查看前端程式與本機儲存內容，請勿把 API Key 或學生個資當作已被密碼保護；正式蒐集個資請使用學校核准的後端與權限控管。</p>
+  <p class="warnBanner small" style="margin-top:10px">注意：單頁前端密碼僅為操作門檻、<b>不是真正資安防護</b>。公開部署（GitHub Pages）時，任何人都能查看前端程式與本機儲存內容，請勿把 API Key 寫進前端程式或 GitHub、也不要把學生個資當作已被密碼保護；Key 請只放在後端 Apps Script 指令碼屬性，正式蒐集個資請使用學校核准的後端與權限控管。</p>
   <div id="teacherLogin">
     <label class="f" for="teacherPass">教師密碼（預設 teacher888）</label>
     <input type="password" id="teacherPass" autocomplete="off">
@@ -621,7 +612,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
     <p class="muted small">只有首次通關勾選範圍內的關卡，才會抽實體獎勵卡（防刷判定依此設定與學生通關紀錄）。</p>
     <div id="rewardStageChecks"></div>
     <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
-    <p class="muted small" style="line-height:1.7">貼入老師部署的 Web App URL 後，逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每局結算摘要與全校排行榜。只會傳到你填入的 URL；排行榜回傳資料仍不顯示真實姓名。未設定 URL 或離線時，事件先進本機佇列（上限 2000 筆），設定 URL／恢復連線後依序補送，不會阻斷遊戲。</p>
+    <p class="muted small" style="line-height:1.7">已內建老師部署的預設 Web App URL，新裝置開啟遊戲即自動同步，不需逐台填寫；如需改用其他後端，可改填 URL 覆寫（老師改過的值優先，不會被預設蓋掉），清空並儲存則停用同步。逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每局結算摘要與全校排行榜。只會傳到目前生效的 URL；排行榜回傳資料仍不顯示真實姓名。停用同步或離線時，事件先進本機佇列（上限 2000 筆），恢復同步／連線後依序補送，不會阻斷遊戲。</p>
     <label class="f" for="setGasUrl">Apps Script Web App URL</label>
     <input type="text" id="setGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
@@ -630,6 +621,22 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
     </div>
     <p class="small muted" id="syncStatus" style="margin-top:10px;line-height:1.7"></p>
     <p class="small" id="syncQueueInfo" style="margin-top:4px;line-height:1.7;font-weight:800"></p>
+    <h4 style="margin:18px 0 4px;font-weight:900">🤖 後端 AI 設定（學生免輸入 Key）</h4>
+    <p class="muted small" style="line-height:1.7">把 OpenAI API Key 放在後端、不要寫進前端：到 Google 試算表的 <b>擴充功能 → Apps Script → 專案設定 → 指令碼屬性</b>，新增屬性 <b>OPENAI_API_KEY</b> 並貼上 Key；再把新版 Code.gs（v3）貼上、部署為網頁應用程式的新版本（執行身分「我」、存取權「所有人」）。完成後開啟後端網址加 <b>?action=ping</b>，看到 <b>version:3</b> 且 <b>aiConfigured:true</b> 即啟用，學生裝置打開遊戲就能用 AI 魔王題與 AI 教練。後端會依前端傳入的 aCategory 出題，前端仍會驗證係數類別、選項與正解，不合格自動改用離線題庫。</p>
+    <p class="small" id="aCategoryStatus" style="line-height:1.7;font-weight:800"></p>
+    <h4 style="margin:18px 0 4px;font-weight:900">前端 API Key（選填・進階覆寫）</h4>
+    <p class="muted small" style="line-height:1.7">預設走後端 AI，這裡<b>不用填</b>。僅供老師在這台裝置測試：後端未設定或請求失敗時，才改用這台裝置瀏覽器裡的 Key 直接呼叫 OpenAI；學生裝置請保持空白。</p>
+    <label class="f" for="setApiKey">OpenAI API Key（選填，僅存這台裝置）</label>
+    <input type="password" id="setApiKey" placeholder="選填，僅存這台裝置" autocomplete="off">
+    <label class="f" for="setModel">前端覆寫模型</label>
+    <select id="setModel">
+      <option value="gpt-6.1-terra" selected>gpt-6.1-terra（預設）</option>
+      <option value="gpt-4o-mini">gpt-4o-mini</option>
+      <option value="gpt-4o">gpt-4o</option>
+      <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+      <option value="gpt-4.1">gpt-4.1</option>
+    </select>
+    <button class="btn primary" id="btnSaveApi" style="width:100%;margin-top:14px">儲存前端覆寫設定</button>
     <h4 style="margin:18px 0 4px;font-weight:900">👥 登入者資訊（本機所有登入者，真實姓名僅教師模式可見）</h4>
     <p class="muted small" style="line-height:1.7">這裡顯示本機曾登入／創角過的所有使用者（以班級＋座號彙整）；跨裝置全體學生請看 Google 試算表「學生總覽」。未登入教師模式時不會顯示此表，排行榜也不顯示真實姓名與座號。手機上可左右滑動表格查看。</p>
     <div id="rosterWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
@@ -669,8 +676,26 @@ let stats=LS.get("mq_stats",{xp:0,attr:{fire:0,water:0,wind:0,earth:0,light:0,da
   cleared:{},bestAcc:{},games:0,totalCorrect:0,totalAttempts:0,errorTypes:{}});
 let cards=LS.get("mq_cards",{});
 let mistakes=LS.get("mq_mistakes",[]);
+/* 老師已部署的 Apps Script 後端：內建為預設同步 URL，新裝置／未設定過
+   的瀏覽器開啟遊戲即自動同步逐題紀錄，學生裝置不需逐台填寫。
+   後端更新 Code.gs v3 並在指令碼屬性設定 OPENAI_API_KEY 後，
+   同一 URL 也代理 AI 出題/教練，學生前端不需也不顯示輸入 Key。 */
+const DEFAULT_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6-5MJHd3NZe_d5hPNMiKurir3VXE4IrZd7THaBgX2bdSM0E6Q/exec";
 let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated:true,
-  teacherPass:"teacher888",rewardStages:["g8"],gasUrl:"",testClassMode:true});
+  teacherPass:"teacher888",rewardStages:["g8"],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
+  testClassMode:true});
+/* 同步 URL 三態（gasUrlSet 區分「未設定」與「老師清空停用」）：
+   - gasUrlSet===false：未曾在教師面板儲存過 → 一律套用內建預設 URL
+   - gasUrlSet===true 且 gasUrl 非空：老師改填的 URL 優先，永不被預設蓋掉
+   - gasUrlSet===true 且 gasUrl 為空：老師清空停用同步，紀錄只留本機佇列
+   舊版設定尚無 gasUrlSet：已手動填過的非空 URL 視為老師設定保留；
+   空值視為未設定，套用預設。 */
+if(typeof settings.gasUrl!=="string")settings.gasUrl="";
+if(settings.gasUrlSet===false){settings.gasUrl=DEFAULT_GAS_URL;}
+else if(settings.gasUrlSet!==true){
+  if(settings.gasUrl)settings.gasUrlSet=true;
+  else{settings.gasUrl=DEFAULT_GAS_URL;settings.gasUrlSet=false;}
+  LS.set("mq_settings",settings);}
 /* 測試用班級模式：新版預設開啟；既有瀏覽器尚無此設定時也預設開啟 */
 if(typeof settings.testClassMode!=="boolean"){settings.testClassMode=true;LS.set("mq_settings",settings);}
 let roster=LS.get("mq_roster",[]);   // 本機登入者名冊（班級+座號 upsert，僅教師模式顯示）
@@ -1052,30 +1077,81 @@ const rangeFor=(lvl,spread)=>{const ex=typeof spread==="number"?spread:(spread?8
 function nzRand(max){let v=0;while(v===0)v=rand(-max,max);return v;}
 const pickMag=max=>{max=Math.max(1,Math.floor(max));
   return Math.random()<.45?rand(1,Math.max(1,Math.ceil(max*.55))):rand(1,max);};
-/* 每局係數配額：10 題中 a<0 佔 4~5 題、|a|>1 佔 6~7 題，
-   b 正負各半、c 正負盡量各半（c 符號受 a 決定的題型先固定，其餘補齊） */
+/* 二次項係數比例：a=1 佔 75%、a>1 佔 10%、a=-1 佔 10%、a<-1 佔 5%。
+   用 20 題配額袋（15/2/2/1）洗牌後依序取用，佇列存 localStorage
+   跨局與重新整理保留，用完再補一袋，長期比例精確（每局 10 題
+   無法精確呈現 75%/5%，故不以單局硬湊）。每一道新題（主線、
+   基礎特訓、離線、AI）先抽 aCategory 再生成；答錯重排同一題不重抽。 */
+const A_CATEGORIES=["one","pos_gt1","neg_one","neg_lt_neg1"];
+const A_CATEGORY_COUNTS={one:15,pos_gt1:2,neg_one:2,neg_lt_neg1:1}; // 每袋 20 題
+function categoryOfA(a){
+  if(a===1)return "one";
+  if(a===-1)return "neg_one";
+  if(typeof a==="number"&&a>1)return "pos_gt1";
+  if(typeof a==="number"&&a<-1)return "neg_lt_neg1";
+  return null;
+}
+function makeACategoryBag(){
+  const bag=[];
+  for(const cat of A_CATEGORIES)
+    for(let i=0;i<A_CATEGORY_COUNTS[cat];i++)bag.push(cat);
+  return shuffle(bag);
+}
+let aCategoryQueue=LS.get("mq_aCategoryQueue",[]);
+if(!Array.isArray(aCategoryQueue)
+  ||aCategoryQueue.some(c=>!A_CATEGORIES.includes(c))
+  ||aCategoryQueue.length>20)aCategoryQueue=[];
+if(!aCategoryQueue.length){aCategoryQueue=makeACategoryBag();
+  LS.set("mq_aCategoryQueue",aCategoryQueue);}
+function drawACategory(){
+  if(!aCategoryQueue.length)aCategoryQueue=makeACategoryBag();
+  const cat=aCategoryQueue.shift();
+  LS.set("mq_aCategoryQueue",aCategoryQueue); // 跨局/重新整理保留剩餘佇列
+  return cat;
+}
+function aCategoryQueueState(){
+  const counts={one:0,pos_gt1:0,neg_one:0,neg_lt_neg1:0};
+  aCategoryQueue.forEach(c=>counts[c]++);
+  return{remaining:aCategoryQueue.length,counts};
+}
+/* 由 aCategory 組出題計畫：neg/multi 由類別推導（相容舊欄位），
+   b/c 符號隨機混合；leading 題型需要 |a|>1，抽到 a=±1 時改出
+   同等難度的配方法求解/公式解題，確保比例不被題型扭曲。 */
+function planForCategory(type,aCategory,base){
+  const plan=Object.assign({bSign:Math.random()<.5?-1:1,
+    cSign:Math.random()<.5?-1:1,allowBZero:false,allowCZero:false},base||{});
+  plan.aCategory=aCategory;
+  plan.neg=aCategory==="neg_one"||aCategory==="neg_lt_neg1";
+  plan.multi=aCategory==="pos_gt1"||aCategory==="neg_lt_neg1";
+  plan.requestedType=type;
+  plan.effectiveType=(type==="leading"&&!plan.multi)
+    ?pick(["completeSolve","formula"]):type;
+  return plan;
+}
+const makeQuestionPlan=type=>planForCategory(type,drawACategory());
+/* 每局 b/c 符號配額：b 正負各半、c 正負盡量各半；
+   a 的類別不在此預排，改由 20 題配額袋逐題抽取（見上）。 */
 function buildCoeffPlan(typePlan){
   const n=(typePlan||[]).length||10;
-  const flags=(count)=>shuffle(Array.from({length:n},(_,i)=>i<count));
-  const negFlags=flags(pick([4,4,5])),multiFlags=flags(pick([6,6,7]));
   const bSigns=shuffle(Array.from({length:n},(_,i)=>i<Math.ceil(n/2)?1:-1));
+  const cSigns=shuffle(Array.from({length:n},(_,i)=>i<Math.ceil(n/2)?1:-1));
   const bZeroIdx=rand(0,n-1),cZeroIdx=rand(0,n-1);
-  const plan=(typePlan||Array(n).fill("")).map((type,i)=>({
-    neg:!!negFlags[i],
-    multi:type==="leading"?true:!!multiFlags[i],
-    bSign:bSigns[i],
-    cSign:["completeStep","perfect","discriminant"].includes(type)?(negFlags[i]?-1:1):null,
+  return (typePlan||Array(n).fill("")).map((type,i)=>({
+    bSign:bSigns[i],cSign:cSigns[i],
     allowBZero:i===bZeroIdx,allowCZero:i===cZeroIdx}));
-  const needNegC=Math.max(0,Math.floor(n/2)-plan.filter(p=>p.cSign===-1).length);
-  shuffle(plan.map((p,i)=>i).filter(i=>plan[i].cSign===null))
-    .forEach((idx,j)=>{plan[idx].cSign=j<needNegC?-1:1;});
-  return plan;
 }
 function pickA(lvl,spread,plan,forceMulti){
   const R=rangeFor(lvl,spread);
-  const multi=forceMulti||(plan?!!plan.multi:Math.random()<.65);
-  const mag=multi?rand(2,Math.max(2,R.aMax)):1;
-  const neg=plan?!!plan.neg:Math.random()<.42;
+  const aMax=Math.min(6,Math.max(2,R.aMax)); // |a| 依難度 2~6，去重擴範圍不放大 a
+  if(plan&&plan.aCategory){
+    if(plan.aCategory==="one")return 1;
+    if(plan.aCategory==="neg_one")return -1;
+    if(plan.aCategory==="pos_gt1")return rand(2,aMax);
+    return -rand(2,aMax); // neg_lt_neg1
+  }
+  const multi=forceMulti||(plan?!!plan.multi:Math.random()<.15);
+  const mag=multi?rand(2,aMax):1;
+  const neg=plan?!!plan.neg:Math.random()<.15;
   return (neg?-1:1)*mag;
 }
 function pickSigned(max,sign,allowZero){
@@ -1111,9 +1187,10 @@ function rootsRatHTML(r1,r2){
 /* 求解題方程式：整數根之外也用分數根（本原係數組 a0>1），
    讓正規化係數組的參數池大幅擴大，不會因等價方程式去重而很快耗盡 */
 function pickSolveEquation(R,aTarget,plan,lvl,spread){
+  /* a=±1 時只用整數根，確保 a 精確等於抽到的類別；|a|>1 才用分數根擴池 */
   const rationalP=plan&&!plan.multi?0:[.35,.55,.7][Math.min(3,Math.max(1,lvl))-1];
   if(Math.random()<rationalP){
-    const sign=plan?(plan.neg?-1:1):(Math.random()<.42?-1:1);
+    const sign=plan?(plan.neg?-1:1):(Math.random()<.5?-1:1);
     for(let t=0;t<400;t++){
       const v=pick([1,1,2,2,3]),w=pick([1,1,2,2,3]);
       if(v*w===1)continue;
@@ -1124,10 +1201,11 @@ function pickSolveEquation(R,aTarget,plan,lvl,spread){
       if(r1.n*r2.d===r2.n*r1.d||u*w+tt*v===0)continue;
       let a0=v*w,b0=-(v*tt+w*u),c0=u*tt;
       const g=gcd(gcd(a0,b0),c0);a0/=g;b0/=g;c0/=g;
-      const maxS=Math.floor(R.aMax/a0);
+      const maxS=Math.floor(Math.min(6,R.aMax)/a0);
       if(maxS<1)continue;
       const sc=rand(1,maxS),a=sign*sc*a0,b=sign*sc*b0,c=sign*sc*c0;
-      if(plan&&(Math.abs(a)>1)!==!!plan.multi)continue;
+      if(plan&&plan.aCategory&&categoryOfA(a)!==plan.aCategory)continue;
+      if(plan&&!plan.aCategory&&(Math.abs(a)>1)!==!!plan.multi)continue;
       if(Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)continue;
       if(plan&&(Math.sign(b)!==plan.bSign||Math.sign(c)!==plan.cSign))continue;
       if(!isSquare(b*b-4*a*c))continue;
@@ -1277,6 +1355,8 @@ function genFormula(lvl,spread,plan){
      expr(-b,"±",Math.abs(b*b+4*a*c),2*a),expr(-b,"±",D,2*Math.abs(a)),expr(b,"+",D,a)]);
 }
 function genLeading(lvl,spread,plan){
+  /* 抽到 a=±1 時 leading 不成立，改出配方法求解（計畫層已先改題型，此為保險） */
+  if(plan&&plan.aCategory&&!plan.multi)return genCompleteSolve(lvl,spread,plan);
   const R=rangeFor(lvl,spread),a=pickA(lvl,spread,plan,true);
   if(Math.random()<.42){
     const eq=pickSolveEquation(R,a,plan,lvl,spread);
@@ -1314,20 +1394,9 @@ function genLeading(lvl,spread,plan){
 }
 const SQUAREFREE=[2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30];
 function genRadical(lvl,spread,plan){
+  /* 每題都帶二次項係數 a 並計入比例配額，不再出無 a 的純根號化簡題；
+     根號化簡在求解過程中練習。 */
   const R=rangeFor(lvl,spread);
-  if(!plan&&Math.random()<.3){ // 純根號化簡（無 a，不排入主線配額局）
-    const ex=typeof spread==="number"?Math.floor(spread/3):0;
-    const k=rand(2,(lvl>=3?12:9)+ex),m=pick(SQUAREFREE),n=k*k*m;
-    const sig=`radSimplify|${n}`;
-    return finalizeQ({
-      type:"radical",label:"根號化簡",attr:"dark",sig,coefKey:sig,a:null,b:null,c:null,
-      stem:`將 ${sqrtHTML(n)} 化成最簡根式，結果為何？`,
-      correct:radicalHTML(k,m),
-      explain:`${n} = ${k*k} × ${m}，所以 √${n} = √${k*k} × √${m} = ${k}√${m}。`,
-      hint:"第一步：把根號內的數拆出最大的完全平方因數，再開出來。"
-    },[radicalHTML(k+1,m),radicalHTML(k,m+1),radicalHTML(Math.max(1,k-1),m),
-       `<span class="math">${n/k % 1===0?n/k:n}</span>`,radicalHTML(k,m+3)]);
-  }
   const a=pickA(lvl,spread,plan);
   let b=0,c=0,D=0;
   for(let relax=0;relax<3&&!(D>0&&!isSquare(D));relax++)
@@ -1377,53 +1446,95 @@ function genPerfect(lvl,spread,plan){
 const GENERATORS={completeStep:genCompleteStep,completeSolve:genCompleteSolve,
   discriminant:genDiscriminant,formula:genFormula,leading:genLeading,radical:genRadical,perfect:genPerfect};
 
-/* 基礎特訓題（同樣參數化生成、擴大範圍並去重） */
-function genTraining(spread){
+/* 基礎特訓題：同樣先抽 aCategory 計入二次項係數比例，每題都帶 a；
+   內容降為基礎步驟（辨認係數、展開、同除 a、配方常數、判別式、開根號求解），
+   參數化生成、擴大範圍並去重。plan 由 generateUnique 傳入。 */
+function genTraining(spread,plan){
   const ex=typeof spread==="number"?spread:0;
-  const kind=pick(["perfect","arith","sqrt","linear","square"]);
+  const a=pickA(1,spread,plan);
+  const kind=pick(["identify","expand","divide","completeStep","discriminant","solveSquare"]);
   const num=v=>`<span class="math">${sNum(v)}</span>`;
-  const done=q=>{q.coefKey=q.sig;q.a=null;q.b=null;q.c=null;const ds=q._ds;delete q._ds;return finalizeQ(q,ds);};
-  if(kind==="perfect"){const a=rand(3,18+ex),b=rand(2,14+ex),minus=Math.random()<.5;
-    const ans=minus?(a-b)*(a-b):(a+b)*(a+b);
-    return done({type:"training",label:"基礎特訓・完全平方",attr:"light",sig:`trainPerfect|${a}|${minus?-b:b}`,
-      stem:`計算 <span class="math">(${a} ${minus?"−":"+"} ${b})<sup>2</sup></span> 的值。`,correct:num(ans),
-      explain:`(${a} ${minus?"−":"+"} ${b})<sup>2</sup> = ${a*a} ${minus?"−":"+"} ${2*a*b} + ${b*b} = ${ans}，中間的 2ab 不能漏。`,
-      hint:"套 (a±b)²＝a²±2ab＋b²，中間項是 2ab。",
-      _ds:[num(a*a+b*b),num(a*a+(minus?-1:1)*a*b+b*b),num(ans+2*b),num(ans-10),num((a+(minus?-b:b))*2)]});}
-  if(kind==="arith"){const a=rand(-18-ex,18+ex),b=rand(2,12+Math.floor(ex/2)),c=rand(-12-Math.floor(ex/2),-2),ans=a+b*c;
-    return done({type:"training",label:"基礎特訓・正負數運算",attr:"light",sig:`trainArith|${a}|${b}|${c}`,
-      stem:`計算 <span class="math">${sNum(a)} + ${b} × (${sNum(c)})</span> 的值。`,correct:num(ans),
-      explain:`先乘除後加減：${b} × (${sNum(c)}) = ${sNum(b*c)}，再算 ${sNum(a)} + (${sNum(b*c)}) = ${sNum(ans)}。`,
-      hint:"先乘除、後加減；正數乘負數得負數。",
-      _ds:[num((a+b)*c),num(a-b*c),num(ans+2*b),num(ans-6),num(a+b+c)]});}
-  if(kind==="sqrt"){const k=rand(2,12+Math.floor(ex/2)),m=pick(SQUAREFREE),n=k*k*m;
-    return done({type:"training",label:"基礎特訓・根號化簡",attr:"dark",sig:`trainSqrt|${n}`,
-      stem:`將 ${sqrtHTML(n)} 化成最簡根式。`,correct:radicalHTML(k,m),
-      explain:`${n} = ${k*k} × ${m}，√${n} = ${k}√${m}。`,hint:"拆出最大的完全平方因數再開根號。",
-      _ds:[radicalHTML(k+1,m),radicalHTML(k,m+2),radicalHTML(Math.max(1,k-1),m),num(n/k%1===0?n/k:k*m)]});}
-  if(kind==="linear"){const x=rand(-18-ex,20+ex),k=nzRand(18+ex),m=x+k;
-    return done({type:"training",label:"基礎特訓・移項",attr:"earth",sig:`trainLinear|${k}|${m}`,
-      stem:`解方程式 <span class="math">x ${k<0?"−":"+"} ${Math.abs(k)} = ${sNum(m)}</span>。`,
-      correct:`<span class="math">x = ${sNum(x)}</span>`,
-      explain:`把 ${sNum(k)} 移到右邊變號：x = ${sNum(m)} ${k<0?"+":"−"} ${Math.abs(k)} = ${sNum(x)}。`,
-      hint:"移項要變號：加的移過去變減、減的移過去變加。",
-      _ds:[`<span class="math">x = ${sNum(m+k)}</span>`,`<span class="math">x = ${sNum(k-m)}</span>`,
-       `<span class="math">x = ${sNum(m)}</span>`,`<span class="math">x = ${sNum(x+2)}</span>`]});}
-  const n=rand(4,25+ex),neg=Math.random()<.6;
-  return done({type:"training",label:"基礎特訓・平方",attr:"light",sig:`trainSquare|${neg?-n:n}`,
-    stem:`計算 <span class="math">(${neg?sNum(-n):n})<sup>2</sup></span> 的值。`,correct:num(n*n),
-    explain:`(${neg?sNum(-n):n})<sup>2</sup> = ${neg?sNum(-n):n} × ${neg?sNum(-n):n} = ${n*n}${neg?"，負負得正":""}。`,
-    hint:"平方是自己乘自己；負數的平方是正數。",
-    _ds:[num(neg?-n*n:n*2),num(n*2),num(n*n-n),num(n*n+2*n)]});
+  const done=q=>{q.aCategory=categoryOfA(q.a);const ds=q._ds;delete q._ds;return finalizeQ(q,ds);};
+  const bMax=10+ex,cMax=16+ex*2;
+  if(kind==="identify"){
+    const b=(plan?plan.bSign:(Math.random()<.5?-1:1))*pickMag(bMax);
+    const c=(plan?plan.cSign:(Math.random()<.5?-1:1))*pickMag(cMax);
+    const opt=(x,y,z)=>`<span class="math">a = ${sNum(x)}，b = ${sNum(y)}，c = ${sNum(z)}</span>`;
+    return done({type:"training",label:"基礎特訓・辨認係數",attr:"light",
+      sig:`trainIdentify|${a}|${b}|${c}`,coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem:`方程式 ${eqHTML(a,b,c)} 中，二次項係數 a、一次項係數 b、常數項 c 分別是多少？（含正負號）`,
+      correct:opt(a,b,c),
+      explain:`對照 ax<sup>2</sup>＋bx＋c＝0：a＝${sNum(a)}、b＝${sNum(b)}、c＝${sNum(c)}，係數要連同前面的正負號一起看。`,
+      hint:"把方程式對照 ax²＋bx＋c＝0，逐項連正負號抄下來。",
+      _ds:[opt(a,-b,c),opt(a,b,-c),opt(-a,b,c),opt(a,c,b)]});}
+  if(kind==="expand"){
+    const k=(Math.random()<.5?-1:1)*rand(1,6+Math.floor(ex/3));
+    const b=2*a*k,c=a*k*k;
+    return done({type:"training",label:"基礎特訓・完全平方展開",attr:"light",
+      sig:`trainExpand|${a}|${k}`,coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem:`展開 ${coefPrefix(a,`<span class="math">(x ${k<0?"−":"+"} ${Math.abs(k)})<sup>2</sup></span>`)}，結果為何？`,
+      correct:polyHTML(a,b,c),
+      explain:`(x ${k<0?"−":"+"} ${Math.abs(k)})<sup>2</sup>＝x<sup>2</sup>${termHTML(2*k,"x",false)}＋${k*k}，再把每一項乘上 ${sNum(a)}${a<0?"（負數，每一項都要變號）":""}，得 ${polyHTML(a,b,c)}。中間的 2ab 項不能漏。`,
+      hint:`先套 (x±k)²＝x²±2kx＋k² 展開括號，再乘上 ${sNum(a)}。`,
+      _ds:[polyHTML(a,0,c),polyHTML(a,a*k,c),polyHTML(a,b,-c),polyHTML(1,2*k,k*k)]});}
+  if(kind==="divide"){
+    const m=(plan?plan.bSign*Math.sign(a):(Math.random()<.5?-1:1))*rand(1,8+Math.floor(ex/3));
+    const b=a*m,c=(plan?plan.cSign:(Math.random()<.5?-1:1))*pickMag(cMax);
+    return done({type:"training",label:"基礎特訓・同除領導係數",attr:"earth",
+      sig:`trainDivide|${a}|${b}|${c}`,coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem:`用配方法解 ${eqHTML(a,b,c)}：全式同除 <span class="math">${sNum(a)}</span> 後，一次項係數變成多少？`,
+      correct:num(m),
+      explain:`一次項 ${sNum(b)}x 同除 ${sNum(a)} 得 ${sNum(m)}x，所以新的一次項係數是 ${sNum(m)}${a<0?"；同除負數時每一項都要變號":""}。`,
+      hint:`把一次項係數 ${sNum(b)} 除以 a＝${sNum(a)}，注意正負號。`,
+      _ds:[num(b),num(-m),num(m+1),num(a)]});}
+  if(kind==="completeStep"){
+    let b=0;
+    for(let t=0;t<200&&!b;t++){
+      const cand=(plan?plan.bSign:(Math.random()<.5?-1:1))*pickMag(bMax);
+      if(rat(cand,2*a).d<=3||t>150)b=cand;
+    }
+    const half=rat(b,2*a),box=rat(b*b,4*a);
+    return done({type:"training",label:"基礎特訓・配方常數",attr:"fire",
+      sig:`trainComplete|${a}|${b}`,coefKey:`coef|${a}|${b}|${box.n}/${box.d}`,a,b,c:box.n/box.d,
+      stem:`將 <span class="math">${termHTML(a,"x<sup>2</sup>",true)}${termHTML(b,"x",false)} + □</span> 配成 ${coefPrefix(a,`<span class="math">(x + △)<sup>2</sup></span>`)} 的形式，△ 是多少？`,
+      correct:ratHTML(half),
+      explain:`展開右邊比較一次項：2a△＝b，所以 △＝${fracRaw(sNum(b),sNum(2*a))}＝${ratHTML(half)}。`,
+      hint:`用 2a△＝b 求 △（a＝${sNum(a)}${a<0?"，是負數":""}）。`,
+      _ds:[ratHTML(rat(-b,2*a)),ratHTML(rat(b,2)),ratHTML(rat(b,a)),ratHTML(box)]});}
+  if(kind==="discriminant"){
+    const b=(plan?plan.bSign:(Math.random()<.5?-1:1))*pickMag(bMax);
+    const c=(plan?plan.cSign:(Math.random()<.5?-1:1))*pickMag(cMax);
+    const D=b*b-4*a*c;
+    return done({type:"training",label:"基礎特訓・判別式",attr:"water",
+      sig:`trainDisc|${a}|${b}|${c}`,coefKey:coefKeyOf(a,b,c),a,b,c,
+      stem:`方程式 ${eqHTML(a,b,c)} 的判別式 <span class="math">b<sup>2</sup> ${MINUS} 4ac</span> 之值為何？`,
+      correct:num(D),
+      explain:`a＝${sNum(a)}、b＝${sNum(b)}、c＝${sNum(c)}：b<sup>2</sup>−4ac＝(${sNum(b)})<sup>2</sup>−4(${sNum(a)})(${sNum(c)})＝${sNum(b*b)}−(${sNum(4*a*c)})＝${sNum(D)}。`,
+      hint:"先標出 a、b、c（含正負號），再代入 b²−4ac，小心負負得正。",
+      _ds:[num(b*b+4*a*c),num(b*b-2*a*c),num(D+8),num(Math.abs(D))]});}
+  const k=rand(2,9+Math.floor(ex/3)),c=-a*k*k;
+  return done({type:"training",label:"基礎特訓・開根號求解",attr:"dark",
+    sig:`trainSolveSquare|${a}|${k}`,coefKey:coefKeyOf(a,0,c),a,b:0,c,
+    stem:`解一元二次方程式 ${eqHTML(a,0,c)}，其解為何？`,
+    correct:`<span class="math">x = ±${k}</span>`,
+    explain:`移項得 ${sNum(a)}x<sup>2</sup>＝${sNum(a*k*k)}，同除 ${sNum(a)} 得 x<sup>2</sup>＝${k*k}，開根號 x＝±${k}，± 不能漏。`,
+    hint:`先把常數項移過去、同除 ${sNum(a)}，再開根號，記得 ±。`,
+    _ds:[`<span class="math">x = ${k}</span>`,`<span class="math">x = ±${k*k}</span>`,
+      `<span class="math">x = ±${Math.abs(a)*k}</span>`,`<span class="math">x = ±${k+1}</span>`]});
 }
 
-/* 去重生成：正規化簽章（5000 筆）＋係數組簽章（1000 筆）＋本局紀錄；
-   碰撞時階梯式擴大係數範圍繼續生成，絕不清空紀錄。plan 為本局係數配額。 */
+/* 去重生成：正規化簽章（5000 筆）＋係數組簽章（300 筆）＋本局紀錄；
+   碰撞時階梯式擴大 b/c 範圍繼續生成（a 類別不變），絕不清空紀錄。
+   未傳 plan 時先從配額袋抽 aCategory，確保每一道新題都計入比例。 */
 function planCompliant(q,plan){
-  return !!q&&q.a!=null&&(q.a<0)===!!plan.neg&&(Math.abs(q.a)>1)===!!plan.multi;
+  if(!q||q.a==null||!plan)return false;
+  if(plan.aCategory)return categoryOfA(q.a)===plan.aCategory;
+  return (q.a<0)===!!plan.neg&&(Math.abs(q.a)>1)===!!plan.multi;
 }
 function generateUnique(type,lvl,run,plan){
-  const gen=type==="training"?(l,sp)=>genTraining(sp):GENERATORS[type];
+  if(!plan)plan=makeQuestionPlan(type);
+  const effType=plan.effectiveType||type;
+  const gen=effType==="training"?(l,sp)=>genTraining(sp,plan):GENERATORS[effType];
   const runSigs=Array.isArray(run)?run:((run&&run.sigs)||[]);
   const runCoefKeys=(run&&!Array.isArray(run)&&run.coefKeys)
     ||runSigs.map(coefKeyFromSig);
@@ -1431,15 +1542,16 @@ function generateUnique(type,lvl,run,plan){
   for(let attempt=0;attempt<140&&!q;attempt++){
     const spread=attempt<14?0:attempt<28?6:attempt<45?14:attempt<70?28:attempt<100?55:110;
     const cand=gen(lvl,spread,plan);
-    if(plan&&type!=="training"&&!planCompliant(cand,plan))continue;
+    if(!planCompliant(cand,plan))continue;
     if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
   }
-  for(let i=0;i<80&&!q;i++){ // 接近參數空間上限：擴大範圍，不清紀錄
+  for(let i=0;i<80&&!q;i++){ // 接近參數空間上限：擴大 b/c 範圍，不清紀錄
     const cand=gen(3,180+i*40,plan);
-    if(plan&&type!=="training"&&!planCompliant(cand,plan))continue;
+    if(!planCompliant(cand,plan))continue;
     if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
   }
-  if(!q)q=gen(3,4200,plan); // 實務上到不了的最後手段
+  if(!q)q=gen(3,4200,plan); // 實務上到不了的最後手段（a 類別仍符合）
+  q.aCategory=categoryOfA(q.a);
   rememberQuestion(q);
   return q;
 }
@@ -1677,32 +1789,33 @@ function ensureRunPlan(){ // 舊存檔相容：補上係數配額與本局去重
   if(!Array.isArray(G.runCoefSigs))G.runCoefSigs=G.runSigs.map(coefKeyFromSig);
   if(!Array.isArray(G.coefHistory))G.coefHistory=[];
 }
-function adjustedCoeffPlan(type){ // 尾段題目若 b/c 某符號或負 a、|a|>1 配額未達標，強制補齊
+function adjustedCoeffPlan(type){
+  /* 每一道新主線題先從 20 題配額袋抽 aCategory（75/10/10/5），
+     b/c 符號沿用本局配額，尾段若某符號未出現則補齊；
+     a 類別不因尾段補齊而改變。 */
   ensureRunPlan();
-  const plan=Object.assign({},G.coeffPlan[G.qIndex-1]);
+  const base=Object.assign({},G.coeffPlan[G.qIndex-1]);
+  delete base.neg;delete base.multi; // 舊存檔欄位不干擾新比例
   const hist=G.coefHistory,remaining=10-G.qIndex+1;
   if(hist.length&&remaining<=3){
     const cnt=f=>hist.filter(f).length;
-    if(cnt(h=>h.b>0)===0)plan.bSign=1;else if(cnt(h=>h.b<0)===0)plan.bSign=-1;
-    if(cnt(h=>h.c>0)===0)plan.cSign=1;else if(cnt(h=>h.c<0)===0)plan.cSign=-1;
-    if(["completeStep","perfect","discriminant"].includes(type)&&(cnt(h=>h.c>0)===0||cnt(h=>h.c<0)===0))
-      plan.neg=plan.cSign<0;
-    if(cnt(h=>h.a<0)<3&&remaining<=3-cnt(h=>h.a<0))plan.neg=true;
-    if(cnt(h=>Math.abs(h.a)>1)<4&&remaining<=4-cnt(h=>Math.abs(h.a)>1))plan.multi=true;
+    if(cnt(h=>h.b>0)===0)base.bSign=1;else if(cnt(h=>h.b<0)===0)base.bSign=-1;
+    if(cnt(h=>h.c>0)===0)base.cSign=1;else if(cnt(h=>h.c<0)===0)base.cSign=-1;
   }
-  if(type==="leading")plan.multi=true;
-  return plan;
+  return planForCategory(type,drawACategory(),base);
 }
 function newQuestion(qOverride,planOverride){
   const type=G.typePlan[G.qIndex-1];
   ensureRunPlan();
   const plan=planOverride||adjustedCoeffPlan(type);
-  G.currentQ=qOverride||generateUnique(type,effectiveLvl(),
+  G.currentQ=qOverride||generateUnique(plan.effectiveType||type,effectiveLvl(),
     {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan);
+  if(!G.currentQ.aCategory)G.currentQ.aCategory=categoryOfA(G.currentQ.a);
   if(!G.runSigs.includes(G.currentQ.sig))G.runSigs.push(G.currentQ.sig);
   const ck=G.currentQ.coefKey||coefKeyFromSig(G.currentQ.sig);
   if(!G.runCoefSigs.includes(ck))G.runCoefSigs.push(ck);
-  if(G.currentQ.a!=null)G.coefHistory.push({a:G.currentQ.a,b:G.currentQ.b,c:G.currentQ.c});
+  if(G.currentQ.a!=null)G.coefHistory.push({a:G.currentQ.a,b:G.currentQ.b,c:G.currentQ.c,
+    aCategory:G.currentQ.aCategory});
   G.correctIdx="ABCD".indexOf(G.quota[G.qIndex-1]);   // Balanced Slot Allocation
   G.options=placeOptions(G.currentQ,G.correctIdx);
   G.eliminated=[];G.qWrongCount=0;G.mechaHintShown=false;
@@ -1901,7 +2014,7 @@ function onWrong(idx,btn){
   G.hp=Math.max(0,G.hp-dmg);
   showDamage(shielded?"護盾抵銷！":"-"+dmg+" HP",h.x,h.y-30,"hurt");
   showBubble("熱血教練",coach);
-  fetchCoachHint(G.currentQ,G.options[idx]); // 背景非同步 AI 教練（有 Key 時）
+  fetchCoachHint(G.currentQ,G.options[idx]); // 背景非同步 AI 教練（後端代理優先，失敗保留離線語錄）
   emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:1000,
     shieldUsed:shielded,
     partnerSkill:shielded&&shieldSource==="turtle"?"玄武岩靈・護盾抵銷":null,
@@ -2092,12 +2205,19 @@ const oldDiff=G.difficulty;
 G.difficulty=G.streak>=6?3:G.streak>=3?2:1; // 連對 3 題升難度
 let aiQ=null;
 const plan=adjustedCoeffPlan(G.typePlan[G.qIndex-1]);
-if(settings.apiKey&&G.streak>=3){
+/* AI 優先走後端代理（Key 在 Apps Script，學生免輸入）；後端未設定
+   Key 時不嘗試、不打擾，直接用離線參數化題庫。前端 Key 僅為老師
+   在本機的選填覆寫。AI 題與離線題共用同一個 aCategory 計畫。 */
+if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
+  await checkBackendVersion();
+const aiLikely=!!settings.apiKey
+  ||(!!settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed);
+if(aiLikely&&G.streak>=3){
 toast("🤖 連對 "+G.streak+" 題！AI 魔王正在出更難的題目…",2600);
-aiQ=await fetchAIQuestion(G.typePlan[G.qIndex-1],G.difficulty,plan);
+aiQ=await fetchAIQuestion(plan.effectiveType,effectiveLvl(),plan);
 if(!aiQ)toast("AI 出題未成功或與近期題目重複，改用離線參數化引擎（難度已提升）");
 }
-if(G.difficulty>oldDiff)toast(`🔥 難度提升為 Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}！係數變大、出現領導係數非 1 與複雜根號`);
+if(G.difficulty>oldDiff)toast(`🔥 難度提升為 Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}！係數與根號更複雜`);
 newQuestion(aiQ,plan);saveGame();
 }
 /* ---------- 結算 ---------- */
@@ -2294,7 +2414,7 @@ boardSourceText="目前顯示：老師同步的即時排行榜。";
 }catch(e){
 rows=null;boardSourceText="⚠️ 即時排行榜拉取失敗，已退回模擬／本機數據。";
 }
-}else boardSourceText="目前顯示：內建模擬數據＋本機學生（教師設定同步 URL 後可拉取真實排名）。";
+}else boardSourceText="目前顯示：內建模擬數據＋本機學生（同步已停用；教師面板填入同步 URL 後可拉取真實排名）。";
 if(!rows)rows=MOCK_BOARD.slice();
 const me=localBoardRow();
 if(me&&!rows.some(r=>r.cls===me.cls&&r.nick===me.nick))rows.push(me);
@@ -2358,7 +2478,18 @@ ${STAGES.map(s=>`<div style="display:flex;justify-content:space-between;gap:10px
 火＝配方法常數項、水＝判別式、風＝公式解、土＝領導係數非1、光＝完全平方、暗＝根號化簡。</p>`;
 }
 
-/* ---------- OpenAI 串接（選填；無 Key 時離線引擎完整運作） ---------- */
+/* ---------- AI 串接：後端代理優先，學生免輸入 Key ----------
+   預設走老師的 Apps Script 後端（Code.gs v3）：Key 放在後端指令碼
+   屬性 OPENAI_API_KEY，前端只傳參數、只收題目/提示，永遠看不到 Key。
+   - GET action=ai_question&difficulty&questionType&aCategory&stage&nonce
+     → {ok,question:{prompt,options[4],correctIndex,errorType,
+        explanation,coefficients:{a,b,c}}}
+   - GET action=ai_coach&prompt&selectedText&correctText&errorType&difficulty
+     → {ok,hint}
+   後端未設定 Key（ping aiConfigured:false）、逾時、ok:false 或題目
+   驗證不合格（a 類別不符、選項重複、正解索引不合理、簽章重複）一律
+   fallback：先試老師本機選填的前端 Key 覆寫（相容舊設定），再退回
+   離線參數化出題/預設教練語錄，遊戲不中斷。前端不內嵌任何 API Key。 */
 function mathTextToHTML(s){
   let t=esc(String(s)).replace(/\$/g,"");
   t=t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
@@ -2368,6 +2499,96 @@ function mathTextToHTML(s){
   t=t.replace(/\^\{([^{}]+)\}/g,"<sup>$1</sup>").replace(/\^(\d)/g,"<sup>$1</sup>");
   return `<span class="math">${t}</span>`;
 }
+const TYPE_ATTR={completeStep:"fire",completeSolve:"fire",discriminant:"water",
+  formula:"wind",leading:"earth",radical:"dark",perfect:"light"};
+const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法求解",
+  discriminant:"判別式計算與解的性質",formula:"公式解代入與計算",
+  leading:"領導係數不為1的配方法",radical:"複雜分數與根號化簡求解",perfect:"完全平方公式"};
+const A_CATEGORY_TEXT={one:"a 必須恰好等於 1",pos_gt1:"a 必須大於 1（2～6）",
+  neg_one:"a 必須恰好等於 −1",neg_lt_neg1:"a 必須小於 −1（−6～−2）"};
+
+async function backendGet(params,timeoutMs){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||20000);
+  try{
+    const qs=new URLSearchParams(params).toString();
+    const res=await fetch(settings.gasUrl
+      +(settings.gasUrl.includes("?")?"&":"?")+qs,{signal:ctrl.signal});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    return await res.json();
+  }finally{clearTimeout(timer);}
+}
+function noteBackendAiResult(data){
+  /* 後端明說未設定 Key 時記住，本次工作階段不再嘗試，避免每題等待 */
+  if(data&&data.ok===false&&(data.aiConfigured===false
+    ||/OPENAI_API_KEY|not configured|未設定/i.test(String(data.error||"")))){
+    backendAiConfigured=false;renderAiBackendStatus();updateSyncQueueInfo();
+  }
+}
+/* 驗證後端 AI 題目並組裝成遊戲題目物件；不合格回 null 改用離線題庫 */
+function buildBackendQuestion(data,type,plan){
+  const qd=data&&data.question;
+  if(!data||data.ok!==true||!qd||typeof qd!=="object")return null;
+  const prompt=typeof qd.prompt==="string"?qd.prompt.trim():"";
+  const options=Array.isArray(qd.options)?qd.options.map(o=>String(o==null?"":o).trim()):[];
+  const coef=qd.coefficients||{};
+  const{a,b,c}=coef;
+  if(!prompt||prompt.length>600)return null;
+  if(options.length!==4||options.some(o=>!o||o.length>300))return null;
+  if(!Number.isInteger(qd.correctIndex)||qd.correctIndex<0||qd.correctIndex>3)return null;
+  if(![a,b,c].every(Number.isInteger)||a===0)return null;
+  if(Math.abs(a)>6||Math.abs(b)>100||Math.abs(c)>200)return null;
+  if(plan&&plan.aCategory&&categoryOfA(a)!==plan.aCategory)return null;
+  if(type==="leading"&&Math.abs(a)===1)return null;
+  const stem=mathTextToHTML(prompt);
+  const optHTML=options.map(o=>mathTextToHTML(o));
+  const keys=new Set();
+  for(const o of optHTML){const k=stripTags(o);if(!k||keys.has(k))return null;keys.add(k);}
+  const correct=optHTML[qd.correctIndex];
+  const ds=optHTML.filter((_,i)=>i!==qd.correctIndex);
+  const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",
+    attr:TYPE_ATTR[type]||"dark",source:"openai",
+    sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
+    aCategory:categoryOfA(a),errorType:String(qd.errorType||"").slice(0,80),
+    stem,correct,distractors:ds,
+    explain:mathTextToHTML(String(qd.explanation||"依配方法／公式解逐步計算即可。").slice(0,600)),
+    hint:`先標出 a=${sNum(a)}、b=${sNum(b)}、c=${sNum(c)}（含正負號），再決定第一步。`};
+  /* 簽章或正規化係數組與近期/本局重複就不合格，改用離線生成器 */
+  if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
+  rememberQuestion(q);
+  return q;
+}
+async function fetchBackendAIQuestion(type,lvl,plan){
+  if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
+  try{
+    const data=await backendGet({action:"ai_question",difficulty:lvl,
+      questionType:type,aCategory:plan&&plan.aCategory?plan.aCategory:"",
+      stage:G?G.stageId:"",nonce:uuid()},22000);
+    noteBackendAiResult(data);
+    const q=buildBackendQuestion(data,type,plan);
+    if(q){backendAiConfigured=true;renderAiBackendStatus();}
+    return q;
+  }catch(e){return null;} // 逾時/網路錯誤：靜默 fallback 離線題庫
+}
+async function fetchBackendCoachHint(q,wrongHTML){
+  if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
+  try{
+    const data=await backendGet({action:"ai_coach",
+      prompt:plainText(q.stem).slice(0,500),
+      selectedText:plainText(wrongHTML).slice(0,200),
+      correctText:plainText(q.correct).slice(0,200),
+      errorType:String(q.errorType||q.label||"").slice(0,80),
+      difficulty:G?effectiveLvl():1},16000);
+    noteBackendAiResult(data);
+    if(data&&data.ok===true&&typeof data.hint==="string"){
+      const clean=data.hint.replace(/\s+/g," ").trim().slice(0,80);
+      if(clean){backendAiConfigured=true;renderAiBackendStatus();return clean;}
+    }
+    return null;
+  }catch(e){return null;}
+}
+
+/* 前端 Key 覆寫（選填，相容老師舊設定）：僅在後端未設定/失敗時使用，
+   Key 只存在這台裝置瀏覽器；學生裝置保持空白走後端或離線。 */
 async function openAIChat(messages,timeoutMs){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||14000);
   try{
@@ -2380,43 +2601,45 @@ async function openAIChat(messages,timeoutMs){
     return data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
   }finally{clearTimeout(timer);}
 }
-async function fetchCoachHint(q,wrongHTML){
-  if(!settings.apiKey)return;
+async function fetchFrontendCoachHint(q,wrongHTML){
+  if(!settings.apiKey)return null;
   try{
     const coef=q.a!=null?`\n係數 a=${q.a}、b=${q.b}、c=${q.c}（a${q.a<0?"為負數，同除 a、-b、2a 與 b²-4ac 的符號都要特別檢查":"為正數"}）`:"";
     const text=await openAIChat([
       {role:"system",content:"你是熱血動漫數學教練。學生答錯一元二次方程式題目時，用不超過40字的一句話精準點出計算盲點，嚴禁直接給出最終答案，語氣熱血鼓勵。若二次項係數 a 為負數，要提醒同除負數、-b、2a 為負、b²-4ac 符號翻轉等易錯點。只輸出那一句話。"},
       {role:"user",content:`題目：${stripTags(q.stem)}\n學生選錯的選項：${stripTags(wrongHTML)}\n題型：${q.label}${coef}`}
     ],12000);
-    const clean=String(text||"").replace(/\s+/g," ").trim().slice(0,60);
-    if(clean&&G&&!G.finished)showBubble("AI 熱血教練",clean);
-  }catch(e){/* 離線教練語錄已顯示，靜默退回 */}
+    return String(text||"").replace(/\s+/g," ").trim().slice(0,80)||null;
+  }catch(e){return null;}
 }
-const TYPE_ATTR={completeStep:"fire",completeSolve:"fire",discriminant:"water",
-  formula:"wind",leading:"earth",radical:"dark",perfect:"light"};
-const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法求解",
-  discriminant:"判別式計算與解的性質",formula:"公式解代入與計算",
-  leading:"領導係數不為1的配方法",radical:"複雜分數與根號化簡求解",perfect:"完全平方公式"};
-async function fetchAIQuestion(type,lvl,plan){
+async function fetchCoachHint(q,wrongHTML){
+  /* 後端代理優先 → 前端 Key 覆寫 → 離線教練語錄（已顯示，不覆蓋） */
+  const hint=await fetchBackendCoachHint(q,wrongHTML)
+    ||await fetchFrontendCoachHint(q,wrongHTML);
+  if(hint&&G&&!G.finished)showBubble("AI 熱血教練",hint);
+  return hint;
+}
+async function fetchFrontendAIQuestion(type,lvl,plan){
   if(!settings.apiKey)return null;
   try{
     const R=rangeFor(lvl,0);
     const aPool=[];
-    for(let v=-R.aMax;v<=R.aMax;v++){
+    for(let v=-6;v<=6;v++){
       if(v===0)continue;
-      if(plan&&(v<0)!==!!plan.neg)continue;
-      if(plan&&(Math.abs(v)>1)!==!!plan.multi)continue;
+      if(plan&&plan.aCategory&&categoryOfA(v)!==plan.aCategory)continue;
+      if(plan&&!plan.aCategory&&(v<0)!==!!plan.neg)continue;
+      if(plan&&!plan.aCategory&&(Math.abs(v)>1)!==!!plan.multi)continue;
       if(type==="leading"&&Math.abs(v)===1)continue;
       aPool.push(v);
     }
-    const planText=plan?`本題 a 必須${plan.neg?"為負數":"為正數"}且 |a|${plan.multi?">1":"=1"}，`+
+    const planText=plan?`本題二次項係數比例類別為 ${plan.aCategory||""}：${A_CATEGORY_TEXT[plan.aCategory]||""}，`+
       `b 必須為${plan.bSign<0?"負":"正"}數、c 必須為${plan.cSign<0?"負":"正"}數（b、c 奇偶不限，不要用 0）。`:"";
     const text=await openAIChat([
       {role:"system",content:
         "你是台灣國中八年級數學（8上4-2配方法與公式解）出題老師，正在為 Roguelike 遊戲出魔王題。"+
-        "每次必須使用不同的正負整數、分數與無理數係數，二次項係數 a 經常要是負數（如 -x²、-2x²、-3x²），"+
+        "二次項係數 a 必須嚴格遵守使用者指定的比例類別（a=1、a>1、a=-1 或 a<-1），題面與回傳的 a 必須一致；"+
         "嚴禁重複常見課本例題，嚴禁與近期已用題目數字相同；等價方程式（如 -2x²+6x-4=0 與 2x²-6x+4=0）也視為重複。"+
-        "難度要高：係數變大、領導係數不為1的配方法、答案包含複雜分數與根號；求解題須有實數解，判別式題的判別式正、零、負都可以。"+
+        "難度要高：b、c 係數變大、答案包含複雜分數與根號；求解題須有實數解，判別式題的判別式正、零、負都可以。"+
         "只輸出 JSON，不要其他文字，格式：{\"a\":整數,\"b\":整數,\"c\":整數,"+
         "\"stem\":\"題目（可用 LaTeX 如 $-2x^2-8x$、$\\sqrt{5}$、$\\frac{1}{2}$，題面係數必須與 a、b、c 一致）\","+
         "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
@@ -2432,7 +2655,7 @@ async function fetchAIQuestion(type,lvl,plan){
     if(!obj.stem||!obj.correct||!Array.isArray(obj.distractors)||obj.distractors.length!==3)return null;
     const{a,b,c}=obj;
     if(![a,b,c].every(Number.isInteger)||a===0)return null;
-    if(Math.abs(a)>R.aMax||Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)return null;
+    if(Math.abs(a)>6||Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)return null;
     if(plan&&!planCompliant({a},plan))return null;
     if(type==="leading"&&Math.abs(a)===1)return null;
     const stem=mathTextToHTML(obj.stem),correct=mathTextToHTML(obj.correct);
@@ -2441,6 +2664,7 @@ async function fetchAIQuestion(type,lvl,plan){
     for(const d of ds){const k=stripTags(d);if(keys.has(k))return null;keys.add(k);}
     const q={type,label:(TYPE_LABEL[type]||type)+"（AI魔王題）",attr:TYPE_ATTR[type]||"dark",source:"openai",
       sig:"ai|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
+      aCategory:categoryOfA(a),
       stem,correct,distractors:ds,
       explain:esc(obj.explanation||"依配方法／公式解逐步計算即可。"),
       hint:String(obj.hint||"先標出 a、b、c，再決定第一步。").slice(0,80)};
@@ -2450,9 +2674,15 @@ async function fetchAIQuestion(type,lvl,plan){
     return q;
   }catch(e){return null;}
 }
+async function fetchAIQuestion(type,lvl,plan){
+  /* 後端代理優先（學生免 Key）→ 前端 Key 覆寫 → null 改用離線題庫；
+     三者共用同一個 aCategory 計畫，比例不受 AI 成敗影響。 */
+  return await fetchBackendAIQuestion(type,lvl,plan)
+    ||await fetchFrontendAIQuestion(type,lvl,plan);
+}
 
 /* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
-   協定（與 Code.gs v2 對齊）：
+   協定（與 Code.gs v3 對齊；v2 後端仍可同步紀錄，只是無後端 AI）：
    - 每個事件一筆 POST JSON：action:"event"，共用欄位在頂層，
      逐題欄位同時放在 detail 與頂層（detail 鍵名：questionIndex、
      isTraining、trainingIndex、attempt、difficulty、questionType、
@@ -2460,7 +2690,9 @@ async function fetchAIQuestion(type,lvl,plan){
      correctSlot、correctText、isCorrect、elapsedMs、comboBefore、
      comboAfter、playerHpBefore、playerHpAfter、enemyHpBefore、
      enemyHpAfter、hintUsed、partnerSkill、questionSource、
-     signature、coefficients）。
+     signature、coefficients、aCategory）。
+   - GET action=ping 回 version 與 aiConfigured（後端是否已設定
+     OPENAI_API_KEY）；GET action=ai_question / ai_coach 見 AI 串接段。
    - 結算摘要 action:"record" 保留，額外帶 eventId/sessionId/runId。
    - 先進 localStorage 佇列再依序送出：作答當下即嘗試送出，
      未設定 URL／離線／失敗時保留佇列，恢復連線、重新開啟或
@@ -2475,6 +2707,7 @@ const SESSION_ID=uuid();
 const SYNC_QUEUE_MAX=2000;
 let syncDropped=Number(LS.get("mq_syncDropped",0))||0;
 let backendVersion=null,backendCheckedUrl="",backendCheckFailed=false;
+let backendAiConfigured=null; // null=未確認 true=後端已設定 Key false=未設定/舊版
 const sentEventIds=new Set();
 let syncFlushPromise=null;
 if(!Array.isArray(syncQueue))syncQueue=[];
@@ -2505,10 +2738,17 @@ function updateSyncQueueInfo(){
   const c=syncQueueCounts();
   const parts=[`待同步 ${c.total} 筆（逐題作答 ${c.answers} 筆、事件 ${c.events} 筆、結算摘要 ${c.records} 筆）`];
   if(backendVersion!=null)
-    parts.push(`後端版本 v${backendVersion}`+(backendVersion>=2
-      ?"（支援逐題完整紀錄）":"（舊版僅結算摘要，請更新 Code.gs 並重新部署）"));
+    parts.push(`後端版本 v${backendVersion}`+(backendVersion>=3
+      ?"（支援逐題完整紀錄與後端 AI）":backendVersion>=2
+      ?"（支援逐題完整紀錄；後端 AI 需更新 Code.gs v3）"
+      :"（舊版僅結算摘要，請更新 Code.gs 並重新部署）"));
   else if(settings.gasUrl&&backendCheckFailed)
     parts.push("後端版本檢查失敗（URL 可能未部署或非新版）");
+  if(settings.gasUrl)
+    parts.push(backendAiConfigured===true?"後端 AI 已設定（學生免輸入 Key）"
+      :backendAiConfigured===false?"後端 AI 未設定（自動使用離線題庫）"
+      :backendCheckFailed?"後端 AI 狀態未確認（連線檢查失敗，自動使用離線題庫）"
+      :"後端 AI 狀態未確認");
   if(syncDropped>0)parts.push(`⚠️ 佇列曾滿載，已捨棄最舊 ${syncDropped} 筆`);
   el.textContent=parts.join("・");
 }
@@ -2601,7 +2841,7 @@ function emitAnswerAttempt(isCorrect,after){
     trainingIndex:p.isTraining?p.trainingIndex:null,
     attempt:p.attempt,attemptNo:p.attempt,
     difficulty:p.difficulty,questionType:q.type,questionLabel:q.label,
-    errorType:isCorrect?"":q.label,prompt:plainText(q.stem),
+    errorType:isCorrect?"":(q.errorType||q.label),prompt:plainText(q.stem),
     options:p.opts.map(o=>plainText(o)),
     selectedSlot:"ABCD"[p.idx],selectedText:plainText(p.opts[p.idx]),
     correctSlot:"ABCD"[p.correctIdx],correctText:plainText(p.opts[p.correctIdx]),
@@ -2613,6 +2853,7 @@ function emitAnswerAttempt(isCorrect,after){
     partnerSkill:after.partnerSkill!=null?after.partnerSkill:p.partnerSkill,
     partnerSkillUsed:p.partnerSkillUsed||!!after.partnerSkill,
     questionSource:q.source||"offline",signature:q.sig||"",
+    aCategory:q.aCategory||categoryOfA(q.a)||"",
     coefficients:q.a!=null?{a:q.a,b:q.b,c:q.c}:null,
     partnerId:G.partnerId||"",enemyName:G.enemyName,enemyElement:G.enemyEl,
     playerElement:G.playerEl,shieldUsed:!!after.shieldUsed};
@@ -2650,8 +2891,8 @@ async function syncRecord(result){
     updateSyncStatus("✅ 逐題紀錄與結算摘要已送出至老師的 Apps Script（"
       +new Date().toLocaleTimeString()+"）。");
   else if(!settings.gasUrl)
-    updateSyncStatus("尚未設定 Apps Script URL：紀錄已保存在本機佇列（"
-      +syncQueue.length+" 筆），設定 URL 後按「立即同步」補送。");
+    updateSyncStatus("同步已停用（Apps Script URL 已清空）：紀錄已保存在本機佇列（"
+      +syncQueue.length+" 筆），填入 URL 後按「立即同步」補送。");
   else
     updateSyncStatus("⚠️ 同步未完成，紀錄保留在重試佇列（"
       +syncQueue.length+" 筆），遊戲不受影響。");
@@ -2659,8 +2900,8 @@ async function syncRecord(result){
 }
 async function retrySyncQueue(){
   if(!settings.gasUrl){
-    updateSyncStatus("尚未設定 Apps Script URL："+syncQueue.length
-      +" 筆紀錄保存在本機佇列，設定 URL 後可補送。");
+    updateSyncStatus("同步已停用（Apps Script URL 已清空）："+syncQueue.length
+      +" 筆紀錄保存在本機佇列，填入 URL 後可補送。");
     updateSyncQueueInfo();return;
   }
   await flushSyncQueue();
@@ -2670,9 +2911,32 @@ async function retrySyncQueue(){
   updateSyncQueueInfo();
 }
 function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg;}
+/* 設定面板的後端 AI 狀態（學生可見、無敏感資訊）＋教師面板配額袋狀態 */
+function renderAiBackendStatus(){
+  const el=$("aiBackendStatus");
+  if(el){
+    el.textContent=!settings.gasUrl
+      ?"目前狀態：同步後端已停用，使用離線參數化題庫與預設教練語錄，遊戲照常完整遊玩。"
+      :backendAiConfigured===true
+      ?`目前狀態：✅ 後端 AI 已設定${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key，AI 魔王題與 AI 教練自動啟用。`
+      :backendAiConfigured===false
+      ?`目前狀態：後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v3）`:""}，自動使用離線參數化題庫；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
+      :backendCheckFailed
+      ?"目前狀態：後端連線檢查失敗，先使用離線參數化題庫，遊戲不受影響。"
+      :"目前狀態：後端 AI 狀態檢查中…";
+  }
+  const bagEl=$("aCategoryStatus");
+  if(bagEl){
+    const s=aCategoryQueueState();
+    bagEl.textContent=`二次項係數比例 a＝1 75%／a＞1 10%／a＝−1 10%／a＜−1 5%；`
+      +`本袋剩餘 ${s.remaining} 題（a＝1：${s.counts.one}、a＞1：${s.counts.pos_gt1}、`
+      +`a＝−1：${s.counts.neg_one}、a＜−1：${s.counts.neg_lt_neg1}），用完自動補新袋。`;
+  }
+}
 async function checkBackendVersion(force){
   if(!settings.gasUrl){backendVersion=null;backendCheckedUrl="";
-    backendCheckFailed=false;updateSyncQueueInfo();return null;}
+    backendCheckFailed=false;backendAiConfigured=null;
+    updateSyncQueueInfo();renderAiBackendStatus();return null;}
   if(!force&&backendCheckedUrl===settings.gasUrl
     &&(backendVersion!=null||backendCheckFailed))return backendVersion;
   backendCheckedUrl=settings.gasUrl;
@@ -2687,8 +2951,11 @@ async function checkBackendVersion(force){
     backendVersion=(data&&data.ok&&typeof data.version==="number")
       ?data.version:null;
     backendCheckFailed=backendVersion==null;
-  }catch(e){backendVersion=null;backendCheckFailed=true;}
-  updateSyncQueueInfo();
+    backendAiConfigured=backendVersion==null?null
+      :typeof data.aiConfigured==="boolean"?data.aiConfigured
+      :backendVersion>=3?null:false; // v2 無 aiConfigured：尚無後端 AI
+  }catch(e){backendVersion=null;backendCheckFailed=true;backendAiConfigured=null;}
+  updateSyncQueueInfo();renderAiBackendStatus();
   return backendVersion;
 }
 
@@ -2699,7 +2966,8 @@ function openSettings(){
   $("setModel").value=settings.model||"gpt-6.1-terra";
   if(!$("setModel").value)$("setModel").value="gpt-6.1-terra";
   $("setGasUrl").value=settings.gasUrl||"";
-  renderTeacherPanel();openModal("modalSettings");
+  renderTeacherPanel();renderAiBackendStatus();openModal("modalSettings");
+  if(settings.gasUrl)checkBackendVersion(true); // 開啟設定時刷新後端版本/AI 狀態
 }
 function renderTeacherPanel(){
   $("teacherLogin").style.display=teacherLoggedIn?"none":"";
@@ -2738,9 +3006,11 @@ function renderTeacherPanel(){
     }</tbody></table>`
     :`<p class="muted small">本機尚無登入者資料（學生創建角色後會出現在這裡）。</p>`;
   updateSyncStatus(settings.gasUrl
-    ?`已設定同步 URL；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`
-    :"尚未設定 Apps Script URL：逐題紀錄先保存在本機佇列，設定 URL 後補送；排行榜顯示模擬／本機數據。");
-  updateSyncQueueInfo();
+    ?(settings.gasUrl===DEFAULT_GAS_URL
+      ?`使用內建預設同步 URL（老師後端）；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`
+      :`使用老師自訂的同步 URL；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`)
+    :"同步已停用（URL 已清空）：逐題紀錄先保存在本機佇列，填入 URL 後補送；排行榜顯示模擬／本機數據。");
+  updateSyncQueueInfo();renderAiBackendStatus();
   if(settings.gasUrl)checkBackendVersion();
 }
 $("testClassToggle").addEventListener("change",()=>{
@@ -2756,7 +3026,7 @@ $("btnSaveApi").addEventListener("click",()=>{
   settings.apiKey=$("setApiKey").value.trim();
   settings.model=$("setModel").value;settings.modelMigrated=true;
   saveSettings();sfx.blessing();
-  toast(settings.apiKey?"✅ API 設定已儲存（AI 教練與魔王出題啟用）":"已清除 API Key，使用離線參數化引擎");
+  toast(settings.apiKey?"✅ 前端覆寫 Key 已儲存（後端未設定/失敗時才使用，預設仍走後端）":"已清除前端覆寫 Key，AI 走後端代理，未設定時用離線參數化引擎");
 });
 $("btnTeacherLogin").addEventListener("click",()=>{
   if($("teacherPass").value===settings.teacherPass){
@@ -2769,14 +3039,18 @@ $("btnTeacherLogout").addEventListener("click",()=>{
 $("btnSaveTeacher").addEventListener("click",()=>{
   settings.rewardStages=Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
     .map(x=>x.dataset.rewardStage);
-  settings.gasUrl=$("setGasUrl").value.trim();saveSettings();sfx.blessing();
+  settings.gasUrl=$("setGasUrl").value.trim();
+  settings.gasUrlSet=true; // 老師儲存過：改填的值優先、清空即停用，皆不被預設蓋掉
+  saveSettings();sfx.blessing();
+  backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
+  renderAiBackendStatus();
   toast("✅ 教師設定已儲存（發卡範圍："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")+"）");
   checkBackendVersion(true);
   retrySyncQueue();
 });
 $("btnSyncNow").addEventListener("click",async()=>{
   sfx.click();
-  if(!settings.gasUrl){updateSyncStatus("⚠️ 尚未設定 Apps Script URL，"+syncQueue.length+" 筆紀錄保存在本機佇列；排行榜退回模擬／本機數據。");updateSyncQueueInfo();return;}
+  if(!settings.gasUrl){updateSyncStatus("⚠️ 同步已停用（Apps Script URL 已清空），"+syncQueue.length+" 筆紀錄保存在本機佇列；排行榜退回模擬／本機數據。");updateSyncQueueInfo();return;}
   await checkBackendVersion(true);
   await retrySyncQueue();
   if(lastResult)await syncRecord(lastResult);
@@ -3004,14 +3278,22 @@ renderLobby();
 if(profile)emitEvent("login",{},{source:"page_load",
   hasUnfinishedRun:!!LS.get("mq_progress",null)},{runId:"",stage:""});
 if(settings.gasUrl&&syncQueue.length)retrySyncQueue();
+if(settings.gasUrl)checkBackendVersion(); // 預先確認後端版本與 AI 是否已設定
 
-/* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題 */
+/* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
 window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   GENERATORS,elementMult,rewardEligible,classOptions,TEST_CLASSES,FORMAL_CLASSES,HEROES,heroById,heroSVG,
   buildCoeffPlan,canonicalCoef,coefKeyOf,coefKeyFromSig,isDuplicateQuestion,planCompliant,rangeFor,
+  makeACategoryBag,drawACategory,categoryOfA,aCategoryQueueState,planForCategory,
+  fetchAIQuestion,fetchBackendAIQuestion,fetchCoachHint,fetchBackendCoachHint,
+  buildBackendQuestion,
+  backendAiState:()=>({version:backendVersion,aiConfigured:backendAiConfigured,
+    checkFailed:backendCheckFailed}),
   usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
   syncQueue:()=>JSON.parse(JSON.stringify(syncQueue)),
   sessionId:()=>SESSION_ID,plainText,flushSyncQueue,checkBackendVersion,
+  gasUrl:()=>settings.gasUrl,defaultGasUrl:DEFAULT_GAS_URL,
+  gasUrlSet:()=>settings.gasUrlSet===true,
   gameState:()=>G,profile:()=>profile,
   pwaState:()=>({standalone:isStandaloneApp(),ios:isIosDevice(),
     pngIcon:!!pwaPngIcon,pngIconPrefix:pwaPngIcon?pwaPngIcon.slice(0,22):null,
@@ -3027,8 +3309,16 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     "Balanced Slot Allocation 配額檢查失敗",q,counts);
   for(let i=0;i<4;i++)console.assert(newPosAvoiding(i)!==i,"重排位置檢查失敗");
   const cp=buildCoeffPlan(["completeStep","completeSolve","discriminant","formula","leading","radical","perfect","completeSolve","discriminant","formula"]);
-  console.assert(cp.filter(x=>x.neg).length>=3&&cp.filter(x=>x.multi).length>=4,
-    "係數配額檢查失敗（負 a / |a|>1）",cp);
+  console.assert(cp.filter(x=>x.bSign>0).length===5&&cp.filter(x=>x.cSign>0).length===5,
+    "b/c 符號配額檢查失敗",cp);
+  const bag=makeACategoryBag(),bagCounts={one:0,pos_gt1:0,neg_one:0,neg_lt_neg1:0};
+  bag.forEach(c=>bagCounts[c]++);
+  console.assert(bag.length===20&&bagCounts.one===15&&bagCounts.pos_gt1===2
+    &&bagCounts.neg_one===2&&bagCounts.neg_lt_neg1===1,
+    "二次項係數配額袋檢查失敗（應為 15/2/2/1）",bagCounts);
+  console.assert(categoryOfA(1)==="one"&&categoryOfA(3)==="pos_gt1"
+    &&categoryOfA(-1)==="neg_one"&&categoryOfA(-2)==="neg_lt_neg1",
+    "aCategory 分類檢查失敗");
   console.assert(coefKeyOf(-2,6,-4)===coefKeyOf(2,-6,4),"正規化係數簽章檢查失敗");
 })();
 </script>
