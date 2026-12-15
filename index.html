@@ -152,8 +152,8 @@ label.f{display:block;font-weight:700;margin:12px 0 6px}
 .avatarBox{width:58px;height:58px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#3b2f8f,#14123c);
   border:2px solid var(--gold);flex:none;display:flex;align-items:flex-end;justify-content:center}
 .avatarBox svg{width:50px;height:58px}
-.titleWrap{text-align:center;padding:26px 6px 8px;position:relative}
-.magicCircle{position:absolute;left:50%;top:50%;width:min(560px,92vw);aspect-ratio:1;transform:translate(-50%,-52%);
+.titleWrap{text-align:center;padding:26px 6px 8px;position:relative;overflow-x:clip}
+.magicCircle{position:absolute;left:50%;top:50%;width:min(560px,90vw);aspect-ratio:1;transform:translate(-50%,-52%);
   pointer-events:none;opacity:.5}
 .magicCircle .ring{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(57,213,255,.55);animation:spinSlow 46s linear infinite}
 .magicCircle .ring2{inset:9%;border:2px solid rgba(255,211,77,.4);animation:spinRev 34s linear infinite}
@@ -594,7 +594,7 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
   <h3 style="font-weight:900">🔐 教師管理模式</h3>
   <p class="warnBanner small" style="margin-top:10px">注意：單頁前端密碼僅為操作門檻、<b>不是真正資安防護</b>。公開部署（GitHub Pages）時，任何人都能查看前端程式與本機儲存內容，請勿把 API Key 寫進前端程式或 GitHub、也不要把學生個資當作已被密碼保護；Key 請只放在後端 Apps Script 指令碼屬性，正式蒐集個資請使用學校核准的後端與權限控管。</p>
   <div id="teacherLogin">
-    <label class="f" for="teacherPass">教師密碼（預設 teacher888）</label>
+    <label class="f" for="teacherPass">教師密碼</label>
     <input type="password" id="teacherPass" autocomplete="off">
     <div class="err" id="teacherErr"></div>
     <button class="btn" id="btnTeacherLogin" style="width:100%">進入教師模式</button>
@@ -676,14 +676,30 @@ let stats=LS.get("mq_stats",{xp:0,attr:{fire:0,water:0,wind:0,earth:0,light:0,da
   cleared:{},bestAcc:{},games:0,totalCorrect:0,totalAttempts:0,errorTypes:{}});
 let cards=LS.get("mq_cards",{});
 let mistakes=LS.get("mq_mistakes",[]);
-/* 老師已部署的 Apps Script 後端：內建為預設同步 URL，新裝置／未設定過
-   的瀏覽器開啟遊戲即自動同步逐題紀錄，學生裝置不需逐台填寫。
-   後端更新 Code.gs v3 並在指令碼屬性設定 OPENAI_API_KEY 後，
-   同一 URL 也代理 AI 出題/教練，學生前端不需也不顯示輸入 Key。 */
-const DEFAULT_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6-5MJHd3NZe_d5hPNMiKurir3VXE4IrZd7THaBgX2bdSM0E6Q/exec";
+/* 老師已部署的 Apps Script 後端（第三版，Code.gs v3）：內建為預設同步
+   URL，新裝置／未設定過的瀏覽器開啟遊戲即自動同步逐題紀錄，學生裝置
+   不需逐台填寫。後端在指令碼屬性設定 OPENAI_API_KEY 後，同一 URL 也
+   代理 AI 出題/教練，學生前端不需也不顯示輸入 Key。 */
+const DEFAULT_GAS_URL="https://script.google.com/macros/s/AKfycbyNgmkoo3_01zNGTqkoQmE7u-b6VY-3Hi9tIb_3mDWVvABHSWr6dFf6RkuXn2PsYJ63Jw/exec";
+const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6-5MJHd3NZe_d5hPNMiKurir3VXE4IrZd7THaBgX2bdSM0E6Q/exec"; // 第二版預設，僅供遷移比對
+/* 教師內建密碼（登入畫面不顯示提示）；老師在面板改過的自訂密碼存於
+   本機設定並優先於內建值，不會被新版預設蓋掉。 */
+const BUILTIN_TEACHER_PASS="Chienyi";
 let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated:true,
-  teacherPass:"teacher888",rewardStages:["g8"],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
+  teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,rewardStages:["g8"],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
   testClassMode:true});
+/* 教師密碼一次性遷移：仍存著舊版內建預設（含上一版短暫內建的含數字
+   版本）、或尚未設定密碼的裝置，改用新的內建密碼登入；老師已自訂的
+   密碼原樣保留。遷移後設旗標，之後老師在面板修改的任何密碼都以
+   自訂值為準，不再被遷移覆寫。 */
+if(!settings.teacherPassBuiltinV2){
+  const legacyBuiltinPasses=["teacher"+"888","Chienyi"+"6157"];
+  if(typeof settings.teacherPass!=="string"||!settings.teacherPass
+     ||legacyBuiltinPasses.includes(settings.teacherPass)){
+    settings.teacherPass=BUILTIN_TEACHER_PASS;}
+  settings.teacherPassMigrated=true;
+  settings.teacherPassBuiltinV2=true;
+  LS.set("mq_settings",settings);}
 /* 同步 URL 三態（gasUrlSet 區分「未設定」與「老師清空停用」）：
    - gasUrlSet===false：未曾在教師面板儲存過 → 一律套用內建預設 URL
    - gasUrlSet===true 且 gasUrl 非空：老師改填的 URL 優先，永不被預設蓋掉
@@ -691,6 +707,14 @@ let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated
    舊版設定尚無 gasUrlSet：已手動填過的非空 URL 視為老師設定保留；
    空值視為未設定，套用預設。 */
 if(typeof settings.gasUrl!=="string")settings.gasUrl="";
+/* 第三版後端一次性遷移：存著舊預設值的裝置（包含老師曾在面板按儲存、
+   把預填的舊預設一起存下來的）自動改用新預設並回到「跟隨預設」狀態；
+   老師自訂的其他 URL 與清空停用不受影響。遷移後設旗標，之後老師若
+   明確改填任何 URL（含舊網址）都以老師儲存的值為準，不再被遷移蓋掉。 */
+if(!settings.gasUrlV3Migrated){
+  if(settings.gasUrl===OLD_GAS_URL){settings.gasUrl=DEFAULT_GAS_URL;settings.gasUrlSet=false;}
+  settings.gasUrlV3Migrated=true;
+  LS.set("mq_settings",settings);}
 if(settings.gasUrlSet===false){settings.gasUrl=DEFAULT_GAS_URL;}
 else if(settings.gasUrlSet!==true){
   if(settings.gasUrl)settings.gasUrlSet=true;
@@ -3041,6 +3065,7 @@ $("btnSaveTeacher").addEventListener("click",()=>{
     .map(x=>x.dataset.rewardStage);
   settings.gasUrl=$("setGasUrl").value.trim();
   settings.gasUrlSet=true; // 老師儲存過：改填的值優先、清空即停用，皆不被預設蓋掉
+  settings.gasUrlV3Migrated=true; // 老師明確儲存的值為準，不再觸發舊預設遷移
   saveSettings();sfx.blessing();
   backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
   renderAiBackendStatus();
@@ -3060,7 +3085,7 @@ $("btnSyncNow").addEventListener("click",async()=>{
 $("btnChangePass").addEventListener("click",()=>{
   const v=$("newTeacherPass").value;
   if(v.length<6){$("newPassErr").textContent="新密碼至少 6 碼";return;}
-  settings.teacherPass=v;saveSettings();$("newTeacherPass").value="";
+  settings.teacherPass=v;settings.teacherPassMigrated=true;settings.teacherPassBuiltinV2=true;saveSettings();$("newTeacherPass").value="";
   $("newPassErr").textContent="";sfx.blessing();toast("✅ 教師密碼已修改並儲存於本機");
 });
 
