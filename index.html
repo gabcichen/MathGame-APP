@@ -687,22 +687,6 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
     </div>
     <p class="small muted" id="syncStatus" style="margin-top:10px;line-height:1.7"></p>
     <p class="small" id="syncQueueInfo" style="margin-top:4px;line-height:1.7;font-weight:800"></p>
-    <h4 style="margin:18px 0 4px;font-weight:900">🤖 後端 AI 設定（學生免輸入 Key）</h4>
-    <p class="muted small" style="line-height:1.7">把 OpenAI API Key 放在後端、不要寫進前端：到 Google 試算表的 <b>擴充功能 → Apps Script → 專案設定 → 指令碼屬性</b>，新增屬性 <b>OPENAI_API_KEY</b> 並貼上 Key；再把新版 Code.gs（v3）貼上、部署為網頁應用程式的新版本（執行身分「我」、存取權「所有人」）。完成後開啟後端網址加 <b>?action=ping</b>，看到 <b>version:3</b> 且 <b>aiConfigured:true</b> 即啟用，學生裝置打開遊戲就能依出題模式使用後端 AI（所有小節）與 AI 教練。後端會收到前端傳入的 grade／semester／chapter／section／sectionName／difficulty／mode（textbook 課本型或 boss 魔王高階）與段考脈絡；八上第 4 章另傳 aCategory 並驗證係數。前端仍會驗證小節標記、係數類別、四選項與正解，不合格、超額或失敗自動改用離線題組（每小節 200 題）；純離線模式完全不呼叫 AI。</p>
-    <p class="small" id="aCategoryStatus" style="line-height:1.7;font-weight:800"></p>
-    <h4 style="margin:18px 0 4px;font-weight:900">前端 API Key（選填・進階覆寫）</h4>
-    <p class="muted small" style="line-height:1.7">預設走後端 AI，這裡<b>不用填</b>。僅供老師在這台裝置測試：後端未設定或請求失敗時，才改用這台裝置瀏覽器裡的 Key 直接呼叫 OpenAI；學生裝置請保持空白。</p>
-    <label class="f" for="setApiKey">OpenAI API Key（選填，僅存這台裝置）</label>
-    <input type="password" id="setApiKey" placeholder="選填，僅存這台裝置" autocomplete="off">
-    <label class="f" for="setModel">前端覆寫模型</label>
-    <select id="setModel">
-      <option value="gpt-6.1-terra" selected>gpt-6.1-terra（預設）</option>
-      <option value="gpt-4o-mini">gpt-4o-mini</option>
-      <option value="gpt-4o">gpt-4o</option>
-      <option value="gpt-4.1-mini">gpt-4.1-mini</option>
-      <option value="gpt-4.1">gpt-4.1</option>
-    </select>
-    <button class="btn primary" id="btnSaveApi" style="width:100%;margin-top:14px">儲存前端覆寫設定</button>
     <h4 style="margin:18px 0 4px;font-weight:900">👥 登入者資訊（本機所有登入者，真實姓名僅教師模式可見）</h4>
     <p class="muted small" style="line-height:1.7">這裡顯示本機曾登入／創角過的所有使用者（以班級＋座號彙整）；跨裝置全體學生請看 Google 試算表「學生總覽」。未登入教師模式時不會顯示此表，排行榜也不顯示真實姓名與座號。手機上可左右滑動表格查看。</p>
     <div id="rosterWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
@@ -757,9 +741,14 @@ const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6
 /* 教師內建密碼（登入畫面不顯示提示）；老師在面板改過的自訂密碼存於
    本機設定並優先於內建值，不會被新版預設蓋掉。 */
 const BUILTIN_TEACHER_PASS="Chienyi";
-let settings=LS.get("mq_settings",{apiKey:"",model:"gpt-6.1-terra",modelMigrated:true,
+let settings=LS.get("mq_settings",{
   teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
   testClassMode:true});
+/* 前端 API Key 覆寫已移除：清除舊版存在本機的 Key 與模型設定，
+   AI 出題／教練只走後端代理，未設定或失敗時用離線題組。 */
+if("apiKey" in settings||"model" in settings||"modelMigrated" in settings){
+  delete settings.apiKey;delete settings.model;delete settings.modelMigrated;
+  LS.set("mq_settings",settings);}
 /* 教師密碼一次性遷移：仍存著舊版內建預設（含上一版短暫內建的含數字
    版本）、或尚未設定密碼的裝置，改用新的內建密碼登入；老師已自訂的
    密碼原樣保留。遷移後設旗標，之後老師在面板修改的任何密碼都以
@@ -796,10 +785,6 @@ else if(settings.gasUrlSet!==true){
 if(typeof settings.testClassMode!=="boolean"){settings.testClassMode=true;LS.set("mq_settings",settings);}
 let roster=LS.get("mq_roster",[]);   // 本機登入者名冊（班級+座號 upsert，僅教師模式顯示）
 if(!Array.isArray(roster))roster=[];
-/* 舊預設模型一次性自動遷移：gpt-4o-mini → gpt-6.1-terra；
-   之後老師手動改選任何模型（含 gpt-4o-mini）都會保留 */
-if(!settings.model||(settings.model==="gpt-4o-mini"&&!settings.modelMigrated)){
-  settings.model="gpt-6.1-terra";settings.modelMigrated=true;LS.set("mq_settings",settings);}
 let syncQueue=LS.get("mq_syncQueue",[]);
 let usedSigs=LS.get("mq_usedSigs",[]);
 let usedCoefSigs=LS.get("mq_usedCoefSigs",[]);
@@ -3586,7 +3571,7 @@ $("btnStart").addEventListener("click",async()=>{
     toast("🤖 AI 正在依「"+startStage.name+"」出課本型題目…",2600);
     if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
       await checkBackendVersion();
-    if(settings.apiKey||(settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed))
+    if(settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed)
       aiQ1=await fetchAIQuestion(plan1.effectiveType,effectiveLvl(),plan1,startStage,"textbook");
     if(!aiQ1)toast("AI 出題未成功或未對應本小節，改用離線題組補題");
     $("btnStart").disabled=false;
@@ -4064,8 +4049,7 @@ const stage=stageById(G.stageId);
 /* 出題模式（教師設定）：mixed 混合＝AI 只出魔王題（Lv.3／連對升
    難度），一般題離線課本型／習作型；ai＝每一道主線題先向後端 AI
    請求（所有小節）；offline 純離線＝完全不呼叫 AI。AI 走後端代理
-   （Key 在 Apps Script，學生免輸入），前端 Key 僅為老師本機選填
-   覆寫。八上第 4 章 AI 題與離線題共用 aCategory 計畫；其他小節
+   （Key 在 Apps Script，學生免輸入）。八上第 4 章 AI 題與離線題共用 aCategory 計畫；其他小節
    傳入小節脈絡，未對應小節的回傳一律驗證失敗改離線題。後端未
    設定 Key／連線失敗時不嘗試、不打擾，直接用離線題組補題。 */
 const mode=questionMode();
@@ -4074,8 +4058,7 @@ const aiMode=isBoss?"boss":"textbook";
 if(aiQuestionAllowed(mode,isBoss)){
 if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
   await checkBackendVersion();
-const aiLikely=!!settings.apiKey
-  ||(!!settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed);
+const aiLikely=!!settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed;
 if(aiLikely){
 toast(isBoss
   ?"🤖 連對 "+G.streak+" 題！AI 魔王正在依「"+stage.name+"」出魔王高階題…"
@@ -4376,8 +4359,8 @@ ${STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter
      → {ok,hint}
    後端未設定 Key（ping aiConfigured:false）、逾時、ok:false 或題目
    驗證不合格（a 類別不符、選項重複、正解索引不合理、簽章重複）一律
-   fallback：先試老師本機選填的前端 Key 覆寫（相容舊設定），再退回
-   離線參數化出題/預設教練語錄，遊戲不中斷。前端不內嵌任何 API Key。 */
+   fallback：退回離線參數化出題/預設教練語錄，遊戲不中斷。
+   前端不內嵌、不儲存任何 API Key。 */
 function mathTextToHTML(s){
   let t=esc(String(s)).replace(/\$/g,"");
   t=t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
@@ -4395,8 +4378,6 @@ const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法�
   factorSolve:"因式分解法求解",factorForm:"因式分解形式",rootCheck:"根的判斷",
   area:"長方形面積列式",consecutive:"連續整數應用",square:"正方形面積應用",
   equation:"應用問題取正根"};
-const A_CATEGORY_TEXT={one:"a 必須恰好等於 1",pos_gt1:"a 必須大於 1（2～6）",
-  neg_one:"a 必須恰好等於 −1",neg_lt_neg1:"a 必須小於 −1（−6～−2）"};
 
 async function backendGet(params,timeoutMs){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||20000);
@@ -4530,155 +4511,22 @@ async function fetchBackendCoachHint(q,wrongHTML){
   }catch(e){return null;}
 }
 
-/* 前端 Key 覆寫（選填，相容老師舊設定）：僅在後端未設定/失敗時使用，
-   Key 只存在這台裝置瀏覽器；學生裝置保持空白走後端或離線。 */
-async function openAIChat(messages,timeoutMs){
-  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||14000);
-  try{
-    const res=await fetch("https://api.openai.com/v1/chat/completions",{
-      method:"POST",signal:ctrl.signal,
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.apiKey},
-      body:JSON.stringify({model:settings.model||"gpt-6.1-terra",messages,temperature:0.9})});
-    if(!res.ok)throw new Error("HTTP "+res.status);
-    const data=await res.json();
-    return data.choices&&data.choices[0]&&data.choices[0].message?data.choices[0].message.content:"";
-  }finally{clearTimeout(timer);}
-}
-async function fetchFrontendCoachHint(q,wrongHTML){
-  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
-  if(!settings.apiKey)return null;
-  try{
-    const coef=q.a!=null?`\n係數 a=${q.a}、b=${q.b}、c=${q.c}（a${q.a<0?"為負數，同除 a、-b、2a 與 b²-4ac 的符號都要特別檢查":"為正數"}）`:"";
-    const stage=stageById(q.stageId||(G&&G.stageId));
-    const text=await openAIChat([
-      {role:"system",content:"你是熱血動漫數學教練。學生答錯翰林版國中數學小節純計算題時，用不超過40字的一句話精準點出計算盲點，嚴禁直接給出最終答案，語氣熱血鼓勵。若二次項係數 a 為負數，要提醒同除負數、-b、2a 為負、b²-4ac 符號翻轉等易錯點。只輸出那一句話。"},
-      {role:"user",content:`小節：${stage.name}（第${stage.chapter}章 ${stage.chapterName}）\n題目：${stripTags(q.stem)}\n學生選錯的選項：${stripTags(wrongHTML)}\n題型：${q.label}${coef}`}
-    ],12000);
-    return String(text||"").replace(/\s+/g," ").trim().slice(0,80)||null;
-  }catch(e){return null;}
-}
 async function fetchCoachHint(q,wrongHTML){
   if(questionMode()==="offline")return null; // 純離線：保留離線教練語錄
-  /* 後端代理優先 → 前端 Key 覆寫 → 離線教練語錄（已顯示，不覆蓋） */
-  const hint=await fetchBackendCoachHint(q,wrongHTML)
-    ||await fetchFrontendCoachHint(q,wrongHTML);
+  /* 後端代理 AI 教練；失敗保留已顯示的離線教練語錄，不覆蓋 */
+  const hint=await fetchBackendCoachHint(q,wrongHTML);
   if(hint&&G&&!G.finished)showBubble("AI 熱血教練",hint);
   return hint;
 }
-async function fetchFrontendAIQuestion(type,lvl,plan,stage,mode){
-  if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
-  if(!settings.apiKey)return null;
-  const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
-  const qMode=mode==="boss"?"boss":"textbook";
-  const sourceStyle=qMode==="boss"?"boss":"textbook";
-  if(!isQuadraticStage(runStage)){
-    try{
-      const text=await openAIChat([
-        {role:"system",content:
-          "你是台灣國中數學老師，依翰林版小節出純計算四選一題。"+
-          (qMode==="boss"
-            ?"本題是魔王高階題：可給高階綜合題型，但只能出指定小節範圍，不超過教育部108課綱該年級學習內容，不要證明題或長篇圖形判讀；"
-            :"本題是課本型題：以翰林課本例題、隨堂練習與習作基礎題型為優先，簡單降難度，小整數、一步到兩步運算，不要複雜應用題、證明題或長篇圖形判讀，不超過教育部108課綱該年級學習內容；")+
-          "干擾選項用常見迷思。只輸出 JSON：{\"unitName\":\"小節名稱\",\"sourceStyle\":\""+sourceStyle+"\",\"stem\":\"題目\","+
-          "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
-          "\"explanation\":\"逐步解析\",\"hint\":\"第一步提示（不給答案）\"}。數學必須正確。"},
-        {role:"user",content:`年級：${runStage.grade} 年級；學期：${runStage.semesterName}；章：第${runStage.chapter}章 ${runStage.chapterName}；小節：${runStage.code} ${runStage.sectionName}；難度 Lv.${lvl}；模式：${qMode}。`+
-          `近期禁用題目簽章：${usedSigs.slice(-40).join("；")||"無"}。`}
-      ],16000);
-      const jsonText=String(text||"").replace(/```json|```/g,"").trim();
-      const obj=JSON.parse(jsonText.slice(jsonText.indexOf("{"),jsonText.lastIndexOf("}")+1));
-      const unitText=String(obj.unitName||obj.unit||"");
-      if(!unitText.includes(runStage.sectionName)&&!unitText.includes(runStage.code))return null;
-      if(qMode==="textbook"&&obj.sourceStyle==="boss")return null;
-      if(!obj.stem||!obj.correct||!Array.isArray(obj.distractors)||obj.distractors.length!==3)return null;
-      const stem=mathTextToHTML(obj.stem),correct=mathTextToHTML(obj.correct);
-      const ds=obj.distractors.map(d=>mathTextToHTML(d));
-      const keys=new Set([stripTags(correct)]);
-      for(const d of ds){const kk=stripTags(d);if(!kk||keys.has(kk))return null;keys.add(kk);}
-      const qStyle=qMode==="boss"?"boss"
-        :(obj.sourceStyle==="workbook"?"workbook":"textbook");
-      const q={type,label:runStage.sectionName+"（AI"+SOURCE_STYLE_LABEL[qStyle]+"）",
-        attr:runStage.attr,source:"openai",
-        sourceStyle:qStyle,sourceLabel:SOURCE_STYLE_LABEL[qStyle],
-        sig:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),
-        coefKey:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),
-        a:null,b:null,c:null,aCategory:null,stem,correct,distractors:ds,
-        explain:esc(obj.explanation||"依本小節關鍵步驟逐步計算即可。"),
-        hint:String(obj.hint||"先想本小節的關鍵公式或第一步。").slice(0,80)};
-      attachStageMeta(q,runStage);
-      if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
-      rememberQuestion(q);
-      return q;
-    }catch(e){return null;}
-  }
-  try{
-    const R=rangeFor(lvl,0);
-    const aPool=[];
-    for(let v=-6;v<=6;v++){
-      if(v===0)continue;
-      if(plan&&plan.aCategory&&categoryOfA(v)!==plan.aCategory)continue;
-      if(plan&&!plan.aCategory&&(v<0)!==!!plan.neg)continue;
-      if(plan&&!plan.aCategory&&(Math.abs(v)>1)!==!!plan.multi)continue;
-      if(type==="leading"&&Math.abs(v)===1)continue;
-      aPool.push(v);
-    }
-    const planText=plan?`本題二次項係數比例類別為 ${plan.aCategory||""}：${A_CATEGORY_TEXT[plan.aCategory]||""}，`+
-      `b 必須為${plan.bSign<0?"負":"正"}數、c 必須為${plan.cSign<0?"負":"正"}數（b、c 奇偶不限，不要用 0）。`:"";
-    const text=await openAIChat([
-      {role:"system",content:
-        "你是台灣國中八年級數學（翰林版八上第4章一元二次方程式）出題老師，正在為 Roguelike 遊戲出題。"+
-        "二次項係數 a 必須嚴格遵守使用者指定的比例類別（a=1、a>1、a=-1 或 a<-1），題面與回傳的 a 必須一致；"+
-        "嚴禁與近期已用題目數字相同；等價方程式（如 -2x²+6x-4=0 與 2x²-6x+4=0）也視為重複。"+
-        (qMode==="boss"
-          ?"本題是魔王高階題：可給高階綜合題型，b、c 係數可較大、答案可含分數與根號，但不超過教育部108課綱八年級學習內容；求解題須有實數解，判別式題的判別式正、零、負都可以。"
-          :"本題是課本型題：以翰林課本例題、隨堂練習與習作基礎題型為優先，簡單降難度、小整數為主，不超過教育部108課綱八年級學習內容；求解題須有實數解。")+
-        "只輸出 JSON，不要其他文字，格式：{\"a\":整數,\"b\":整數,\"c\":整數,"+
-        "\"stem\":\"題目（可用 LaTeX 如 $-2x^2-8x$、$\\sqrt{5}$、$\\frac{1}{2}$，題面係數必須與 a、b、c 一致）\","+
-        "\"correct\":\"正確答案\",\"distractors\":[\"誘答1\",\"誘答2\",\"誘答3\"],"+
-        "\"explanation\":\"逐步解析（a 為負時要說明同除負數、-b、2a 為負、b²-4ac 符號）\",\"hint\":\"第一步提示（不給答案）\"}。"+
-        "3個誘答必須互不相同、不得等於正解，且針對常見錯誤（漏±、忘除2a、配方常數未除a、b²-4ac負負得正錯誤、同除負數忘記變號）。數學必須正確，根號與分數需化簡。"},
-      {role:"user",content:`小節：${runStage.code} ${runStage.sectionName}；題型：${TYPE_LABEL[type]||type}；難度 Lv.${lvl}；模式：${qMode}。${planText}`+
-        `請隨機抽取新的非零整數 a∈{${aPool.join(",")}}、b∈[-${R.bMax},${R.bMax}]、c∈[-${R.cMax},${R.cMax}] 組裝題目，b、c 正負與奇偶要混合。`+
-        `近期禁用題目簽章：${usedSigs.slice(-60).join("；")||"無"}。`+
-        `近期禁用係數組（正規化 coef|a|b|c，a 已統一為正、已除公因數）：${usedCoefSigs.slice(-60).join("；")||"無"}。`}
-    ],16000);
-    const jsonText=String(text||"").replace(/```json|```/g,"").trim();
-    const obj=JSON.parse(jsonText.slice(jsonText.indexOf("{"),jsonText.lastIndexOf("}")+1));
-    if(!obj.stem||!obj.correct||!Array.isArray(obj.distractors)||obj.distractors.length!==3)return null;
-    const{a,b,c}=obj;
-    if(![a,b,c].every(Number.isInteger)||a===0)return null;
-    if(Math.abs(a)>6||Math.abs(b)>R.bMax||Math.abs(c)>R.cMax)return null;
-    if(plan&&!planCompliant({a},plan))return null;
-    if(type==="leading"&&Math.abs(a)===1)return null;
-    const stem=mathTextToHTML(obj.stem),correct=mathTextToHTML(obj.correct);
-    const ds=obj.distractors.map(d=>mathTextToHTML(d));
-    const keys=new Set([stripTags(correct)]);
-    for(const d of ds){const k=stripTags(d);if(keys.has(k))return null;keys.add(k);}
-    const q={type,label:(TYPE_LABEL[type]||type)+"（AI"+SOURCE_STYLE_LABEL[sourceStyle]+"）",
-      attr:TYPE_ATTR[type]||"dark",source:"openai",
-      sourceStyle,sourceLabel:SOURCE_STYLE_LABEL[sourceStyle],
-      sig:"ai|"+runStage.id+"|"+stripTags(stem).slice(0,80),coefKey:coefKeyOf(a,b,c),a,b,c,
-      aCategory:categoryOfA(a),
-      stem,correct,distractors:ds,
-      explain:esc(obj.explanation||"依配方法／公式解逐步計算即可。"),
-      hint:String(obj.hint||"先標出 a、b、c，再決定第一步。").slice(0,80)};
-    attachStageMeta(q,runStage);
-    /* 前端驗證去重：題面簽章或正規化係數組與近期/本局重複就不合格，改用離線生成器 */
-    if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
-    rememberQuestion(q);
-    return q;
-  }catch(e){return null;}
-}
 async function fetchAIQuestion(type,lvl,plan,stage,mode){
-  /* 所有小節：後端代理優先（學生免 Key）→ 前端 Key 覆寫 → null
-     改用離線題組補題。八上第 4 章共用 aCategory 計畫並驗證係數；
-     其他小節傳小節脈絡，後端回傳未明確對應小節時驗證失敗。
-     純離線模式完全不呼叫 AI，直接回 null 用離線題組。 */
+  /* 所有小節：只走後端代理（學生免 Key），失敗回 null 改用離線
+     題組補題。八上第 4 章共用 aCategory 計畫並驗證係數；其他小節
+     傳小節脈絡，後端回傳未明確對應小節時驗證失敗。純離線模式
+     完全不呼叫 AI，直接回 null 用離線題組。 */
   if(questionMode()==="offline")return null;
   const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
   const qMode=mode==="boss"?"boss":"textbook";
-  const backendQ=await fetchBackendAIQuestion(type,lvl,plan,runStage,qMode);
-  return backendQ||await fetchFrontendAIQuestion(type,lvl,plan,runStage,qMode);
+  return fetchBackendAIQuestion(type,lvl,plan,runStage,qMode);
 }
 
 /* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
@@ -4957,7 +4805,7 @@ async function retrySyncQueue(){
   updateSyncQueueInfo();
 }
 function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg;}
-/* 設定面板的後端 AI 狀態（學生可見、無敏感資訊）＋教師面板配額袋狀態 */
+/* 設定面板的後端 AI 狀態（學生可見、無敏感資訊） */
 function renderAiBackendStatus(){
   const el=$("aiBackendStatus");
   if(el){
@@ -4973,13 +4821,6 @@ function renderAiBackendStatus(){
       :backendCheckFailed
       ?"目前狀態："+modeText+"後端連線檢查失敗，先使用離線題組，遊戲不受影響。"
       :"目前狀態："+modeText+"後端 AI 狀態檢查中…";
-  }
-  const bagEl=$("aCategoryStatus");
-  if(bagEl){
-    const s=aCategoryQueueState();
-    bagEl.textContent=`八上第 4 章一元二次方程式二次項係數比例 a＝1 75%／a＞1 10%／a＝−1 10%／a＜−1 5%（其他小節不套用）；`
-      +`本袋剩餘 ${s.remaining} 題（a＝1：${s.counts.one}、a＞1：${s.counts.pos_gt1}、`
-      +`a＝−1：${s.counts.neg_one}、a＜−1：${s.counts.neg_lt_neg1}），用完自動補新袋。`;
   }
 }
 async function checkBackendVersion(force){
@@ -5011,9 +4852,6 @@ async function checkBackendVersion(force){
 /* ---------- 設定 / 教師模式 ---------- */
 let teacherLoggedIn=false;
 function openSettings(){
-  $("setApiKey").value=settings.apiKey||"";
-  $("setModel").value=settings.model||"gpt-6.1-terra";
-  if(!$("setModel").value)$("setModel").value="gpt-6.1-terra";
   $("setGasUrl").value=settings.gasUrl||"";
   renderTeacherPanel();renderAiBackendStatus();openModal("modalSettings");
   if(settings.gasUrl)checkBackendVersion(true); // 開啟設定時刷新後端版本/AI 狀態
@@ -5138,12 +4976,6 @@ $("testClassToggle").addEventListener("change",()=>{
   toast(settings.testClassMode
     ?"🧪 測試用班級模式開啟：新開遊戲只顯示 810、811、812 班"
     :"正式班級模式：新開遊戲顯示 701～710、801～810、901～910");
-});
-$("btnSaveApi").addEventListener("click",()=>{
-  settings.apiKey=$("setApiKey").value.trim();
-  settings.model=$("setModel").value;settings.modelMigrated=true;
-  saveSettings();sfx.blessing();
-  toast(settings.apiKey?"✅ 前端覆寫 Key 已儲存（後端未設定/失敗時才使用，預設仍走後端）":"已清除前端覆寫 Key，AI 走後端代理，未設定時用離線參數化引擎");
 });
 $("btnTeacherLogin").addEventListener("click",()=>{
   if($("teacherPass").value===settings.teacherPass){
