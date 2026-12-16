@@ -349,6 +349,16 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
   touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .checkRow input{width:26px;height:26px;flex:none}
 .testModeBox{border:1.5px solid var(--gold2);background:rgba(255,157,46,.12);border-radius:14px;padding:12px 16px;margin-top:10px}
+.modeRow{display:flex;gap:6px 22px;flex-wrap:wrap}
+.modeRow .checkRow{padding:6px 0}
+.gradeCountGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+@media (max-width:480px){.gradeCountGrid{gap:0 8px}}
+.seatPerClassList{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:rgba(0,0,0,.25)}
+.seatRow{display:grid;grid-template-columns:76px 1fr auto 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(150,140,255,.14)}
+.seatRow:last-child{border-bottom:none}
+.seatRow b{font-weight:900;white-space:nowrap}
+.seatRow input{min-height:48px;padding:9px 10px}
+@media (max-width:480px){.seatRow{grid-template-columns:64px 1fr auto 1fr;gap:6px}}
 .rosterTable{min-width:1340px}
 .rosterTable th,.rosterTable td{white-space:nowrap;vertical-align:top}
 .rosterTable td.wrapCell{white-space:normal;min-width:170px;line-height:1.6}
@@ -672,7 +682,7 @@ img,svg,canvas{max-width:100%}
     <div class="panel" style="margin-top:14px">
       <div class="formGrid">
         <div><label class="f" for="inClass">班級 *</label><select id="inClass"></select><div class="small muted" id="classModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errClass"></div></div>
-        <div><label class="f" for="inSeat">座號 *</label><select id="inSeat"></select><div class="err" id="errSeat"></div></div>
+        <div><label class="f" for="inSeat">座號 *</label><select id="inSeat"></select><div class="small muted" id="seatModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errSeat"></div></div>
         <div><label class="f" for="inNick">遊戲暱稱（排行榜公開）*</label><input type="text" id="inNick" maxlength="12" placeholder="例如 蒼炎小翔"><div class="err" id="errNick"></div></div>
         <div><label class="f" for="inReal">真實姓名 *</label><input type="text" id="inReal" maxlength="12" placeholder="請填真實姓名">
           <div class="small muted">🔒 僅供任課老師核對獎勵與成績使用，不會顯示在排行榜上</div><div class="err" id="errReal"></div></div>
@@ -835,7 +845,7 @@ img,svg,canvas{max-width:100%}
   <div class="modalHead"><h2>🎫 向老師兌換</h2><button class="iconBtn" data-close="modalRedeem" aria-label="關閉">✕</button></div>
   <div id="redeemForm">
     <p class="muted" id="redeemWhat" style="line-height:1.7"></p>
-    <label class="f" for="redeemSeat">座號 *</label><input type="number" id="redeemSeat" min="1" max="40">
+    <label class="f" for="redeemSeat">座號 *</label><input type="number" id="redeemSeat" min="1" max="60">
     <label class="f" for="redeemName">姓名 *</label><input type="text" id="redeemName" maxlength="12">
     <div class="err" id="redeemErr"></div>
     <button class="btn primary" id="btnDoRedeem" style="width:100%;margin-top:8px">生成兌換憑證（扣除 3 張）</button>
@@ -886,7 +896,7 @@ img,svg,canvas{max-width:100%}
 
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🔐 教師管理模式</h3>
-  <p class="warnBanner small" style="margin-top:10px">教師密碼由後端驗證，<b>不寫在網頁或 GitHub</b>；從任何電腦都使用同一組密碼。登入後，測試班級、段考時段、獎勵小節與出題模式會同步到後端，學生裝置重新開啟後讀取同一份設定。API Key 同樣只放在後端 Apps Script。</p>
+  <p class="warnBanner small" style="margin-top:10px">教師密碼由後端驗證，<b>不寫在網頁或 GitHub</b>；從任何電腦都使用同一組密碼。登入後，班級與座號、段考時段、獎勵小節與出題模式會同步到後端，學生裝置重新開啟後讀取同一份設定。API Key 同樣只放在後端 Apps Script。</p>
   <div id="teacherLogin">
     <label class="f" for="teacherPass">教師密碼（後端驗證）</label>
     <input type="password" id="teacherPass" autocomplete="current-password">
@@ -897,12 +907,53 @@ img,svg,canvas{max-width:100%}
   <div id="teacherPanel" style="display:none">
     <p class="gold" style="font-weight:900;margin-top:12px">✅ 已進入教師模式</p>
     <p class="small muted" id="teacherSettingsSyncStatus" style="line-height:1.7">教師設定由後端同步。</p>
-    <h4 style="margin:18px 0 4px;font-weight:900">🧪 測試用班級模式</h4>
-    <div class="testModeBox">
-      <label class="checkRow" for="testClassToggle"><input type="checkbox" id="testClassToggle" aria-label="開啟測試用班級">
-        開啟測試用班級（新開遊戲只顯示 810、811、812 班）</label>
-      <p class="muted small" id="testClassStatus" style="line-height:1.7;margin:4px 0 0"></p>
-      <p class="muted small" style="line-height:1.7;margin:4px 0 0">新版預設開啟，方便立即測試；關閉後恢復正式班級 701～710、801～810、901～910（不顯示 811、812）。切換不會刪除既有學生資料與進度；若目前已選班級不在新選單中，會清空並要求重新選擇。</p>
+    <h4 style="margin:18px 0 4px;font-weight:900">🏫 班級與座號設定</h4>
+    <div class="testModeBox" id="classConfigBox">
+      <p class="muted small" style="line-height:1.7;margin:0">學生新開遊戲時的班級與座號選單依這裡設定；變更後立即套用並同步到後端，學生裝置重新開啟後讀取同一份設定。切換不會刪除既有學生資料與進度；若已選班級／座號不在新範圍內，會清空並要求重新選擇。班級與座號的全裝置同步需後端 Code.gs v6（支援 classConfig 共用欄位）；後端較舊時會先保存在本機並顯示提醒，不會被舊後端回傳值蓋掉。</p>
+      <label class="f">班級設定模式</label>
+      <div class="modeRow" role="radiogroup" aria-label="班級設定模式">
+        <label class="checkRow"><input type="radio" name="classMode" value="single">手動設定單一班級</label>
+        <label class="checkRow"><input type="radio" name="classMode" value="range">設定班級範圍</label>
+        <label class="checkRow"><input type="radio" name="classMode" value="perGrade">依年級設定班級總數</label>
+      </div>
+      <div id="classSingleWrap">
+        <label class="f" for="classSingleInput">指定班級（學生只看到這一班，並自動選好）</label>
+        <input type="text" id="classSingleInput" inputmode="numeric" maxlength="3" placeholder="例如 810">
+        <p class="muted small" style="line-height:1.7;margin:6px 0 0">班級代號三碼：首碼為年級（7／8／9），後兩碼為班號（01～50），例如 810＝八年 10 班，依首碼開放該年級小節。</p>
+      </div>
+      <div id="classRangeWrap">
+        <div class="formGrid">
+          <div><label class="f" for="classRangeStart">起始班級</label><input type="text" id="classRangeStart" inputmode="numeric" maxlength="3" placeholder="例如 801"></div>
+          <div><label class="f" for="classRangeEnd">結束班級</label><input type="text" id="classRangeEnd" inputmode="numeric" maxlength="3" placeholder="例如 810"></div>
+        </div>
+        <p class="muted small" style="line-height:1.7;margin:6px 0 0">學生從範圍內的班級自行選擇，例如 801～825（單一年級可超過 10 班）。跨年級也可以：708～802 會包含 708、709、710、801、802；701～910 會包含每年級 01～10 班。跨年級時範圍模式每年級班數相同；各年級班數不同時，請改用「依年級設定班級總數」。實際清單見下方預覽。</p>
+      </div>
+      <div id="classPerGradeWrap">
+        <div class="gradeCountGrid">
+          <div><label class="f" for="gradeClassCount7">七年級總班數</label><input type="number" id="gradeClassCount7" min="0" max="50" step="1" inputmode="numeric"></div>
+          <div><label class="f" for="gradeClassCount8">八年級總班數</label><input type="number" id="gradeClassCount8" min="0" max="50" step="1" inputmode="numeric"></div>
+          <div><label class="f" for="gradeClassCount9">九年級總班數</label><input type="number" id="gradeClassCount9" min="0" max="50" step="1" inputmode="numeric"></div>
+        </div>
+        <p class="muted small" style="line-height:1.7;margin:6px 0 0">各年級依實際情況分別設定，每年級 0～50 班，不限 10 班；填 0 表示不開放該年級。例如七年級 15、八年級 12、九年級 18，學生可選 701～715、801～812、901～918。實際清單見下方預覽。</p>
+      </div>
+      <label class="f">學生座號設定模式</label>
+      <div class="modeRow" role="radiogroup" aria-label="學生座號設定模式">
+        <label class="checkRow"><input type="radio" name="seatMode" value="uniform">統一設定（所有班級同一座號範圍）</label>
+        <label class="checkRow"><input type="radio" name="seatMode" value="perClass">依班級設定（每一班各自的座號範圍）</label>
+      </div>
+      <div id="seatUniformWrap">
+        <div class="formGrid">
+          <div><label class="f" for="seatUniformStart">座號起</label><input type="number" id="seatUniformStart" min="1" max="60" inputmode="numeric"></div>
+          <div><label class="f" for="seatUniformEnd">座號訖</label><input type="number" id="seatUniformEnd" min="1" max="60" inputmode="numeric"></div>
+        </div>
+        <p class="muted small" style="line-height:1.7;margin:6px 0 0">統一模式時所有班級共用此範圍；依班級模式時，此為尚未逐班調整班級的預設範圍。</p>
+      </div>
+      <div id="seatPerClassWrap">
+        <p class="muted small" style="line-height:1.7;margin:6px 0">每一班各自設定座號起訖；尚未調整的班級先沿用統一範圍當預設值，改好後學生選到該班就只看到該班的座號。</p>
+        <div class="seatPerClassList" id="seatPerClassList"></div>
+      </div>
+      <p class="small" id="classConfigStatus" style="line-height:1.7;font-weight:800;margin:12px 0 0"></p>
+      <div class="err" id="classConfigErr"></div>
     </div>
     <h4 style="margin:18px 0 4px;font-weight:900">📚 翰林版課程地圖與段考時段</h4>
     <p class="small" id="teacherCurriculumStatus" style="line-height:1.8;font-weight:800"></p>
@@ -997,6 +1048,30 @@ img,svg,canvas{max-width:100%}
    ================================================================ */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* 題幹／選項含數學排版 HTML（span.math、sup、分數），但 AI 後端回傳
+   內容不可信任：只保留排版用標籤與安全的 class，其餘標籤拆掉、
+   script 等危險元素整段移除，避免外部內容在學生瀏覽器執行。 */
+function sanitizeMathHTML(html){
+  const doc=new DOMParser().parseFromString(
+    String(html==null?"":html),"text/html");
+  const allowed=new Set(["SPAN","SUP","SUB","B","STRONG","I","EM","BR","SMALL"]);
+  const drop=new Set(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","LINK",
+    "META","IMG","SVG","MATH","FORM","INPUT","BUTTON","AUDIO","VIDEO","SOURCE"]);
+  const walk=node=>{
+    Array.from(node.childNodes).forEach(child=>{
+      if(child.nodeType===3)return;
+      if(child.nodeType!==1){child.remove();return;}
+      if(drop.has(child.tagName)){child.remove();return;}
+      walk(child);
+      if(!allowed.has(child.tagName)){
+        child.replaceWith.apply(child,Array.from(child.childNodes));return;}
+      Array.from(child.attributes).forEach(attr=>{
+        if(!(attr.name==="class"&&/^[A-Za-z0-9 _-]+$/.test(attr.value)))
+          child.removeAttribute(attr.name);});
+    });};
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
 const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
 function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -1023,7 +1098,8 @@ const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6
    共用教師設定由後端讀寫；本機 settings 只保留快取與音樂、同步 URL 等裝置設定。 */
 let settings=LS.get("mq_settings",{
 manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
-  testClassMode:true,musicOn:true,musicVolume:.5,soundOn:true});
+  testClassMode:true,classConfig:null,classConfigCustomized:false,
+  musicOn:true,musicVolume:.5,soundOn:true});
 /* 前端 API Key 覆寫已移除：清除舊版存在本機的 Key 與模型設定，
    AI 出題／教練只走後端代理，未設定或失敗時用離線題組。 */
 if("apiKey" in settings||"model" in settings||"modelMigrated" in settings){
@@ -1055,8 +1131,216 @@ else if(settings.gasUrlSet!==true){
   if(settings.gasUrl)settings.gasUrlSet=true;
   else{settings.gasUrl=DEFAULT_GAS_URL;settings.gasUrlSet=false;}
   LS.set("mq_settings",settings);}
-/* 測試用班級模式：新版預設開啟；既有瀏覽器尚無此設定時也預設開啟 */
-if(typeof settings.testClassMode!=="boolean"){settings.testClassMode=true;LS.set("mq_settings",settings);}
+/* ---------- 班級與座號設定（教師設定） ----------
+   班級三種模式：
+   - single  ：老師手動指定單一班級，學生只看到這一班（自動選好）
+   - range   ：老師設定班級範圍起訖，學生從範圍內選擇；跨年級時
+               每年級班號上限以起訖班號較大者為準（至少到 10 班），
+               例 701～910＝701～710、801～810、901～910，
+               708～802＝708、709、710、801、802。
+   - perGrade：各年級分別設定班級總數 gradeClassCounts
+               （{"7":15,"8":12,"9":18}＝701～715、801～812、901～918），
+               每年級 0～50 班、0＝不開放該年級，不限 10 班。
+   座號兩種模式：
+   - uniform ：所有班級統一座號範圍
+   - perClass：每一班各自的座號範圍（未設定的班級沿用統一範圍）
+   班級代號三碼：首碼年級 7/8/9、後兩碼班號 01～50；座號 1～60。 */
+const CLASS_GRADES=[7,8,9];
+const MAX_CLASSES_PER_GRADE=50;
+function isValidClassCode(code){return /^[789](0[1-9]|[1-4]\d|50)$/.test(String(code||"").trim());}
+function normalizeSeatRange(raw,fallback){
+  const fb=fallback||{start:1,end:40};
+  let a=Number(raw&&raw.start),b=Number(raw&&raw.end);
+  if(!Number.isInteger(a)||!Number.isInteger(b))return{start:fb.start,end:fb.end};
+  a=Math.min(60,Math.max(1,a));b=Math.min(60,Math.max(1,b));
+  if(a>b)[a,b]=[b,a];
+  return{start:a,end:b};
+}
+function normalizeGradeClassCounts(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  const counts={};
+  for(const g of CLASS_GRADES){
+    const n=Number(raw[String(g)]);
+    counts[String(g)]=Number.isInteger(n)
+      ?Math.min(MAX_CLASSES_PER_GRADE,Math.max(0,n)):0;
+  }
+  return counts;
+}
+function gradeClassCountsFromList(list){
+  const counts={"7":0,"8":0,"9":0};
+  (list||[]).forEach(code=>{
+    if(isValidClassCode(code))
+      counts[code[0]]=Math.max(counts[code[0]],Number(code.slice(1)));
+  });
+  return counts;
+}
+function gradeClassCountsText(cfg){
+  const counts=normalizeGradeClassCounts(cfg&&cfg.gradeClassCounts)
+    ||{"7":0,"8":0,"9":0};
+  const names={"7":"七","8":"八","9":"九"};
+  return CLASS_GRADES.map(g=>{
+    const n=counts[String(g)];
+    return n?names[String(g)]+"年級 "+n+" 班（"+g+"01～"
+      +String(g*100+n)+"）":names[String(g)]+"年級不開放";
+  }).join("、");
+}
+function classListFromConfig(cfg){
+  const c=cfg||{};
+  if(c.mode==="single")return isValidClassCode(c.singleClass)?[String(c.singleClass).trim()]:[];
+  if(c.mode==="perGrade"){
+    const counts=normalizeGradeClassCounts(c.gradeClassCounts);
+    if(!counts)return[];
+    const list=[];
+    for(const g of CLASS_GRADES)
+      for(let n=1;n<=counts[String(g)];n++)list.push(String(g*100+n));
+    return list;
+  }
+  let start=String(c.rangeStart||"").trim(),end=String(c.rangeEnd||"").trim();
+  if(!isValidClassCode(start)||!isValidClassCode(end))return[];
+  if(Number(start)>Number(end))[start,end]=[end,start];
+  const g1=Number(start[0]),g2=Number(end[0]);
+  const n1=Number(start.slice(1)),n2=Number(end.slice(1));
+  /* 跨年級時每年級班號上限：起訖班號較大者，且至少到 10 班，
+     使 708～802 含 708、709、710、801、802，
+     701～910 含每年級 01～10 班。 */
+  const cap=Math.max(n1,n2,10),list=[];
+  for(let g=g1;g<=g2;g++){
+    const lo=g===g1?n1:1;
+    const hi=g1===g2?n2:(g===g2?n2:cap);
+    for(let n=lo;n<=hi;n++)list.push(String(g*100+n));
+  }
+  return list;
+}
+/* 後端共用設定的完整欄位檢查（Code.gs v6 契約）：後端必須原樣保存並
+   回傳 settings.classConfig 的全部欄位——
+   {mode:"single"|"range"|"perGrade", singleClass, rangeStart, rangeEnd,
+    gradeClassCounts:{"7":n,"8":n,"9":n}（各 0～50）,
+    seatMode:"uniform"|"perClass", uniformSeat:{start,end},
+    perClassSeats:{"810":{start,end},…}}
+   後端舊版或欄位命名不一致時回傳的設定會缺欄位；嚴格模式直接視為
+   不完整並保留本機設定，避免用預設值蓋掉老師已自訂的班級／座號。
+   本機舊設定遷移仍用寬鬆模式（缺 gradeClassCounts 時自動推導）。 */
+function isValidSeatRangeRaw(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return false;
+  const a=Number(raw.start),b=Number(raw.end);
+  return Number.isInteger(a)&&Number.isInteger(b)
+    &&a>=1&&b<=60&&a<=b;
+}
+function isCompleteClassConfig(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return false;
+  if(!["single","range","perGrade"].includes(raw.mode))return false;
+  if(!["uniform","perClass"].includes(raw.seatMode))return false;
+  if(!isValidClassCode(raw.singleClass)
+     ||!isValidClassCode(raw.rangeStart)
+     ||!isValidClassCode(raw.rangeEnd))return false;
+  const counts=raw.gradeClassCounts;
+  if(!counts||typeof counts!=="object"||Array.isArray(counts))return false;
+  for(const g of CLASS_GRADES){
+    const n=Number(counts[String(g)]);
+    if(!Number.isInteger(n)||n<0||n>MAX_CLASSES_PER_GRADE)return false;
+  }
+  if(!isValidSeatRangeRaw(raw.uniformSeat))return false;
+  const seats=raw.perClassSeats;
+  if(!seats||typeof seats!=="object"||Array.isArray(seats))return false;
+  const codes=Object.keys(seats);
+  if(codes.length>CLASS_GRADES.length*MAX_CLASSES_PER_GRADE)return false;
+  return codes.every(code=>isValidClassCode(code)
+    &&isValidSeatRangeRaw(seats[code]));
+}
+function normalizeClassConfig(raw,options){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  if(options&&options.requireComplete&&!isCompleteClassConfig(raw))
+    return null;
+  const cfg={
+    mode:["single","perGrade"].includes(raw.mode)?raw.mode:"range",
+    singleClass:isValidClassCode(raw.singleClass)?String(raw.singleClass).trim():"810",
+    rangeStart:isValidClassCode(raw.rangeStart)?String(raw.rangeStart).trim():"810",
+    rangeEnd:isValidClassCode(raw.rangeEnd)?String(raw.rangeEnd).trim():"812",
+    gradeClassCounts:normalizeGradeClassCounts(raw.gradeClassCounts),
+    seatMode:raw.seatMode==="perClass"?"perClass":"uniform",
+    uniformSeat:normalizeSeatRange(raw.uniformSeat),
+    perClassSeats:{}
+  };
+  if(Number(cfg.rangeStart)>Number(cfg.rangeEnd))
+    [cfg.rangeStart,cfg.rangeEnd]=[cfg.rangeEnd,cfg.rangeStart];
+  /* 舊設定尚無 gradeClassCounts：依目前班級清單推導各年級總班數
+     （取該年級最大班號），切換到依年級模式時直接沿用再調整；
+     perGrade 卻缺 counts 視為不完整設定（例如後端舊版洗掉欄位），
+     回傳 null 讓呼叫端保留本機設定並提醒更新後端。 */
+  if(!cfg.gradeClassCounts){
+    if(cfg.mode==="perGrade")return null;
+    cfg.gradeClassCounts=gradeClassCountsFromList(classListFromConfig(cfg));
+  }
+  if(raw.perClassSeats&&typeof raw.perClassSeats==="object"&&!Array.isArray(raw.perClassSeats)){
+    Object.keys(raw.perClassSeats).slice(0,150).forEach(code=>{
+      if(isValidClassCode(code))
+        cfg.perClassSeats[String(code).trim()]=
+          normalizeSeatRange(raw.perClassSeats[code],cfg.uniformSeat);
+    });
+  }
+  if(!classListFromConfig(cfg).length)return null;
+  return cfg;
+}
+/* 設定比對鍵：正規化後再把 perClassSeats 依班級排序，
+   後端回傳的鍵順序不同也不會誤判為未同步。 */
+function classConfigKey(cfg){
+  const c=normalizeClassConfig(cfg);
+  if(!c)return "";
+  const seats={};
+  Object.keys(c.perClassSeats).sort()
+    .forEach(code=>{seats[code]=c.perClassSeats[code];});
+  return JSON.stringify(Object.assign({},c,{perClassSeats:seats}));
+}
+/* 舊版「測試用班級開關」遷移：開啟＝810～812 範圍；
+   關閉＝701～910 範圍（展開為每年級 01～10 班，與舊正式清單相同）。 */
+function legacyClassConfig(testMode){
+  return normalizeClassConfig(testMode
+    ?{mode:"range",rangeStart:"810",rangeEnd:"812",singleClass:"810",
+      seatMode:"uniform",uniformSeat:{start:1,end:40},perClassSeats:{}}
+    :{mode:"range",rangeStart:"701",rangeEnd:"910",singleClass:"801",
+      seatMode:"uniform",uniformSeat:{start:1,end:40},perClassSeats:{}});
+}
+function seatRangeForClass(cls,cfg){
+  const c=cfg||settings.classConfig||legacyClassConfig(true);
+  if(c.seatMode==="perClass"&&cls&&c.perClassSeats&&c.perClassSeats[String(cls)])
+    return normalizeSeatRange(c.perClassSeats[String(cls)],c.uniformSeat);
+  return normalizeSeatRange(c.uniformSeat);
+}
+function classConfigSummaryText(cfg){
+  const c=cfg||settings.classConfig,list=classListFromConfig(c);
+  const shown=list.length>14
+    ?list.slice(0,6).join("、")+"、…、"+list.slice(-3).join("、")
+    :list.join("、");
+  const classPart=c.mode==="single"
+    ?"單一班級模式：學生只看到 "+list[0]+" 班（自動選好）"
+    :c.mode==="perGrade"
+    ?"依年級設定班級總數："+gradeClassCountsText(c)+"，學生可選 "+shown
+      +"（共 "+list.length+" 班）"
+    :"班級範圍模式："+c.rangeStart+"～"+c.rangeEnd+"，學生可選 "+shown
+      +"（共 "+list.length+" 班）";
+  const seatPart=c.seatMode==="perClass"
+    ?"座號依班級設定（每一班各自範圍，未調整的班級沿用統一 "
+      +c.uniformSeat.start+"～"+c.uniformSeat.end+" 號）"
+    :"座號統一設定：所有班級皆為 "+c.uniformSeat.start+"～"
+      +c.uniformSeat.end+" 號";
+  return classPart+"；"+seatPart+"。";
+}
+/* 舊設定遷移：尚無 classConfig 時依舊測試用班級開關建立等效設定，
+   classConfigCustomized 標記老師是否已用新版介面設定過——後端舊版
+   只回傳 testClassMode 時，未自訂的裝置才接受舊值遷移，
+   已自訂的裝置不被舊後端回傳值蓋掉新設定。 */
+if(typeof settings.testClassMode!=="boolean")settings.testClassMode=true;
+(function migrateClassConfig(){
+  const normalized=normalizeClassConfig(settings.classConfig);
+  if(normalized){
+    settings.classConfig=normalized;
+    settings.classConfigCustomized=settings.classConfigCustomized===true;
+  }else{
+    settings.classConfig=legacyClassConfig(settings.testClassMode);
+    settings.classConfigCustomized=false;
+  }
+  LS.set("mq_settings",settings);
+})();
 /* 背景音樂／音效設定：預設音樂開啟、音量 50%、音效開啟；舊裝置無此
    設定時補上預設，老師／學生已調整過的值原樣保留（存 localStorage，
    重開頁面自動套用）。 */
@@ -3890,24 +4174,52 @@ function titleForLevel(lv){return lv>=12?"傳說數勇者":lv>=9?"魔導大師":
   lv>=5?"配方騎士":lv>=3?"見習數勇者":"新手學徒";}
 function attrTitle(p){return p>=25?"宗師":p>=15?"達人":p>=8?"熟練":p>=3?"入門":"未修煉";}
 
-/* ---------- 班級 / 座號選單 ---------- */
-const TEST_CLASSES=["810","811","812"];
-const FORMAL_CLASSES=[7,8,9].flatMap(g=>Array.from({length:10},(_,i)=>String(g*100+i+1)));
-const classOptions=()=>settings.testClassMode?TEST_CLASSES.slice():FORMAL_CLASSES.slice();
-let classClearedByModeSwitch=false;
+/* ---------- 班級 / 座號選單（依教師班級與座號設定） ---------- */
+const classOptions=()=>classListFromConfig(settings.classConfig);
+let classClearedByConfigChange=false;
+let seatClearedByConfigChange=false;
+function renderSeatOptions(){
+  const clsSel=$("inClass"),seatSel=$("inSeat"),prevSeat=seatSel.value;
+  const cfg=settings.classConfig,cls=clsSel.value;
+  const needClassFirst=cfg.seatMode==="perClass"&&!cls;
+  const range=seatRangeForClass(cls||null);
+  seatSel.disabled=needClassFirst;
+  seatSel.innerHTML=needClassFirst
+    ?`<option value="">請先選擇班級</option>`
+    :`<option value="">請選擇座號</option>`+
+      Array.from({length:range.end-range.start+1},(_,i)=>range.start+i)
+        .map(n=>`<option value="${n}">${n} 號</option>`).join("");
+  if(prevSeat&&Number(prevSeat)>=range.start&&Number(prevSeat)<=range.end)
+    seatSel.value=prevSeat;
+  else{seatSel.value="";if(prevSeat)seatClearedByConfigChange=true;}
+  const hint=$("seatModeHint");
+  if(hint)hint.textContent=cfg.seatMode==="perClass"
+    ?(cls?cls+" 班座號範圍："+range.start+"～"+range.end+" 號（依班級設定）"
+         :"座號依班級設定：選好班級後顯示該班座號範圍")
+    :"座號統一範圍："+range.start+"～"+range.end+" 號";
+}
 function renderClassSeatOptions(){
-  const clsSel=$("inClass"),seatSel=$("inSeat"),prevCls=clsSel.value,prevSeat=seatSel.value;
-  const opts=classOptions();
-  clsSel.innerHTML=`<option value="">${settings.testClassMode?"請選擇班級（測試用）":"請選擇班級"}</option>`+
-    opts.map(c=>`<option value="${c}">${c} 班${settings.testClassMode?"（測試用）":""}</option>`).join("");
-  if(prevCls&&opts.includes(prevCls))clsSel.value=prevCls;
-  else{clsSel.value="";if(prevCls)classClearedByModeSwitch=true;}
-  $("classModeHint").textContent=settings.testClassMode
-    ?"🧪 測試用班級模式開啟：僅顯示 810、811、812 班（皆為八年級，依日期開放八年級小節）"
-    :"正式班級：701～710、801～810、901～910（依班級首碼判斷年級）";
-  seatSel.innerHTML=`<option value="">請選擇座號</option>`+
-    Array.from({length:40},(_,i)=>`<option value="${i+1}">${i+1} 號</option>`).join("");
-  if(prevSeat&&Number(prevSeat)>=1&&Number(prevSeat)<=40)seatSel.value=prevSeat;
+  const clsSel=$("inClass"),prevCls=clsSel.value;
+  const cfg=settings.classConfig,opts=classOptions();
+  if(cfg.mode==="single"){
+    clsSel.innerHTML=opts.map(c=>`<option value="${c}">${c} 班</option>`).join("");
+    clsSel.value=opts[0]||"";
+    if(prevCls&&prevCls!==clsSel.value)classClearedByConfigChange=true;
+    $("classModeHint").textContent=
+      "🏫 老師已指定班級："+opts[0]+" 班（"+["","","","","","","","七","八","九"][gradeFromClass(opts[0])]
+      +"年級，依日期開放該年級小節）";
+  }else{
+    clsSel.innerHTML=`<option value="">請選擇班級</option>`+
+      opts.map(c=>`<option value="${c}">${c} 班</option>`).join("");
+    if(prevCls&&opts.includes(prevCls))clsSel.value=prevCls;
+    else{clsSel.value="";if(prevCls)classClearedByConfigChange=true;}
+    $("classModeHint").textContent=cfg.mode==="perGrade"
+      ?"🏫 班級依年級設定："+gradeClassCountsText(cfg)+"（共 "+opts.length
+        +" 班，依班級首碼判斷年級）"
+      :"🏫 班級範圍："+cfg.rangeStart+"～"+cfg.rangeEnd+"（共 "+opts.length
+        +" 班，依班級首碼判斷年級）";
+  }
+  renderSeatOptions();
 }
 
 /* ---------- 本機登入者名冊（教師模式專用） ---------- */
@@ -4009,19 +4321,34 @@ function rewardEligible(stageId,grade,ctx){
   return stageAccess(stage,g,ctx).reward&&!stats.cleared[stage.id];
 }
 function openCreate(){
-  renderClassSeatOptions(); // 每次開啟都依測試用班級開關重建選單，立即反映切換
+  renderClassSeatOptions(); // 每次開啟都依教師班級與座號設定重建選單，立即反映變更
   const clsSel=$("inClass");
+  let classMismatch=false,seatMismatch=false;
   if(profile){
-    if(!classClearedByModeSwitch&&classOptions().includes(String(profile.cls)))
+    if(classOptions().includes(String(profile.cls))){
       clsSel.value=String(profile.cls);
-    else clsSel.value="";
-    if(profile.seat>=1&&profile.seat<=40)$("inSeat").value=String(profile.seat);
+    }else if(settings.classConfig.mode!=="single"){
+      clsSel.value="";classMismatch=true;
+    }else classMismatch=true; // 單一班級模式：已自動選好指定班級，請學生確認
+    renderSeatOptions();
+    const range=seatRangeForClass(clsSel.value||null);
+    if(clsSel.value&&Number(profile.seat)>=range.start
+       &&Number(profile.seat)<=range.end)
+      $("inSeat").value=String(profile.seat);
+    else if(clsSel.value)seatMismatch=true;
     $("inNick").value=profile.nick;$("inReal").value=profile.real;selHero=profile.heroId;
   }
-  $("errClass").textContent=(classClearedByModeSwitch&&!clsSel.value)
-    ?"班級選單已切換，請重新選擇班級":"";
+  $("errClass").textContent=classMismatch
+    ?(settings.classConfig.mode==="single"
+      ?"老師已指定為 "+clsSel.value+" 班，請確認班級與座號"
+      :"老師已更新班級範圍，請重新選擇班級")
+    :(classClearedByConfigChange&&!clsSel.value)
+    ?"班級選單已更新，請重新選擇班級":"";
+  $("errSeat").textContent=seatMismatch
+    ?"老師已更新座號範圍，請重新選擇座號":"";
+  classClearedByConfigChange=false;seatClearedByConfigChange=false;
   const grade=clsSel.value?gradeFromClass(clsSel.value)
-    :(profile?gradeFromClass(profile.cls):8); // 810/811/812 首碼皆為 8 → 八年級
+    :(profile?gradeFromClass(profile.cls):8); // 依班級首碼判斷年級
   selStage=defaultStageForGrade(grade);
   previewEnemy=randomEnemy(); // 每次進創角重新預告本局首隻怪物
   renderHeroGrid();renderStageGrid();showScreen("create");
@@ -4097,7 +4424,11 @@ function renderStageGrid(){
     :`<div class="warnBanner">📘 <b>${esc(stage.name)}</b> 為複習模式：可自由練習、進錯題本並記錄最佳正確率，但<b>無經驗值與卡牌</b>，能力熟練度也不增加。</div>`;
 }
 $("inClass").addEventListener("change",()=>{
-  classClearedByModeSwitch=false;$("errClass").textContent="";
+  classClearedByConfigChange=false;$("errClass").textContent="";
+  renderSeatOptions(); // 座號依班級設定時，換班即換該班座號範圍
+  $("errSeat").textContent=seatClearedByConfigChange
+    ?"此班座號範圍不同，請重新選擇座號":"";
+  seatClearedByConfigChange=false;
   const g=$("inClass").value?gradeFromClass($("inClass").value):8;
   selStage=defaultStageForGrade(g);renderStageGrid();});
 $("inSeat").addEventListener("change",()=>{$("errSeat").textContent="";});
@@ -4124,8 +4455,12 @@ $("btnStart").addEventListener("click",async()=>{
         nick=$("inNick").value.trim(),real=$("inReal").value.trim();
   let ok=true;
   const setErr=(id,msg)=>{$(id).textContent=msg;if(msg)ok=false;};
-  setErr("errClass",cls?"":"請選擇班級");
-  setErr("errSeat",!$("inSeat").value?"請選擇座號":(Number.isInteger(seat)&&seat>=1&&seat<=40?"":"座號需為 1～40"));
+  const seatRange=seatRangeForClass(cls||null);
+  setErr("errClass",!cls?"請選擇班級"
+    :(classOptions().includes(String(cls))?"":"此班級不在老師設定的範圍內，請重新選擇"));
+  setErr("errSeat",!$("inSeat").value?"請選擇座號"
+    :(Number.isInteger(seat)&&seat>=seatRange.start&&seat<=seatRange.end
+      ?"":"座號需為 "+seatRange.start+"～"+seatRange.end));
   setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
   setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
   if(!ok){sfx.hurt();toast("表單還沒填完整，請檢查紅字提示");return;}
@@ -4138,7 +4473,7 @@ $("btnStart").addEventListener("click",async()=>{
   }
   const prevProfile=profile;
   const isNewProfile=!prevProfile||String(prevProfile.cls)!==String(cls)||Number(prevProfile.seat)!==seat;
-  profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByModeSwitch=false;upsertRoster(true);
+  profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByConfigChange=false;seatClearedByConfigChange=false;upsertRoster(true);
   const hero=heroById(selHero),enemy=previewEnemy||randomEnemy(),next=randomEnemy();
   const typePlan=typePlanFor(selStage);
   G={runId:uuid(),heroId:selHero,stageId:selStage,qIndex:1,hp:100,maxHp:100,playerEl:hero.el,
@@ -4321,13 +4656,13 @@ function renderQuestion(){
   $("qTypeTag").outerHTML=`<span class="badge" id="qTypeTag" style="border:1px solid ${ab.color};color:${ab.color}">${ab.icon} ${ab.name}・${esc(stageById(G.stageId).name)}・${esc(q.label)}・${esc(q.sourceLabel||SOURCE_STYLE_LABEL[q.sourceStyle]||"課本型")}${q.source==="openai"?"・AI":"・離線"}</span>`;
   $("qBuffText").textContent=(inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText())
     +(G.rewardRange?"・★目前月考範圍：可升等得卡":"・複習模式：無經驗值與卡牌");
-  $("qStem").innerHTML=q.stem;
+  $("qStem").innerHTML=sanitizeMathHTML(q.stem);
   $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
   if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
   $("optGrid").innerHTML=opts.map((o,i)=>`
     <button type="button" class="optBtn ${!inTrain&&G.eliminated.includes(i)?"eliminated":""}"
       data-opt="${i}" ${!inTrain&&G.eliminated.includes(i)?"disabled":""}>
-      <span class="letter">${"ABCD"[i]}</span><span>${o}</span></button>`).join("");
+      <span class="letter">${"ABCD"[i]}</span><span>${sanitizeMathHTML(o)}</span></button>`).join("");
   document.querySelectorAll("[data-opt]").forEach(b=>
     b.addEventListener("click",()=>answer(Number(b.dataset.opt),b)));
 }
@@ -4835,7 +5170,9 @@ ${ready?`<button class="btn primary" data-redeem="${c.id}" style="margin-top:10p
 document.querySelectorAll("[data-redeem]").forEach(b=>b.addEventListener("click",()=>{
 redeemCardId=b.dataset.redeem;const c=REWARD_CARDS.find(x=>x.id===redeemCardId);
 $("redeemWhat").innerHTML=`兌換：填寫座號與姓名後生成憑證，拿給老師核銷（扣除 3 張，目前 ${cards[c.id]||0} 張）。`;
-if(profile){$("redeemSeat").value=profile.seat;$("redeemName").value=profile.real;}
+if(profile){const rr=seatRangeForClass(profile.cls);
+$("redeemSeat").min=rr.start;$("redeemSeat").max=rr.end;
+$("redeemSeat").value=profile.seat;$("redeemName").value=profile.real;}
 $("redeemForm").style.display="";$("redeemCert").style.display="none";$("redeemErr").textContent="";
 openModal("modalRedeem");
 }));
@@ -4844,8 +5181,9 @@ $("btnDoRedeem").addEventListener("click",()=>{
 const seat=Number($("redeemSeat").value),name=$("redeemName").value.trim();
 const c=REWARD_CARDS.find(x=>x.id===redeemCardId);
 if(!c||(cards[c.id]||0)<3){$("redeemErr").textContent="卡片數量不足 3 張，無法兌換";return;}
-if(!Number.isInteger(seat)||seat<1||seat>40||!name){
-$("redeemErr").textContent="請填正確座號（1～40）與姓名";return;}
+const redeemRange=seatRangeForClass(profile?profile.cls:null);
+if(!Number.isInteger(seat)||seat<redeemRange.start||seat>redeemRange.end||!name){
+$("redeemErr").textContent="請填正確座號（"+redeemRange.start+"～"+redeemRange.end+"）與姓名";return;}
 cards[c.id]-=3;LS.set("mq_cards",cards);upsertRoster(false);
 const now=new Date(),pad=n=>String(n).padStart(2,"0");
 const stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
@@ -4879,14 +5217,14 @@ wrap.innerHTML=`<div class="flashGrid">${mistakes.map((m,i)=>`
 <div class="flashInner">
 <div class="flashFace flashFront">
 <div class="tag">✦ ${esc(m.unitName||m.label)}・${esc(m.label)}・錯 ${m.count} 次・點擊翻面</div>
-<div style="font-weight:800;font-size:17px;margin:9px 0;line-height:1.7">${m.stem}</div>
-<div>❌ 你選的：<b>${m.wrong}</b></div>
+<div style="font-weight:800;font-size:17px;margin:9px 0;line-height:1.7">${sanitizeMathHTML(m.stem)}</div>
+<div>❌ 你選的：<b>${sanitizeMathHTML(m.wrong)}</b></div>
 <div style="margin-top:9px">🧑‍🏫 教練提示：${esc(m.coach)}</div>
 </div>
 <div class="flashFace flashBack">
 <div class="tag">✦ 正確答案與解析</div>
-<div style="font-weight:900;font-size:18px;margin:9px 0">✅ ${m.correct}</div>
-<div>${m.explain}</div>
+<div style="font-weight:900;font-size:18px;margin:9px 0">✅ ${sanitizeMathHTML(m.correct)}</div>
+<div>${sanitizeMathHTML(m.explain)}</div>
 <button class="btn primary small" data-master="${i}" style="margin-top:13px;width:100%">已精熟（移出錯題本）</button>
 </div>
 </div></div>`).join("")}</div>`;
@@ -5241,7 +5579,8 @@ async function fetchAIQuestion(type,lvl,plan,stage,mode){
 }
 
 /* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
-   協定（與 Code.gs v5 對齊；後端驗證授權來源、教師密碼與共用設定）：
+   協定（與 Code.gs v5／v6 對齊；後端驗證授權來源、教師密碼與共用設定，
+    v6 起共用設定含完整 classConfig 班級／座號欄位，見 isCompleteClassConfig）：
    - 每個事件一筆 POST JSON：action:"event"，共用欄位在頂層，
      逐題欄位同時放在 detail 與頂層（detail 鍵名：questionIndex、
      isTraining、trainingIndex、attempt、difficulty、questionType、
@@ -5298,9 +5637,14 @@ function updateSyncQueueInfo(){
   const c=syncQueueCounts();
   const parts=[`待同步 ${c.total} 筆（逐題作答 ${c.answers} 筆、事件 ${c.events} 筆、結算摘要 ${c.records} 筆）`];
   if(backendVersion!=null)
-    parts.push(`後端版本 v${backendVersion}`+(backendVersion>=3
-      ?"（支援逐題完整紀錄與後端 AI）":backendVersion>=2
-      ?"（支援逐題完整紀錄；教師登入與共用設定需更新 Code.gs v5）"
+    parts.push(`後端版本 v${backendVersion}`+(backendVersion>=6
+      ?"（支援逐題完整紀錄、後端 AI 與班級／座號共用設定）"
+      :backendVersion>=5
+      ?"（支援教師登入與共用設定；班級／座號同步需更新 Code.gs v6）"
+      :backendVersion>=3
+      ?"（支援逐題完整紀錄與後端 AI；教師登入需 Code.gs v5、班級／座號同步需 v6）"
+      :backendVersion>=2
+      ?"（支援逐題完整紀錄；教師登入需更新 Code.gs v5、班級／座號同步需 v6）"
       :"（舊版僅結算摘要，請更新 Code.gs 並重新部署）"));
   else if(settings.gasUrl&&backendCheckFailed)
     parts.push("後端版本檢查失敗（URL 可能未部署或非新版）");
@@ -5656,7 +6000,9 @@ function clearTeacherSession(){
 }
 function sharedTeacherSettings(){
   return{
-    testClassMode:!!settings.testClassMode,
+    /* testClassMode 為舊後端相容鏡像：班級清單恰為 810、811、812 時為 true */
+    testClassMode:classOptions().join(",")==="810,811,812",
+    classConfig:JSON.parse(JSON.stringify(settings.classConfig)),
     manualPeriod:settings.manualPeriod||"",
     examCutoffs:Object.assign({},settings.examCutoffs),
     questionMode:questionMode(),
@@ -5667,7 +6013,22 @@ function sharedTeacherSettings(){
 function applySharedTeacherSettings(data){
   if(!data||typeof data!=="object")return false;
   const src=data.settings&&typeof data.settings==="object"?data.settings:data;
-  if(typeof src.testClassMode==="boolean")settings.testClassMode=src.testClassMode;
+  /* 後端回傳須為完整 classConfig（v6 契約）；缺欄位視為後端尚未支援，
+     保留本機設定，不以預設值覆蓋。 */
+  const sharedClassConfig=normalizeClassConfig(src.classConfig,
+    {requireComplete:true});
+  if(sharedClassConfig){
+    settings.classConfig=sharedClassConfig;
+    settings.classConfigCustomized=true;
+    settings.testClassMode=classOptions().join(",")==="810,811,812";
+  }else if(typeof src.testClassMode==="boolean"
+           &&!settings.classConfigCustomized){
+    /* 後端舊版只回傳 testClassMode：未用新版介面自訂過的裝置
+       接受舊值遷移；已自訂的裝置不被舊回傳值蓋掉新設定，
+       待後端支援 classConfig 後即全裝置同步。 */
+    settings.testClassMode=src.testClassMode;
+    settings.classConfig=legacyClassConfig(src.testClassMode);
+  }
   if(typeof src.manualPeriod==="string")settings.manualPeriod=src.manualPeriod;
   if(src.examCutoffs&&typeof src.examCutoffs==="object")
     settings.examCutoffs=Object.assign({},DEFAULT_EXAM_CUTOFFS,src.examCutoffs);
@@ -5687,7 +6048,11 @@ function applySharedTeacherSettings(data){
   renderClassSeatOptions();renderLobby();
   if($("scr-create").classList.contains("active"))renderStageGrid();
   updateQuestionModeStatus();renderAiBackendStatus();
-  if(teacherLoggedIn)renderTeacherPanel();
+  /* 老師正在班級與座號設定框內輸入時不重繪面板，避免打斷輸入；
+     設定值本身已套用，離開欄位後面板狀態會再更新。 */
+  if(teacherLoggedIn&&!(document.activeElement
+     &&$("classConfigBox")&&$("classConfigBox").contains(document.activeElement)))
+    renderTeacherPanel();
   return true;
 }
 function teacherSettingsStatusText(msg){
@@ -5745,14 +6110,33 @@ async function saveSharedTeacherSettingsNow(){
   teacherSettingsSavePromise=(async()=>{
     teacherSettingsStatusText("教師設定同步到後端中…");
     try{
+      const sentSettings=sharedTeacherSettings();
       const data=await backendPost({
         action:"teacher_settings_update",
         token:teacherToken,
         expectedRevision:teacherSettingsRevision,
-        settings:sharedTeacherSettings()
+        settings:sentSettings
       },15000);
       if(data&&data.ok===true){
         applySharedTeacherSettings(data);
+        const echoed=normalizeClassConfig(
+          data.settings&&data.settings.classConfig,
+          {requireComplete:true});
+        /* 後端舊版可能洗掉新欄位（例如依年級總班數 gradeClassCounts）
+           或把模式改回範圍：回傳不完整或與送出不一致時保留本機設定
+           並提醒，不讓已設定好的班級清單被舊後端蓋掉。 */
+        if(!echoed||classConfigKey(echoed)
+            !==classConfigKey(sentSettings.classConfig)){
+          settings.classConfig=normalizeClassConfig(sentSettings.classConfig);
+          settings.classConfigCustomized=true;
+          settings.testClassMode=classOptions().join(",")==="810,811,812";
+          saveSettings();renderClassSeatOptions();
+          if(teacherLoggedIn&&!(document.activeElement
+             &&$("classConfigBox")&&$("classConfigBox").contains(document.activeElement)))
+            renderTeacherPanel();
+          teacherSettingsStatusText("⚠️ 其他教師設定已同步，但後端尚未完整支援班級與座號設定同步（例如依年級班級總數）：請更新 Code.gs v6 並重新部署；班級與座號先保存在本機，其他裝置還讀不到。");
+          return "partial";
+        }
         teacherSettingsStatusText("✅ 教師設定已同步到後端（所有裝置共用）。");
         return true;
       }
@@ -5842,10 +6226,7 @@ function renderTeacherPanel(){
   $("teacherPanel").style.display=teacherLoggedIn?"":"none";
   if(!teacherLoggedIn){$("rosterWrap").innerHTML="";return;} // 未登入不留真實姓名於畫面
   upsertRoster(false);
-  $("testClassToggle").checked=!!settings.testClassMode;
-  $("testClassStatus").textContent=settings.testClassMode
-    ?"目前：開啟中 — 新開遊戲的班級選單只顯示 810、811、812（測試用），皆視為八年級。"
-    :"目前：已關閉 — 新開遊戲的班級選單恢復正式班級 701～710、801～810、901～910，不顯示 811、812。";
+  renderClassConfigPanel();
   const ctx=curriculumContext();
   $("manualPeriod").value=settings.manualPeriod||"";
   document.querySelectorAll("[data-cutoff]").forEach(input=>{
@@ -5891,7 +6272,7 @@ function renderTeacherPanel(){
       const isMe=profile&&String(profile.cls)===String(r.cls)&&Number(profile.seat)===Number(r.seat);
       const cardDetail=REWARD_CARDS.map(c=>`${c.icon} ${esc(c.name)} ×${(r.cards&&r.cards[c.id])||0}`).join("<br>");
       return `<tr class="${isMe?"meRow":""}">
-      <td>${esc(r.cls)} 班${TEST_CLASSES.includes(String(r.cls))?"（測試用）":""}${isMe?'<br><span class="badge el-light">目前登入</span>':""}</td>
+      <td>${esc(r.cls)} 班${isMe?'<br><span class="badge el-light">目前登入</span>':""}</td>
       <td>${r.seat} 號</td><td><b>${esc(r.real)}</b></td><td>${esc(r.nick)}</td>
       <td>${esc(r.heroName||hero.name)}</td>
       <td><span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span></td>
@@ -5911,15 +6292,162 @@ function renderTeacherPanel(){
   updateSyncQueueInfo();renderAiBackendStatus();
   if(settings.gasUrl)checkBackendVersion();
 }
-$("testClassToggle").addEventListener("change",()=>{
-  settings.testClassMode=$("testClassToggle").checked;saveSettings();
-  scheduleSharedTeacherSettingsSave();
-  renderClassSeatOptions(); // 立即反映；已選班級不在新選單中會清空要求重選，不刪 profile/進度
+/* ---------- 教師面板：班級與座號設定 ---------- */
+function renderClassConfigPanel(){
+  const cfg=settings.classConfig;
+  document.querySelectorAll('input[name="classMode"]').forEach(r=>{
+    r.checked=r.value===cfg.mode;});
+  document.querySelectorAll('input[name="seatMode"]').forEach(r=>{
+    r.checked=r.value===cfg.seatMode;});
+  $("classSingleInput").value=cfg.singleClass;
+  $("classRangeStart").value=cfg.rangeStart;
+  $("classRangeEnd").value=cfg.rangeEnd;
+  CLASS_GRADES.forEach(g=>{
+    $("gradeClassCount"+g).value=cfg.gradeClassCounts[String(g)];});
+  $("seatUniformStart").value=cfg.uniformSeat.start;
+  $("seatUniformEnd").value=cfg.uniformSeat.end;
+  $("classSingleWrap").style.display=cfg.mode==="single"?"":"none";
+  $("classRangeWrap").style.display=cfg.mode==="range"?"":"none";
+  $("classPerGradeWrap").style.display=cfg.mode==="perGrade"?"":"none";
+  $("seatUniformWrap").style.display="";
+  $("seatPerClassWrap").style.display=cfg.seatMode==="perClass"?"":"none";
+  renderSeatPerClassRows();
+  $("classConfigStatus").textContent="目前："+classConfigSummaryText(cfg);
+  $("classConfigErr").textContent="";
+}
+function renderSeatPerClassRows(){
+  const cfg=settings.classConfig;
+  $("seatPerClassList").innerHTML=classOptions().map(code=>{
+    const r=seatRangeForClass(code);
+    return `<div class="seatRow"><b>${code} 班</b>
+      <input type="number" min="1" max="60" inputmode="numeric"
+        data-seat-class="${code}" data-seat-bound="start" value="${r.start}"
+        aria-label="${code} 班座號起">
+      <span class="muted">～</span>
+      <input type="number" min="1" max="60" inputmode="numeric"
+        data-seat-class="${code}" data-seat-bound="end" value="${r.end}"
+        aria-label="${code} 班座號訖"></div>`;
+  }).join("");
+}
+/* 讀取面板 → {cfg} 或 {error}；不合法時不套用、不儲存 */
+function readClassConfigFromPanel(){
+  const mode=(document.querySelector('input[name="classMode"]:checked')||{}).value
+    ||settings.classConfig.mode;
+  const seatMode=(document.querySelector('input[name="seatMode"]:checked')||{}).value
+    ||settings.classConfig.seatMode;
+  const singleClass=$("classSingleInput").value.trim();
+  const rangeStart=$("classRangeStart").value.trim();
+  const rangeEnd=$("classRangeEnd").value.trim();
+  const gradeCounts={};
+  CLASS_GRADES.forEach(g=>{
+    gradeCounts[String(g)]=Number($("gradeClassCount"+g).value);});
+  if(mode==="single"&&!isValidClassCode(singleClass))
+    return{error:"指定班級需為三碼：首碼年級 7／8／9、班號 01～50，例如 810。"};
+  if(mode==="range"){
+    if(!isValidClassCode(rangeStart)||!isValidClassCode(rangeEnd))
+      return{error:"班級範圍起訖需為三碼：首碼年級 7／8／9、班號 01～50，例如 801～810。"};
+    if(Number(rangeStart)>Number(rangeEnd))
+      return{error:"起始班級不可大於結束班級，請檢查起訖順序。"};
+  }
+  if(mode==="perGrade"){
+    const names={"7":"七","8":"八","9":"九"};
+    for(const g of CLASS_GRADES){
+      const n=gradeCounts[String(g)];
+      if(!Number.isInteger(n)||n<0||n>MAX_CLASSES_PER_GRADE)
+        return{error:names[String(g)]+"年級總班數需為 0～"
+          +MAX_CLASSES_PER_GRADE+" 的整數（0＝不開放該年級）。"};
+    }
+    if(!CLASS_GRADES.some(g=>gradeCounts[String(g)]>0))
+      return{error:"至少一個年級的總班數要大於 0，學生才有班級可選。"};
+  }
+  let uniStart=Number($("seatUniformStart").value);
+  let uniEnd=Number($("seatUniformEnd").value);
+  if(!Number.isInteger(uniStart)||!Number.isInteger(uniEnd)
+        ||uniStart<1||uniEnd>60||uniStart>uniEnd)
+    return{error:"統一座號範圍需為 1～60 且起號不可大於訖號。可用來當逐班設定的預設值。"};
+  const cfg={
+    mode,
+    singleClass:isValidClassCode(singleClass)
+      ?singleClass:settings.classConfig.singleClass,
+    rangeStart:isValidClassCode(rangeStart)
+      ?rangeStart:settings.classConfig.rangeStart,
+    rangeEnd:isValidClassCode(rangeEnd)
+      ?rangeEnd:settings.classConfig.rangeEnd,
+    gradeClassCounts:CLASS_GRADES.every(g=>
+        Number.isInteger(gradeCounts[String(g)])
+        &&gradeCounts[String(g)]>=0
+        &&gradeCounts[String(g)]<=MAX_CLASSES_PER_GRADE)
+      ?gradeCounts
+      :Object.assign({},settings.classConfig.gradeClassCounts),
+    seatMode,
+    uniformSeat:(Number.isInteger(uniStart)&&Number.isInteger(uniEnd)
+      &&uniStart>=1&&uniEnd<=60&&uniStart<=uniEnd)
+      ?{start:uniStart,end:uniEnd}
+      :Object.assign({},settings.classConfig.uniformSeat),
+    perClassSeats:Object.assign({},settings.classConfig.perClassSeats)
+  };
+  const list=classListFromConfig(cfg);
+  if(!list.length)return{error:"班級設定不正確，請檢查後再試。"};
+  if(list.length>CLASS_GRADES.length*MAX_CLASSES_PER_GRADE)
+    return{error:"班級共 "+list.length+" 班，超過上限 "
+      +(CLASS_GRADES.length*MAX_CLASSES_PER_GRADE)+" 班，請縮小設定。"};
+  if(seatMode==="perClass"){
+    const rows={};
+    document.querySelectorAll("[data-seat-class]").forEach(input=>{
+      const code=input.dataset.seatClass;
+      rows[code]=rows[code]||{};
+      rows[code][input.dataset.seatBound]=Number(input.value);
+    });
+    for(const code of list){
+      const r=rows[code];
+      if(!r)continue; // 清單剛變更、列尚未重建：沿用既有設定
+      if(!Number.isInteger(r.start)||!Number.isInteger(r.end)
+         ||r.start<1||r.end>60||r.start>r.end)
+        return{error:code+" 班座號範圍需為 1～60 且起號不可大於訖號。"};
+      const prevExplicit=settings.classConfig.perClassSeats[code];
+      const prevEffective=seatRangeForClass(code);
+      if(!prevExplicit&&r.start===prevEffective.start&&r.end===prevEffective.end)
+        delete cfg.perClassSeats[code]; // 未調整：繼續沿用預設範圍
+      else cfg.perClassSeats[code]={start:r.start,end:r.end};
+    }
+  }
+  return{cfg:normalizeClassConfig(cfg)};
+}
+function applyClassConfigFromPanel(showToast){
+  const result=readClassConfigFromPanel();
+  if(result.error){
+    $("classConfigErr").textContent=result.error;
+    if(showToast){sfx.hurt();toast("🏫 "+result.error,4200);}
+    return false;
+  }
+  const prevListKey=classOptions().join(",");
+  const prevSeatMode=settings.classConfig.seatMode;
+  const prevUniformKey=settings.classConfig.uniformSeat.start
+    +"-"+settings.classConfig.uniformSeat.end;
+  settings.classConfig=result.cfg;
+  settings.classConfigCustomized=true;
+  settings.testClassMode=classOptions().join(",")==="810,811,812";
+  saveSettings();scheduleSharedTeacherSettingsSave();
+  $("classConfigErr").textContent="";
+  /* 班級清單或座號模式改變才重建逐班座號列，
+     避免老師逐格輸入時焦點被重繪打斷 */
+  $("classSingleWrap").style.display=result.cfg.mode==="single"?"":"none";
+  $("classRangeWrap").style.display=result.cfg.mode==="range"?"":"none";
+  $("classPerGradeWrap").style.display=result.cfg.mode==="perGrade"?"":"none";
+  $("seatUniformWrap").style.display="";
+  $("seatPerClassWrap").style.display=result.cfg.seatMode==="perClass"?"":"none";
+  if(classOptions().join(",")!==prevListKey
+     ||result.cfg.seatMode!==prevSeatMode
+     ||result.cfg.uniformSeat.start+"-"+result.cfg.uniformSeat.end!==prevUniformKey)
+    renderSeatPerClassRows();
+  $("classConfigStatus").textContent="目前："+classConfigSummaryText(result.cfg);
+  renderClassSeatOptions(); // 立即反映；已選班級／座號不在新範圍會清空要求重選，不刪 profile/進度
   if($("scr-create").classList.contains("active"))renderStageGrid();
-  sfx.click();renderTeacherPanel();
-  toast(settings.testClassMode
-    ?"🧪 測試用班級模式開啟：新開遊戲只顯示 810、811、812 班"
-    :"正式班級模式：新開遊戲顯示 701～710、801～810、901～910");
+  if(showToast)toast("🏫 "+classConfigSummaryText(result.cfg),4200);
+  return true;
+}
+$("classConfigBox").addEventListener("change",e=>{
+  if(applyClassConfigFromPanel(true))sfx.click();
 });
 $("btnTeacherLogin").addEventListener("click",async()=>{
   const btn=$("btnTeacherLogin"),password=$("teacherPass").value;
@@ -6012,6 +6540,12 @@ $("questionMode").addEventListener("change",()=>{
   toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
 });
 $("btnSaveTeacher").addEventListener("click",async()=>{
+  if(!applyClassConfigFromPanel(false)){
+    const err=$("classConfigErr").textContent;
+    sfx.hurt();toast("🏫 班級與座號設定有誤："+err,4200);
+    $("classConfigBox").scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
   const cutoffInputs=Array.from(document.querySelectorAll("[data-cutoff]"));
   const invalid=cutoffInputs.find(input=>!/^\d{1,2}-\d{1,2}$/.test(input.value.trim()));
   if(invalid){
@@ -6053,8 +6587,10 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
   renderTeacherPanel();
   toast(newGasUrl!==oldGasUrl
     ?"✅ 同步後端網址已更新，請用新後端的教師密碼重新登入"
-    :sharedSaved
+    :sharedSaved===true
       ?"✅ 教師設定已儲存並同步到後端（所有裝置共用）"
+      :sharedSaved==="partial"
+      ?"⚠️ 班級與座號尚未同步：後端需更新 Code.gs v6 並重新部署，設定先保存在本機"
       :"⚠️ 教師設定已存在本機，但尚未同步到後端，請檢查網路後重試",4200);
   if(settings.gasUrl){
     checkBackendVersion(true);
@@ -6328,7 +6864,11 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   accessList,defaultStageForGrade,rewardStagesForGrade,genSectionQuestion,
   genSectionTraining,
   GENERATORS,elementMult,matchupInfo,ABILITIES,abilityById,stageAbility,abilityForQuestion,
-  attackDamage,hitsToKill,MONSTER_HP,BOSS_HP,enemyMaxHpFor,rewardEligible,classOptions,TEST_CLASSES,FORMAL_CLASSES,HEROES,heroById,heroArt,bossArt,radarSVG,
+  attackDamage,hitsToKill,MONSTER_HP,BOSS_HP,enemyMaxHpFor,rewardEligible,classOptions,seatRangeForClass,classListFromConfig,
+  normalizeClassConfig,isCompleteClassConfig,classConfigKey,
+  legacyClassConfig,classConfigSummaryText,
+  classConfig:()=>JSON.parse(JSON.stringify(settings.classConfig)),
+  HEROES,heroById,heroArt,bossArt,radarSVG,
   buildCoeffPlan,canonicalCoef,coefKeyOf,coefKeyFromSig,isDuplicateQuestion,planCompliant,rangeFor,
   makeACategoryBag,drawACategory,categoryOfA,aCategoryQueueState,planForCategory,
   fetchAIQuestion,fetchBackendAIQuestion,fetchCoachHint,fetchBackendCoachHint,
@@ -6482,6 +7022,71 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     &&new Set(bank.map(q=>q.sig)).size===OFFLINE_BANK_SIZE
     &&bank.every(q=>q.sourceStyle&&q.distractors.length===3),
     "離線題組 200 題檢查失敗",bank.length);
+  /* 班級與座號設定：單一班級／範圍展開／舊設定遷移／逐班座號 */
+  console.assert(classListFromConfig({mode:"single",singleClass:"805"}).join(",")==="805",
+    "單一班級模式檢查失敗");
+  console.assert(classListFromConfig({mode:"range",rangeStart:"801",rangeEnd:"810"}).length===10
+    &&classListFromConfig({mode:"range",rangeStart:"810",rangeEnd:"812"}).join(",")==="810,811,812"
+    &&classListFromConfig({mode:"range",rangeStart:"708",rangeEnd:"802"}).join(",")==="708,709,710,801,802",
+    "班級範圍展開檢查失敗");
+  const perGradeList=classListFromConfig({mode:"perGrade",
+    gradeClassCounts:{"7":15,"8":12,"9":18}});
+  console.assert(perGradeList.length===45
+    &&perGradeList.includes("715")&&perGradeList.includes("812")
+    &&perGradeList.includes("918")&&!perGradeList.includes("716")
+    &&!perGradeList.includes("813")&&!perGradeList.includes("919"),
+    "依年級班級總數檢查失敗",perGradeList);
+  console.assert(classListFromConfig({mode:"perGrade",
+      gradeClassCounts:{"7":50,"8":50,"9":50}}).length===150
+    &&classListFromConfig({mode:"perGrade",
+      gradeClassCounts:{"7":0,"8":25,"9":0}}).join(",")
+      .startsWith("801,802")&&classListFromConfig({mode:"range",
+      rangeStart:"801",rangeEnd:"825"}).length===25
+    &&normalizeClassConfig({mode:"perGrade",
+      gradeClassCounts:{"7":15,"8":12,"9":18}}).gradeClassCounts["9"]===18
+    &&normalizeClassConfig({mode:"range",rangeStart:"701",rangeEnd:"910"})
+      .gradeClassCounts["8"]===10
+    &&normalizeClassConfig({mode:"perGrade"})===null,
+    "班級總數上限／舊設定推導檢查失敗");
+  console.assert(classListFromConfig(legacyClassConfig(true)).join(",")==="810,811,812"
+    &&classListFromConfig(legacyClassConfig(false)).length===30
+    &&classListFromConfig(legacyClassConfig(false))[0]==="701"
+    &&classListFromConfig(legacyClassConfig(false)).slice(-1)[0]==="910",
+    "舊班級設定遷移檢查失敗");
+  const seatCfg=normalizeClassConfig({mode:"range",rangeStart:"810",rangeEnd:"812",
+    seatMode:"perClass",uniformSeat:{start:1,end:40},
+    perClassSeats:{"810":{start:1,end:32},"811":{start:5,end:30}}});
+  console.assert(seatRangeForClass("810",seatCfg).end===32
+    &&seatRangeForClass("811",seatCfg).start===5
+    &&seatRangeForClass("812",seatCfg).end===40
+    &&seatRangeForClass("810",normalizeClassConfig(
+      {mode:"single",singleClass:"810",seatMode:"uniform",
+       uniformSeat:{start:1,end:35}})).end===35,
+    "座號統一／依班級設定檢查失敗");
+  /* 後端 v6 契約：完整 classConfig 才接受；缺欄位（舊後端洗掉或
+     命名不一致）嚴格模式回傳 null 保留本機，寬鬆模式仍可遷移舊設定；
+     比對鍵不受 perClassSeats 鍵順序影響。 */
+  const completeCfg={mode:"perGrade",singleClass:"810",
+    rangeStart:"801",rangeEnd:"812",
+    gradeClassCounts:{"7":15,"8":12,"9":18},
+    seatMode:"perClass",uniformSeat:{start:1,end:40},
+    perClassSeats:{"812":{start:1,end:30},"715":{start:1,end:32}}};
+  const reorderedCfg=Object.assign({},completeCfg,
+    {perClassSeats:{"715":{start:1,end:32},"812":{start:1,end:30}}});
+  const washedCfg=Object.assign({},completeCfg);
+  delete washedCfg.gradeClassCounts;
+  const noSeatCfg=Object.assign({},completeCfg,{mode:"range"});
+  delete noSeatCfg.uniformSeat;
+  console.assert(isCompleteClassConfig(completeCfg)
+    &&normalizeClassConfig(completeCfg,{requireComplete:true})!==null
+    &&normalizeClassConfig(washedCfg,{requireComplete:true})===null
+    &&normalizeClassConfig(noSeatCfg,{requireComplete:true})===null
+    &&normalizeClassConfig(noSeatCfg)!==null
+    &&classConfigKey(completeCfg)===classConfigKey(reorderedCfg)
+    &&classConfigKey(completeCfg)!==classConfigKey(
+      Object.assign({},completeCfg,
+        {gradeClassCounts:{"7":15,"8":12,"9":17}})),
+    "後端 classConfig 完整性／比對檢查失敗");
 })();
 </script>
 </body>
