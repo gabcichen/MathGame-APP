@@ -32,8 +32,8 @@ body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);b
   radial-gradient(1100px 600px at 85% -10%,rgba(139,92,255,.35),transparent 60%),
   radial-gradient(900px 550px at 0% 110%,rgba(57,213,255,.22),transparent 60%),
   linear-gradient(180deg,#050514,#0c0c2a 55%,#07071a);
-  min-height:100vh;min-height:100svh;min-height:100dvh;overflow-x:hidden;
-  overscroll-behavior-y:none;touch-action:manipulation;
+  min-height:100vh;min-height:100svh;min-height:100dvh;overflow-x:clip;
+  overscroll-behavior-y:auto;touch-action:pan-y;
   padding-top:env(safe-area-inset-top,0px);
   padding-left:env(safe-area-inset-left,0px);
   padding-right:env(safe-area-inset-right,0px);
@@ -387,6 +387,119 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
 }
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* ===== Android PWA（standalone）：單指捲動 + 手機寬度版面 =====
+   全域只允許直向平移（pan-y），單指上下滑即可捲動頁面；
+   按鈕/卡片用 manipulation（同樣含 pan-y，不擋捲動、無雙擊縮放延遲）。
+   背景 Canvas/魔法陣/特效層一律 pointer-events:none，不攔截觸控。 */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{touch-action:pan-y;overscroll-behavior-y:auto}
+#app,.screen,.panel,.arena,.qPanel,.titleWrap,.menuGrid,.stageGroups,
+.curriculumBanner,.fighterPlate{touch-action:pan-y}
+button,a,input,select,textarea,label,summary,
+.menuCard,.heroCard,.stageCard,.pickCard,.optBtn,.tabBtn,.flash,.checkRow{touch-action:manipulation}
+input[type=range]{touch-action:pan-y}
+#fxCanvas,#redFlash,#beam,#cutin,.dmgNum,.magicCircle,.shieldRing,.arena .floor{
+  pointer-events:none!important}
+.modal,.flashFace{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#boardWrap,#rosterWrap{max-width:100%;overflow-x:auto;overflow-y:hidden;
+  touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.modal-open{overflow:hidden}
+img,svg,canvas{max-width:100%}
+#app{width:100%}
+.panel,.menuCard,.heroCard,.stageCard,.pickCard,.optBtn,.profileChip,
+.curriculumBanner,.fighterPlate,.badge{min-width:0;overflow-wrap:anywhere}
+.optGrid,.heroPair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.menuGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.arenaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.heroGrid{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.stageGrid,.stageGroupGrid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.pickGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.rewardGrid{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}
+.flashGrid{grid-template-columns:repeat(auto-fill,minmax(min(255px,100%),1fr))}
+.statGrid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.formGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.rewardCheckGrid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.qStem,.optBtn,.stageCard,.menuCard span{overflow-wrap:anywhere}
+@media (max-width:640px){
+  body{font-size:15px}
+  #app{padding:8px 10px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .topRow{gap:8px}
+  .profileChip{flex:1 1 100%;min-width:0;padding:6px 12px 6px 6px;border-radius:14px}
+  .avatarBox{width:46px;height:46px;border-radius:11px}
+  .avatarBox svg{width:40px;height:46px}
+  #btnInstall{flex:0 1 auto;min-height:44px;padding:8px 10px;font-size:13.5px}
+  .audioPill{min-height:44px;padding:7px 7px;font-size:13px;gap:3px}
+  .audioPill .st{font-size:11.5px;padding:0 6px}
+  .iconBtn{width:44px;height:44px;font-size:18px}
+  .btn.small{min-height:44px;padding:8px 13px;font-size:14px}
+  .titleWrap{padding:14px 4px 2px}
+  .gameTitle{font-size:clamp(30px,9.5vw,40px)}
+  .gameSub{font-size:12.5px;letter-spacing:.12em;margin-top:2px;line-height:1.6}
+  .curriculumBanner{margin-top:10px;padding:10px 12px;font-size:14px;line-height:1.6;border-radius:13px}
+  .continueBanner{margin-top:12px}
+  .menuGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+  .menuCard{min-height:92px;padding:12px;border-radius:15px}
+  .menuCard.heroCard{min-height:84px}
+  .menuCard .ic{font-size:24px;margin-bottom:4px}
+  .menuCard b{font-size:16px}
+  .menuCard span{font-size:12px;line-height:1.45}
+  .panel{padding:12px;border-radius:14px}
+  .heroCard{padding:10px 5px}
+  .heroCard svg{width:76px;height:90px}
+  .heroCard b{font-size:15px}
+  .heroPair{gap:8px}
+  .heroGroup{padding:10px}
+  .stageCard{padding:12px}
+  .stageGrid,.stageGroupGrid{grid-template-columns:minmax(0,1fr)}
+  .pickGrid{grid-template-columns:minmax(0,1fr);gap:11px}
+  .pickCard{min-height:0;padding:12px;line-height:1.5}
+  .pickCard .ic{font-size:30px;margin-bottom:2px}
+  .pickCard svg{width:56px;height:56px;margin:2px auto}
+  .pickCard b{font-size:17px}
+  .flash,.flashInner{min-height:260px}
+  .attrRow{grid-template-columns:84px minmax(0,1fr) 64px;gap:8px;font-size:14px}
+  th,td{padding:8px 4px;font-size:13.5px}
+  .checkRow{min-height:44px}
+  .modal{padding:max(10px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px))
+    calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+    max(8px,env(safe-area-inset-left,0px))}
+  .modalHead h2{font-size:20px}
+  /* 戰鬥：一屏內看完 HUD＋競技場＋題目＋四選項＋技能列 */
+  .hud{padding:8px 10px!important;gap:6px;border-radius:14px}
+  .hud .progWrap{flex:1 1 calc(100% - 88px);min-width:0;font-size:14px}
+  .hud .progWrap .muted{font-size:11.5px}
+  .hud .badge{font-size:12px;padding:2px 8px}
+  .hud .audioPill{min-height:40px;padding:6px 9px;font-size:13px}
+  .hud .iconBtn{width:40px;height:40px;font-size:16px}
+  .trainingAlert{margin-top:10px;padding:10px 12px;font-size:15px}
+  .arena{margin-top:10px;border-radius:16px}
+  .arenaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);min-height:176px;padding:6px 6px 0}
+  .heroSprite svg{width:clamp(76px,22vw,96px)}
+  .monsterSprite svg{width:clamp(132px,40vw,172px)}
+  .fighterPlate{padding:5px 7px;margin-bottom:5px;border-radius:11px}
+  .fighterPlate .nm{font-size:13px;gap:4px}
+  .fighterPlate .badge{font-size:11.5px;padding:1px 7px}
+  .fighterPlate .bar{height:8px}
+  .hpText{font-size:11px}
+  #bubble{left:3%;top:6px;max-width:76%;font-size:13.5px;padding:8px 10px;line-height:1.5}
+  #partnerBox{left:auto;right:54%;bottom:102px}
+  #partnerBox svg{width:40px;height:40px}
+  .qPanel{margin-top:9px;padding:10px}
+  .qMeta{gap:5px;margin-bottom:2px;font-size:12.5px}
+  .qMeta .badge{font-size:11.5px;padding:2px 7px}
+  .qStem{font-size:clamp(16.5px,4.8vw,20px);line-height:1.5;padding:5px 2px 8px}
+  .optGrid{gap:9px}
+  .optBtn{min-height:52px;padding:9px 10px;gap:8px;font-size:15px;line-height:1.4;border-radius:13px}
+  .optBtn .letter{width:28px;height:28px;font-size:15px}
+  .skillRow{margin-top:9px;gap:7px;font-size:13.5px}
+  .skillRow .btn{flex:1 1 auto;min-height:44px;padding:8px 11px;font-size:14px}
+}
+@media (max-width:380px){
+  .optBtn{font-size:15px;padding:9px 10px;gap:7px}
+  .monsterSprite svg{width:42vw}
+  .menuCard span{font-size:11.5px}
+  .hud .audioPill .st{display:none}
 }
 </style>
 </head>
@@ -765,26 +878,36 @@ let mistakes=LS.get("mq_mistakes",[]);
    代理 AI 出題/教練，學生前端不需也不顯示輸入 Key。 */
 const DEFAULT_GAS_URL="https://script.google.com/macros/s/AKfycbyNgmkoo3_01zNGTqkoQmE7u-b6VY-3Hi9tIb_3mDWVvABHSWr6dFf6RkuXn2PsYJ63Jw/exec";
 const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6-5MJHd3NZe_d5hPNMiKurir3VXE4IrZd7THaBgX2bdSM0E6Q/exec"; // 第二版預設，僅供遷移比對
-/* 教師內建密碼（登入畫面不顯示提示）；老師在面板改過的自訂密碼存於
-   本機設定並優先於內建值，不會被新版預設蓋掉。 */
-const BUILTIN_TEACHER_PASS="Chienyi";
+/* 教師內建密碼只存雜湊值比對（登入畫面不顯示提示、原始碼不含明文）；
+   老師在面板改過的自訂密碼以雜湊存於本機並優先於內建值。
+   注意：前端密碼僅為操作門檻，不是真正資安防護（見教師面板警告）。 */
+function passHash(s){let h1=0xdeadbeef^0x9e3779b9,h2=0x41c6ce57^0x9e3779b9;
+  const str="mq-teacher:"+s;
+  for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);
+    h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
+const BUILTIN_TEACHER_PASS_HASH="fb52bb5209471284";
 let settings=LS.get("mq_settings",{
-  teacherPass:BUILTIN_TEACHER_PASS,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
+  teacherPassHash:BUILTIN_TEACHER_PASS_HASH,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
   testClassMode:true,musicOn:true,musicVolume:.5,soundOn:true});
 /* 前端 API Key 覆寫已移除：清除舊版存在本機的 Key 與模型設定，
    AI 出題／教練只走後端代理，未設定或失敗時用離線題組。 */
 if("apiKey" in settings||"model" in settings||"modelMigrated" in settings){
   delete settings.apiKey;delete settings.model;delete settings.modelMigrated;
   LS.set("mq_settings",settings);}
-/* 教師密碼一次性遷移：仍存著舊版內建預設（含上一版短暫內建的含數字
-   版本）、或尚未設定密碼的裝置，改用新的內建密碼登入；老師已自訂的
-   密碼原樣保留。遷移後設旗標，之後老師在面板修改的任何密碼都以
-   自訂值為準，不再被遷移覆寫。 */
-if(!settings.teacherPassBuiltinV2){
-  const legacyBuiltinPasses=["teacher"+"888","Chienyi"+"6157"];
-  if(typeof settings.teacherPass!=="string"||!settings.teacherPass
-     ||legacyBuiltinPasses.includes(settings.teacherPass)){
-    settings.teacherPass=BUILTIN_TEACHER_PASS;}
+/* 教師密碼遷移：舊版明文存於本機的密碼改存雜湊並刪除明文；
+   仍存著舊版內建預設、或尚未設定密碼的裝置，改用內建密碼雜湊登入；
+   老師已自訂的密碼轉雜湊後原樣保留，之後修改都以自訂值為準。 */
+if(!settings.teacherPassHash){
+  const legacyBuiltinHashes=["01e22d3f020bbd3a","ecf3cd276688ed1a",BUILTIN_TEACHER_PASS_HASH];
+  if(typeof settings.teacherPass==="string"&&settings.teacherPass
+     &&!legacyBuiltinHashes.includes(passHash(settings.teacherPass))){
+    settings.teacherPassHash=passHash(settings.teacherPass);
+  }else{
+    settings.teacherPassHash=BUILTIN_TEACHER_PASS_HASH;}
+  delete settings.teacherPass;
   settings.teacherPassMigrated=true;
   settings.teacherPassBuiltinV2=true;
   LS.set("mq_settings",settings);}
@@ -1636,10 +1759,11 @@ let toastTimer=null;
 function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||3200);}
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  $("scr-"+id).classList.add("active");scrollTo({top:0,behavior:"smooth"});
+  $("scr-"+id).classList.add("active");scrollTo(0,0);
   bgmScreen=id;updateBgmTrack();} // 大廳／創角／結算播大廳曲，戰鬥播戰鬥／魔王曲
-function openModal(id){$(id).classList.add("open");}
-function closeModal(id){$(id).classList.remove("open");}
+function openModal(id){$(id).classList.add("open");document.body.classList.add("modal-open");}
+function closeModal(id){$(id).classList.remove("open");
+  if(!document.querySelector(".modal.open"))document.body.classList.remove("modal-open");}
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{sfx.click();closeModal(b.dataset.close);}));
 document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{sfx.click();renderLobby();showScreen(b.dataset.back);}));
 
@@ -5308,7 +5432,7 @@ $("testClassToggle").addEventListener("change",()=>{
     :"正式班級模式：新開遊戲顯示 701～710、801～810、901～910");
 });
 $("btnTeacherLogin").addEventListener("click",()=>{
-  if($("teacherPass").value===settings.teacherPass){
+  if($("teacherPass").value&&passHash($("teacherPass").value)===settings.teacherPassHash){
     teacherLoggedIn=true;$("teacherErr").textContent="";$("teacherPass").value="";
     sfx.blessing();renderTeacherPanel();toast("🔐 已進入教師管理模式");
   }else{$("teacherErr").textContent="密碼錯誤，請再試一次";sfx.hurt();}
@@ -5412,7 +5536,7 @@ $("btnSyncNow").addEventListener("click",async()=>{
 $("btnChangePass").addEventListener("click",()=>{
   const v=$("newTeacherPass").value;
   if(v.length<6){$("newPassErr").textContent="新密碼至少 6 碼";return;}
-  settings.teacherPass=v;settings.teacherPassMigrated=true;settings.teacherPassBuiltinV2=true;saveSettings();$("newTeacherPass").value="";
+  settings.teacherPassHash=passHash(v);delete settings.teacherPass;settings.teacherPassMigrated=true;settings.teacherPassBuiltinV2=true;saveSettings();$("newTeacherPass").value="";
   $("newPassErr").textContent="";sfx.blessing();toast("✅ 教師密碼已修改並儲存於本機");
 });
 
