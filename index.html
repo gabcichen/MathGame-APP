@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="數勇者の試煉 — 翰林版國一到國三數學 Roguelike 形成性評量遊戲，依年級與段考時段開放小節，月考範圍可升等得卡">
+<meta name="author" content="gabcichen">
+<meta name="copyright" content="© gabcichen・數勇者の試煉">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#120826">
 <meta name="mobile-web-app-capable" content="yes">
@@ -155,6 +157,22 @@ label.f{display:block;font-weight:700;margin:12px 0 6px}
 .flashFace{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .installSteps{line-height:2;padding-left:1.4em;margin:10px 0;overflow-wrap:anywhere}
 .installSteps b{color:var(--gold)}
+.lobbyFooter{text-align:center;margin-top:18px}
+.copyrightBtn{min-height:48px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(20,20,52,.72);color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.6;
+  max-width:100%;overflow-wrap:anywhere}
+.copyrightBtn:hover{border-color:var(--gold);color:var(--ink)}
+.copyrightBtn .ipLink{color:var(--gold);text-decoration:underline;text-underline-offset:3px;margin-left:8px;white-space:nowrap}
+.ipContent{line-height:1.85;color:var(--ink);overflow-wrap:anywhere}
+.ipContent h3{font-size:17px;font-weight:900;color:var(--gold);margin:18px 0 4px}
+.ipContent h3:first-child{margin-top:2px}
+.ipContent p{margin:4px 0;color:#e6e2ff}
+.ipContent ul{margin:4px 0;padding-left:1.35em;color:#e6e2ff}
+.ipContent li{margin:3px 0}
+.ipAuthor{text-align:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:6px;
+  background:linear-gradient(160deg,rgba(110,74,5,.45),rgba(20,20,52,.75))}
+.ipAuthor .game{font-size:20px;font-weight:900;color:#fff}
+.ipAuthor .author{color:var(--gold);font-weight:800;margin-top:2px}
 /* ---------- lobby ---------- */
 .topRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .profileChip{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
@@ -561,6 +579,9 @@ img,svg,canvas{max-width:100%}
       屬性相剋：火剋風・風剋土・土剋水・水剋火・光暗互剋（相剋 1.5 倍、被剋 0.7 倍）<br>
       答對獲得三選一魔法祝福；連錯 2 次將觸發「結界崩壞」基礎特訓。
     </p>
+    <footer class="lobbyFooter">
+      <button class="copyrightBtn" id="btnCopyright" type="button" aria-haspopup="dialog" aria-controls="modalCopyright">© gabcichen・數勇者の試煉<span class="ipLink">智慧財產權說明</span></button>
+    </footer>
   </section>
 
   <!-- ============ CREATE ============ -->
@@ -674,6 +695,38 @@ img,svg,canvas{max-width:100%}
   </div>
   <div id="installSteps"></div>
   <button class="btn primary" data-close="modalInstall" style="width:100%;margin-top:10px">知道了</button>
+</div></div>
+
+<div class="modal" id="modalCopyright" role="dialog" aria-modal="true" aria-labelledby="copyrightTitle"><div class="box panel" style="max-width:680px">
+  <div class="modalHead"><h2 id="copyrightTitle">智慧財產權說明</h2><button class="iconBtn" data-close="modalCopyright" aria-label="關閉智慧財產權說明">✕</button></div>
+  <div class="ipContent">
+    <div class="ipAuthor">
+      <div class="game">數勇者の試煉</div>
+      <div class="author">© gabcichen</div>
+      <div class="small muted">作者：gabcichen</div>
+    </div>
+
+    <h3>權利歸屬</h3>
+    <p>本遊戲的程式、介面設計、原創角色、文字、音樂與音效，以及程序化生成的題目，其智慧財產權均屬作者 <b>gabcichen</b> 所有。</p>
+
+    <h3>使用範圍</h3>
+    <p>本遊戲僅供教育學習與課堂形成性評量使用。未經作者書面同意，不得進行下列行為：</p>
+    <ul>
+      <li>複製、散布或公開傳輸本遊戲之全部或一部；</li>
+      <li>改作、重製或以其他方式衍生利用本遊戲內容；</li>
+      <li>將本遊戲或其內容用於任何商業用途。</li>
+    </ul>
+
+    <h3>學生作答紀錄</h3>
+    <p>學生作答紀錄僅供教師進行教學分析與形成性評量使用，不作其他用途。</p>
+
+    <h3>教材名稱與商標</h3>
+    <p>翰林等教材名稱與相關商標屬其各自權利人所有；本遊戲並非翰林官方產品，亦未經翰林授權或背書。遊戲題型僅參考課程綱要與教材範圍，題目內容為程序化原創生成，並非複製課本或習作原題。</p>
+
+    <h3>AI 生成題目</h3>
+    <p>AI 生成題目僅供練習使用，可能出現錯誤或不完整之處；題目與解答的正確性，應以任課教師的說明與課本內容為準。</p>
+  </div>
+  <button class="btn primary" data-close="modalCopyright" style="width:100%;margin-top:16px">知道了</button>
 </div></div>
 
 <div class="modal" id="modalBlessing"><div class="box panel">
@@ -3852,6 +3905,7 @@ $("menuMistakes").addEventListener("click",()=>{sfx.click();renderMistakes();ope
 $("menuBoard").addEventListener("click",()=>{sfx.click();openModal("modalBoard");loadBoard();});
 $("menuProfile").addEventListener("click",()=>{sfx.click();renderProfile();openModal("modalProfile");});
 $("menuCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
+$("btnCopyright").addEventListener("click",()=>{sfx.click();openModal("modalCopyright");});
 $("btnSettings").addEventListener("click",()=>{sfx.click();openSettings();});
 $("btnSettings2").addEventListener("click",()=>{sfx.click();openSettings();});
 
