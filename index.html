@@ -1,4 +1,9 @@
 <!doctype html>
+<!--
+  © gabcichen・數勇者の試煉
+  All rights reserved. 未經作者書面同意，不得複製、散布、改作、公開傳輸或商業使用。
+  教師密碼與 API Key 不在本檔案；教師驗證與共用設定由後端處理。
+-->
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -881,15 +886,17 @@ img,svg,canvas{max-width:100%}
 
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🔐 教師管理模式</h3>
-  <p class="warnBanner small" style="margin-top:10px">注意：單頁前端密碼僅為操作門檻、<b>不是真正資安防護</b>。公開部署（GitHub Pages）時，任何人都能查看前端程式與本機儲存內容，請勿把 API Key 寫進前端程式或 GitHub、也不要把學生個資當作已被密碼保護；Key 請只放在後端 Apps Script 指令碼屬性，正式蒐集個資請使用學校核准的後端與權限控管。</p>
+  <p class="warnBanner small" style="margin-top:10px">教師密碼由後端驗證，<b>不寫在網頁或 GitHub</b>；從任何電腦都使用同一組密碼。登入後，測試班級、段考時段、獎勵小節與出題模式會同步到後端，學生裝置重新開啟後讀取同一份設定。API Key 同樣只放在後端 Apps Script。</p>
   <div id="teacherLogin">
-    <label class="f" for="teacherPass">教師密碼</label>
-    <input type="password" id="teacherPass" autocomplete="off">
+    <label class="f" for="teacherPass">教師密碼（後端驗證）</label>
+    <input type="password" id="teacherPass" autocomplete="current-password">
     <div class="err" id="teacherErr"></div>
+    <p class="small muted" id="teacherAuthStatus" style="line-height:1.7"></p>
     <button class="btn" id="btnTeacherLogin" style="width:100%">進入教師模式</button>
   </div>
   <div id="teacherPanel" style="display:none">
     <p class="gold" style="font-weight:900;margin-top:12px">✅ 已進入教師模式</p>
+    <p class="small muted" id="teacherSettingsSyncStatus" style="line-height:1.7">教師設定由後端同步。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">🧪 測試用班級模式</h4>
     <div class="testModeBox">
       <label class="checkRow" for="testClassToggle"><input type="checkbox" id="testClassToggle" aria-label="開啟測試用班級">
@@ -936,7 +943,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <p class="small" id="rewardCheckCount" style="line-height:1.7;font-weight:800"></p>
     <div id="rewardStageChecks"></div>
-    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選變更會立即儲存並即時反映學生端 ★ 標示，不需再按儲存。未啟用覆蓋時，依學生年級與目前段考時段自動判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期與手動時段需按下方「儲存教師設定」套用。</p>
+    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選變更會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。未啟用覆蓋時，依學生年級與目前段考時段自動判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期與手動時段需按下方「儲存教師設定」套用。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">🧩 出題模式與離線題組</h4>
     <label class="f" for="questionMode">出題模式（所有小節皆適用，變更即儲存）</label>
     <select id="questionMode">
@@ -959,9 +966,11 @@ img,svg,canvas{max-width:100%}
     <h4 style="margin:18px 0 4px;font-weight:900">👥 登入者資訊（本機所有登入者，真實姓名僅教師模式可見）</h4>
     <p class="muted small" style="line-height:1.7">這裡顯示本機曾登入／創角過的所有使用者（以班級＋座號彙整）；跨裝置全體學生請看 Google 試算表「學生總覽」。未登入教師模式時不會顯示此表，排行榜也不顯示真實姓名與座號。手機上可左右滑動表格查看。</p>
     <div id="rosterWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch"></div>
-    <h4 style="margin:18px 0 4px;font-weight:900">修改教師密碼</h4>
-    <label class="f" for="newTeacherPass">新密碼（至少 6 碼）</label>
-    <input type="password" id="newTeacherPass" autocomplete="off">
+    <h4 style="margin:18px 0 4px;font-weight:900">修改教師密碼（後端）</h4>
+    <label class="f" for="currentTeacherPass">目前密碼</label>
+    <input type="password" id="currentTeacherPass" autocomplete="current-password">
+    <label class="f" for="newTeacherPass">新密碼（至少 6 碼，建議 10 碼以上）</label>
+    <input type="password" id="newTeacherPass" autocomplete="new-password">
     <div class="err" id="newPassErr"></div>
     <button class="btn" id="btnChangePass" style="width:100%">修改密碼</button>
     <button class="btn ghost" id="btnTeacherLogout" style="width:100%;margin-top:12px">離開教師模式</button>
@@ -1004,44 +1013,27 @@ let stats=LS.get("mq_stats",{xp:0,attr:{fire:0,water:0,wind:0,earth:0,light:0,da
   cleared:{},bestAcc:{},games:0,totalCorrect:0,totalAttempts:0,errorTypes:{}});
 let cards=LS.get("mq_cards",{});
 let mistakes=LS.get("mq_mistakes",[]);
-/* 老師已部署的 Apps Script 後端（第三版，Code.gs v3）：內建為預設同步
+/* 老師已部署的 Apps Script 後端（Code.gs v5）：內建為預設同步
    URL，新裝置／未設定過的瀏覽器開啟遊戲即自動同步逐題紀錄，學生裝置
    不需逐台填寫。後端在指令碼屬性設定 OPENAI_API_KEY 後，同一 URL 也
    代理 AI 出題/教練，學生前端不需也不顯示輸入 Key。 */
 const DEFAULT_GAS_URL="https://script.google.com/macros/s/AKfycbyNgmkoo3_01zNGTqkoQmE7u-b6VY-3Hi9tIb_3mDWVvABHSWr6dFf6RkuXn2PsYJ63Jw/exec";
 const OLD_GAS_URL="https://script.google.com/macros/s/AKfycbwac_O_5nJrRGSdsBJYF6-5MJHd3NZe_d5hPNMiKurir3VXE4IrZd7THaBgX2bdSM0E6Q/exec"; // 第二版預設，僅供遷移比對
-/* 教師內建密碼只存雜湊值比對（登入畫面不顯示提示、原始碼不含明文）；
-   老師在面板改過的自訂密碼以雜湊存於本機並優先於內建值。
-   注意：前端密碼僅為操作門檻，不是真正資安防護（見教師面板警告）。 */
-function passHash(s){let h1=0xdeadbeef^0x9e3779b9,h2=0x41c6ce57^0x9e3779b9;
-  const str="mq-teacher:"+s;
-  for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);
-    h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
-  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
-  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
-  return (h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");}
-const BUILTIN_TEACHER_PASS_HASH="fb52bb5209471284";
+/* 教師密碼已移至後端：前端不保存密碼、雜湊或預設值。
+   共用教師設定由後端讀寫；本機 settings 只保留快取與音樂、同步 URL 等裝置設定。 */
 let settings=LS.get("mq_settings",{
-  teacherPassHash:BUILTIN_TEACHER_PASS_HASH,teacherPassMigrated:true,teacherPassBuiltinV2:true,manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
+manualPeriod:"",examCutoffs:{fall1:"10-15",fall2:"12-02",fallFinal:"01-20",springStart:"02-15",spring1:"03-31",spring2:"05-15",springFinal:"06-30"},examCutoffsV2Migrated:true,questionMode:"mixed",rewardOverrideEnabled:false,rewardStages:[],gasUrl:DEFAULT_GAS_URL,gasUrlSet:false,
   testClassMode:true,musicOn:true,musicVolume:.5,soundOn:true});
 /* 前端 API Key 覆寫已移除：清除舊版存在本機的 Key 與模型設定，
    AI 出題／教練只走後端代理，未設定或失敗時用離線題組。 */
 if("apiKey" in settings||"model" in settings||"modelMigrated" in settings){
   delete settings.apiKey;delete settings.model;delete settings.modelMigrated;
   LS.set("mq_settings",settings);}
-/* 教師密碼遷移：舊版明文存於本機的密碼改存雜湊並刪除明文；
-   仍存著舊版內建預設、或尚未設定密碼的裝置，改用內建密碼雜湊登入；
-   老師已自訂的密碼轉雜湊後原樣保留，之後修改都以自訂值為準。 */
-if(!settings.teacherPassHash){
-  const legacyBuiltinHashes=["01e22d3f020bbd3a","ecf3cd276688ed1a",BUILTIN_TEACHER_PASS_HASH];
-  if(typeof settings.teacherPass==="string"&&settings.teacherPass
-     &&!legacyBuiltinHashes.includes(passHash(settings.teacherPass))){
-    settings.teacherPassHash=passHash(settings.teacherPass);
-  }else{
-    settings.teacherPassHash=BUILTIN_TEACHER_PASS_HASH;}
-  delete settings.teacherPass;
-  settings.teacherPassMigrated=true;
-  settings.teacherPassBuiltinV2=true;
+/* 清除舊版前端教師密碼資料；新版只向後端驗證。 */
+if("teacherPass" in settings||"teacherPassHash" in settings||
+   "teacherPassMigrated" in settings||"teacherPassBuiltinV2" in settings){
+  delete settings.teacherPass;delete settings.teacherPassHash;
+  delete settings.teacherPassMigrated;delete settings.teacherPassBuiltinV2;
   LS.set("mq_settings",settings);}
 /* 同步 URL 三態（gasUrlSet 區分「未設定」與「老師清空停用」）：
    - gasUrlSet===false：未曾在教師面板儲存過 → 一律套用內建預設 URL
@@ -1295,7 +1287,7 @@ const stageUnitLabel=stage=>stage?stage.semesterName+" 第"+stage.chapter+"章�
    魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過
    教育部 108 課綱該年級學習內容。每題標記來源型態：
    textbook 課本型／workbook 習作型／boss 魔王高階。
-   出題模式（教師模式設定，存 localStorage）：
+   出題模式（教師模式設定，後端共用並在本機快取）：
    - mixed 混合（預設）：一般題用離線課本型／習作型，魔王題才
      呼叫後端 AI（省額度、題型穩定）；AI 教練提示仍可用。
    - ai 後端 AI 優先：每一道主線題先向後端 AI 請求（所有小節），
@@ -4941,9 +4933,8 @@ async function loadBoard(){
 let rows=null;
 if(settings.gasUrl){
 try{
-const res=await fetch(settings.gasUrl+(settings.gasUrl.includes("?")?"&":"?")+"action=leaderboard");
-if(!res.ok)throw new Error("HTTP "+res.status);
-const data=await res.json();
+const data=await backendGet({action:"leaderboard"},10000);
+if(!data||data.ok===false)throw new Error(data&&data.error||"leaderboard_failed");
 const arr=Array.isArray(data)?data:(data.data||data.rows||[]);
 rows=arr.map(r=>({cls:String(r.cls||r.class||""),nick:String(r.nick||r.nickname||"未命名"),
 el:ELEMENTS[r.el||r.element]? (r.el||r.element):"light",
@@ -5064,7 +5055,7 @@ ${STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter
 }
 
 /* ---------- AI 串接：後端代理優先，學生免輸入 Key ----------
-   預設走老師的 Apps Script 後端（Code.gs v3）：Key 放在後端指令碼
+   預設走老師的 Apps Script 後端（Code.gs v5）：Key 放在後端指令碼
    屬性 OPENAI_API_KEY，前端只傳參數、只收題目/提示，永遠看不到 Key。
    - GET action=ai_question&difficulty&questionType&aCategory&stage&nonce
      → {ok,question:{prompt,options[4],correctIndex,errorType,
@@ -5093,10 +5084,16 @@ const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法�
   area:"長方形面積列式",consecutive:"連續整數應用",square:"正方形面積應用",
   equation:"應用問題取正根"};
 
+const BACKEND_APP_ID="suyuusha-no-shiren";
+function clientInfo(){
+  return{appId:BACKEND_APP_ID,
+    clientOrigin:location.origin&&location.origin!=="null"?location.origin:"",
+    clientPath:location.pathname||"/"};
+}
 async function backendGet(params,timeoutMs){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||20000);
   try{
-    const qs=new URLSearchParams(params).toString();
+    const qs=new URLSearchParams(Object.assign({},params,clientInfo())).toString();
     const res=await fetch(settings.gasUrl
       +(settings.gasUrl.includes("?")?"&":"?")+qs,{signal:ctrl.signal});
     if(!res.ok)throw new Error("HTTP "+res.status);
@@ -5244,7 +5241,7 @@ async function fetchAIQuestion(type,lvl,plan,stage,mode){
 }
 
 /* ---------- Google Apps Script 同步（逐題完整紀錄） ----------
-   協定（與 Code.gs v3 對齊；v2 後端仍可同步紀錄，只是無後端 AI）：
+   協定（與 Code.gs v5 對齊；後端驗證授權來源、教師密碼與共用設定）：
    - 每個事件一筆 POST JSON：action:"event"，共用欄位在頂層，
      逐題欄位同時放在 detail 與頂層（detail 鍵名：questionIndex、
      isTraining、trainingIndex、attempt、difficulty、questionType、
@@ -5270,6 +5267,7 @@ const SYNC_QUEUE_MAX=2000;
 let syncDropped=Number(LS.get("mq_syncDropped",0))||0;
 let backendVersion=null,backendCheckedUrl="",backendCheckFailed=false;
 let backendAiConfigured=null; // null=未確認 true=後端已設定 Key false=未設定/舊版
+let backendTeacherPasswordConfigured=null,backendTeacherSettingsRevision=null;
 const sentEventIds=new Set();
 let syncFlushPromise=null;
 if(!Array.isArray(syncQueue))syncQueue=[];
@@ -5302,7 +5300,7 @@ function updateSyncQueueInfo(){
   if(backendVersion!=null)
     parts.push(`後端版本 v${backendVersion}`+(backendVersion>=3
       ?"（支援逐題完整紀錄與後端 AI）":backendVersion>=2
-      ?"（支援逐題完整紀錄；後端 AI 需更新 Code.gs v3）"
+      ?"（支援逐題完整紀錄；教師登入與共用設定需更新 Code.gs v5）"
       :"（舊版僅結算摘要，請更新 Code.gs 並重新部署）"));
   else if(settings.gasUrl&&backendCheckFailed)
     parts.push("後端版本檢查失敗（URL 可能未部署或非新版）");
@@ -5336,7 +5334,12 @@ function flushSyncQueue(){
     while(syncQueue.length&&settings.gasUrl&&navigator.onLine){
       const payload=syncQueue[0];
       try{await postToGas(payload);}
-      catch(e){break;} // 連線失敗：保留佇列與原 eventId，之後依序補送
+      catch(e){
+        if(e&&e.code==="invalid_payload"){
+          syncQueue.shift();saveSyncQueue();updateSyncQueueInfo();continue;
+        }
+        break; // 連線/限流/來源問題：保留佇列與原 eventId，之後依序補送
+      }
       syncQueue.shift();
       if(payload.eventId)sentEventIds.add(payload.eventId);
       saveSyncQueue();updateSyncQueueInfo();
@@ -5492,9 +5495,25 @@ function syncPayload(result){
     mistakesTotal:mistakes.reduce((a,m)=>a+m.count,0),
     errorTypes:stats.errorTypes,level:levelFromXp(stats.xp),xp:stats.xp};
 }
+async function backendPost(payload,timeoutMs){
+  if(!settings.gasUrl)throw new Error("backend_not_configured");
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||20000);
+  try{
+    const res=await fetch(settings.gasUrl,{method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(Object.assign({},payload,clientInfo()))});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    return await res.json();
+  }finally{clearTimeout(timer);}
+}
 async function postToGas(payload){
-  await fetch(settings.gasUrl,{method:"POST",mode:"no-cors",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  const data=await backendPost(payload,20000);
+  if(!data||data.ok!==true){
+    const err=new Error(data&&data.error||"sync_failed");
+    err.code=data&&(data.errorCode||data.error)||"sync_failed";
+    throw err;
+  }
+  return data;
 }
 async function syncRecord(result){
   upsertRoster(false); // 同步時更新登入者快照
@@ -5540,7 +5559,7 @@ function renderAiBackendStatus(){
       :backendAiConfigured===true
       ?`目前狀態：${modeText}✅ 後端 AI 已設定${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key，所有小節依模式使用後端 AI 與 AI 教練。`
       :backendAiConfigured===false
-      ?`目前狀態：${modeText}後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v3）`:""}，自動使用離線題組；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
+      ?`目前狀態：${modeText}後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v5）`:""}，自動使用離線題組；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
       :backendCheckFailed
       ?"目前狀態："+modeText+"後端連線檢查失敗，先使用離線題組，遊戲不受影響。"
       :"目前狀態："+modeText+"後端 AI 狀態檢查中…";
@@ -5567,17 +5586,218 @@ async function checkBackendVersion(force){
     backendAiConfigured=backendVersion==null?null
       :typeof data.aiConfigured==="boolean"?data.aiConfigured
       :backendVersion>=3?null:false; // v2 無 aiConfigured：尚無後端 AI
-  }catch(e){backendVersion=null;backendCheckFailed=true;backendAiConfigured=null;}
+    backendTeacherPasswordConfigured=
+      typeof data.teacherPasswordConfigured==="boolean"
+        ?data.teacherPasswordConfigured:null;
+    if(typeof data.teacherSettingsRevision==="number")
+      backendTeacherSettingsRevision=data.teacherSettingsRevision;
+    renderTeacherAuthStatus();
+  }catch(e){backendVersion=null;backendCheckFailed=true;backendAiConfigured=null;
+    backendTeacherPasswordConfigured=null;renderTeacherAuthStatus();}
   updateSyncQueueInfo();renderAiBackendStatus();
   return backendVersion;
 }
 
 /* ---------- 設定 / 教師模式 ---------- */
 let teacherLoggedIn=false;
+let teacherToken="",teacherTokenExpiresAt="",teacherSettingsRevision=null;
+let teacherSessionPending=false;
+let teacherSettingsSaveTimer=null,teacherSettingsSavePromise=null,teacherSettingsSaveQueued=false;
+function restoreTeacherSession(){
+  try{
+    const raw=sessionStorage.getItem("mq_teacherSession");
+    if(!raw)return;
+    const data=JSON.parse(raw);
+    if(data&&data.token&&data.gasUrl===settings.gasUrl&&
+       Date.parse(data.expiresAt)>Date.now()){
+      // 先只保留通行證，不直接解鎖教師面板與本機名冊；
+      // 必須經後端驗證簽章與有效期限後才視為已登入。
+      teacherToken=data.token;teacherTokenExpiresAt=data.expiresAt;
+      teacherLoggedIn=false;teacherSessionPending=true;
+    }else sessionStorage.removeItem("mq_teacherSession");
+  }catch(e){}
+}
+async function verifyTeacherSession(){
+  if(!teacherToken||!settings.gasUrl)return false;
+  if(teacherLoggedIn)return true;
+  try{
+    const data=await backendPost({
+      action:"teacher_session_check",token:teacherToken
+    },15000);
+    if(data&&data.ok===true){
+      teacherLoggedIn=true;teacherSessionPending=false;
+      if(data.expiresAt)teacherTokenExpiresAt=data.expiresAt;
+      backendTeacherPasswordConfigured=true;
+      applySharedTeacherSettings(data);
+      renderTeacherPanel();renderTeacherAuthStatus();
+      return true;
+    }
+    clearTeacherSession();teacherSessionPending=false;
+    renderTeacherPanel();
+    return false;
+  }catch(e){
+    // 連不上後端時不解鎖；保留通行證，稍後開啟設定會再驗證。
+    teacherSessionPending=true;
+    return false;
+  }
+}
+function setTeacherSession(token,expiresAt){
+  teacherToken=token||"";teacherTokenExpiresAt=expiresAt||"";
+  teacherLoggedIn=!!teacherToken;teacherSessionPending=false;
+  try{
+    if(teacherToken)sessionStorage.setItem("mq_teacherSession",JSON.stringify({
+      token:teacherToken,expiresAt:teacherTokenExpiresAt,gasUrl:settings.gasUrl}));
+    else sessionStorage.removeItem("mq_teacherSession");
+  }catch(e){}
+}
+function clearTeacherSession(){
+  setTeacherSession("","");
+  const roster=$("rosterWrap");if(roster)roster.innerHTML="";
+}
+function sharedTeacherSettings(){
+  return{
+    testClassMode:!!settings.testClassMode,
+    manualPeriod:settings.manualPeriod||"",
+    examCutoffs:Object.assign({},settings.examCutoffs),
+    questionMode:questionMode(),
+    rewardOverrideEnabled:!!settings.rewardOverrideEnabled,
+    rewardStages:settings.rewardStages.slice()
+  };
+}
+function applySharedTeacherSettings(data){
+  if(!data||typeof data!=="object")return false;
+  const src=data.settings&&typeof data.settings==="object"?data.settings:data;
+  if(typeof src.testClassMode==="boolean")settings.testClassMode=src.testClassMode;
+  if(typeof src.manualPeriod==="string")settings.manualPeriod=src.manualPeriod;
+  if(src.examCutoffs&&typeof src.examCutoffs==="object")
+    settings.examCutoffs=Object.assign({},DEFAULT_EXAM_CUTOFFS,src.examCutoffs);
+  if(["mixed","ai","offline"].includes(src.questionMode))
+    settings.questionMode=src.questionMode;
+  if(typeof src.rewardOverrideEnabled==="boolean")
+    settings.rewardOverrideEnabled=src.rewardOverrideEnabled;
+  if(Array.isArray(src.rewardStages)){
+    const valid=new Set(STAGES.map(st=>st.id));
+    settings.rewardStages=[...new Set(src.rewardStages.filter(id=>valid.has(id)))];
+  }
+  if(typeof data.revision==="number"){
+    teacherSettingsRevision=data.revision;
+    backendTeacherSettingsRevision=data.revision;
+  }
+  saveSettings();
+  renderClassSeatOptions();renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+  updateQuestionModeStatus();renderAiBackendStatus();
+  if(teacherLoggedIn)renderTeacherPanel();
+  return true;
+}
+function teacherSettingsStatusText(msg){
+  const el=$("teacherSettingsSyncStatus");
+  if(el)el.textContent=msg;
+}
+function renderTeacherAuthStatus(){
+  const el=$("teacherAuthStatus");if(!el)return;
+  if(!settings.gasUrl)el.textContent="同步後端已停用，教師登入需要先填入 Apps Script URL。";
+  else if(backendVersion!=null&&backendVersion<5)
+    el.textContent="後端仍為 v"+backendVersion+"，請更新 Code.gs v5 並重新部署後再登入。";
+  else if(backendTeacherPasswordConfigured===false)
+    el.textContent="後端尚未設定教師密碼：請開啟「數勇者的試煉紀錄」，從上方「數勇者の試煉」選單選擇「設定／重設教師密碼」。";
+  else if(teacherSessionPending)
+    el.textContent="正在向後端驗證教師通行證，驗證通過前不顯示教師面板與本機名冊…";
+  else if(backendTeacherPasswordConfigured===true)
+    el.textContent="後端教師密碼已設定；任何電腦都使用同一組密碼。";
+  else el.textContent="正在確認後端教師登入狀態…";
+}
+async function fetchSharedTeacherSettings(){
+  if(!settings.gasUrl)return false;
+  try{
+    const data=await backendGet({action:"teacher_settings"},10000);
+    if(data&&data.ok===true){
+      if(typeof data.teacherPasswordConfigured==="boolean")
+        backendTeacherPasswordConfigured=data.teacherPasswordConfigured;
+      applySharedTeacherSettings(data);
+      renderTeacherAuthStatus();
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function teacherBackendErrorText(data){
+  const code=data&&(data.errorCode||data.error)||"";
+  if(code==="teacher_password_not_configured")
+    return "後端尚未設定教師密碼：請到「數勇者的試煉紀錄」上方選單「數勇者の試煉 → 設定／重設教師密碼」。";
+  if(code==="invalid_teacher_password")return "密碼錯誤，請再試一次。";
+  if(code==="teacher_login_locked")
+    return "登入失敗次數過多，暫時鎖定約 "+Math.ceil((data.retryAfterSec||900)/60)+" 分鐘；老師可在試算表選單清除鎖定。";
+  if(code==="origin_not_allowed")
+    return "這個網址不是授權的遊戲網站，後端拒絕登入。請從正式遊戲網址開啟。";
+  if(code==="teacher_unauthorized")return "教師通行證已失效，請重新登入。";
+  if(code==="teacher_password_too_short")return "新密碼至少 6 碼。";
+  if(code==="rate_limited")return "操作太頻繁，請稍後再試。";
+  if(code==="unknown_action")return "後端版本太舊，請更新 Code.gs v5 並重新部署。";
+  return "後端連線失敗，請確認網路與 Apps Script 部署版本。";
+}
+async function saveSharedTeacherSettingsNow(){
+  if(!teacherLoggedIn||!teacherToken)return false;
+  if(teacherSettingsSavePromise){
+    teacherSettingsSaveQueued=true;
+    return teacherSettingsSavePromise;
+  }
+  teacherSettingsSavePromise=(async()=>{
+    teacherSettingsStatusText("教師設定同步到後端中…");
+    try{
+      const data=await backendPost({
+        action:"teacher_settings_update",
+        token:teacherToken,
+        expectedRevision:teacherSettingsRevision,
+        settings:sharedTeacherSettings()
+      },15000);
+      if(data&&data.ok===true){
+        applySharedTeacherSettings(data);
+        teacherSettingsStatusText("✅ 教師設定已同步到後端（所有裝置共用）。");
+        return true;
+      }
+      if(data&&data.error==="teacher_settings_conflict"){
+        applySharedTeacherSettings(data);
+        teacherSettingsStatusText("⚠️ 設定已在其他裝置更新，已載入後端最新版本。");
+        toast("教師設定已在其他裝置更新，已載入最新版本",4200);
+        return false;
+      }
+      if(data&&data.error==="teacher_unauthorized"){
+        clearTeacherSession();renderTeacherPanel();
+        toast("教師通行證已失效，請重新登入",4200);
+        return false;
+      }
+      teacherSettingsStatusText("⚠️ 教師設定尚未同步："+teacherBackendErrorText(data));
+      return false;
+    }catch(e){
+      teacherSettingsStatusText("⚠️ 教師設定尚未同步到後端，請檢查網路後按「儲存教師設定」重試。");
+      return false;
+    }finally{
+      teacherSettingsSavePromise=null;
+      if(teacherSettingsSaveQueued){
+        teacherSettingsSaveQueued=false;
+        scheduleSharedTeacherSettingsSave();
+      }
+    }
+  })();
+  return teacherSettingsSavePromise;
+}
+function scheduleSharedTeacherSettingsSave(){
+  if(!teacherLoggedIn)return;
+  teacherSettingsStatusText("教師設定變更中，準備同步到後端…");
+  clearTimeout(teacherSettingsSaveTimer);
+  teacherSettingsSaveTimer=setTimeout(()=>{saveSharedTeacherSettingsNow();},600);
+}
+restoreTeacherSession();
 function openSettings(){
   $("setGasUrl").value=settings.gasUrl||"";
-  renderTeacherPanel();renderAiBackendStatus();openModal("modalSettings");
-  if(settings.gasUrl)checkBackendVersion(true); // 開啟設定時刷新後端版本/AI 狀態
+  renderTeacherPanel();renderAiBackendStatus();renderTeacherAuthStatus();
+  openModal("modalSettings");
+  if(settings.gasUrl){
+    checkBackendVersion(true); // 開啟設定時刷新後端版本/AI 狀態
+    fetchSharedTeacherSettings();
+    if(teacherSessionPending)verifyTeacherSession();
+  }
 }
 function questionModeStatusText(){
   const m=questionMode();
@@ -5594,7 +5814,7 @@ function updateQuestionModeStatus(){
 function updateRewardCheckCount(){
   const el=$("rewardCheckCount");if(!el)return;
   el.textContent=settings.rewardOverrideEnabled
-    ?"★ 獎勵範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選即儲存，學生端 ★ 即時反映）"
+    ?"★ 獎勵範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選後自動同步後端；學生重新開啟後反映）"
     :"獎勵範圍自動判斷中（依年級＋段考時段）；勾選任一小節即自動啟用覆蓋、改為教師指定。";
 }
 function updateRewardOverrideStatus(){
@@ -5605,14 +5825,14 @@ function updateRewardOverrideStatus(){
     :"目前未啟用覆蓋：依學生年級與目前段考時段自動判定獎勵小節。";
   updateRewardCheckCount();
 }
-/* 獎勵勾選即時儲存：讀取面板勾選 → 存 localStorage → 學生端
-   大廳與關卡畫面 ★ 標示立即反映，不需按儲存教師設定。 */
+/* 獎勵勾選即時儲存：讀取面板勾選 → 本機快取並同步後端；
+   學生裝置重新開啟後讀取同一份共用設定。 */
 function saveRewardOverrideFromPanel(){
   settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
   settings.rewardStages=Array.from(
     document.querySelectorAll("[data-reward-stage]:checked"))
     .map(x=>x.dataset.rewardStage);
-  saveSettings();
+  saveSettings();scheduleSharedTeacherSettingsSave();
   updateRewardOverrideStatus();
   renderLobby();
   if($("scr-create").classList.contains("active"))renderStageGrid();
@@ -5693,6 +5913,7 @@ function renderTeacherPanel(){
 }
 $("testClassToggle").addEventListener("change",()=>{
   settings.testClassMode=$("testClassToggle").checked;saveSettings();
+  scheduleSharedTeacherSettingsSave();
   renderClassSeatOptions(); // 立即反映；已選班級不在新選單中會清空要求重選，不刪 profile/進度
   if($("scr-create").classList.contains("active"))renderStageGrid();
   sfx.click();renderTeacherPanel();
@@ -5700,14 +5921,43 @@ $("testClassToggle").addEventListener("change",()=>{
     ?"🧪 測試用班級模式開啟：新開遊戲只顯示 810、811、812 班"
     :"正式班級模式：新開遊戲顯示 701～710、801～810、901～910");
 });
-$("btnTeacherLogin").addEventListener("click",()=>{
-  if($("teacherPass").value&&passHash($("teacherPass").value)===settings.teacherPassHash){
-    teacherLoggedIn=true;$("teacherErr").textContent="";$("teacherPass").value="";
-    sfx.blessing();renderTeacherPanel();toast("🔐 已進入教師管理模式");
-  }else{$("teacherErr").textContent="密碼錯誤，請再試一次";sfx.hurt();}
+$("btnTeacherLogin").addEventListener("click",async()=>{
+  const btn=$("btnTeacherLogin"),password=$("teacherPass").value;
+  if(!password){$("teacherErr").textContent="請輸入教師密碼";return;}
+  if(!settings.gasUrl){
+    $("teacherErr").textContent="同步後端已停用，無法進行後端教師登入。";return;
+  }
+  btn.disabled=true;btn.textContent="後端驗證中…";$("teacherErr").textContent="";
+  try{
+    const data=await backendPost({
+      action:"teacher_login",password,
+      initialSettings:sharedTeacherSettings()
+    },20000);
+    if(data&&data.ok===true&&data.token){
+      setTeacherSession(data.token,data.expiresAt);
+      backendTeacherPasswordConfigured=true;
+      applySharedTeacherSettings(data);
+      $("teacherPass").value="";
+      sfx.blessing();renderTeacherPanel();renderTeacherAuthStatus();
+      toast("🔐 已進入教師管理模式（後端驗證）");
+    }else{
+      $("teacherErr").textContent=teacherBackendErrorText(data);sfx.hurt();
+      if(data&&data.error==="teacher_password_not_configured"){
+        backendTeacherPasswordConfigured=false;renderTeacherAuthStatus();
+      }
+    }
+  }catch(e){
+    $("teacherErr").textContent="無法連上後端驗證，請確認網路與後端已更新為 v5。";
+    sfx.hurt();
+  }finally{
+    btn.disabled=false;btn.textContent="進入教師模式";
+  }
+});
+$("teacherPass").addEventListener("keydown",e=>{
+  if(e.key==="Enter")$("btnTeacherLogin").click();
 });
 $("btnTeacherLogout").addEventListener("click",()=>{
-  teacherLoggedIn=false;sfx.click();renderTeacherPanel();toast("已離開教師模式");});
+  clearTeacherSession();sfx.click();renderTeacherPanel();toast("已離開教師模式");});
 $("btnApplyRewardRange").addEventListener("click",()=>{
   const startId=$("rewardRangeStart").value,endId=$("rewardRangeEnd").value;
   let a=STAGES.findIndex(st=>st.id===startId);
@@ -5720,19 +5970,19 @@ $("btnApplyRewardRange").addEventListener("click",()=>{
   $("rewardOverrideToggle").checked=true;
   saveRewardOverrideFromPanel();
   sfx.click();
-  toast("★ 已套用獎勵範圍："+STAGES[a].name+" ～ "+STAGES[b].name+"（已儲存，學生端即時反映）");
+  toast("★ 已套用獎勵範圍："+STAGES[a].name+" ～ "+STAGES[b].name+"（已同步後端；學生重新開啟後反映）");
 });
 $("btnRewardSelectAll").addEventListener("click",()=>{
   document.querySelectorAll("[data-reward-stage]").forEach(box=>{box.checked=true;});
   $("rewardOverrideToggle").checked=true;
   saveRewardOverrideFromPanel();sfx.click();
-  toast("★ 已全選 "+STAGES.length+" 個小節為獎勵範圍（已儲存）");
+  toast("★ 已全選 "+STAGES.length+" 個小節為獎勵範圍（同步後端中）");
 });
 $("btnRewardClearAll").addEventListener("click",()=>{
   document.querySelectorAll("[data-reward-stage]").forEach(box=>{box.checked=false;});
   $("rewardOverrideToggle").checked=true;
   saveRewardOverrideFromPanel();sfx.click();
-  toast("已清除勾選：覆蓋啟用中，目前無獎勵小節（已儲存）");
+  toast("已清除勾選：覆蓋啟用中，目前無獎勵小節（同步後端中）");
 });
 $("btnRewardAuto").addEventListener("click",()=>{
   $("rewardOverrideToggle").checked=false;
@@ -5749,49 +5999,68 @@ $("rewardStageChecks").addEventListener("change",e=>{
 $("rewardOverrideToggle").addEventListener("change",()=>{
   saveRewardOverrideFromPanel();
   toast(settings.rewardOverrideEnabled
-    ?"★ 獎勵範圍覆蓋已啟用（已儲存，學生端即時反映）"
-    :"已回復自動判斷獎勵小節（已儲存）");
+    ?"★ 獎勵範圍覆蓋已啟用（已同步後端；學生重新開啟後反映）"
+    :"已回復自動判斷獎勵小節（同步後端中）");
 });
 $("questionMode").addEventListener("change",()=>{
   settings.questionMode=$("questionMode").value;
-  saveSettings();updateQuestionModeStatus();renderAiBackendStatus();
+  saveSettings();scheduleSharedTeacherSettingsSave();
+  updateQuestionModeStatus();renderAiBackendStatus();
   renderLobby();
   if($("scr-create").classList.contains("active"))renderStageGrid();
   sfx.click();
   toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
 });
-$("btnSaveTeacher").addEventListener("click",()=>{
+$("btnSaveTeacher").addEventListener("click",async()=>{
   const cutoffInputs=Array.from(document.querySelectorAll("[data-cutoff]"));
   const invalid=cutoffInputs.find(input=>!/^\d{1,2}-\d{1,2}$/.test(input.value.trim()));
   if(invalid){
     sfx.hurt();toast("段考日期格式需為 MM-DD，例如 10-15",4200);
     invalid.focus();return;
   }
+  const oldGasUrl=settings.gasUrl;
+  const newGasUrl=$("setGasUrl").value.trim();
   settings.manualPeriod=$("manualPeriod").value;
   settings.examCutoffs={};
   cutoffInputs.forEach(input=>{
     settings.examCutoffs[input.dataset.cutoff]=input.value.trim();});
-  settings.examCutoffsV2Migrated=true; // 老師儲存的日期為準，不再遷移
+  settings.examCutoffsV2Migrated=true;
   settings.questionMode=$("questionMode").value;
   settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
   settings.rewardStages=Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
     .map(x=>x.dataset.rewardStage);
-  settings.gasUrl=$("setGasUrl").value.trim();
-  settings.gasUrlSet=true; // 老師儲存過：改填的值優先、清空即停用，皆不被預設蓋掉
-  settings.gasUrlV3Migrated=true; // 老師明確儲存的值為準，不再觸發舊預設遷移
-  saveSettings();sfx.blessing();
+  saveSettings();
+
+  let sharedSaved=false;
+  if(newGasUrl===oldGasUrl){
+    sharedSaved=await saveSharedTeacherSettingsNow();
+  }else{
+    // 改後端網址只影響這台裝置；先把設定存回舊後端，再清除舊通行證。
+    if(oldGasUrl&&teacherLoggedIn)await saveSharedTeacherSettingsNow();
+    settings.gasUrl=newGasUrl;
+    settings.gasUrlSet=true;
+    settings.gasUrlV3Migrated=true;
+    saveSettings();clearTeacherSession();
+    teacherSettingsRevision=null;backendTeacherSettingsRevision=null;
+    backendTeacherPasswordConfigured=null;
+  }
+
+  sfx.blessing();
   backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
-  renderAiBackendStatus();
+  renderAiBackendStatus();renderTeacherAuthStatus();
   renderLobby();
   if($("scr-create").classList.contains("active"))renderStageGrid();
   renderTeacherPanel();
-  toast("✅ 教師設定已儲存（"+curriculumContext().periodLabel+"；出題模式："
-    +QUESTION_MODES[questionMode()]+"；"
-    +(settings.rewardOverrideEnabled
-      ?"獎勵覆蓋小節："+(settings.rewardStages.map(id=>stageById(id).name).join("、")||"無")
-      :"獎勵小節依年級與段考時段自動判定")+"）",4200);
-  checkBackendVersion(true);
-  retrySyncQueue();
+  toast(newGasUrl!==oldGasUrl
+    ?"✅ 同步後端網址已更新，請用新後端的教師密碼重新登入"
+    :sharedSaved
+      ?"✅ 教師設定已儲存並同步到後端（所有裝置共用）"
+      :"⚠️ 教師設定已存在本機，但尚未同步到後端，請檢查網路後重試",4200);
+  if(settings.gasUrl){
+    checkBackendVersion(true);
+    fetchSharedTeacherSettings();
+    retrySyncQueue();
+  }
 });
 $("btnSyncNow").addEventListener("click",async()=>{
   sfx.click();
@@ -5802,11 +6071,35 @@ $("btnSyncNow").addEventListener("click",async()=>{
   updateSyncQueueInfo();
   toast("同步嘗試完成，狀態見教師面板");
 });
-$("btnChangePass").addEventListener("click",()=>{
-  const v=$("newTeacherPass").value;
-  if(v.length<6){$("newPassErr").textContent="新密碼至少 6 碼";return;}
-  settings.teacherPassHash=passHash(v);delete settings.teacherPass;settings.teacherPassMigrated=true;settings.teacherPassBuiltinV2=true;saveSettings();$("newTeacherPass").value="";
-  $("newPassErr").textContent="";sfx.blessing();toast("✅ 教師密碼已修改並儲存於本機");
+$("btnChangePass").addEventListener("click",async()=>{
+  const current=$("currentTeacherPass").value;
+  const next=$("newTeacherPass").value;
+  if(!current){$("newPassErr").textContent="請輸入目前密碼";return;}
+  if(next.length<6){$("newPassErr").textContent="新密碼至少 6 碼";return;}
+  const btn=$("btnChangePass");
+  btn.disabled=true;btn.textContent="後端修改中…";$("newPassErr").textContent="";
+  try{
+    const data=await backendPost({
+      action:"teacher_change_password",token:teacherToken,
+      currentPassword:current,newPassword:next
+    },20000);
+    if(data&&data.ok===true&&data.token){
+      setTeacherSession(data.token,data.expiresAt);
+      applySharedTeacherSettings(data);
+      $("currentTeacherPass").value="";$("newTeacherPass").value="";
+      sfx.blessing();
+      toast("✅ 教師密碼已在後端修改，所有裝置改用新密碼",4200);
+    }else{
+      $("newPassErr").textContent=teacherBackendErrorText(data);sfx.hurt();
+      if(data&&data.error==="teacher_unauthorized"){
+        clearTeacherSession();renderTeacherPanel();
+      }
+    }
+  }catch(e){
+    $("newPassErr").textContent="無法連上後端修改密碼，請稍後再試。";sfx.hurt();
+  }finally{
+    btn.disabled=false;btn.textContent="修改密碼";
+  }
 });
 
 
@@ -6023,7 +6316,11 @@ renderLobby();
 if(profile)emitEvent("login",{},{source:"page_load",
   hasUnfinishedRun:!!LS.get("mq_progress",null)},{runId:"",stage:""});
 if(settings.gasUrl&&syncQueue.length)retrySyncQueue();
-if(settings.gasUrl)checkBackendVersion(); // 預先確認後端版本與 AI 是否已設定
+if(settings.gasUrl){
+  checkBackendVersion(); // 預先確認後端版本與 AI 是否已設定
+  fetchSharedTeacherSettings(); // 讀取全裝置共用教師設定
+  if(teacherSessionPending)verifyTeacherSession(); // 通行證經後端驗證才解鎖教師面板
+}
 
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
 window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
@@ -6042,7 +6339,11 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   rewardOverride:()=>({enabled:!!settings.rewardOverrideEnabled,
     stages:settings.rewardStages.slice()}),
   backendAiState:()=>({version:backendVersion,aiConfigured:backendAiConfigured,
-    checkFailed:backendCheckFailed}),
+    checkFailed:backendCheckFailed,
+    teacherPasswordConfigured:backendTeacherPasswordConfigured}),
+  teacherState:()=>({loggedIn:teacherLoggedIn,
+    revision:teacherSettingsRevision,settings:sharedTeacherSettings()}),
+  fetchSharedTeacherSettings,saveSharedTeacherSettingsNow,
   usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
   syncQueue:()=>JSON.parse(JSON.stringify(syncQueue)),
   sessionId:()=>SESSION_ID,plainText,flushSyncQueue,checkBackendVersion,
