@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="數勇者の試煉 — 翰林版國一到國三數學 Roguelike 形成性評量遊戲，依年級與段考時段開放小節，月考範圍可升等得卡">
+<meta name="description" content="數勇者の試煉 — 翰林版國一到國三數學 Roguelike 形成性評量遊戲，學生登入後選月考複習或總複習，角色五屬性可由升級點數自由分配">
 <meta name="author" content="gabcichen">
 <meta name="copyright" content="© gabcichen・數勇者の試煉">
 <meta name="color-scheme" content="dark">
@@ -609,6 +609,63 @@ img,svg,canvas{max-width:100%}
   .heroSprite .animeArt{width:29vw}
   .monsterSprite .animeArt{width:41vw}
 }
+
+/* ===== 首頁登入主視窗＋模式選擇＋角色五屬性 ===== */
+.titleWrap.compact{padding:14px 6px 2px}
+.loginPanel{max-width:880px;margin:16px auto 0;position:relative}
+.loginHead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.loginHead .profileChip{border:0;background:transparent;padding:0}
+.loginTitle{font-size:24px;font-weight:900}
+.noticeBtn{width:100%;margin-top:14px;text-align:left;border:1.5px solid rgba(255,211,77,.7);
+  background:linear-gradient(90deg,rgba(255,157,46,.18),rgba(57,213,255,.12));
+  color:var(--ink);border-radius:14px;padding:12px 15px;font-weight:800;line-height:1.6}
+.noticeBtn:hover{border-color:var(--gold)}
+.noticeBtn .go{color:var(--gold);white-space:nowrap}
+.allocNotice{width:100%;margin-top:10px;border:1.5px solid var(--gold);border-radius:14px;
+  background:linear-gradient(90deg,rgba(255,211,77,.22),rgba(255,77,141,.16));
+  color:#fff;padding:12px 15px;font-weight:900;text-align:left}
+.quickMenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap:10px;max-width:880px;margin:14px auto 0}
+.quickMenu button{border:1.5px solid var(--line);border-radius:14px;padding:12px 8px;
+  background:linear-gradient(160deg,rgba(48,42,120,.9),rgba(18,16,54,.94));
+  color:var(--ink);font-weight:900;font-size:15.5px}
+.quickMenu button:hover{border-color:var(--cyan)}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+.modeCard{text-align:left;border:2px solid var(--line);border-radius:18px;padding:18px;
+  color:var(--ink);background:linear-gradient(160deg,rgba(40,36,104,.92),rgba(14,12,44,.96));line-height:1.65}
+.modeCard b{font-size:21px;display:block;margin:4px 0}
+.modeCard .ic{font-size:32px}
+.modeCard.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,211,77,.35),0 16px 36px rgba(0,0,0,.45)}
+.modeCard.total.sel{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(57,213,255,.3),0 16px 36px rgba(0,0,0,.45)}
+.modeCard:disabled{opacity:.55}
+.heroStats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px;text-align:left}
+.heroStats span{background:rgba(0,0,0,.38);border:1px solid rgba(150,140,255,.28);
+  border-radius:9px;padding:4px 7px;font-size:12.5px;font-weight:800;line-height:1.45}
+.heroStats span:last-child{grid-column:1/-1}
+.heroStats b{display:inline;font-size:13.5px;color:var(--gold)}
+.allocRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:12px 0;border-bottom:1px solid rgba(150,140,255,.18)}
+.allocRow .nm{font-weight:900;font-size:17px}
+.allocRow .val{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;
+  font-size:22px;color:var(--gold)}
+.allocBtns{display:flex;align-items:center;gap:8px}
+.allocBtns button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--gold2);
+  background:linear-gradient(180deg,#2c2a6e,#1c1a4d);color:#fff;font-size:24px;font-weight:900}
+.allocBtns .cnt{min-width:44px;text-align:center;font-weight:900;font-size:17px}
+.allocBar{height:10px;border-radius:6px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:6px}
+.allocBar>i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan))}
+.infoList{line-height:1.85}
+.infoList h3{color:var(--gold);font-weight:900;margin:18px 0 4px;font-size:17px}
+.infoList h3:first-child{margin-top:2px}
+.heroStatsLine{font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px;font-weight:800}
+@media (max-width:640px){
+  .modeGrid{grid-template-columns:1fr}
+  .modeCard{padding:14px}
+  .loginPanel{margin-top:10px}
+  .quickMenu{grid-template-columns:1fr 1fr}
+  .allocRow{grid-template-columns:minmax(0,1fr)}
+  .allocBtns{justify-content:flex-end}
+}
 </style>
 </head>
 <body>
@@ -626,60 +683,35 @@ img,svg,canvas{max-width:100%}
 <main id="app">
   <!-- ============ LOBBY ============ -->
   <section class="screen active" id="scr-lobby">
-    <div class="topRow">
-      <div class="profileChip">
-        <div class="avatarBox" id="lobbyAvatar"></div>
-        <div style="flex:1;min-width:150px">
-          <div style="font-weight:900;font-size:17px"><span id="lobbyName">見習數勇者</span>
-            <span class="badge el-light" id="lobbyTitle">Lv.1 新手</span></div>
-          <div class="small muted" id="lobbyMeta">尚未創建角色，點「新開遊戲」開始冒險</div>
-          <div class="bar xp" style="margin-top:6px"><i id="lobbyXpBar" style="width:0%"></i></div>
-          <div class="small muted" id="lobbyXpText">經驗值 0</div>
-        </div>
-      </div>
+    <div class="topRow" style="justify-content:flex-end">
       <button class="btn ghost small" id="btnInstall" type="button">📲 加入主畫面</button>
       <button class="audioPill" id="btnMusic" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
       <button class="audioPill" id="btnSound" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings" title="設定 / 教師管理模式" aria-label="設定">⚙</button>
     </div>
 
-    <div class="titleWrap">
+    <div class="titleWrap compact">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
       <h1 class="gameTitle">數勇者の試煉</h1>
-      <div class="gameSub">翰林版國一至國三 ・ 依段考範圍升等得卡</div>
+      <div class="gameSub">翰林版國一至國三 ・ 學生登入</div>
     </div>
 
-    <div class="curriculumBanner" id="curriculumStatus" aria-live="polite"></div>
+    <div id="continueWrap" style="max-width:880px;margin:0 auto"></div>
 
-    <div id="continueWrap"></div>
-
-    <nav class="menuGrid">
-      <button class="menuCard heroCard" id="menuNew"><span class="ic">⚔️</span><b>新開遊戲</b>
-        <span>依年級與目前段考時段選擇翰林版小節，10 題擊敗怪物與頭目（屬性相剋很重要）</span></button>
-      <button class="menuCard" id="menuMistakes"><span class="ic">🃏</span><b>錯題回顧</b>
-        <span>記憶翻牌卡冊：翻開看逐步解析，精熟後移出</span></button>
-      <button class="menuCard" id="menuBoard"><span class="ic">🏆</span><b>榮譽排行榜</b>
-        <span>本班戰力榜與跨班總排行榜（僅顯示暱稱）</span></button>
-      <button class="menuCard" id="menuProfile"><span class="ic">📈</span><b>個人學習成效</b>
-        <span>等級經驗、六大能力熟練度雷達圖與翰林版小節星等</span></button>
-      <button class="menuCard" id="menuCards"><span class="ic">🎴</span><b>我的獎勵卡冊</b>
-        <span>集滿 3 張同款卡，向老師兌換實體特權</span></button>
-    </nav>
-    <p class="muted small" style="text-align:center;margin-top:22px;line-height:1.8">
-      屬性相剋：🔥火 &gt; 🌪️風 &gt; ⛰️土 &gt; 💧水 &gt; 🔥火、✨光 ⇄ 🌑暗互剋（優勢傷害 1.5 倍、劣勢 0.7 倍）<br>
-      怪物不會一題斃命：一般怪約 2～4 擊、頭目約 3～5 擊（看屬性相剋），屬性優勢可少打 1～2 題；擊敗怪物獲得三選一魔法祝福，附魔可扭轉劣勢。<br>
-      連錯 2 次將觸發「結界崩壞」基礎特訓。
-    </p>
-    <footer class="lobbyFooter">
-      <button class="copyrightBtn" id="btnCopyright" type="button" aria-haspopup="dialog" aria-controls="modalCopyright">© gabcichen・數勇者の試煉<span class="ipLink">智慧財產權說明</span></button>
-    </footer>
-  </section>
-
-  <!-- ============ CREATE ============ -->
-  <section class="screen" id="scr-create">
-    <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回大廳</button>
-      <h2 style="font-size:26px;font-weight:900">創建你的數勇者</h2></div>
-    <div class="panel" style="margin-top:14px">
+    <div class="panel loginPanel">
+      <div class="loginHead">
+        <div class="profileChip">
+          <div class="avatarBox" id="lobbyAvatar"></div>
+          <div style="flex:1;min-width:150px">
+            <div style="font-weight:900;font-size:17px"><span id="lobbyName">見習數勇者</span>
+              <span class="badge el-light" id="lobbyTitle">Lv.1 新手</span></div>
+            <div class="small muted" id="lobbyMeta">尚未登入，填好下方資料開始冒險</div>
+            <div class="bar xp" style="margin-top:6px"><i id="lobbyXpBar" style="width:0%"></i></div>
+            <div class="small muted" id="lobbyXpText">經驗值 0</div>
+          </div>
+        </div>
+      </div>
+      <h2 class="loginTitle" style="margin-top:14px">學生登入</h2>
       <div class="formGrid">
         <div><label class="f" for="inClass">班級 *</label><select id="inClass"></select><div class="small muted" id="classModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errClass"></div></div>
         <div><label class="f" for="inSeat">座號 *</label><select id="inSeat"></select><div class="small muted" id="seatModeHint" style="margin-top:5px;line-height:1.6"></div><div class="err" id="errSeat"></div></div>
@@ -687,11 +719,40 @@ img,svg,canvas{max-width:100%}
         <div><label class="f" for="inReal">真實姓名 *</label><input type="text" id="inReal" maxlength="12" placeholder="請填真實姓名">
           <div class="small muted">🔒 僅供任課老師核對獎勵與成績使用，不會顯示在排行榜上</div><div class="err" id="errReal"></div></div>
       </div>
+      <button class="noticeBtn" id="btnNotice" type="button" aria-haspopup="dialog" aria-controls="modalInfo">
+        <span id="noticeSummary">📢 目前開放範圍載入中…</span> <span class="go">查看小視窗 ›</span>
+      </button>
+      <button class="allocNotice" id="btnAllocLobby" type="button" style="display:none"></button>
+      <button class="btn primary" id="btnLogin" style="width:100%;margin-top:14px;font-size:19px;padding:15px">登入並選擇模式 →</button>
+    </div>
+
+    <nav class="quickMenu" aria-label="其他功能">
+      <button id="menuMistakes" type="button">🃏 錯題回顧</button>
+      <button id="menuBoard" type="button">🏆 榮譽排行榜</button>
+      <button id="menuProfile" type="button">📈 學習成效</button>
+      <button id="menuCards" type="button">🎴 獎勵卡冊</button>
+      <button id="menuStats" type="button">⭐ 角色屬性</button>
+    </nav>
+    <footer class="lobbyFooter">
+      <button class="copyrightBtn" id="btnCopyright" type="button" aria-haspopup="dialog" aria-controls="modalCopyright">© gabcichen・數勇者の試煉<span class="ipLink">智慧財產權說明</span></button>
+    </footer>
+  </section>
+
+  <!-- ============ CREATE ============ -->
+  <section class="screen" id="scr-create">
+    <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回登入頁</button>
+      <h2 style="font-size:26px;font-weight:900">選擇複習模式</h2></div>
+    <div class="panel" style="margin-top:14px">
+      <div class="small muted" id="createWho" style="font-weight:800"></div>
+      <div class="modeGrid" id="modeGrid" role="radiogroup" aria-label="複習模式"></div>
       <div class="enemyPreview" id="enemyPreview" aria-live="polite"></div>
-      <h3 style="margin-top:16px;font-weight:900">選擇主角（六大屬性各有男／女主角，共 12 位；依怪物預告選相剋屬性，傷害 1.5 倍、少打 1～2 題）</h3>
+      <h3 style="margin-top:16px;font-weight:900">選擇主角（12 位各有攻擊／防禦／爆擊率／追擊率／降低剋性）</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <span class="small muted" id="allocSummary" style="font-weight:800"></span>
+        <button class="btn ghost small" id="btnAllocCreate" type="button">⭐ 分配升級點數</button>
+      </div>
       <div class="heroGrid" id="heroGrid"></div>
-      <h3 style="margin-top:20px;font-weight:900">選擇翰林版小節關卡（依章分組）</h3>
-      <div class="curriculumBanner" id="curriculumCreateStatus" aria-live="polite"></div>
+      <h3 style="margin-top:20px;font-weight:900" id="stageHeading">選擇小節關卡</h3>
       <div class="stageGroups" id="stageGrid"></div>
       <div id="stageWarn" style="margin-top:14px"></div>
       <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始試煉（10 題・擊敗怪物與頭目）</button>
@@ -727,6 +788,7 @@ img,svg,canvas{max-width:100%}
             <div class="nm"><span id="heroName">主角</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
             <div class="bar hp" style="margin-top:6px"><i id="heroHpBar" style="width:100%"></i></div>
             <div class="hpText" id="heroHpText">HP 100 / 100</div>
+            <div class="heroStatsLine" id="heroStatsLine"></div>
           </div>
         </div>
         <div class="fighter">
@@ -768,6 +830,7 @@ img,svg,canvas{max-width:100%}
       <h3 style="margin-top:20px;font-weight:900">形成性評量戰報 — 錯誤類型分析</h3>
       <div id="resultErrors" style="margin-top:8px;line-height:1.9"></div>
       <div id="resultReward"></div>
+      <div id="resultAlloc"></div>
       <div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:20px">
         <button class="btn primary" id="btnResultLobby" style="flex:1">回主大廳</button>
         <button class="btn" id="btnResultCards" style="flex:1">🎴 我的卡冊</button>
@@ -875,6 +938,21 @@ img,svg,canvas{max-width:100%}
   <div id="profileWrap"></div>
 </div></div>
 
+<div class="modal" id="modalInfo" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><div class="box panel" style="max-width:680px">
+  <div class="modalHead"><h2 id="infoTitle">📢 目前開放範圍</h2><button class="iconBtn" data-close="modalInfo" aria-label="關閉開放範圍小視窗">✕</button></div>
+  <div class="infoList" id="infoWrap"></div>
+  <button class="btn primary" data-close="modalInfo" style="width:100%;margin-top:16px">知道了，關閉</button>
+</div></div>
+
+<div class="modal" id="modalStats" role="dialog" aria-modal="true" aria-labelledby="statsTitle"><div class="box panel" style="max-width:680px">
+  <div class="modalHead"><h2 id="statsTitle">⭐ 角色屬性與升級點數</h2><button class="iconBtn" data-close="modalStats" aria-label="關閉角色屬性">✕</button></div>
+  <div id="allocWrap"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+    <button class="btn ghost" id="btnAllocReset" type="button" style="flex:1">重新分配（退回全部點數）</button>
+    <button class="btn primary" data-close="modalStats" style="flex:1">完成</button>
+  </div>
+</div></div>
+
 <div class="modal" id="modalSettings"><div class="box panel" style="max-width:680px">
   <div class="modalHead"><h2>⚙ 設定</h2><button class="iconBtn" data-close="modalSettings" aria-label="關閉">✕</button></div>
   <h3 style="font-weight:900">🎵 背景音樂與音效</h3>
@@ -909,7 +987,7 @@ img,svg,canvas{max-width:100%}
     <p class="small muted" id="teacherSettingsSyncStatus" style="line-height:1.7">教師設定由後端同步。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">🏫 班級與座號設定</h4>
     <div class="testModeBox" id="classConfigBox">
-      <p class="muted small" style="line-height:1.7;margin:0">學生新開遊戲時的班級與座號選單依這裡設定；變更後立即套用並同步到後端，學生裝置重新開啟後讀取同一份設定。切換不會刪除既有學生資料與進度；若已選班級／座號不在新範圍內，會清空並要求重新選擇。班級與座號的全裝置同步需後端 Code.gs v6（支援 classConfig 共用欄位）；後端較舊時會先保存在本機並顯示提醒，不會被舊後端回傳值蓋掉。</p>
+      <p class="muted small" style="line-height:1.7;margin:0">學生在首頁登入時的班級與座號選單依這裡設定；變更後立即套用並同步到後端，學生裝置重新開啟後讀取同一份設定。切換不會刪除既有學生資料與進度；若已選班級／座號不在新範圍內，會清空並要求重新選擇。班級與座號的全裝置同步需後端 Code.gs v6（支援 classConfig 共用欄位）；後端較舊時會先保存在本機並顯示提醒，不會被舊後端回傳值蓋掉。</p>
       <label class="f">班級設定模式</label>
       <div class="modeRow" role="radiogroup" aria-label="班級設定模式">
         <label class="checkRow"><input type="radio" name="classMode" value="single">手動設定單一班級</label>
@@ -980,7 +1058,7 @@ img,svg,canvas{max-width:100%}
       <div><label class="f" for="cutoffSpringFinal">下學期期末考截止</label><input type="text" id="cutoffSpringFinal" data-cutoff="springFinal" inputmode="numeric" placeholder="06-30"></div>
     </div>
     <label class="checkRow" for="rewardOverrideToggle"><input type="checkbox" id="rewardOverrideToggle">
-      啟用獎勵範圍覆蓋（只勾選小節可升等得卡，並由教師開放）</label>
+      啟用月考複習範圍覆蓋（只勾選且同年級的小節可進月考複習，並由教師開放）</label>
     <p class="muted small" id="rewardOverrideStatus" style="line-height:1.7"></p>
     <div class="formGrid">
       <div><label class="f" for="rewardRangeStart">獎勵範圍起訖小節（起）</label><select id="rewardRangeStart"></select></div>
@@ -994,7 +1072,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <p class="small" id="rewardCheckCount" style="line-height:1.7;font-weight:800"></p>
     <div id="rewardStageChecks"></div>
-    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選或取消勾選都會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。手動指定段考時段會立即套用並同步，獎勵小節只包含該次考試範圍，先前的勾選覆蓋會解除；之後再勾選／取消小節即改為教師指定。未啟用覆蓋時，依學生年級與目前段考時段判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期需按下方「儲存教師設定」套用。</p>
+    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選或取消勾選都會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。手動指定段考時段會立即套用並同步，獎勵小節只包含該次考試範圍，先前的勾選覆蓋會解除；之後再勾選／取消小節即改為教師指定。未啟用覆蓋時，依學生年級與目前段考時段判定月考複習範圍。學生登入後可選月考複習（只出現勾選且同年級小節，可得經驗值、首次通關抽獎勵卡）或總複習（不管勾選，開放已學習範圍，可得經驗值、沒有通關獎勵卡）；未教到的未來小節不在總複習出現。段考日期需按下方「儲存教師設定」套用。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">🧩 出題模式與離線題組</h4>
     <label class="f" for="questionMode">出題模式（所有小節皆適用，變更即儲存）</label>
     <select id="questionMode">
@@ -1036,8 +1114,11 @@ img,svg,canvas{max-width:100%}
    - 翰林版國一至國三 61 個小節，每小節離線題組 200 題（程序化
      生成、簽名去重），課本型／習作型為主，魔王高階僅 Lv.3／升難度
    - 依裝置日期（上學期 10/15、12/02、1/20；下學期 3/31、5/15、
-     6/30）、學生年級與段考時段開放小節；僅目前月考範圍升等得卡，
-     教師模式可勾選覆蓋獎勵小節
+     6/30）、學生年級與段考時段開放小節；月考複習首次通關得卡、總複習可得經驗值無獎勵卡，
+     教師模式可勾選覆蓋獎勵小節；登入後分月考複習（教師勾選、同年級、
+     可得經驗值＋首次通關獎勵卡）與總複習（已學範圍、可得經驗值、
+     無通關獎勵卡）兩種模式；角色五屬性（攻擊／防禦／爆擊率／追擊率／
+     降低剋性）可由升級點數自由分配（後期升級較慢，每級點數較多）
    - 所有小節可用後端 AI 出題；出題模式：混合（預設，AI 只出魔王
      題）／後端 AI 優先／純離線（完全不呼叫 AI）
    - Balanced Slot Allocation 選項位置配額
@@ -1377,7 +1458,7 @@ function matchupInfo(att,def){
 }
 
 /* ---------- 六大能力向度熟練度（取代舊六屬性子技能） ----------
-   每題依題型／小節歸入一個向度，答對（獎勵範圍）累積 1 點；
+   每題依題型／小節歸入一個向度，答對累積 1 點（月考與總複習皆可）；
    雷達圖六軸即六向度。舊存檔六屬性點數依舊項目性質對應轉入
    （配方→符號與式子、判別式→判別判斷、公式代入→純計算、
    多步驟配方→推論應用、完全平方→圖形幾何、其餘→資料與機率），
@@ -1450,30 +1531,128 @@ function abilityForQuestion(q,stage){
   return stageAbility(stage||stageById(q.stageId));
 }
 
-/* ---------- 怪物多擊 HP 與傷害 ----------
-   一般怪 240 HP 起、每登場一隻 +60 HP（避免後期連擊＋夥伴追擊
-   一擊斃命）、頭目 520 HP；基礎傷害 100＋連擊加成（每連擊
-   +10、上限 +50），再乘屬性倍率（優勢 1.5／劣勢 0.7）與祝福
-   暴擊，火龍夥伴另有追擊。校準（連擊累積後）：一般怪優勢 2 擊、
-   無相剋 3 擊、劣勢 4 擊；頭目優勢 3 擊、無相剋 4 擊、劣勢 5 擊。
-   全程劣勢又不附魔，頭目會在第 10 題後撤退（仍通關、獎勵不變）；
-   擊敗怪物時的祝福「附魔」可扭轉相剋，劣勢轉優勢後正好在
-   第 10 題擊敗頭目——屬性相剋直接決定要打幾題。 */
+/* ---------- 怪物多擊 HP、角色五屬性與傷害 ----------
+   每位主角有個別屬性：攻擊（基礎傷害）、防禦（答錯減傷%）、
+   爆擊率（機率讓該擊傷害兩倍，上限 40%）、追擊率（機率追加
+   第二擊，傷害為第一擊未爆擊時的一半，上限 50%）、降低剋性
+   （被剋星屬性怪物攻擊時額外減傷%，上限 50%）。
+   升級點數：升級所需經驗隨等級平方成長（Lv.2 需 120 XP、
+   Lv.6 需 3000、Lv.10 需 9720），後期升級明顯較慢，因此
+   每級給的點數隨等級提高：升到 Lv.2～3 每級 1 點、Lv.4～6
+   每級 2 點、Lv.7～9 每級 3 點、Lv.10 起每級 4 點，學生可
+   自由分配（也可重新分配）。每點效果：攻擊 +2、防禦 +1%、
+   爆擊率 +1%、追擊率 +2%、降低剋性 +2%。
+   一般怪 240 HP 起、每登場一隻 +60 HP、頭目 520 HP；基礎
+   傷害＝攻擊力×(1＋連擊×10%，連擊加成上限 +50%)，再乘屬性
+   倍率（優勢 1.5／劣勢 0.7）。擊數預估用期望傷害（含爆擊與
+   追擊期望值），實際每擊擲骰判定。 */
 const MONSTER_HP=240,BOSS_HP=520;
 const enemyMaxHpFor=(encounterIdx,isBoss)=>isBoss?BOSS_HP
   :MONSTER_HP+Math.max(0,encounterIdx||0)*60;
-function attackDamage(streakBefore,mult,critBonus,partnerId,streakAfter){
-  const base=100+Math.min(Math.max(streakBefore||0,0),5)*10;
-  const dmg=Math.round(base*mult*(1+(critBonus||0)));
-  const chase=partnerId==="dragon"
-    ?Math.round(dmg*(0.25+(streakAfter||0)*0.05)):0;
-  return{base,dmg,chase,total:dmg+chase};
+const HERO_STAT_DEFS=[
+ {id:"atk",name:"攻擊",icon:"⚔️",unit:"",perPoint:2,cap:180,
+  desc:"數值越高，答對時造成的傷害越強"},
+ {id:"def",name:"防禦",icon:"🛡️",unit:"%",perPoint:1,cap:40,
+  desc:"數值越高，答錯時損血越少（減傷百分比）"},
+ {id:"crit",name:"爆擊率",icon:"💥",unit:"%",perPoint:1,cap:40,
+  desc:"機率讓該擊傷害兩倍，最高 40%"},
+ {id:"chase",name:"追擊率",icon:"🌀",unit:"%",perPoint:2,cap:50,
+  desc:"機率追加第二擊，傷害為第一擊的一半"},
+ {id:"resist",name:"降低剋性",icon:"🔰",unit:"%",perPoint:2,cap:50,
+  desc:"面對剋星屬性怪物時額外降低損血，最高可抵 50%"}];
+const heroStatDef=id=>HERO_STAT_DEFS.find(d=>d.id===id);
+function statPointsGrantForLevel(lv){
+  if(lv<2)return 0;
+  if(lv<=3)return 1;
+  if(lv<=6)return 2;
+  if(lv<=9)return 3;
+  return 4;
 }
-function hitsToKill(hp,streakBefore,mult,critBonus,partnerId){
+function statPointsEarned(lv){
+  let total=0;
+  for(let l=2;l<=lv;l++)total+=statPointsGrantForLevel(l);
+  return total;
+}
+function statAlloc(){
+  if(!stats.alloc||typeof stats.alloc!=="object")stats.alloc={};
+  HERO_STAT_DEFS.forEach(d=>{
+    const v=Math.floor(Number(stats.alloc[d.id]));
+    stats.alloc[d.id]=isFinite(v)&&v>0?v:0;});
+  return stats.alloc;
+}
+const statPointsSpent=()=>Object.values(statAlloc())
+  .reduce((a,b)=>a+b,0);
+const statPointsUnspent=()=>Math.max(0,
+  statPointsEarned(levelFromXp(stats.xp))-statPointsSpent());
+/* 角色有效屬性＝主角基礎值＋升級點數分配（各項套上限） */
+function heroStats(heroId){
+  const hero=heroById(heroId),base=hero.stats||{atk:100,def:10,crit:10,chase:10,resist:10};
+  const alloc=statAlloc(),out={base:Object.assign({},base),allocBonus:{}};
+  HERO_STAT_DEFS.forEach(d=>{
+    const bonus=(alloc[d.id]||0)*d.perPoint;
+    out.allocBonus[d.id]=bonus;
+    out[d.id]=Math.min(d.cap,(base[d.id]||0)+bonus);});
+  return out;
+}
+/* 本局屬性快照＋局內加成（祝福爆擊率、火龍追擊率） */
+function runHeroStats(){
+  const base=(typeof G!=="undefined"&&G&&G.heroStats)
+    ?G.heroStats:heroStats(typeof G!=="undefined"&&G?G.heroId
+      :(profile?profile.heroId:"shota"));
+  const out=Object.assign({},base);
+  if(typeof G!=="undefined"&&G){
+    out.crit=Math.min(40,(out.crit||0)+(G.critRateBonus||0));
+    out.chase=Math.min(50,(out.chase||0)+(G.chaseRateBonus||0)
+      +(G.partnerId==="dragon"?15:0));
+  }
+  return out;
+}
+function attackDamage(streakBefore,mult,statsOrCritBonus,partnerId,streakAfter,rolls){
+  const base100=100+Math.min(Math.max(streakBefore||0,0),5)*10;
+  /* 舊呼叫相容：第三參數為數字＝舊版暴擊傷害加成 */
+  if(statsOrCritBonus==null||typeof statsOrCritBonus==="number"){
+    const dmg=Math.round(base100*mult*(1+(statsOrCritBonus||0)));
+    const chase=partnerId==="dragon"
+      ?Math.round(dmg*(0.25+(streakAfter||0)*0.05)):0;
+    return{base:base100,dmg,chase,total:dmg+chase,expectedTotal:dmg+chase,
+      crit:false,chaseHit:chase>0,critRate:0,chaseRate:0};
+  }
+  const st=statsOrCritBonus;
+  const atk=Math.min(180,Math.max(1,Number(st.atk)||100));
+  const critRate=Math.min(40,Math.max(0,Number(st.crit)||0));
+  const chaseRate=Math.min(50,Math.max(0,Number(st.chase)||0));
+  const base=Math.round(atk*(1+Math.min(Math.max(streakBefore||0,0),5)*0.1));
+  const mainBeforeCrit=Math.round(base*mult);
+  const expectedTotal=mainBeforeCrit*(1+critRate/100)*(1+chaseRate/200);
+  if(rolls&&rolls.expected)
+    return{base,dmg:mainBeforeCrit,chase:0,total:Math.round(expectedTotal),
+      expectedTotal,crit:false,chaseHit:false,critRate,chaseRate,mainBeforeCrit};
+  const critHit=rolls&&rolls.crit!=null?!!rolls.crit
+    :Math.random()*100<critRate;
+  const chaseHit=rolls&&rolls.chase!=null?!!rolls.chase
+    :Math.random()*100<chaseRate;
+  const dmg=critHit?mainBeforeCrit*2:mainBeforeCrit;
+  const chase=chaseHit?Math.round(mainBeforeCrit*0.5):0;
+  return{base,dmg,chase,total:dmg+chase,expectedTotal,
+    crit:critHit,chaseHit,critRate,chaseRate,mainBeforeCrit};
+}
+function hitsToKill(hp,streakBefore,mult,statsOrCritBonus,partnerId){
   let left=hp,streak=streakBefore||0,hits=0;
   while(left>0&&hits<20){hits++;
-    left-=attackDamage(streak,mult,critBonus,partnerId,streak+1).total;streak++;}
+    left-=attackDamage(streak,mult,statsOrCritBonus,partnerId,streak+1,
+      {expected:true}).expectedTotal;streak++;}
   return hits;
+}
+/* 答錯損血：防禦先減傷；被剋星屬性攻擊時再套降低剋性 */
+function incomingDamage(raw,stats,enemyEl,playerEl){
+  const st=stats||{def:0,resist:0};
+  const countered=!!enemyEl&&!!playerEl&&BEATS[enemyEl]===playerEl;
+  const defRate=Math.min(40,Math.max(0,Number(st.def)||0))/100;
+  const resistRate=countered
+    ?Math.min(50,Math.max(0,Number(st.resist)||0))/100:0;
+  const minDmg=raw>=15?3:2;
+  const dmg=Math.max(minDmg,Math.round(raw*(1-defRate)*(1-resistRate)));
+  return{dmg,raw,countered,defRate,resistRate};
 }
 
 const HEROES=[
@@ -1493,6 +1672,24 @@ const HEROES=[
 const HERO_ELEMENT_ORDER=["fire","wind","dark","water","earth","light"];
 const EL_COLOR={fire:"#ff6a2e",wind:"#2ee6a8",dark:"#b06bff",water:"#3aa0ff",earth:"#e0a83c",light:"#ffe873"};
 const heroById=id=>HEROES.find(h=>h.id===id)||HEROES[0];
+/* 12 位主角個別基礎屬性：火攻高、風追擊高、暗爆擊高、水均衡抗剋、
+   土防禦與降低剋性最高、光守護均衡；同屬性男女略有取捨。 */
+const HERO_BASE_STATS={
+ shota:{atk:118,def:7,crit:18,chase:12,resist:4},
+ enka:{atk:112,def:9,crit:22,chase:16,resist:6},
+ soma:{atk:106,def:9,crit:16,chase:30,resist:6},
+ fuuka:{atk:100,def:11,crit:18,chase:34,resist:8},
+ yato:{atk:114,def:5,crit:22,chase:10,resist:16},
+ tsukuyomi:{atk:108,def:8,crit:24,chase:14,resist:20},
+ soshin:{atk:104,def:14,crit:12,chase:20,resist:24},
+ sena:{atk:98,def:16,crit:14,chase:24,resist:28},
+ gakuto:{atk:96,def:28,crit:6,chase:8,resist:32},
+ rinne:{atk:92,def:32,crit:8,chase:10,resist:36},
+ haruto:{atk:102,def:18,crit:14,chase:14,resist:28},
+ hikari:{atk:96,def:20,crit:16,chase:18,resist:32}};
+HEROES.forEach(h=>{h.stats=HERO_BASE_STATS[h.id]
+  ||{atk:100,def:10,crit:10,chase:10,resist:10};});
+statAlloc(); // 正規化升級點數分配（舊存檔無此欄位時補空分配）
 /* 舊存檔相容：原 6 位主角 ID 不變；補上 gender 欄位 */
 if(profile&&!profile.gender){profile.gender=heroById(profile.heroId).gender;LS.set("mq_profile",profile);}
 
@@ -1707,7 +1904,7 @@ function stageAccess(stage,grade,ctx,options){
     ?opts.rewardOverrideEnabled:settings.rewardOverrideEnabled;
   const overrideStages=opts.rewardStages||settings.rewardStages||[];
   if(!stage||stage.legacy)return{state:"review",open:true,reward:false,review:true,
-    label:"複習模式",reason:"舊版綜合關卡，複習模式：無經驗值與卡牌"};
+    label:"總複習",reason:"舊版綜合關卡，總複習：可得經驗值，無通關獎勵卡"};
   let open=false,reward=false;
   if(stage.grade<grade){open=true;}
   else if(stage.grade===grade){
@@ -1721,17 +1918,19 @@ function stageAccess(stage,grade,ctx,options){
     }
   }
   if(overrideEnabled){
-    reward=overrideStages.includes(stage.id);
-    if(reward)open=true; // 教師指定獎勵的小節同時開放
+    /* 月考複習只對應學生自己的年級：教師勾選其他年級小節，
+       不會開放給這位學生；同年級勾選小節同時開放。 */
+    reward=stage.grade===grade&&overrideStages.includes(stage.id);
+    if(reward)open=true;
   }
   const state=!open?"locked":reward?"reward":"review";
   const openLabel=stage.grade+"年級"+(stage.semester==="fall"?"上學期":"下學期")
     +(stage.exam===3?"第三次段考（期末考）":"第"+["","一","二"][stage.exam]+"次段考")+"範圍";
   return{state,open,reward,review:open&&!reward,
-    label:state==="reward"?"★ 獎勵範圍":state==="review"?"複習模式":"🔒 鎖定",
+    label:state==="reward"?"★ 月考複習":state==="review"?"總複習":"🔒 鎖定",
     reason:state==="reward"
-      ?(overrideEnabled?"教師指定獎勵範圍：可升等，首次通關抽卡":"目前月考範圍：可升等，首次通關抽卡")
-      :state==="review"?"複習模式：無經驗值與卡牌"
+      ?(overrideEnabled?"教師指定月考範圍：可得經驗值，首次通關抽獎勵卡":"目前月考範圍：可得經驗值，首次通關抽獎勵卡")
+      :state==="review"?"總複習範圍：可得經驗值，無通關獎勵卡"
       :"尚未教到，"+openLabel+"開放",
     openLabel};
 }
@@ -1751,6 +1950,37 @@ function rewardStagesForGrade(grade,ctx,options){
   const context=ctx||curriculumContext();
   return STAGES.filter(s=>stageAccess(s,grade,context,options).reward);
 }
+/* 已學習範圍（總複習）：只看年級＋段考時段，完全不管教師勾選。
+   以前年級全開；本年級開到目前段考為止；未來小節未學不開放。 */
+function learnedStageOpen(stage,grade,ctx){
+  const context=ctx||curriculumContext();
+  if(!stage||stage.legacy)return false;
+  if(stage.grade<grade)return true;
+  if(stage.grade>grade)return false;
+  if(context.semester==="fall")
+    return stage.semester==="fall"&&stage.exam<=context.exam;
+  return stage.semester==="fall"||stage.exam<=context.exam;
+}
+const learnedStagesForGrade=(grade,ctx)=>
+  STAGES.filter(st=>learnedStageOpen(st,grade,ctx));
+/* 模式小節清單：月考複習只出現教師勾選（或自動段考）且同年級
+   的小節；總複習只出現已學習範圍。 */
+function modeStageList(mode,grade,ctx,options){
+  const context=ctx||curriculumContext();
+  return mode==="exam"
+    ?rewardStagesForGrade(grade,context,options)
+    :learnedStagesForGrade(grade,context);
+}
+function defaultStageForMode(mode,grade,ctx,options){
+  const list=modeStageList(mode,grade,ctx,options);
+  if(!list.length)return null;
+  if(mode==="exam")return list[0].id;
+  /* 總複習預設選本年級目前段考的第一個小節，沒有才選清單最後一個 */
+  const context=ctx||curriculumContext();
+  const current=list.find(st=>st.grade===grade
+    &&st.semester===context.semester&&st.exam===context.exam);
+  return (current||list[list.length-1]).id;
+}
 /* 目前段考時段的考試範圍小節（全校共用清單：各年級該學期該次段考）。
    未啟用教師勾選覆蓋時，獎勵小節就是這份清單；教師面板勾選清單
    也以此顯示，避免舊覆蓋清單殘留非考試範圍單元造成混淆。 */
@@ -1761,27 +1991,25 @@ function examRewardStageIds(ctx){
 }
 function curriculumSummaryHTML(grade,ctx){
   const context=ctx||curriculumContext();
-  const list=accessList(grade,context.date);
-  const reward=list.filter(x=>x.access.reward).map(x=>x.stage);
-  const review=list.filter(x=>x.access.review).length;
-  const locked=list.filter(x=>!x.access.open).length;
+  const reward=rewardStagesForGrade(grade,context);
+  const learned=learnedStagesForGrade(grade,context);
   const semName=grade===7?(context.semester==="fall"?"七上":"七下")
     :grade===9?(context.semester==="fall"?"九上":"九下")
     :(context.semester==="fall"?"八上":"八下");
   return "📅 <b>"+esc(context.dateLabel)+"</b>・"+context.schoolYear+" 學年度 "
     +esc(semName)+"・<b>"+esc(context.periodLabel)+"</b>"
     +(context.manual?"（教師手動指定）":"（依裝置日期自動判斷）")
-    +"<br>★ 目前可升等得卡小節：<b>"
-    +(reward.length?reward.map(s=>esc(s.name)).join("、"):"無")
-    +"</b><br><span class=\"muted small\">已開放複習 "+review
-    +" 個小節（無經驗值與卡牌）・鎖定 "+locked+" 個未教小節。"
-    +"獎勵卡沿用首次通關才抽，避免刷卡。</span>"
+    +"<br>★ <b>月考複習模式</b>（教師勾選範圍，只對應"+grade+"年級）：<b>"
+    +(reward.length?reward.map(s=>esc(s.name)).join("、"):"目前無開放小節")
+    +"</b>。可得經驗值，首次通關抽獎勵卡。"
+    +"<br>📘 <b>總複習模式</b>：已學習範圍共 <b>"+learned.length
+    +" 個小節</b>，不管教師勾選皆可練習；可得經驗值，但<b>沒有通關獎勵卡</b>。"
     +"<br><span class=\"muted small\">出題模式："+esc(QUESTION_MODES[questionMode()])
     +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題（課本型／習作型為主，魔王高階僅 Lv.3／升難度）</span>";
 }
 
 const PARTNERS=[
- {id:"dragon",name:"爆裂火龍",kind:"攻擊型",icon:"🐲",color:"#ff6a2e",desc:"答對時額外追擊 +25%，連擊越高追擊越痛。"},
+ {id:"dragon",name:"爆裂火龍",kind:"攻擊型",icon:"🐲",color:"#ff6a2e",desc:"追擊率 +15%（上限 50%）：更容易追加第二擊，第二擊為第一擊的一半。"},
  {id:"turtle",name:"玄武岩靈",kind:"防守型",icon:"🐢",color:"#2ee6a8",desc:"每 3 回合自動生成護盾，抵銷一次答錯扣血。"},
  {id:"witch",name:"星靈魔女",kind:"魔法型",icon:"🧙‍♀️",color:"#b06bff",desc:"主動技能每局 1 次：50/50 刪去 2 個錯誤選項。"},
  {id:"mecha",name:"數據機甲",kind:"智能型",icon:"🤖",color:"#39d5ff",desc:"主動技能每局 1 次：顯示解題第一步關鍵公式提示（不給答案）。"}
@@ -4262,26 +4490,155 @@ function upsertRoster(isLogin){
   LS.set("mq_roster",roster);
 }
 
-/* ---------- 大廳 ---------- */
+/* ---------- 首頁：學生登入主視窗 ---------- */
+let selHero=profile?profile.heroId:"shota";
+let selMode="exam"; // exam＝月考複習、total＝總複習
+let selStage=defaultStageForGrade(profile?gradeFromClass(profile.cls):8);
+let previewEnemy=null; // 本局首隻怪物預告：選主角前先看屬性，策略相剋
+const MODE_LABEL={exam:"月考複習模式",total:"總複習模式"};
+function noticeGrade(){
+  const cls=$("inClass")&&$("inClass").value;
+  if(cls)return{grade:gradeFromClass(cls),assumed:false};
+  if(profile)return{grade:gradeFromClass(profile.cls),assumed:false};
+  return{grade:8,assumed:true};
+}
+function renderNotice(){
+  const {grade,assumed}=noticeGrade(),ctx=curriculumContext();
+  const reward=rewardStagesForGrade(grade,ctx);
+  const learned=learnedStagesForGrade(grade,ctx);
+  const gradeName=["","","","","","","","七","八","九"][grade]+"年級";
+  $("noticeSummary").textContent="📢 "+ctx.periodLabel+"・"+gradeName
+    +(assumed?"（範例，選班級後依你的年級）":"")
+    +"：月考複習開放 "+reward.length+" 個小節"
+    +(reward.length?"（"+reward.slice(0,3).map(s=>s.code).join("、")
+      +(reward.length>3?"…":"")+"）":"")
+    +"・總複習已學 "+learned.length+" 個小節";
+}
+function renderInfo(){
+  const {grade,assumed}=noticeGrade();
+  $("infoWrap").innerHTML=curriculumSummaryHTML(grade)
+    +(assumed?'<p class="muted small">尚未選擇班級，上方以八年級為例；選好班級登入後，會依你的年級開放。</p>':"")
+    +`<h3>兩種模式怎麼選？</h3>
+      <p>★ <b>月考複習模式</b>：只出現老師在後端勾選的範圍，而且只對應你自己的年級；可得經驗值，首次通關抽獎勵卡。</p>
+      <p>📘 <b>總複習模式</b>：不管老師勾選，開放你目前已學習到的範圍；可得經驗值，但沒有通關獎勵卡。</p>
+      <h3>角色五屬性</h3>
+      <p>${HERO_STAT_DEFS.map(d=>d.icon+" <b>"+d.name+"</b>："+d.desc).join("<br>")}</p>
+      <p>每升一級獲得升級點數，可自由分配到五屬性：升到 Lv.2～3 每級 1 點、Lv.4～6 每級 2 點、Lv.7～9 每級 3 點、Lv.10 起每級 4 點。等級越高升級所需經驗越多，所以後期每級給的點數也越多。</p>
+      <h3>屬性相剋</h3>
+      <p>${ELEMENT_CHAIN}（優勢傷害 1.5 倍、劣勢 0.7 倍）。一般怪約 2～4 擊、頭目約 3～5 擊，實際受攻擊、爆擊率與追擊率影響；擊敗怪物獲得三選一魔法祝福。連錯 2 次將觸發「結界崩壞」基礎特訓。</p>`;
+}
+function allocHeroId(){
+  return $("scr-create").classList.contains("active")
+    ?selHero:(profile?profile.heroId:selHero);
+}
+function renderAlloc(){
+  const hero=heroById(allocHeroId()),st=heroStats(hero.id);
+  const lv=levelFromXp(stats.xp),earned=statPointsEarned(lv);
+  const spent=statPointsSpent(),unspent=statPointsUnspent();
+  const nextXp=xpForLevel(lv+1);
+  $("allocWrap").innerHTML=`
+    <p style="line-height:1.8;margin:0">目前 <b class="gold">Lv.${lv} ${titleForLevel(lv)}</b>
+    （${stats.xp} XP，距 Lv.${lv+1} 還差 ${nextXp-stats.xp} XP；等級越高，升級所需經驗越多）。<br>
+    累計獲得 <b>${earned}</b> 點・已分配 <b>${spent}</b> 點・
+    <b class="gold">可分配 ${unspent} 點</b>。升到 Lv.${lv+1} 將再獲得
+    ${statPointsGrantForLevel(lv+1)} 點。</p>
+    <p class="muted small" style="line-height:1.7">以下以 ${esc(hero.name)}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）計算：基礎值＋分配加成。換主角時基礎值不同，分配點數共用；分配立即保存，下一局生效。</p>
+    ${HERO_STAT_DEFS.map(d=>{
+      const count=statAlloc()[d.id]||0;
+      const atCap=st[d.id]>=d.cap;
+      const barPct=Math.min(100,Math.round(st[d.id]/d.cap*100));
+      return `<div class="allocRow">
+        <div><span class="nm">${d.icon} ${d.name}</span>
+          <span class="val"> ${st[d.id]}${d.unit}</span>
+          <span class="muted small">（基礎 ${st.base[d.id]}${d.unit}
+            ＋分配 ${st.allocBonus[d.id]}${d.unit}，每點 +${d.perPoint}${d.unit}
+            ${d.id==="atk"?"":"，上限 "+d.cap+"%"}）</span>
+          <div class="muted small">${d.desc}${atCap?"・<b class=gold>此角色已達上限</b>":""}</div>
+          <div class="allocBar"><i style="width:${barPct}%"></i></div></div>
+        <div class="allocBtns">
+          <button type="button" data-alloc-minus="${d.id}" ${count?"":"disabled"}
+            aria-label="減少${d.name}分配">−</button>
+          <span class="cnt">${count} 點</span>
+          <button type="button" data-alloc-plus="${d.id}"
+            ${unspent>0&&!atCap?"":"disabled"}
+            aria-label="增加${d.name}分配">＋</button>
+        </div></div>`;}).join("")}
+    <p class="muted small" style="line-height:1.7;margin-top:12px">
+      升級點數依升級難度給予：Lv.2～3 每級 1 點、Lv.4～6 每級 2 點、
+      Lv.7～9 每級 3 點、Lv.10 起每級 4 點。可隨時按「−」退回或重新分配。</p>`;
+  document.querySelectorAll("[data-alloc-plus]").forEach(b=>
+    b.addEventListener("click",()=>{
+      if(statPointsUnspent()<=0)return;
+      statAlloc()[b.dataset.allocPlus]++;
+      saveStats();sfx.blessing();afterAllocChange();}));
+  document.querySelectorAll("[data-alloc-minus]").forEach(b=>
+    b.addEventListener("click",()=>{
+      const id=b.dataset.allocMinus;
+      if(!(statAlloc()[id]>0))return;
+      statAlloc()[id]--;
+      saveStats();sfx.click();afterAllocChange();}));
+}
+function afterAllocChange(){
+  renderAlloc();renderLobby();
+  if($("scr-create").classList.contains("active"))renderHeroGrid();
+  if($("modalProfile").classList.contains("open"))renderProfile();
+}
+function openAlloc(){renderAlloc();openModal("modalStats");}
+$("btnAllocReset").addEventListener("click",()=>{
+  stats.alloc={};statAlloc();saveStats();sfx.click();
+  toast("升級點數已全部退回，可重新自由分配");afterAllocChange();});
+document.addEventListener("click",e=>{
+  if(e.target.closest("#btnAllocProfile,#btnAllocResult")){
+    sfx.click();openAlloc();}});
+function populateLoginForm(){
+  renderClassSeatOptions();
+  const clsSel=$("inClass");
+  let classMismatch=false,seatMismatch=false;
+  if(profile){
+    if(classOptions().includes(String(profile.cls)))
+      clsSel.value=String(profile.cls);
+    else if(settings.classConfig.mode!=="single"){
+      clsSel.value="";classMismatch=true;
+    }else classMismatch=true;
+    renderSeatOptions();
+    const range=seatRangeForClass(clsSel.value||null);
+    if(clsSel.value&&Number(profile.seat)>=range.start
+       &&Number(profile.seat)<=range.end)
+      $("inSeat").value=String(profile.seat);
+    else if(clsSel.value)seatMismatch=true;
+    $("inNick").value=profile.nick;$("inReal").value=profile.real;
+    selHero=profile.heroId;
+  }
+  $("errClass").textContent=classMismatch
+    ?(settings.classConfig.mode==="single"
+      ?"老師已指定為 "+clsSel.value+" 班，請確認班級與座號"
+      :"老師已更新班級範圍，請重新選擇班級"):"";
+  $("errSeat").textContent=seatMismatch
+    ?"老師已更新座號範圍，請重新選擇座號":"";
+  classClearedByConfigChange=false;seatClearedByConfigChange=false;
+}
 function renderLobby(){
-  upsertRoster(false); // 回到大廳更新快照；舊 profile 無 roster 時自動補入
+  upsertRoster(false); // 回到首頁更新快照；舊 profile 無 roster 時自動補入
   const hero=profile?heroById(profile.heroId):HEROES[0],lv=levelFromXp(stats.xp);
   $("lobbyAvatar").innerHTML=heroArt(hero);
   $("lobbyName").textContent=profile?profile.nick:"見習數勇者";
   $("lobbyTitle").textContent=`Lv.${lv} ${titleForLevel(lv)}`;
   $("lobbyMeta").textContent=profile
     ?`${profile.cls} 班 ${profile.seat} 號・${hero.name}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）`
-    :"尚未創建角色，點「新開遊戲」開始冒險";
+    :"尚未登入，填好下方資料開始冒險";
   const cur=xpForLevel(lv),next=xpForLevel(lv+1);
   $("lobbyXpBar").style.width=Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))+"%";
   $("lobbyXpText").textContent=`總經驗值 ${stats.xp} XP（距 Lv.${lv+1} 還差 ${next-stats.xp} XP）`;
-  const lobbyGrade=profile?gradeFromClass(profile.cls):8;
-  $("curriculumStatus").innerHTML=curriculumSummaryHTML(lobbyGrade);
+  renderNotice();
+  const unspent=statPointsUnspent(),allocBtn=$("btnAllocLobby");
+  allocBtn.style.display=unspent>0?"":"none";
+  allocBtn.textContent=unspent>0
+    ?"⭐ 有 "+unspent+" 點升級點數可分配，點此自由點選屬性 ›":"";
   const prog=LS.get("mq_progress",null),wrap=$("continueWrap");
   if(prog&&!prog.finished){
     wrap.innerHTML=`<div class="panel continueBanner">
       <div><b style="font-size:18px">▶ 繼續冒險</b>
-      <div class="muted small">${esc(stageById(prog.stageId).name)}・第 ${prog.qIndex} / 10 題・HP ${prog.hp}・連擊 ×${prog.streak}${prog.training&&prog.training.active?"・基礎特訓中":""}</div></div>
+      <div class="muted small">${prog.playMode?MODE_LABEL[prog.playMode]+"・":""}${esc(stageById(prog.stageId).name)}・第 ${prog.qIndex} / 10 題・HP ${prog.hp}・連擊 ×${prog.streak}${prog.training&&prog.training.active?"・基礎特訓中":""}</div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary" id="btnContinue">繼續冒險（第 ${prog.qIndex} 題）</button>
         <button class="btn ghost" id="btnRestart">重新開始</button></div></div>`;
@@ -4289,12 +4646,48 @@ function renderLobby(){
       G.shownKey="";if(G.training)G.training.shownKey="";
       busy=false;renderBattle();showScreen("game");
       emitEvent("run_resumed",{},{questionIndex:G.qIndex,hp:G.hp,streak:G.streak,
-        inTraining:!!(G.training&&G.training.active)});
+        playMode:G.playMode||"",inTraining:!!(G.training&&G.training.active)});
       toast("已恢復進度：題目、配額、HP、祝福與夥伴都回來了！");});
     $("btnRestart").addEventListener("click",()=>{sfx.click();LS.del("mq_progress");renderLobby();openCreate();});
   }else wrap.innerHTML="";
 }
-$("menuNew").addEventListener("click",()=>{sfx.click();openCreate();});
+function validateLogin(){
+  const cls=$("inClass").value,seat=Number($("inSeat").value),
+        nick=$("inNick").value.trim(),real=$("inReal").value.trim();
+  let ok=true;
+  const setErr=(id,msg)=>{$(id).textContent=msg;if(msg)ok=false;};
+  const seatRange=seatRangeForClass(cls||null);
+  setErr("errClass",!cls?"請選擇班級"
+    :(classOptions().includes(String(cls))?"":"此班級不在老師設定的範圍內，請重新選擇"));
+  setErr("errSeat",!$("inSeat").value?"請選擇座號"
+    :(Number.isInteger(seat)&&seat>=seatRange.start&&seat<=seatRange.end
+      ?"":"座號需為 "+seatRange.start+"～"+seatRange.end));
+  setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
+  setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
+  return ok?{cls,seat,nick,real}:null;
+}
+$("btnLogin").addEventListener("click",()=>{
+  const data=validateLogin();
+  if(!data){sfx.hurt();toast("登入資料還沒填完整，請檢查紅字提示");return;}
+  const prevProfile=profile;
+  const isNewProfile=!prevProfile||String(prevProfile.cls)!==String(data.cls)
+    ||Number(prevProfile.seat)!==data.seat;
+  const heroId=prevProfile&&!isNewProfile?prevProfile.heroId:selHero;
+  profile={cls:data.cls,seat:data.seat,nick:data.nick,real:data.real,
+    heroId,gender:heroById(heroId).gender};
+  selHero=heroId;
+  LS.set("mq_profile",profile);
+  classClearedByConfigChange=false;seatClearedByConfigChange=false;
+  upsertRoster(true);sfx.blessing();
+  emitEvent(isNewProfile?"profile_created":"login",{},
+    {source:"student_login",heroId,heroElement:heroById(heroId).el},
+    {runId:"",stage:""});
+  renderLobby();openCreate();
+});
+$("btnNotice").addEventListener("click",()=>{sfx.click();renderInfo();openModal("modalInfo");});
+$("btnAllocLobby").addEventListener("click",()=>{sfx.click();openAlloc();});
+$("btnAllocCreate").addEventListener("click",()=>{sfx.click();openAlloc();});
+$("menuStats").addEventListener("click",()=>{sfx.click();openAlloc();});
 $("menuMistakes").addEventListener("click",()=>{sfx.click();renderMistakes();openModal("modalMistakes");});
 $("menuBoard").addEventListener("click",()=>{sfx.click();openModal("modalBoard");loadBoard();});
 $("menuProfile").addEventListener("click",()=>{sfx.click();renderProfile();openModal("modalProfile");});
@@ -4303,67 +4696,84 @@ $("btnCopyright").addEventListener("click",()=>{sfx.click();openModal("modalCopy
 $("btnSettings").addEventListener("click",()=>{sfx.click();openSettings();});
 $("btnSettings2").addEventListener("click",()=>{sfx.click();openSettings();});
 
-/* ---------- 創角 ---------- */
-let selHero=profile?profile.heroId:"shota";
-let previewEnemy=null; // 本局首隻怪物預告：選主角前先看屬性，策略相剋
+/* ---------- 登入後：模式／主角／小節選擇 ---------- */
 function renderEnemyPreview(){
   const box=$("enemyPreview");if(!box)return;
   if(!previewEnemy)previewEnemy=randomEnemy();
-  const hero=heroById(selHero),info=matchupInfo(hero.el,previewEnemy.el);
+  const hero=heroById(selHero),st=heroStats(selHero);
+  const info=matchupInfo(hero.el,previewEnemy.el);
   const counter=counterOf(previewEnemy.el);
-  const hits=hitsToKill(MONSTER_HP,0,info.mult,0,null);
+  const hits=hitsToKill(MONSTER_HP,0,info.mult,st,null);
   box.innerHTML=`<div class="grow">⚔️ <b>本局首隻怪物預告：</b>${elBadge(previewEnemy.el)}
-    <b>「${esc(previewEnemy.name)}」</b>（${MONSTER_HP} HP，約需 ${hits} 擊）
+    <b>「${esc(previewEnemy.name)}」</b>（${MONSTER_HP} HP，依期望傷害約需 ${hits} 擊）
     <br><span class="matchup ${info.kind}">${info.label}</span>
-    <span class="small muted">　你選的 ${ELEMENTS[hero.el].icon}${ELEMENTS[hero.el].name}屬性主角對它約 ${hits} 擊；
-    ${hero.el===counter?"你已選對相剋屬性！":`選 ${ELEMENTS[counter].icon}<b>${ELEMENTS[counter].name}屬性</b>主角可剋制它（×1.5，約 ${hitsToKill(MONSTER_HP,0,1.5,0,null)} 擊）。`}
+    <span class="small muted">　${esc(hero.name)}：攻擊 ${st.atk}・防禦 ${st.def}%・爆擊率 ${st.crit}%・追擊率 ${st.chase}%・降低剋性 ${st.resist}%。
+    ${hero.el===counter?"你已選對相剋屬性！":`選 ${ELEMENTS[counter].icon}<b>${ELEMENTS[counter].name}屬性</b>主角可剋制它（×1.5）。`}
     相剋鏈：${ELEMENT_CHAIN}</span></div>
     <button type="button" class="btn ghost small" id="btnRerollEnemy">🎲 換一隻預告</button>`;
   const btn=$("btnRerollEnemy");
   if(btn)btn.addEventListener("click",()=>{previewEnemy=randomEnemy();sfx.click();renderEnemyPreview();});
 }
-let selStage=defaultStageForGrade(profile?gradeFromClass(profile.cls):8);
 function rewardEligible(stageId,grade,ctx){
   const stage=stageById(stageId);
   const g=grade||(profile?gradeFromClass(profile.cls):stage.grade);
   return stageAccess(stage,g,ctx).reward&&!stats.cleared[stage.id];
 }
+function renderModeGrid(){
+  const grade=profile?gradeFromClass(profile.cls):8,ctx=curriculumContext();
+  const examList=modeStageList("exam",grade,ctx);
+  const totalList=modeStageList("total",grade,ctx);
+  const gradeName=["","","","","","","","七","八","九"][grade]+"年級";
+  $("modeGrid").innerHTML=`
+    <button type="button" class="modeCard ${selMode==="exam"?"sel":""}" data-mode="exam"
+      role="radio" aria-checked="${selMode==="exam"}" ${examList.length?"":"disabled"}>
+      <span class="ic">★</span><b>月考複習模式</b>
+      <span>只出現老師勾選的範圍，只對應你的${gradeName}，共 ${examList.length} 個小節。</span><br>
+      <span class="gold" style="font-weight:900">可得經驗值・首次通關抽獎勵卡</span>
+      ${examList.length?"":'<br><span class="muted">老師目前尚未開放你年級的月考範圍，請先選總複習。</span>'}
+    </button>
+    <button type="button" class="modeCard total ${selMode==="total"?"sel":""}" data-mode="total"
+      role="radio" aria-checked="${selMode==="total"}">
+      <span class="ic">📘</span><b>總複習模式</b>
+      <span>不管老師勾選，開放你目前已學習到的範圍，共 ${totalList.length} 個小節。</span><br>
+      <span style="color:var(--cyan);font-weight:900">可得經驗值・沒有通關獎勵卡</span>
+    </button>`;
+  document.querySelectorAll("[data-mode]").forEach(b=>
+    b.addEventListener("click",()=>{
+      if(b.disabled)return;
+      selMode=b.dataset.mode;sfx.click();
+      selStage=defaultStageForMode(selMode,grade,ctx);
+      renderModeGrid();renderStageGrid();}));
+}
 function openCreate(){
-  renderClassSeatOptions(); // 每次開啟都依教師班級與座號設定重建選單，立即反映變更
-  const clsSel=$("inClass");
-  let classMismatch=false,seatMismatch=false;
-  if(profile){
-    if(classOptions().includes(String(profile.cls))){
-      clsSel.value=String(profile.cls);
-    }else if(settings.classConfig.mode!=="single"){
-      clsSel.value="";classMismatch=true;
-    }else classMismatch=true; // 單一班級模式：已自動選好指定班級，請學生確認
-    renderSeatOptions();
-    const range=seatRangeForClass(clsSel.value||null);
-    if(clsSel.value&&Number(profile.seat)>=range.start
-       &&Number(profile.seat)<=range.end)
-      $("inSeat").value=String(profile.seat);
-    else if(clsSel.value)seatMismatch=true;
-    $("inNick").value=profile.nick;$("inReal").value=profile.real;selHero=profile.heroId;
-  }
-  $("errClass").textContent=classMismatch
-    ?(settings.classConfig.mode==="single"
-      ?"老師已指定為 "+clsSel.value+" 班，請確認班級與座號"
-      :"老師已更新班級範圍，請重新選擇班級")
-    :(classClearedByConfigChange&&!clsSel.value)
-    ?"班級選單已更新，請重新選擇班級":"";
-  $("errSeat").textContent=seatMismatch
-    ?"老師已更新座號範圍，請重新選擇座號":"";
-  classClearedByConfigChange=false;seatClearedByConfigChange=false;
-  const grade=clsSel.value?gradeFromClass(clsSel.value)
-    :(profile?gradeFromClass(profile.cls):8); // 依班級首碼判斷年級
-  selStage=defaultStageForGrade(grade);
-  previewEnemy=randomEnemy(); // 每次進創角重新預告本局首隻怪物
-  renderHeroGrid();renderStageGrid();showScreen("create");
+  if(!profile){
+    renderLobby();showScreen("lobby");
+    toast("請先在首頁完成學生登入");return;}
+  selHero=profile.heroId;
+  const grade=gradeFromClass(profile.cls),ctx=curriculumContext();
+  if(selMode==="exam"&&!modeStageList("exam",grade,ctx).length)
+    selMode="total";
+  const list=modeStageList(selMode,grade,ctx);
+  if(!list.some(st=>st.id===selStage))
+    selStage=defaultStageForMode(selMode,grade,ctx);
+  previewEnemy=randomEnemy();
+  $("createWho").textContent=profile.cls+" 班 "+profile.seat+" 號・"
+    +profile.nick+"（"+["","","","","","","","七","八","九"][grade]
+    +"年級）・"+ctx.periodLabel;
+  renderModeGrid();renderHeroGrid();renderStageGrid();showScreen("create");
+}
+function heroStatsHTML(heroId){
+  const st=heroStats(heroId);
+  return `<div class="heroStats">${HERO_STAT_DEFS.map(d=>
+    `<span>${d.icon} ${d.name} <b>${st[d.id]}${d.unit}</b></span>`).join("")}</div>`;
 }
 function renderHeroGrid(){
+  const unspent=statPointsUnspent();
+  $("allocSummary").textContent="升級點數：已分配 "+statPointsSpent()
+    +" 點・可分配 "+unspent+" 點（Lv."+levelFromXp(stats.xp)
+    +"，等級越高升級越難、每級點數越多）";
   $("heroGrid").innerHTML=HERO_ELEMENT_ORDER.map(el=>{
-    const pair=HEROES.filter(h=>h.el===el); // 每屬性男、女各一位並排
+    const pair=HEROES.filter(h=>h.el===el);
     return `<div class="heroGroup">
       <div class="heroGroupHead"><span class="badge el-${el}">${ELEMENTS[el].icon} ${ELEMENTS[el].name}屬性</span>
       <span class="skillName">奧義「${esc(pair[0].skill)}」</span></div>
@@ -4373,73 +4783,84 @@ function renderHeroGrid(){
           aria-label="選擇${esc(h.name)}，${h.gender}，${ELEMENTS[h.el].name}屬性">
           ${heroArt(h)}<b>${esc(h.name)}</b>
           <span class="badge el-${h.el}">${h.gender==="女"?"♀":"♂"} ${h.gender}・${ELEMENTS[h.el].name}屬性</span>
-          <div class="skillName">奧義「${esc(h.skill)}」</div></button>`).join("")}
+          ${heroStatsHTML(h.id)}
+          <div class="skillName" style="margin-top:7px">奧義「${esc(h.skill)}」</div></button>`).join("")}
       </div></div>`;}).join("");
   document.querySelectorAll("[data-hero]").forEach(b=>b.addEventListener("click",()=>{
     selHero=b.dataset.hero;sfx.click();renderHeroGrid();}));
   renderEnemyPreview();
 }
 function renderStageGrid(){
-  const cls=$("inClass").value;
-  const grade=cls?gradeFromClass(cls):(profile?gradeFromClass(profile.cls):8);
+  const grade=profile?gradeFromClass(profile.cls):8;
   const ctx=curriculumContext();
-  const selectedAccess=stageAccess(stageById(selStage),grade,ctx);
-  if(!selectedAccess.open)selStage=defaultStageForGrade(grade,ctx);
-  $("curriculumCreateStatus").innerHTML=curriculumSummaryHTML(grade,ctx);
-  $("stageGrid").innerHTML=CURRICULUM.map(sem=>{
-    const semStages=STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester);
-    const rewardCount=semStages.filter(st=>stageAccess(st,grade,ctx).reward).length;
-    const openCount=semStages.filter(st=>stageAccess(st,grade,ctx).open).length;
-    const semOpen=sem.grade===grade&&sem.semester===ctx.semester;
-    return `<details class="stageGroup" ${semOpen||semStages.some(st=>st.id===selStage)?"open":""}>
-      <summary>${esc(sem.semesterName)}（${semStages.length} 小節・開放 ${openCount}・★獎勵 ${rewardCount}）</summary>
-      ${sem.chapters.map(ch=>{
-        const chapterStages=semStages.filter(st=>st.chapter===ch.chapter);
-        return `<h4 style="margin:14px 0 4px;font-weight:900">第${ch.chapter}章 ${esc(ch.name)}</h4>
-        <div class="stageGroupGrid">${chapterStages.map(st=>{
-          const access=stageAccess(st,grade,ctx);
-          const best=stats.bestAcc[st.id];
-          const cleared=stats.cleared[st.id]||0;
-          const statusBadge=access.state==="reward"
-            ?`<span class="badge el-light">★ 獎勵範圍・可升等得卡</span>`
-            :access.state==="review"
-            ?`<span class="badge el-water">複習模式・無經驗值與卡牌</span>`
-            :`<span class="badge el-dark">🔒 鎖定・${esc(access.openLabel)}開放</span>`;
-          return `<button type="button" class="stageCard ${access.state} ${st.id===selStage?"sel":""}"
-            data-stage="${st.id}" ${access.open?"":"disabled"}
-            aria-label="${esc(st.name)}，${esc(access.label)}">
-            <b style="font-size:17px">${esc(st.code)} ${esc(st.sectionName)}</b>
-            <div class="stageMeta">${statusBadge}
-              <span class="badge el-dark">${st.exam===3?"期末考範圍":"第"+["","一","二"][st.exam]+"次段考範圍"}</span>
-              <span class="badge el-water">離線題組 ${OFFLINE_BANK_SIZE} 題</span>
-              <span class="badge" style="border:1px solid ${abilityById(stageAbility(st)).color};color:${abilityById(stageAbility(st)).color}">${abilityById(stageAbility(st)).icon} 主要能力：${abilityById(stageAbility(st)).name}</span>
-              ${cleared?`<span class="badge el-wind">已通關 ${cleared} 次</span>`:""}
-            </div>
-            <span class="muted small">${esc(st.desc)}</span>
-            <div class="small" style="margin-top:8px;font-weight:800">
-              ${best==null?"最佳成績：尚未通關":"最佳正確率："+Math.round(best*100)+"%"}
-            </div></button>`;
-        }).join("")}</div>`;
-      }).join("")}
-    </details>`;
-  }).join("");
-  document.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>{
-    if(b.disabled)return;
-    selStage=b.dataset.stage;sfx.click();renderStageGrid();}));
-  const stage=stageById(selStage),access=stageAccess(stage,grade,ctx);
-  $("stageWarn").innerHTML=access.reward
-    ?`<div class="warnBanner" style="border-color:var(--green)">★ <b>${esc(stage.name)}</b> 是目前月考（段考）獎勵範圍：答對可獲得經驗值升等${stats.cleared[stage.id]?"；本小節已通關，重玩仍可得經驗值，但不重複抽卡":"，首次通關可抽一張獎勵卡"}。</div>`
-    :`<div class="warnBanner">📘 <b>${esc(stage.name)}</b> 為複習模式：可自由練習、進錯題本並記錄最佳正確率，但<b>無經驗值與卡牌</b>，能力熟練度也不增加。</div>`;
+  const list=modeStageList(selMode,grade,ctx);
+  if(!list.some(st=>st.id===selStage))
+    selStage=defaultStageForMode(selMode,grade,ctx);
+  $("stageHeading").textContent=selMode==="exam"
+    ?"選擇月考複習小節（老師勾選・"+grade+"年級）"
+    :"選擇總複習小節（已學習範圍）";
+  if(!list.length){
+    $("stageGrid").innerHTML=`<div class="warnBanner">目前沒有可選小節。${
+      selMode==="exam"?"老師尚未開放你年級的月考範圍，請改選總複習模式。":""}</div>`;
+  }else{
+    const listIds=new Set(list.map(st=>st.id));
+    $("stageGrid").innerHTML=CURRICULUM.map(sem=>{
+      const semStages=list.filter(st=>st.grade===sem.grade
+        &&st.semester===sem.semester);
+      if(!semStages.length)return "";
+      return `<details class="stageGroup" ${semStages.some(st=>st.id===selStage)?"open":""}>
+        <summary>${esc(sem.semesterName)}（${semStages.length} 小節）</summary>
+        ${sem.chapters.map(ch=>{
+          const chapterStages=semStages.filter(st=>st.chapter===ch.chapter);
+          if(!chapterStages.length)return "";
+          return `<h4 style="margin:14px 0 4px;font-weight:900">第${ch.chapter}章 ${esc(ch.name)}</h4>
+          <div class="stageGroupGrid">${chapterStages.map(st=>{
+            const best=stats.bestAcc[st.id];
+            const cleared=stats.cleared[st.id]||0;
+            const statusBadge=selMode==="exam"
+              ?`<span class="badge el-light">★ 月考複習・經驗值＋首次通關獎勵卡</span>`
+              :`<span class="badge el-water">📘 總複習・經驗值・無獎勵卡</span>`;
+            return `<button type="button" class="stageCard ${selMode==="exam"?"reward":"review"} ${st.id===selStage?"sel":""}"
+              data-stage="${st.id}" aria-label="${esc(st.name)}，${MODE_LABEL[selMode]}">
+              <b style="font-size:17px">${esc(st.name)}</b>
+              <div class="stageMeta">${statusBadge}
+                <span class="badge el-water">離線題組 ${OFFLINE_BANK_SIZE} 題</span>
+                <span class="badge" style="border:1px solid ${abilityById(stageAbility(st)).color};color:${abilityById(stageAbility(st)).color}">${abilityById(stageAbility(st)).icon} 主要能力：${abilityById(stageAbility(st)).name}</span>
+                ${cleared?`<span class="badge el-wind">已通關 ${cleared} 次</span>`:""}
+              </div>
+              <span class="muted small">${esc(st.desc)}</span>
+              <div class="small" style="margin-top:8px;font-weight:800">
+                ${best==null?"最佳成績：尚未通關":"最佳正確率："+Math.round(best*100)+"%"}
+              </div></button>`;
+          }).join("")}</div>`;
+        }).join("")}
+      </details>`;
+    }).join("");
+    document.querySelectorAll("[data-stage]").forEach(b=>
+      b.addEventListener("click",()=>{
+        selStage=b.dataset.stage;sfx.click();renderStageGrid();}));
+  }
+  const stage=selStage?stageById(selStage):null;
+  $("stageWarn").innerHTML=!stage?""
+    :selMode==="exam"
+    ?`<div class="warnBanner" style="border-color:var(--green)">★ <b>${esc(stage.name)}</b> 是老師開放的月考複習範圍：答對可獲得經驗值升等${stats.cleared[stage.id]?"；本小節已通關，重玩仍可得經驗值，但不重複抽卡":"，首次通關可抽一張獎勵卡"}。</div>`
+    :`<div class="warnBanner">📘 <b>${esc(stage.name)}</b> 為總複習模式：可自由練習並獲得經驗值、進錯題本並記錄最佳正確率，但<b>沒有通關獎勵卡</b>。</div>`;
+  const startBtn=$("btnStart");
+  startBtn.disabled=!stage;
+  startBtn.textContent=stage
+    ?"⚔️ 以"+MODE_LABEL[selMode]+"開始試煉（10 題・擊敗怪物與頭目）"
+    :"目前沒有可選小節";
 }
 $("inClass").addEventListener("change",()=>{
   classClearedByConfigChange=false;$("errClass").textContent="";
-  renderSeatOptions(); // 座號依班級設定時，換班即換該班座號範圍
+  renderSeatOptions();
   $("errSeat").textContent=seatClearedByConfigChange
     ?"此班座號範圍不同，請重新選擇座號":"";
   seatClearedByConfigChange=false;
-  const g=$("inClass").value?gradeFromClass($("inClass").value):8;
-  selStage=defaultStageForGrade(g);renderStageGrid();});
+  renderNotice();});
 $("inSeat").addEventListener("change",()=>{$("errSeat").textContent="";});
+$("inNick").addEventListener("input",()=>{$("errNick").textContent="";});
+$("inReal").addEventListener("input",()=>{$("errReal").textContent="";});
 
 /* ---------- 遊戲狀態 ---------- */
 let G=null,busy=false,lastResult=null,pendingAnswer=null;
@@ -4459,32 +4880,27 @@ function typePlanFor(stageId){
 function randomEnemy(){const el=pick(Object.keys(ELEMENTS));
   return{el,name:pick(MONSTERS[el]),seed:rand(0,2)};}
 $("btnStart").addEventListener("click",async()=>{
-  const cls=$("inClass").value,seat=Number($("inSeat").value),
-        nick=$("inNick").value.trim(),real=$("inReal").value.trim();
-  let ok=true;
-  const setErr=(id,msg)=>{$(id).textContent=msg;if(msg)ok=false;};
-  const seatRange=seatRangeForClass(cls||null);
-  setErr("errClass",!cls?"請選擇班級"
-    :(classOptions().includes(String(cls))?"":"此班級不在老師設定的範圍內，請重新選擇"));
-  setErr("errSeat",!$("inSeat").value?"請選擇座號"
-    :(Number.isInteger(seat)&&seat>=seatRange.start&&seat<=seatRange.end
-      ?"":"座號需為 "+seatRange.start+"～"+seatRange.end));
-  setErr("errNick",nick?"":"請填遊戲暱稱（排行榜公開顯示）");
-  setErr("errReal",real?"":"請填真實姓名（僅供老師核對）");
-  if(!ok){sfx.hurt();toast("表單還沒填完整，請檢查紅字提示");return;}
-  const startGrade=gradeFromClass(cls),startStage=stageById(selStage);
-  const startCtx=curriculumContext();
-  const startAccess=stageAccess(startStage,startGrade,startCtx);
-  if(!startAccess.open){
-    sfx.hurt();toast("🔒 "+startStage.name+" 尚未開放："+startAccess.reason,4200);
-    renderStageGrid();return;
+  if(!profile){sfx.hurt();toast("請先完成學生登入");showScreen("lobby");return;}
+  const startGrade=gradeFromClass(profile.cls),startCtx=curriculumContext();
+  const list=modeStageList(selMode,startGrade,startCtx);
+  const startStage=list.find(st=>st.id===selStage);
+  if(!startStage){
+    sfx.hurt();
+    toast(selMode==="exam"
+      ?"老師尚未開放你年級的月考範圍，請改選總複習模式"
+      :"此小節不在已學習範圍內，請重新選擇",4200);
+    renderModeGrid();renderStageGrid();return;
   }
-  const prevProfile=profile;
-  const isNewProfile=!prevProfile||String(prevProfile.cls)!==String(cls)||Number(prevProfile.seat)!==seat;
-  profile={cls,seat,nick,real,heroId:selHero,gender:heroById(selHero).gender};LS.set("mq_profile",profile);classClearedByConfigChange=false;seatClearedByConfigChange=false;upsertRoster(true);
+  profile.heroId=selHero;profile.gender=heroById(selHero).gender;
+  LS.set("mq_profile",profile);upsertRoster(true);renderLobby();
   const hero=heroById(selHero),enemy=previewEnemy||randomEnemy(),next=randomEnemy();
   const typePlan=typePlanFor(selStage);
+  const isExam=selMode==="exam";
   G={runId:uuid(),heroId:selHero,stageId:selStage,qIndex:1,hp:100,maxHp:100,playerEl:hero.el,
+    playMode:selMode,xpEligible:true,
+    heroStats:heroStats(selHero),critRateBonus:0,chaseRateBonus:0,
+    critCount:0,chaseCount:0,damageTaken:0,
+    levelAtStart:levelFromXp(stats.xp),
     enemyEl:enemy.el,enemyName:enemy.name,enemySeed:enemy.seed,
     enemyHp:MONSTER_HP,enemyMaxHp:MONSTER_HP,enemyIsBoss:false,encounterIdx:0,
     kills:0,bossKilled:false,totalDamage:0,advantageHits:0,disadvantageHits:0,
@@ -4499,9 +4915,9 @@ $("btnStart").addEventListener("click",async()=>{
     turn:0,critBonus:0,ignoreNext:false,mainAttempts:0,mainCorrect:0,firstTry:0,
     trainingAttempts:0,errorsByType:{},xpEarned:0,
     grade:startGrade,curriculumContext:startCtx,periodLabel:startCtx.periodLabel,
-    rewardRange:startAccess.reward,reviewMode:startAccess.review,
-    cardEligible:startAccess.reward&&!stats.cleared[startStage.id],
-    rewardEligible:startAccess.reward&&!stats.cleared[startStage.id],
+    rewardRange:isExam,reviewMode:!isExam,
+    cardEligible:isExam&&!stats.cleared[startStage.id],
+    rewardEligible:isExam&&!stats.cleared[startStage.id],
     training:{active:false,correct:0,q:null,options:[],correctIdx:0,prePos:0,
       attempts:0,hintShown:false,shownAt:null,shownKey:""},
     finished:false,startedAt:Date.now()};
@@ -4525,17 +4941,16 @@ $("btnStart").addEventListener("click",async()=>{
     chapter:startStage.chapter,chapterName:startStage.chapterName,
     section:startStage.section,sectionName:startStage.sectionName,sectionCode:startStage.code,
     exam:startStage.exam,periodLabel:startCtx.periodLabel,periodKey:startCtx.periodKey,
+    playMode:G.playMode,xpEligible:true,
     rewardRange:G.rewardRange,reviewMode:G.reviewMode,cardEligible:G.cardEligible};
-  emitEvent(isNewProfile?"profile_created":"login",{},
-    Object.assign({source:"start_game",heroId:selHero,heroElement:hero.el},stageMeta),
-    {runId:"",stage:selStage});
   emitEvent("run_started",{},Object.assign({heroId:selHero,
     heroElement:hero.el,enemyName:G.enemyName,enemyElement:G.enemyEl,
+    heroStats:G.heroStats,statAlloc:statAlloc(),
     rewardEligible:G.rewardEligible,difficulty:G.difficulty,
     questionTypes:G.typePlan.slice()},stageMeta));
-  toast(G.rewardRange
-    ?"★ "+startStage.name+" 是目前月考範圍：可升等"+(G.cardEligible?"，首次通關抽卡！":"，已通關不重複抽卡")
-    :"📘 "+startStage.name+" 為複習模式：無經驗值與卡牌",4200);
+  toast(isExam
+    ?"★ 月考複習："+startStage.name+" 可得經驗值"+(G.cardEligible?"，首次通關抽獎勵卡！":"，已通關不重複抽卡")
+    :"📘 總複習："+startStage.name+" 可得經驗值，沒有通關獎勵卡",4200);
   openPartnerPicker(()=>{});
 });
 function effectiveLvl(){
@@ -4609,7 +5024,7 @@ function renderBattle(){
   const hero=heroById(G.heroId);
   $("hudProgress").textContent=`第 ${G.qIndex} / 10 題`;
   $("hudStage").textContent=stageById(G.stageId).name
-    +(G.rewardRange?"・★獎勵範圍":"・複習模式");
+    +(G.playMode==="total"?"・📘總複習":"・★月考複習");
   $("hudProgBar").style.width=((G.qIndex-1)/10*100)+"%";
   $("hudLevel").textContent=`Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
@@ -4620,13 +5035,15 @@ function renderBattle(){
   $("shieldBadge").textContent=`護盾 ×${G.shield}`;
   $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
   $("heroHpText").textContent=`HP ${Math.max(0,G.hp)} / ${G.maxHp}`;
+  const rst=runHeroStats();
+  $("heroStatsLine").textContent=`攻擊 ${rst.atk}・防禦 ${rst.def}%・爆擊率 ${rst.crit}%・追擊率 ${rst.chase}%・降低剋性 ${rst.resist}%`;
   $("enemyName").textContent=(G.enemyIsBoss?"👑 頭目・":"")+G.enemyName;
   $("enemyElement").outerHTML=elBadge(G.enemyEl).replace('class="badge','id="enemyElement" class="badge');
   const info=matchupInfo(G.playerEl,G.enemyEl);
   const mb=$("matchupBadge");
   mb.className="matchup "+info.kind;
   mb.textContent=info.label+"・約再 "+hitsToKill(Math.max(G.enemyHp,1),G.streak,
-    G.ignoreNext?Math.max(1,info.mult):info.mult,G.critBonus,G.partnerId)+" 擊擊敗";
+    G.ignoreNext?Math.max(1,info.mult):info.mult,runHeroStats(),null)+" 擊擊敗（期望值）";
   $("enemyHpBar").style.width=Math.max(0,Math.round(G.enemyHp/G.enemyMaxHp*100))+"%";
   $("enemyHpText").textContent=`HP ${Math.max(0,G.enemyHp)} / ${G.enemyMaxHp}`
     +(G.enemyIsBoss?"（頭目）":"（一般怪）");
@@ -4644,14 +5061,18 @@ function renderBattle(){
   updateBgmTrack();
 }
 function buffText(){
-  const parts=[];
-  if(G.critBonus>0)parts.push(`暴擊傷害 +${Math.round(G.critBonus*100)}%`);
+  const parts=[],rst=runHeroStats();
+  if(G.critRateBonus>0)parts.push(`爆擊率 ${rst.crit}%（祝福 +${G.critRateBonus}%）`);
+  if(G.chaseRateBonus>0)parts.push(`追擊率 ${rst.chase}%（祝福 +${G.chaseRateBonus}%）`);
   if(G.ignoreNext)parts.push("下次攻擊無視屬性相剋");
   if(G.shield>0)parts.push(`護盾 ×${G.shield}`);
   const info=matchupInfo(G.playerEl,G.enemyEl);
+  const incoming=incomingDamage(15,rst,G.enemyEl,G.playerEl);
   parts.push(info.label+"・怪物還剩 "+Math.max(0,G.enemyHp)+" HP，約再 "
     +hitsToKill(Math.max(G.enemyHp,1),G.streak,
-      G.ignoreNext?Math.max(1,info.mult):info.mult,G.critBonus,G.partnerId)+" 擊");
+      G.ignoreNext?Math.max(1,info.mult):info.mult,rst,null)+" 擊"
+    +"・答錯預估損血 "+incoming.dmg+" HP"
+    +(incoming.countered?"（被剋制，降低剋性 "+rst.resist+"% 已計入）":""));
   return parts.join("・");
 }
 function renderQuestion(){
@@ -4663,7 +5084,7 @@ function renderQuestion(){
   const ab=abilityById(q.ability||abilityForQuestion(q,stageById(G.stageId)));
   $("qTypeTag").outerHTML=`<span class="badge" id="qTypeTag" style="border:1px solid ${ab.color};color:${ab.color}">${ab.icon} ${ab.name}・${esc(stageById(G.stageId).name)}・${esc(q.label)}・${esc(q.sourceLabel||SOURCE_STYLE_LABEL[q.sourceStyle]||"課本型")}${q.source==="openai"?"・AI":"・離線"}</span>`;
   $("qBuffText").textContent=(inTrain?"基礎特訓中：連續答對 2 題解除警報":buffText())
-    +(G.rewardRange?"・★目前月考範圍：可升等得卡":"・複習模式：無經驗值與卡牌");
+    +(G.playMode==="total"?"・📘總複習：可得經驗值・無獎勵卡":"・★月考複習：可得經驗值・首次通關抽卡");
   $("qStem").innerHTML=sanitizeMathHTML(q.stem);
   $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
   if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
@@ -4683,7 +5104,7 @@ function renderSkillButtons(){
   $("btnMecha").disabled=!p||G.mechaUsed||G.training.active;
   $("btnMecha").textContent=G.mechaUsed?"數據機甲・提示（已使用）":"數據機甲・第一步提示";
   $("partnerSkillText").textContent=!p?"尚未招募夥伴"
-    :p.id==="dragon"?`爆裂火龍：答對追擊 +${25+G.streak*5}%（隨連擊提升）`
+    :p.id==="dragon"?`爆裂火龍：追擊率 +15%（目前 ${runHeroStats().chase}%），第二擊為第一擊一半`
     :p.id==="turtle"?`玄武岩靈：每 3 回合生成護盾（目前第 ${G.turn} 回合）`
     :p.id==="witch"?"星靈魔女：50/50 每局 1 次":"數據機甲：第一步提示每局 1 次";
 }
@@ -4754,18 +5175,20 @@ function onCorrect(btn){
   G.mainCorrect++;if(G.qWrongCount===0)G.firstTry++;
   G.streak++;G.wrongStreak=0;stats.totalCorrect++;
   const abId=G.currentQ.ability||abilityForQuestion(G.currentQ,stageById(G.stageId));
-  if(G.rewardRange){
+  if(G.xpEligible!==false){
     stats.ability[abId]=(stats.ability[abId]||0)+1;
     G.abilityGains=G.abilityGains||{};
     G.abilityGains[abId]=(G.abilityGains[abId]||0)+1;
   }
-  const xpGain=G.rewardRange?10*G.difficulty+(G.qWrongCount===0?5:0):0;
+  const xpGain=G.xpEligible!==false?10*G.difficulty+(G.qWrongCount===0?5:0):0;
   G.xpEarned+=xpGain;stats.xp+=xpGain;
   let mult=elementMult(G.playerEl,G.enemyEl);
   if(G.ignoreNext){mult=Math.max(1,mult);G.ignoreNext=false;}
-  const atk=attackDamage(streakBefore,mult,G.critBonus,G.partnerId,G.streak);
+  const atk=attackDamage(streakBefore,mult,runHeroStats(),null,G.streak);
   const dmg=atk.dmg,chase=atk.chase,totalHit=atk.total;
-  const neutralHit=attackDamage(streakBefore,1,G.critBonus,G.partnerId,G.streak).total;
+  if(atk.crit)G.critCount=(G.critCount||0)+1;
+  if(atk.chaseHit)G.chaseCount=(G.chaseCount||0)+1;
+  const neutralHit=Math.round(attackDamage(streakBefore,1,runHeroStats(),null,G.streak,{expected:true}).expectedTotal);
   G.totalDamage=(G.totalDamage||0)+totalHit;
   G.elementBonusDamage=(G.elementBonusDamage||0)+(totalHit-neutralHit);
   if(mult===1.5)G.advantageHits=(G.advantageHits||0)+1;
@@ -4774,16 +5197,18 @@ function onCorrect(btn){
   const killed=G.enemyHp<=0;
   if(killed){G.kills=(G.kills||0)+1;if(G.enemyIsBoss)G.bossKilled=true;}
   const hitsLeft=killed?0:hitsToKill(G.enemyHp,G.streak,
-    elementMult(G.playerEl,G.enemyEl),G.critBonus,G.partnerId);
+    elementMult(G.playerEl,G.enemyEl),runHeroStats(),null);
   emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:G.enemyHp,
-    partnerSkill:chase>0?"爆裂火龍・追擊":null,
+    partnerSkill:chase>0&&G.partnerId==="dragon"?"爆裂火龍・追擊率加成":null,
     extra:{damage:dmg,chaseDamage:chase,totalDamage:totalHit,xpGain,elementMultiplier:mult,
+      crit:atk.crit,chaseHit:atk.chaseHit,critRate:atk.critRate,chaseRate:atk.chaseRate,
+      playMode:G.playMode||"",heroStats:runHeroStats(),
       ability:abId,enemyKilled:killed,kills:G.kills||0,enemyIsBoss:!!G.enemyIsBoss,
       rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,
       firstTry:G.qWrongCount===0}});
-  if(chase>0)emitEvent("partner_skill",{},{action:"chase",partnerId:"dragon",
-    partnerName:"爆裂火龍",skillName:"追擊",questionIndex:G.qIndex,
-    chaseDamage:chase,combo:G.streak});
+  if(chase>0&&G.partnerId==="dragon")emitEvent("partner_skill",{},{action:"chase",partnerId:"dragon",
+    partnerName:"爆裂火龍",skillName:"追擊率加成",questionIndex:G.qIndex,
+    chaseDamage:chase,combo:G.streak,chaseRate:atk.chaseRate});
   /* 華麗特效：Cut-in、光束、震動、粒子、傷害數字與怪物 HP 扣減 */
   $("cutinSkill").textContent=hero.skill;$("cutinHero").innerHTML=heroArt(hero);
   $("cutinHeroName").textContent=hero.name+"（"+hero.gender+"・"+ELEMENTS[hero.el].name+"屬性）";
@@ -4795,7 +5220,7 @@ function onCorrect(btn){
     $("monsterSprite").classList.add("hitAnim");
     const m=centerOf($("monsterSprite"));
     burst(m.x,m.y,["#ffd34d","#ff6a2e","#39d5ff","#ff4d8d","#ffffff"],killed?150:90,9);
-    showDamage((mult===1.5?"屬性相剋 ":"")+"-"+totalHit.toLocaleString(),m.x,m.y-40,"");
+    showDamage((atk.crit?"💥爆擊 ":"")+(mult===1.5?"屬性相剋 ":"")+"-"+totalHit.toLocaleString(),m.x,m.y-40,"");
     if(chase>0){showDamage("追擊 +"+chase.toLocaleString(),m.x-30,m.y+50,"small");
       burst(m.x-40,m.y+40,["#ff6a2e","#ffd34d"],50,6);}
     $("enemyHpBar").style.width=Math.round(G.enemyHp/G.enemyMaxHp*100)+"%";
@@ -4803,9 +5228,10 @@ function onCorrect(btn){
       +(G.enemyIsBoss?"（頭目）":"（一般怪）");
     showBubble(hero.name,killed
       ?(G.enemyIsBoss?"頭目擊敗！屬性相剋就是勝利關鍵！":"擊敗怪物！下一隻也要看準屬性！")
-      :(mult===1.5?"屬性相剋，爆發啦！還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊！"
+      :((atk.crit?"💥爆擊兩倍傷害！":"")+(atk.chaseHit?"🌀追擊追加第二擊！":"")
+        +(mult===1.5?"屬性相剋，爆發啦！還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊！"
         :mult===0.7?"被剋制傷害打折…還剩 "+G.enemyHp+" HP，擊敗後用附魔扭轉！"
-        :"命中！怪物還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊擊敗它！"));
+        :"命中！怪物還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊擊敗它！")));
   },420);
   turtleCheck();saveGame();renderSkillButtons();
   setTimeout(async()=>{
@@ -4838,9 +5264,12 @@ function onWrong(idx,btn){
   $("monsterSprite").classList.add("monsterLunge");
   const h=centerOf($("heroSprite"));
   burst(h.x,h.y,["#8b5cff","#ff3b57","#2a1454"],80,7);
-  let dmg=G.wrongStreak>=2?30:15,shielded=false,shieldSource="";
+  const rawDmg=G.wrongStreak>=2?30:15;
+  const incoming=incomingDamage(rawDmg,runHeroStats(),G.enemyEl,G.playerEl);
+  let dmg=incoming.dmg,shielded=false,shieldSource="";
   if(G.shield>0){G.shield--;shieldSource=(G.shieldSources||[]).shift()||"";
     shielded=true;dmg=0;sfx.shield();}
+  G.damageTaken=(G.damageTaken||0)+dmg;
   G.hp=Math.max(0,G.hp-dmg);
   showDamage(shielded?"護盾抵銷！":"-"+dmg+" HP",h.x,h.y-30,"hurt");
   showBubble("熱血教練",coach);
@@ -4848,7 +5277,9 @@ function onWrong(idx,btn){
   emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:G.enemyHp,
     shieldUsed:shielded,
     partnerSkill:shielded&&shieldSource==="turtle"?"玄武岩靈・護盾抵銷":null,
-    extra:{damageTaken:dmg,shieldSource,wrongStreak:G.wrongStreak,coachHint:coach}});
+    extra:{damageTaken:dmg,rawDamage:rawDmg,defRate:incoming.defRate,
+      resistRate:incoming.resistRate,countered:incoming.countered,
+      playMode:G.playMode||"",shieldSource,wrongStreak:G.wrongStreak,coachHint:coach}});
   G.hintUsedThisQ=true; // 教練提示已顯示，同一題下一次作答計入 hintUsed
   turtleCheck();saveGame();
   setTimeout(()=>{
@@ -4861,7 +5292,8 @@ function onWrong(idx,btn){
     G.eliminated=[];
     renderBattle();
     showBubble("熱血教練",coach+"（選項已重新洗牌，再挑戰一次！）");
-    toast(shielded?"護盾抵銷了扣血！選項已重排":"答錯扣 15 HP，選項已重排，再挑戰一次！");
+    toast(shielded?"護盾抵銷了扣血！選項已重排"
+      :"答錯扣 "+dmg+" HP（防禦"+(incoming.countered?"與降低剋性":"")+"減傷後），選項已重排，再挑戰一次！");
   },1150);
   renderBattleHudOnly();
 }
@@ -4894,13 +5326,13 @@ function answerTraining(idx,btn){
     btn.classList.add("correctPick");sfx.blessing();
     const h=centerOf($("heroSprite"));burst(h.x,h.y,["#3dff8e","#ffe873","#fff"],70,6);
     t.correct++;
-    const trainXp=G.rewardRange?3:0;
-    if(G.rewardRange){const tab=abilityForQuestion(t.q,stageById(G.stageId));
+    const trainXp=G.xpEligible!==false?3:0;
+    if(G.xpEligible!==false){const tab=abilityForQuestion(t.q,stageById(G.stageId));
       stats.ability[tab]=(stats.ability[tab]||0)+1;
       G.abilityGains=G.abilityGains||{};G.abilityGains[tab]=(G.abilityGains[tab]||0)+1;}
     stats.xp+=trainXp;G.xpEarned+=trainXp;
     emitAnswerAttempt(true,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:G.enemyHp,
-      extra:{xpGain:trainXp,rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,
+      extra:{xpGain:trainXp,playMode:G.playMode||"",rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,
         trainingCorrectStreak:t.correct}});
     turtleCheck();saveStats();saveGame();
     setTimeout(()=>{busy=false;
@@ -4914,15 +5346,19 @@ function answerTraining(idx,btn){
   }else{
     btn.classList.add("wrongPick");sfx.hurt();shakeArena();
     const rf=$("redFlash");rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
-    let dmg=5,shieldSource="";
+    const incomingT=incomingDamage(5,runHeroStats(),G.enemyEl,G.playerEl);
+    let dmg=incomingT.dmg,shieldSource="";
     if(G.shield>0){G.shield--;shieldSource=(G.shieldSources||[]).shift()||"";dmg=0;sfx.shield();}
+    G.damageTaken=(G.damageTaken||0)+dmg;
     G.hp=Math.max(0,G.hp-dmg);t.correct=0;
     const h=centerOf($("heroSprite"));showDamage(dmg?"-"+dmg+" HP":"護盾抵銷！",h.x,h.y-30,"hurt");
     showBubble("熱血教練",t.q.hint);
     emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:G.enemyHp,
       shieldUsed:dmg===0,
       partnerSkill:dmg===0&&shieldSource==="turtle"?"玄武岩靈・護盾抵銷":null,
-      extra:{damageTaken:dmg,shieldSource,coachHint:t.q.hint}});
+      extra:{damageTaken:dmg,rawDamage:5,defRate:incomingT.defRate,
+        resistRate:incomingT.resistRate,countered:incomingT.countered,
+        playMode:G.playMode||"",shieldSource,coachHint:t.q.hint}});
     t.hintShown=true; // 特訓提示已顯示，同一題下一次作答計入 hintUsed
     turtleCheck();saveGame();renderBattleHudOnly();
     setTimeout(()=>{busy=false;
@@ -4999,21 +5435,26 @@ $("btnQuitGame").addEventListener("click",()=>{sfx.click();
 /* ---------- 三選一魔法祝福 ---------- */
 function openBlessing(){
 const counter=counterOf(G.nextEnemyEl);
-const attack=Math.random()<.5
-?{id:"crit",icon:"💥",name:"暴擊傷害 +50%",desc:"本局後續攻擊傷害永久 +50%（可疊加）"}
-:{id:"ignore",icon:"🌀",name:"無視屬性相剋",desc:"下一次攻擊不受被剋制的 0.7 倍影響"};
+const rst=runHeroStats();
+const attackPool=[];
+if(rst.crit<40)attackPool.push({id:"critRate",icon:"💥",name:"爆擊率 +10%",
+  desc:"本局爆擊率 "+rst.crit+"% → "+Math.min(40,rst.crit+10)+"%（上限 40%），爆擊時傷害兩倍"});
+if(rst.chase<50)attackPool.push({id:"chaseRate",icon:"🌀",name:"追擊率 +10%",
+  desc:"本局追擊率 "+rst.chase+"% → "+Math.min(50,rst.chase+10)+"%（上限 50%），第二擊為第一擊一半"});
+attackPool.push({id:"ignore",icon:"🌀",name:"無視屬性相剋",desc:"下一次攻擊不受被剋制的 0.7 倍影響"});
+const attack=pick(attackPool);
 const recovery=Math.random()<.5
 ?{id:"heal",icon:"💚",name:"回復 30% HP",desc:`回復 30 HP（目前 ${G.hp} / ${G.maxHp}）`}
 :{id:"shield",icon:"🛡️",name:"結界護盾",desc:"獲得一層護盾，抵擋一次答錯扣血"};
 const enchant={id:"enchant",icon:ELEMENTS[counter].icon,
 name:`附魔：${ELEMENTS[counter].name}屬性（扭轉相剋）`,
-desc:`攻擊屬性改為${ELEMENTS[counter].name}，正好剋制下一隻${ELEMENTS[G.nextEnemyEl].name}屬性${nextEnemyIsBoss()?"頭目":"怪物"}「${G.nextEnemyName}」：傷害 ×1.5，約 ${hitsToKill(nextEnemyMaxHp(),G.streak,1.5,G.critBonus,G.partnerId)} 擊擊敗（不附魔目前為 ×${elementMult(G.playerEl,G.nextEnemyEl)}、約 ${hitsToKill(nextEnemyMaxHp(),G.streak,elementMult(G.playerEl,G.nextEnemyEl),G.critBonus,G.partnerId)} 擊）`};
+desc:`攻擊屬性改為${ELEMENTS[counter].name}，正好剋制下一隻${ELEMENTS[G.nextEnemyEl].name}屬性${nextEnemyIsBoss()?"頭目":"怪物"}「${G.nextEnemyName}」：傷害 ×1.5，約 ${hitsToKill(nextEnemyMaxHp(),G.streak,1.5,rst,null)} 擊擊敗（不附魔目前為 ×${elementMult(G.playerEl,G.nextEnemyEl)}、約 ${hitsToKill(nextEnemyMaxHp(),G.streak,elementMult(G.playerEl,G.nextEnemyEl),rst,null)} 擊）`};
 const picks=shuffle([attack,recovery,enchant]);
 const nextInfo=matchupInfo(G.playerEl,G.nextEnemyEl);
 $("blessingSub").innerHTML=`🎉 擊敗怪物（累計 ${G.kills||0} 隻）！下一隻是 ${nextEnemyIsBoss()?"👑 <b>頭目</b> ":""}${elBadge(G.nextEnemyEl)}「${esc(G.nextEnemyName)}」（${nextEnemyMaxHp()} HP）。
 <br><span class="matchup ${nextInfo.kind}">${nextInfo.label}</span>
 <span class="small muted">　相剋鏈：${ELEMENT_CHAIN}。選「附魔」可把攻擊屬性改成剋制它的屬性。</span>
-<br>選擇一項祝福強化自己（目前 HP ${G.hp}、連擊 ×${G.streak}）。`;
+<br>選擇一項祝福強化自己（目前 HP ${G.hp}、連擊 ×${G.streak}、爆擊率 ${rst.crit}%、追擊率 ${rst.chase}%）。`;
 $("blessingGrid").innerHTML=picks.map((p,i)=>`
 <button type="button" class="pickCard" data-bless="${p.id}">
 <span class="ic">${p.icon}</span><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("");
@@ -5021,7 +5462,8 @@ document.querySelectorAll("[data-bless]").forEach(b=>b.addEventListener("click",
 const id=b.dataset.bless;sfx.blessing();
 const pickObj=picks.find(p=>p.id===id);
 const hpBefore=G.hp,elBefore=G.playerEl;
-if(id==="crit")G.critBonus+=0.5;
+if(id==="critRate")G.critRateBonus=(G.critRateBonus||0)+10;
+if(id==="chaseRate")G.chaseRateBonus=(G.chaseRateBonus||0)+10;
 if(id==="ignore")G.ignoreNext=true;
 if(id==="heal")G.hp=Math.min(G.maxHp,G.hp+30);
 if(id==="shield"){G.shield+=1;(G.shieldSources=G.shieldSources||[]).push("blessing");}
@@ -5031,7 +5473,9 @@ blessingName:pickObj?pickObj.name:id,questionIndex:G.qIndex,
 nextQuestionIndex:G.qIndex+1,hpBefore,hpAfter:G.hp,
 playerElementBefore:elBefore,playerElementAfter:G.playerEl,
 nextEnemyName:G.nextEnemyName,nextEnemyElement:G.nextEnemyEl,
-critBonus:G.critBonus,shield:G.shield});
+playMode:G.playMode||"",heroStats:runHeroStats(),
+critRateBonus:G.critRateBonus||0,chaseRateBonus:G.chaseRateBonus||0,
+shield:G.shield});
 document.querySelectorAll("[data-bless]").forEach(x=>x.disabled=true);
 await nextQuestionFlow(true);
 closeModal("modalBlessing");renderBattle();hideBubble();
@@ -5078,7 +5522,7 @@ let drawn=null;
 let bonus=0;
 if(won){
 sfx.victory();
-bonus=G.rewardRange?50+Math.round(acc*50):0;
+bonus=G.xpEligible!==false?50+Math.round(acc*50):0;
 G.xpEarned+=bonus;stats.xp+=bonus;
 stats.games++;
 const firstClear=!stats.cleared[G.stageId];
@@ -5089,8 +5533,15 @@ drawn=pick(REWARD_CARDS);cards[drawn.id]=(cards[drawn.id]||0)+1;LS.set("mq_cards
 }
 }else{stats.games++;sfx.hurt();}
 saveStats();
+const levelAfter=levelFromXp(stats.xp);
+const levelAtStart=G.levelAtStart||levelAfter;
 lastResult={won,acc,drawn,stageId:G.stageId,mainCorrect:G.mainCorrect,
 mainAttempts:G.mainAttempts,firstTry:G.firstTry,xp:G.xpEarned,bonus,
+playMode:G.playMode||(G.rewardRange?"exam":"total"),xpEligible:G.xpEligible!==false,
+critCount:G.critCount||0,chaseCount:G.chaseCount||0,damageTaken:G.damageTaken||0,
+levelAtStart,levelAfter,
+pointsGained:statPointsEarned(levelAfter)-statPointsEarned(levelAtStart),
+unspentPoints:statPointsUnspent(),
 errors:Object.assign({},G.errorsByType),rewardEligible:G.rewardEligible,
 rewardRange:!!G.rewardRange,reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,
 periodLabel:G.periodLabel||"",
@@ -5111,6 +5562,10 @@ trainingAttempts:G.trainingAttempts,
 errorsByType:Object.assign({},G.errorsByType),
 rewardEligible:G.rewardEligible,rewardRange:!!G.rewardRange,
 reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,bonus,
+playMode:lastResult.playMode,xpEligible:lastResult.xpEligible,
+critCount:lastResult.critCount,chaseCount:lastResult.chaseCount,
+damageTaken:lastResult.damageTaken,levelAtStart,levelAfter,
+pointsGained:lastResult.pointsGained,heroStats:runHeroStats(),
 drawnCardId:drawn?drawn.id:"",
 drawnCardName:drawn?drawn.name:"",level:levelFromXp(stats.xp),xp:stats.xp,
 stageId:G.stageId,stageName:stageById(G.stageId).name,
@@ -5133,7 +5588,7 @@ const r=lastResult;
 $("resultIcon").textContent=r.won?"🏆":"💀";
 $("resultTitle").textContent=r.won?(r.bossKilled?"試煉完成・頭目擊敗！":"試煉完成！"):"結界崩壞・挑戰失敗";
 $("resultSub").innerHTML=r.won
-?`${esc(stageById(r.stageId).name)} 通關！擊敗 ${r.kills||0} 隻怪物${r.bossKilled?"（含頭目 👑）":""}，總傷害 ${r.totalDamage||0}；屬性優勢攻擊 ${r.advantageHits||0} 次、劣勢 ${r.disadvantageHits||0} 次，相剋額外傷害 ${(r.elementBonusDamage||0)>=0?"+":""}${r.elementBonusDamage||0}。${r.rewardRange?"★ 目前月考範圍，經驗值已入帳。":"📘 複習模式完成：無經驗值與卡牌，但最佳正確率已記錄。"}`
+?`${esc(stageById(r.stageId).name)} 通關！擊敗 ${r.kills||0} 隻怪物${r.bossKilled?"（含頭目 👑）":""}，總傷害 ${r.totalDamage||0}；屬性優勢攻擊 ${r.advantageHits||0} 次、劣勢 ${r.disadvantageHits||0} 次，相剋額外傷害 ${(r.elementBonusDamage||0)>=0?"+":""}${r.elementBonusDamage||0}。${r.playMode==="total"?"📘 總複習完成：經驗值已入帳，沒有通關獎勵卡。":"★ 月考複習完成：經驗值已入帳。"}`
 :`HP 歸零，在第 ${G?G.qIndex:1} 題倒下。去「錯題回顧」翻牌複習 ${esc(stageById(r.stageId).name)}，再回來復仇吧！`;
 const stat=(v,k)=>`<div class="statBox"><div class="v">${v}</div><div class="k">${k}</div></div>`;
 $("resultStats").innerHTML=
@@ -5144,6 +5599,8 @@ stat("+"+r.xp,"獲得經驗值 XP")+
 stat((r.kills||0)+" 隻","擊敗怪物"+(r.bossKilled?"（含頭目）":""))+
 stat("優勢 "+(r.advantageHits||0)+" 次","屬性相剋攻擊")+
 stat(((r.elementBonusDamage||0)>=0?"+":"")+(r.elementBonusDamage||0),"相剋額外傷害")+
+stat((r.critCount||0)+" 次","💥 爆擊（兩倍傷害）")+
+stat((r.chaseCount||0)+" 次","🌀 追擊（第二擊）")+
 stat("Lv."+levelFromXp(stats.xp),titleForLevel(levelFromXp(stats.xp)));
 const errEntries=Object.entries(r.errors).sort((a,b)=>b[1]-a[1]);
 $("resultErrors").innerHTML=errEntries.length
@@ -5156,8 +5613,11 @@ $("resultReward").innerHTML=!r.won?""
 <b style="font-size:23px">${esc(r.drawn.name)}</b>
 <div class="muted">${esc(r.drawn.desc)}</div>
 <div style="margin-top:8px">目前持有 <b class="gold">${cards[r.drawn.id]||0} 張</b>，集滿 3 張可向老師兌換</div></div>`
-:r.reviewMode?`<div class="warnBanner" style="margin-top:18px">📘 複習模式：本小節不是目前月考範圍，通關不給經驗值、不抽獎勵卡；最佳正確率與錯題已記錄，方便階段形成性評量。</div>`
-:`<div class="warnBanner" style="margin-top:18px">★ 本小節在目前月考獎勵範圍，經驗值已入帳；但已通關過，不重複抽獎勵卡（首次通關才抽，避免刷卡）。</div>`;
+:r.playMode==="total"?`<div class="warnBanner" style="margin-top:18px">📘 總複習模式：經驗值已入帳，但沒有通關獎勵卡；最佳正確率與錯題已記錄，方便階段形成性評量。</div>`
+:`<div class="warnBanner" style="margin-top:18px">★ 本小節在月考複習範圍，經驗值已入帳；但已通關過，不重複抽獎勵卡（首次通關才抽，避免刷卡）。</div>`;
+$("resultAlloc").innerHTML=r.unspentPoints>0
+?`<div class="warnBanner" style="margin-top:14px;border-color:var(--gold)">⭐ ${r.pointsGained>0?"升級了！本局獲得 "+r.pointsGained+" 點升級點數。":""}目前有 <b>${r.unspentPoints} 點</b>可自由分配到攻擊／防禦／爆擊率／追擊率／降低剋性。
+<button class="btn primary" id="btnAllocResult" type="button" style="width:100%;margin-top:10px">分配升級點數</button></div>`:"";
 }
 $("btnResultLobby").addEventListener("click",()=>{sfx.click();renderLobby();showScreen("lobby");});
 $("btnResultCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
@@ -5374,8 +5834,13 @@ $("profileWrap").innerHTML=`
 <span class="badge el-light">Lv.${lv} ${titleForLevel(lv)}</span></div>
 <div class="bar xp" style="margin:8px 0 5px"><i style="width:${Math.min(100,Math.round((stats.xp-cur)/(next-cur)*100))}%"></i></div>
 <div class="muted small">${esc(hero.name)}（${hero.gender}・${ELEMENTS[hero.el].name}屬性）・奧義「${esc(hero.skill)}」</div>
-<div class="muted small">總經驗值 ${stats.xp} XP・距 Lv.${lv+1} 還差 ${next-stats.xp} XP・已玩 ${stats.games} 局・累計答對 ${stats.totalCorrect} / ${stats.totalAttempts} 次</div>
+<div class="muted small">總經驗值 ${stats.xp} XP・距 Lv.${lv+1} 還差 ${next-stats.xp} XP（等級越高升級越難）・已玩 ${stats.games} 局・累計答對 ${stats.totalCorrect} / ${stats.totalAttempts} 次</div>
 </div></div>
+<h3 style="margin:20px 0 6px;font-weight:900">角色五屬性（基礎值＋升級點數分配）</h3>
+${heroStatsHTML(hero.id)}
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+<span class="small muted" style="font-weight:800">升級點數：累計 ${statPointsEarned(lv)} 點・已分配 ${statPointsSpent()} 點・可分配 ${statPointsUnspent()} 點</span>
+<button class="btn primary small" id="btnAllocProfile" type="button">⭐ 分配升級點數</button></div>
 <h3 style="margin:20px 0 6px;font-weight:900">六大能力熟練度雷達圖</h3>
 <div class="radarWrap">
 <div>${radarSVG()}</div>
@@ -5385,7 +5850,7 @@ return `<div class="radarLegendItem"><span class="radarDot" style="background:${
 <b>${ab.icon} ${ab.name}</b>
 <span class="pts">Lv.${alv} ${attrTitle(p)}・${p} 點</span></div>`;}).join("")}
 </div>
-<div class="radarNote">每題依題型歸入一個能力向度（純計算／判別判斷／推論應用／符號與式子／圖形幾何／資料與機率），獎勵範圍答對累積 1 點；雷達圖每軸滿格 25 點（宗師），圈線依序為 6／13／19／25 點。舊版熟練點數已轉入六大向度，總量不變。</div>
+<div class="radarNote">每題依題型歸入一個能力向度（純計算／判別判斷／推論應用／符號與式子／圖形幾何／資料與機率），月考複習與總複習答對皆累積 1 點；雷達圖每軸滿格 25 點（宗師），圈線依序為 6／13／19／25 點。舊版熟練點數已轉入六大向度，總量不變。</div>
 </div>
 <h3 style="margin:20px 0 6px;font-weight:900">翰林版小節進度與星等（形成性評量）</h3>
 ${CURRICULUM.map(sem=>`<details class="stageGroup" ${profile&&sem.grade===gradeFromClass(profile.cls)?"open":""}>
@@ -5396,7 +5861,7 @@ ${STAGES.filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter
 <span><b>${esc(st.code)} ${esc(st.sectionName)}</b> <span class="muted small">通關 ${stats.cleared[st.id]||0} 次</span></span>
 <span class="gold" style="font-weight:800">${stars(st.id)}</span></div>`).join("")}`).join("")}
 </details>`).join("")}
-<p class="muted small" style="line-height:1.8;margin-top:12px">只有目前月考（段考）獎勵範圍小節答對才增加經驗值與六大能力熟練度；複習小節只記錄最佳正確率、通關次數與錯題，方便老師看階段形成性評量結果。
+<p class="muted small" style="line-height:1.8;margin-top:12px">月考複習與總複習答對都增加經驗值與六大能力熟練度；只有月考複習（老師勾選、同年級）首次通關才抽獎勵卡，總複習沒有通關獎勵卡。最佳正確率、通關次數與錯題都會記錄，方便老師看階段形成性評量結果。
 </p>`;
 }
 
@@ -5718,6 +6183,7 @@ function emitEvent(eventType,topExtra,detail,opts){
     section:stage?stage.section:null,sectionName:stage?stage.sectionName:"",
     sectionCode:stage?stage.code:"",
     periodLabel:G?G.periodLabel||"":"",
+    playMode:G?G.playMode||"":"",xpEligible:G?G.xpEligible!==false:null,
     rewardRange:G?!!G.rewardRange:null,reviewMode:G?!!G.reviewMode:null,
     cardEligible:G?!!G.cardEligible:null},
     topExtra||{});
@@ -5748,6 +6214,18 @@ function ensureRunTracking(){ // 舊存檔相容：補 runId 與逐題追蹤欄�
     G.rewardEligible=G.cardEligible;
     G.periodLabel=curriculumContext().periodLabel;
   }
+  /* 舊進度相容：補模式、經驗值資格與五屬性快照；舊暴擊傷害
+     祝福（每層 +50%）轉為爆擊率 +10%（上限 40%）。 */
+  if(!G.playMode)G.playMode=G.rewardRange?"exam":"total";
+  if(typeof G.xpEligible!=="boolean")G.xpEligible=true;
+  if(!G.heroStats||typeof G.heroStats!=="object")
+    G.heroStats=heroStats(G.heroId||(profile?profile.heroId:"shota"));
+  if(typeof G.critRateBonus!=="number")
+    G.critRateBonus=Math.min(30,Math.round((G.critBonus||0)*20));
+  if(typeof G.chaseRateBonus!=="number")G.chaseRateBonus=0;
+  ["critCount","chaseCount","damageTaken"].forEach(k=>{
+    if(typeof G[k]!=="number")G[k]=0;});
+  if(typeof G.levelAtStart!=="number")G.levelAtStart=levelFromXp(stats.xp);
   if(!G.runId)G.runId=uuid();
   if(typeof G.trainingSeq!=="number")
     G.trainingSeq=(G.training&&G.training.active)?1:0;
@@ -5809,7 +6287,8 @@ function emitAnswerAttempt(isCorrect,after){
     section:q.section!=null?q.section:stageById(G.stageId).section,
     sectionName:q.sectionName||stageById(G.stageId).sectionName,
     sectionCode:q.sectionCode||stageById(G.stageId).code,
-    periodLabel:G.periodLabel||"",rewardRange:!!G.rewardRange,
+    periodLabel:G.periodLabel||"",playMode:G.playMode||"",
+    xpEligible:G.xpEligible!==false,rewardRange:!!G.rewardRange,
     reviewMode:!!G.reviewMode,cardEligible:!!G.cardEligible,
     aCategory:q.aCategory||(q.a!=null?categoryOfA(q.a):"")||"",
     coefficients:q.a!=null?{a:q.a,b:q.b,c:q.c}:null,
@@ -5838,6 +6317,10 @@ function syncPayload(result){
     sectionName:result?stageById(result.stageId).sectionName:"",
     sectionCode:result?stageById(result.stageId).code:"",
     periodLabel:result?result.periodLabel||"":"",
+    playMode:result?result.playMode||"":"",
+    xpEligible:result?result.xpEligible!==false:null,
+    critCount:result?result.critCount||0:null,
+    chaseCount:result?result.chaseCount||0:null,
     rewardRange:result?!!result.rewardRange:null,
     reviewMode:result?!!result.reviewMode:null,
     cardEligible:result?!!result.cardEligible:null,
@@ -6072,7 +6555,7 @@ function applySharedTeacherSettings(data,opts){
   if(options.force)teacherSettingsSyncedSeq=teacherSettingsEditSeq;
   saveSettings();
   renderClassSeatOptions();renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   updateQuestionModeStatus();renderAiBackendStatus();
   /* 老師正在教師面板內操作（輸入班級／座號、勾選小節、選段考
      時段等）時不重繪面板，避免打斷輸入或把剛取消的勾選、
@@ -6243,17 +6726,17 @@ function updateQuestionModeStatus(){
 function updateRewardCheckCount(){
   const el=$("rewardCheckCount");if(!el)return;
   el.textContent=settings.rewardOverrideEnabled
-    ?"★ 獎勵範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選後自動同步後端；學生重新開啟後反映）"
-    :"獎勵範圍依目前段考時段判定中：下方已勾選目前考試範圍 "
+    ?"★ 月考複習範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選後自動同步後端；學生重新開啟後反映）"
+    :"月考複習範圍依目前段考時段判定中：下方已勾選目前考試範圍 "
       +examRewardStageIds().length+" 個小節；勾選或取消任一小節即改為教師指定覆蓋。";
 }
 function updateRewardOverrideStatus(){
   const rewardNames=settings.rewardStages.map(id=>stageById(id).name);
   const examNames=examRewardStageIds().map(id=>stageById(id).name);
   $("rewardOverrideStatus").textContent=settings.rewardOverrideEnabled
-    ?"目前啟用覆蓋：只有勾選小節可升等得卡，並由教師開放。已勾選："
+    ?"目前啟用覆蓋：月考複習只出現勾選小節，且只對應學生自己的年級；可得經驗值、首次通關抽卡。已勾選："
       +(rewardNames.join("、")||"無")
-    :"目前未啟用覆蓋：獎勵小節就是目前段考時段的考試範圍："
+    :"目前未啟用覆蓋：月考複習小節就是目前段考時段、同年級的考試範圍："
       +(examNames.join("、")||"無");
   updateRewardCheckCount();
 }
@@ -6301,7 +6784,7 @@ function saveRewardOverrideFromPanel(){
   saveSettings();scheduleSharedTeacherSettingsSave();
   updateRewardOverrideStatus();updateTeacherCurriculumStatus();
   renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
 }
 function renderTeacherPanel(){
   $("teacherLogin").style.display=teacherLoggedIn?"none":"";
@@ -6505,7 +6988,7 @@ function applyClassConfigFromPanel(showToast){
     renderSeatPerClassRows();
   $("classConfigStatus").textContent="目前："+classConfigSummaryText(result.cfg);
   renderClassSeatOptions(); // 立即反映；已選班級／座號不在新範圍會清空要求重選，不刪 profile/進度
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   if(showToast)toast("🏫 "+classConfigSummaryText(result.cfg),4200);
   return true;
 }
@@ -6593,7 +7076,7 @@ $("manualPeriod").addEventListener("change",()=>{
   renderRewardStageChecks();
   updateRewardOverrideStatus();updateTeacherCurriculumStatus();
   renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   sfx.click();
   const ctx=curriculumContext();
   toast(settings.manualPeriod
@@ -6621,7 +7104,7 @@ $("questionMode").addEventListener("change",()=>{
   saveSettings();scheduleSharedTeacherSettingsSave();
   updateQuestionModeStatus();renderAiBackendStatus();
   renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   sfx.click();
   toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
 });
@@ -6673,7 +7156,7 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
   backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
   renderAiBackendStatus();renderTeacherAuthStatus();
   renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
+  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   renderTeacherPanel();
   toast(newGasUrl!==oldGasUrl
     ?"✅ 同步後端網址已更新，請用新後端的教師密碼重新登入"
@@ -6940,6 +7423,7 @@ function initPWA(){
 
 /* ---------- 初始化 ---------- */
 initPWA();
+populateLoginForm();
 renderLobby();
 if(profile)emitEvent("login",{},{source:"page_load",
   hasUnfinishedRun:!!LS.get("mq_progress",null)},{runId:"",stage:""});
@@ -6956,7 +7440,11 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   accessList,defaultStageForGrade,rewardStagesForGrade,examRewardStageIds,genSectionQuestion,
   genSectionTraining,
   GENERATORS,elementMult,matchupInfo,ABILITIES,abilityById,stageAbility,abilityForQuestion,
-  attackDamage,hitsToKill,MONSTER_HP,BOSS_HP,enemyMaxHpFor,rewardEligible,classOptions,seatRangeForClass,classListFromConfig,
+  attackDamage,hitsToKill,incomingDamage,MONSTER_HP,BOSS_HP,enemyMaxHpFor,rewardEligible,
+  HERO_STAT_DEFS,heroStats,runHeroStats,statAlloc,statPointsGrantForLevel,
+  statPointsEarned,statPointsSpent,statPointsUnspent,
+  learnedStageOpen,learnedStagesForGrade,modeStageList,defaultStageForMode,
+  playMode:()=>selMode,classOptions,seatRangeForClass,classListFromConfig,
   normalizeClassConfig,isCompleteClassConfig,classConfigKey,
   legacyClassConfig,classConfigSummaryText,
   classConfig:()=>JSON.parse(JSON.stringify(settings.classConfig)),
@@ -7090,6 +7578,66 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     {manualPeriod:"",rewardOverrideEnabled:true,rewardStages:["g8uc1s1"]});
   console.assert(override.filter(x=>x.access.reward).map(x=>x.stage.id).join(",")==="g8uc1s1",
     "勾選獎勵範圍覆蓋檢查失敗");
+  /* 月考複習只對應同年級：勾選其他年級小節不開放給本年級學生 */
+  const crossGrade=accessList(8,new Date(2026,11,15),
+    {manualPeriod:"",rewardOverrideEnabled:true,
+     rewardStages:["g7uc1s1","g9uc1s1","g8uc4s2"]});
+  console.assert(crossGrade.filter(x=>x.access.reward)
+      .map(x=>x.stage.id).join(",")==="g8uc4s2",
+    "月考複習同年級限制檢查失敗",
+    crossGrade.filter(x=>x.access.reward).map(x=>x.stage.id));
+  /* 總複習不管教師勾選，只開已學習範圍：八年級 12/15 已學
+     七年級全部＋八上第 1～3 次段考範圍，未學八下／九年級不開 */
+  const totalCtx=curriculumContext(new Date(2026,11,15),{manualPeriod:""});
+  const totalList=modeStageList("total",8,totalCtx,
+    {rewardOverrideEnabled:true,rewardStages:["g9uc1s1"]});
+  console.assert(totalList.every(st=>st.grade<8
+      ||(st.grade===8&&st.semester==="fall"))
+    &&totalList.some(st=>st.id==="g7uc1s1")
+    &&totalList.some(st=>st.id==="g8uc4s2")
+    &&!totalList.some(st=>st.grade===9),
+    "總複習已學習範圍檢查失敗",totalList.map(st=>st.id));
+  const examList=modeStageList("exam",8,totalCtx,
+    {rewardOverrideEnabled:true,rewardStages:["g7uc1s1","g8uc4s2"]});
+  console.assert(examList.map(st=>st.id).join(",")==="g8uc4s2",
+    "月考複習模式清單檢查失敗",examList.map(st=>st.id));
+  /* 升級點數依升級難度：Lv.2～3 每級 1、Lv.4～6 每級 2、
+     Lv.7～9 每級 3、Lv.10 起每級 4；等級越高所需經驗越多 */
+  console.assert(statPointsGrantForLevel(2)===1
+    &&statPointsGrantForLevel(3)===1
+    &&statPointsGrantForLevel(4)===2
+    &&statPointsGrantForLevel(6)===2
+    &&statPointsGrantForLevel(7)===3
+    &&statPointsGrantForLevel(9)===3
+    &&statPointsGrantForLevel(10)===4
+    &&statPointsEarned(1)===0&&statPointsEarned(4)===4
+    &&statPointsEarned(7)===11&&statPointsEarned(10)===21,
+    "升級點數級距檢查失敗");
+  console.assert(xpForLevel(3)-xpForLevel(2)
+      <xpForLevel(6)-xpForLevel(5)
+    &&xpForLevel(6)-xpForLevel(5)
+      <xpForLevel(10)-xpForLevel(9),
+    "等級越高升級越難檢查失敗");
+  /* 五屬性：爆擊兩倍、追擊為第一擊一半、上限與減傷 */
+  const critChase=attackDamage(0,1,
+    {atk:100,def:0,crit:40,chase:50,resist:0},null,1,
+    {crit:true,chase:true});
+  console.assert(critChase.dmg===200&&critChase.chase===50
+    &&critChase.total===250,"爆擊兩倍／追擊一半檢查失敗",critChase);
+  const capped=attackDamage(0,1,
+    {atk:100,def:0,crit:99,chase:99,resist:0},null,1,{expected:true});
+  console.assert(capped.critRate===40&&capped.chaseRate===50,
+    "爆擊率／追擊率上限檢查失敗",capped);
+  const counteredHit=incomingDamage(30,
+    {def:40,resist:99},"fire","wind");
+  const normalHit=incomingDamage(30,{def:40,resist:99},"earth","wind");
+  console.assert(counteredHit.countered&&counteredHit.resistRate===0.5
+    &&counteredHit.dmg===9&&normalHit.dmg===18,
+    "防禦／降低剋性減傷檢查失敗",counteredHit,normalHit);
+  console.assert(HEROES.every(h=>h.stats
+      &&HERO_STAT_DEFS.every(d=>typeof h.stats[d.id]==="number"))
+    &&new Set(HEROES.map(h=>JSON.stringify(h.stats))).size===12,
+    "12 位主角個別五屬性檢查失敗");
   /* 手動指定段考時段：考試範圍清單只含該學期該次段考小節，
      不含其他次段考單元；各年級獎勵小節與清單交集一致 */
   const manualCtx=curriculumContext(new Date(2026,11,15),{manualPeriod:"fall-2"});
