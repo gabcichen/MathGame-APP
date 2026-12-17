@@ -994,7 +994,7 @@ img,svg,canvas{max-width:100%}
     </div>
     <p class="small" id="rewardCheckCount" style="line-height:1.7;font-weight:800"></p>
     <div id="rewardStageChecks"></div>
-    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選變更會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。未啟用覆蓋時，依學生年級與目前段考時段自動判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期與手動時段需按下方「儲存教師設定」套用。</p>
+    <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選或取消勾選都會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。手動指定段考時段會立即套用並同步，獎勵小節只包含該次考試範圍，先前的勾選覆蓋會解除；之後再勾選／取消小節即改為教師指定。未啟用覆蓋時，依學生年級與目前段考時段判定：目前月考範圍可獲得經驗值，首次通關抽獎勵卡；已學過的舊範圍為複習模式，不給經驗值與卡牌；未教到的未來小節鎖定。段考日期需按下方「儲存教師設定」套用。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">🧩 出題模式與離線題組</h4>
     <label class="f" for="questionMode">出題模式（所有小節皆適用，變更即儲存）</label>
     <select id="questionMode">
@@ -1750,6 +1750,14 @@ function defaultStageForGrade(grade,ctx,options){
 function rewardStagesForGrade(grade,ctx,options){
   const context=ctx||curriculumContext();
   return STAGES.filter(s=>stageAccess(s,grade,context,options).reward);
+}
+/* 目前段考時段的考試範圍小節（全校共用清單：各年級該學期該次段考）。
+   未啟用教師勾選覆蓋時，獎勵小節就是這份清單；教師面板勾選清單
+   也以此顯示，避免舊覆蓋清單殘留非考試範圍單元造成混淆。 */
+function examRewardStageIds(ctx){
+  const context=ctx||curriculumContext();
+  return STAGES.filter(st=>st.semester===context.semester
+    &&st.exam===context.exam).map(st=>st.id);
 }
 function curriculumSummaryHTML(grade,ctx){
   const context=ctx||curriculumContext();
@@ -5947,6 +5955,10 @@ let teacherLoggedIn=false;
 let teacherToken="",teacherTokenExpiresAt="",teacherSettingsRevision=null;
 let teacherSessionPending=false;
 let teacherSettingsSaveTimer=null,teacherSettingsSavePromise=null,teacherSettingsSaveQueued=false;
+/* 本機教師設定編輯序號：editSeq>syncedSeq 表示有尚未同步到後端的
+   本機變更（例如同步進行中又取消勾選小節）。後端回傳的舊清單
+   不得覆蓋這些較新的本機變更，否則剛取消的勾選會被勾回來。 */
+let teacherSettingsEditSeq=0,teacherSettingsSyncedSeq=0;
 function restoreTeacherSession(){
   try{
     const raw=sessionStorage.getItem("mq_teacherSession");
@@ -5972,7 +5984,7 @@ async function verifyTeacherSession(){
       teacherLoggedIn=true;teacherSessionPending=false;
       if(data.expiresAt)teacherTokenExpiresAt=data.expiresAt;
       backendTeacherPasswordConfigured=true;
-      applySharedTeacherSettings(data);
+      applySharedTeacherSettings(data,{force:true});
       renderTeacherPanel();renderTeacherAuthStatus();
       return true;
     }
@@ -6010,8 +6022,21 @@ function sharedTeacherSettings(){
     rewardStages:settings.rewardStages.slice()
   };
 }
-function applySharedTeacherSettings(data){
+function applySharedTeacherSettings(data,opts){
   if(!data||typeof data!=="object")return false;
+  const options=opts||{};
+  /* 有尚未同步的本機變更時，後端回傳（同步回音或重新讀取的舊清單）
+     不得覆蓋本機較新的設定；preserveLocal 時只更新版本號，
+     讓排隊中的下一次同步能順利送出最新清單。登入／版本衝突
+     等必須以後端為準的情況由呼叫端傳 force。 */
+  if(teacherLoggedIn&&!options.force
+     &&teacherSettingsEditSeq>teacherSettingsSyncedSeq){
+    if(options.preserveLocal&&typeof data.revision==="number"){
+      teacherSettingsRevision=data.revision;
+      backendTeacherSettingsRevision=data.revision;
+    }
+    return false;
+  }
   const src=data.settings&&typeof data.settings==="object"?data.settings:data;
   /* 後端回傳須為完整 classConfig（v6 契約）；缺欄位視為後端尚未支援，
      保留本機設定，不以預設值覆蓋。 */
@@ -6044,14 +6069,17 @@ function applySharedTeacherSettings(data){
     teacherSettingsRevision=data.revision;
     backendTeacherSettingsRevision=data.revision;
   }
+  if(options.force)teacherSettingsSyncedSeq=teacherSettingsEditSeq;
   saveSettings();
   renderClassSeatOptions();renderLobby();
   if($("scr-create").classList.contains("active"))renderStageGrid();
   updateQuestionModeStatus();renderAiBackendStatus();
-  /* 老師正在班級與座號設定框內輸入時不重繪面板，避免打斷輸入；
-     設定值本身已套用，離開欄位後面板狀態會再更新。 */
+  /* 老師正在教師面板內操作（輸入班級／座號、勾選小節、選段考
+     時段等）時不重繪面板，避免打斷輸入或把剛取消的勾選、
+     剛選的手動時段洗回舊值；設定值本身已套用，下次開啟
+     設定或儲存後面板狀態會再更新。 */
   if(teacherLoggedIn&&!(document.activeElement
-     &&$("classConfigBox")&&$("classConfigBox").contains(document.activeElement)))
+     &&$("teacherPanel")&&$("teacherPanel").contains(document.activeElement)))
     renderTeacherPanel();
   return true;
 }
@@ -6079,9 +6107,11 @@ async function fetchSharedTeacherSettings(){
     if(data&&data.ok===true){
       if(typeof data.teacherPasswordConfigured==="boolean")
         backendTeacherPasswordConfigured=data.teacherPasswordConfigured;
-      applySharedTeacherSettings(data);
+      /* 本機有尚未同步的教師變更時不套用後端舊清單，
+         避免剛取消的勾選被讀回來的舊設定勾回去。 */
+      const applied=applySharedTeacherSettings(data);
       renderTeacherAuthStatus();
-      return true;
+      return applied;
     }
   }catch(e){}
   return false;
@@ -6107,8 +6137,10 @@ async function saveSharedTeacherSettingsNow(){
     teacherSettingsSaveQueued=true;
     return teacherSettingsSavePromise;
   }
+  clearTimeout(teacherSettingsSaveTimer);
   teacherSettingsSavePromise=(async()=>{
     teacherSettingsStatusText("教師設定同步到後端中…");
+    const seqAtSend=teacherSettingsEditSeq;
     try{
       const sentSettings=sharedTeacherSettings();
       const data=await backendPost({
@@ -6118,7 +6150,13 @@ async function saveSharedTeacherSettingsNow(){
         settings:sentSettings
       },15000);
       if(data&&data.ok===true){
-        applySharedTeacherSettings(data);
+        /* 同步進行中老師又改了設定（例如繼續取消勾選）：
+           後端回音是送出當下的舊清單，只更新版本號、保留
+           本機最新清單，並排隊再送一次，避免勾選被洗回去。 */
+        const hasNewerEdits=teacherSettingsEditSeq>seqAtSend;
+        applySharedTeacherSettings(data,{preserveLocal:true});
+        teacherSettingsSyncedSeq=Math.max(teacherSettingsSyncedSeq,seqAtSend);
+        if(hasNewerEdits)teacherSettingsSaveQueued=true;
         const echoed=normalizeClassConfig(
           data.settings&&data.settings.classConfig,
           {requireComplete:true});
@@ -6127,26 +6165,32 @@ async function saveSharedTeacherSettingsNow(){
            並提醒，不讓已設定好的班級清單被舊後端蓋掉。 */
         if(!echoed||classConfigKey(echoed)
             !==classConfigKey(sentSettings.classConfig)){
-          settings.classConfig=normalizeClassConfig(sentSettings.classConfig);
-          settings.classConfigCustomized=true;
-          settings.testClassMode=classOptions().join(",")==="810,811,812";
-          saveSettings();renderClassSeatOptions();
-          if(teacherLoggedIn&&!(document.activeElement
-             &&$("classConfigBox")&&$("classConfigBox").contains(document.activeElement)))
-            renderTeacherPanel();
+          if(!hasNewerEdits){
+            settings.classConfig=normalizeClassConfig(sentSettings.classConfig);
+            settings.classConfigCustomized=true;
+            settings.testClassMode=classOptions().join(",")==="810,811,812";
+            saveSettings();renderClassSeatOptions();
+            if(teacherLoggedIn&&!(document.activeElement
+               &&$("teacherPanel")&&$("teacherPanel").contains(document.activeElement)))
+              renderTeacherPanel();
+          }
           teacherSettingsStatusText("⚠️ 其他教師設定已同步，但後端尚未完整支援班級與座號設定同步（例如依年級班級總數）：請更新 Code.gs v6 並重新部署；班級與座號先保存在本機，其他裝置還讀不到。");
           return "partial";
         }
-        teacherSettingsStatusText("✅ 教師設定已同步到後端（所有裝置共用）。");
+        teacherSettingsStatusText(hasNewerEdits
+          ?"教師設定變更中，準備同步到後端…"
+          :"✅ 教師設定已同步到後端（所有裝置共用）。");
         return true;
       }
       if(data&&data.error==="teacher_settings_conflict"){
-        applySharedTeacherSettings(data);
+        teacherSettingsSaveQueued=false;
+        applySharedTeacherSettings(data,{force:true});
         teacherSettingsStatusText("⚠️ 設定已在其他裝置更新，已載入後端最新版本。");
         toast("教師設定已在其他裝置更新，已載入最新版本",4200);
         return false;
       }
       if(data&&data.error==="teacher_unauthorized"){
+        teacherSettingsSaveQueued=false;
         clearTeacherSession();renderTeacherPanel();
         toast("教師通行證已失效，請重新登入",4200);
         return false;
@@ -6168,6 +6212,7 @@ async function saveSharedTeacherSettingsNow(){
 }
 function scheduleSharedTeacherSettingsSave(){
   if(!teacherLoggedIn)return;
+  teacherSettingsEditSeq++;
   teacherSettingsStatusText("教師設定變更中，準備同步到後端…");
   clearTimeout(teacherSettingsSaveTimer);
   teacherSettingsSaveTimer=setTimeout(()=>{saveSharedTeacherSettingsNow();},600);
@@ -6199,40 +6244,21 @@ function updateRewardCheckCount(){
   const el=$("rewardCheckCount");if(!el)return;
   el.textContent=settings.rewardOverrideEnabled
     ?"★ 獎勵範圍覆蓋啟用中：已勾選 "+settings.rewardStages.length+" / "+STAGES.length+" 個小節（勾選後自動同步後端；學生重新開啟後反映）"
-    :"獎勵範圍自動判斷中（依年級＋段考時段）；勾選任一小節即自動啟用覆蓋、改為教師指定。";
+    :"獎勵範圍依目前段考時段判定中：下方已勾選目前考試範圍 "
+      +examRewardStageIds().length+" 個小節；勾選或取消任一小節即改為教師指定覆蓋。";
 }
 function updateRewardOverrideStatus(){
   const rewardNames=settings.rewardStages.map(id=>stageById(id).name);
+  const examNames=examRewardStageIds().map(id=>stageById(id).name);
   $("rewardOverrideStatus").textContent=settings.rewardOverrideEnabled
     ?"目前啟用覆蓋：只有勾選小節可升等得卡，並由教師開放。已勾選："
       +(rewardNames.join("、")||"無")
-    :"目前未啟用覆蓋：依學生年級與目前段考時段自動判定獎勵小節。";
+    :"目前未啟用覆蓋：獎勵小節就是目前段考時段的考試範圍："
+      +(examNames.join("、")||"無");
   updateRewardCheckCount();
 }
-/* 獎勵勾選即時儲存：讀取面板勾選 → 本機快取並同步後端；
-   學生裝置重新開啟後讀取同一份共用設定。 */
-function saveRewardOverrideFromPanel(){
-  settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
-  settings.rewardStages=Array.from(
-    document.querySelectorAll("[data-reward-stage]:checked"))
-    .map(x=>x.dataset.rewardStage);
-  saveSettings();scheduleSharedTeacherSettingsSave();
-  updateRewardOverrideStatus();
-  renderLobby();
-  if($("scr-create").classList.contains("active"))renderStageGrid();
-}
-function renderTeacherPanel(){
-  $("teacherLogin").style.display=teacherLoggedIn?"none":"";
-  $("teacherPanel").style.display=teacherLoggedIn?"":"none";
-  if(!teacherLoggedIn){$("rosterWrap").innerHTML="";return;} // 未登入不留真實姓名於畫面
-  upsertRoster(false);
-  renderClassConfigPanel();
+function updateTeacherCurriculumStatus(){
   const ctx=curriculumContext();
-  $("manualPeriod").value=settings.manualPeriod||"";
-  document.querySelectorAll("[data-cutoff]").forEach(input=>{
-    input.value=settings.examCutoffs[input.dataset.cutoff]||"";});
-  $("rewardOverrideToggle").checked=!!settings.rewardOverrideEnabled;
-  const rewardNames=settings.rewardStages.map(id=>stageById(id).name);
   $("teacherCurriculumStatus").innerHTML=
     "目前判定："+esc(ctx.dateLabel)+"・"+ctx.schoolYear+" 學年度 "
     +esc(ctx.periodLabel)+(ctx.manual?"（教師手動指定）":"（依裝置日期自動判斷）")
@@ -6242,6 +6268,52 @@ function renderTeacherPanel(){
     +esc(rewardStagesForGrade(8,ctx).map(st=>st.name).join("、")||"無")
     +"<br>出題模式："+esc(QUESTION_MODES[questionMode()])
     +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題";
+}
+/* 勾選清單顯示目前真正生效的獎勵小節：覆蓋啟用時顯示教師勾選
+   清單；未啟用時顯示目前段考時段的考試範圍，不殘留舊清單的
+   非考試範圍單元，老師取消其中任一小節即改為教師指定。 */
+function renderRewardStageChecks(){
+  const checkedIds=new Set(settings.rewardOverrideEnabled
+    ?settings.rewardStages:examRewardStageIds());
+  $("rewardStageChecks").innerHTML=CURRICULUM.map(sem=>
+    sem.chapters.map(ch=>`<div class="rewardCheckGroup">
+      <h5>${esc(sem.semesterName)} 第${ch.chapter}章 ${esc(ch.name)}</h5>
+      <div class="rewardCheckGrid">${STAGES
+        .filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter===ch.chapter)
+        .map(st=>`<label class="checkRow"><input type="checkbox" data-reward-stage="${st.id}"
+          ${checkedIds.has(st.id)?"checked":""}>
+          ${esc(st.code)} ${esc(st.sectionName)}
+          <span class="muted small">（${st.exam===3?"期末考":"第"+["","一","二"][st.exam]+"次段考"}・離線${OFFLINE_BANK_SIZE}題）</span>
+          </label>`).join("")}</div></div>`).join("")).join("");
+}
+function setRewardCheckboxes(ids){
+  const idSet=new Set(ids);
+  document.querySelectorAll("[data-reward-stage]").forEach(box=>{
+    box.checked=idSet.has(box.dataset.rewardStage);});
+}
+/* 獎勵勾選即時儲存：讀取面板勾選 → 本機快取並同步後端；
+   學生裝置重新開啟後讀取同一份共用設定。 */
+function saveRewardOverrideFromPanel(){
+  settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
+  settings.rewardStages=Array.from(
+    document.querySelectorAll("[data-reward-stage]:checked"))
+    .map(x=>x.dataset.rewardStage);
+  saveSettings();scheduleSharedTeacherSettingsSave();
+  updateRewardOverrideStatus();updateTeacherCurriculumStatus();
+  renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+}
+function renderTeacherPanel(){
+  $("teacherLogin").style.display=teacherLoggedIn?"none":"";
+  $("teacherPanel").style.display=teacherLoggedIn?"":"none";
+  if(!teacherLoggedIn){$("rosterWrap").innerHTML="";return;} // 未登入不留真實姓名於畫面
+  upsertRoster(false);
+  renderClassConfigPanel();
+  $("manualPeriod").value=settings.manualPeriod||"";
+  document.querySelectorAll("[data-cutoff]").forEach(input=>{
+    input.value=settings.examCutoffs[input.dataset.cutoff]||"";});
+  $("rewardOverrideToggle").checked=!!settings.rewardOverrideEnabled;
+  updateTeacherCurriculumStatus();
   updateRewardOverrideStatus();
   updateQuestionModeStatus();
   const stageOptions=STAGES.map(st=>
@@ -6251,16 +6323,7 @@ function renderTeacherPanel(){
   $("rewardRangeEnd").innerHTML=stageOptions;
   $("rewardRangeStart").value=STAGES.some(st=>st.id===prevStart)?prevStart:"g8uc4s1";
   $("rewardRangeEnd").value=STAGES.some(st=>st.id===prevEnd)?prevEnd:"g8uc4s3";
-  $("rewardStageChecks").innerHTML=CURRICULUM.map(sem=>
-    sem.chapters.map(ch=>`<div class="rewardCheckGroup">
-      <h5>${esc(sem.semesterName)} 第${ch.chapter}章 ${esc(ch.name)}</h5>
-      <div class="rewardCheckGrid">${STAGES
-        .filter(st=>st.grade===sem.grade&&st.semester===sem.semester&&st.chapter===ch.chapter)
-        .map(st=>`<label class="checkRow"><input type="checkbox" data-reward-stage="${st.id}"
-          ${settings.rewardStages.includes(st.id)?"checked":""}>
-          ${esc(st.code)} ${esc(st.sectionName)}
-          <span class="muted small">（${st.exam===3?"期末考":"第"+["","一","二"][st.exam]+"次段考"}・離線${OFFLINE_BANK_SIZE}題）</span>
-          </label>`).join("")}</div></div>`).join("")).join("");
+  renderRewardStageChecks();
   const fmtTime=t=>t?new Date(t).toLocaleString("zh-TW",{hour12:false}):"—";
   const rows=roster.slice().sort((a,b)=>String(a.cls).localeCompare(String(b.cls))||a.seat-b.seat);
   $("rosterWrap").innerHTML=rows.length?`<table class="rosterTable"><thead><tr>
@@ -6464,7 +6527,7 @@ $("btnTeacherLogin").addEventListener("click",async()=>{
     if(data&&data.ok===true&&data.token){
       setTeacherSession(data.token,data.expiresAt);
       backendTeacherPasswordConfigured=true;
-      applySharedTeacherSettings(data);
+      applySharedTeacherSettings(data,{force:true});
       $("teacherPass").value="";
       sfx.blessing();renderTeacherPanel();renderTeacherAuthStatus();
       toast("🔐 已進入教師管理模式（後端驗證）");
@@ -6514,21 +6577,44 @@ $("btnRewardClearAll").addEventListener("click",()=>{
 });
 $("btnRewardAuto").addEventListener("click",()=>{
   $("rewardOverrideToggle").checked=false;
+  setRewardCheckboxes(examRewardStageIds());
   saveRewardOverrideFromPanel();sfx.click();
-  toast("已回復自動判斷：依年級與段考時段判定獎勵小節（已儲存）");
+  toast("已回復依段考時段判定：獎勵小節只包含目前考試範圍（已儲存）");
 });
-/* 勾選變更即時儲存（事件委派，勾選清單重繪後仍有效） */
+/* 手動指定段考時段立即套用並同步：獎勵範圍只包含該次考試範圍，
+   先前的勾選覆蓋一併解除，避免非考試範圍單元殘留在獎勵清單；
+   之後再勾選／取消小節，即改為教師指定覆蓋。 */
+$("manualPeriod").addEventListener("change",()=>{
+  settings.manualPeriod=$("manualPeriod").value;
+  settings.rewardOverrideEnabled=false;
+  settings.rewardStages=examRewardStageIds();
+  $("rewardOverrideToggle").checked=false;
+  saveSettings();scheduleSharedTeacherSettingsSave();
+  renderRewardStageChecks();
+  updateRewardOverrideStatus();updateTeacherCurriculumStatus();
+  renderLobby();
+  if($("scr-create").classList.contains("active"))renderStageGrid();
+  sfx.click();
+  const ctx=curriculumContext();
+  toast(settings.manualPeriod
+    ?"📚 已手動指定"+ctx.periodLabel+"：獎勵小節只包含該次考試範圍（同步後端中）"
+    :"📚 已回復依裝置日期自動判斷：獎勵小節只包含目前考試範圍（同步後端中）",4200);
+});
+/* 勾選變更即時儲存（事件委派，勾選清單重繪後仍有效）；
+   勾選或取消都改為教師指定覆蓋，取消考試範圍小節也會生效。 */
 $("rewardStageChecks").addEventListener("change",e=>{
   if(e.target&&e.target.matches&&e.target.matches("[data-reward-stage]")){
-    if(e.target.checked)$("rewardOverrideToggle").checked=true;
+    $("rewardOverrideToggle").checked=true;
     saveRewardOverrideFromPanel();
   }
 });
 $("rewardOverrideToggle").addEventListener("change",()=>{
+  if(!$("rewardOverrideToggle").checked)
+    setRewardCheckboxes(examRewardStageIds());
   saveRewardOverrideFromPanel();
   toast(settings.rewardOverrideEnabled
     ?"★ 獎勵範圍覆蓋已啟用（已同步後端；學生重新開啟後反映）"
-    :"已回復自動判斷獎勵小節（同步後端中）");
+    :"已回復依段考時段判定：獎勵小節只包含目前考試範圍（同步後端中）");
 });
 $("questionMode").addEventListener("change",()=>{
   settings.questionMode=$("questionMode").value;
@@ -6561,8 +6647,12 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
   settings.examCutoffsV2Migrated=true;
   settings.questionMode=$("questionMode").value;
   settings.rewardOverrideEnabled=$("rewardOverrideToggle").checked;
-  settings.rewardStages=Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
-    .map(x=>x.dataset.rewardStage);
+  /* 未啟用覆蓋時清單對齊目前考試範圍，不把舊勾選清單送回後端 */
+  settings.rewardStages=settings.rewardOverrideEnabled
+    ?Array.from(document.querySelectorAll("[data-reward-stage]:checked"))
+      .map(x=>x.dataset.rewardStage)
+    :examRewardStageIds();
+  teacherSettingsEditSeq++;
   saveSettings();
 
   let sharedSaved=false;
@@ -6621,7 +6711,9 @@ $("btnChangePass").addEventListener("click",async()=>{
     },20000);
     if(data&&data.ok===true&&data.token){
       setTeacherSession(data.token,data.expiresAt);
-      applySharedTeacherSettings(data);
+      applySharedTeacherSettings(data,{preserveLocal:true});
+      if(teacherSettingsEditSeq>teacherSettingsSyncedSeq)
+        scheduleSharedTeacherSettingsSave();
       $("currentTeacherPass").value="";$("newTeacherPass").value="";
       sfx.blessing();
       toast("✅ 教師密碼已在後端修改，所有裝置改用新密碼",4200);
@@ -6861,7 +6953,7 @@ if(settings.gasUrl){
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
 window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   CURRICULUM,STAGES,stageById,isQuadraticStage,curriculumContext,stageAccess,
-  accessList,defaultStageForGrade,rewardStagesForGrade,genSectionQuestion,
+  accessList,defaultStageForGrade,rewardStagesForGrade,examRewardStageIds,genSectionQuestion,
   genSectionTraining,
   GENERATORS,elementMult,matchupInfo,ABILITIES,abilityById,stageAbility,abilityForQuestion,
   attackDamage,hitsToKill,MONSTER_HP,BOSS_HP,enemyMaxHpFor,rewardEligible,classOptions,seatRangeForClass,classListFromConfig,
@@ -6883,7 +6975,7 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     teacherPasswordConfigured:backendTeacherPasswordConfigured}),
   teacherState:()=>({loggedIn:teacherLoggedIn,
     revision:teacherSettingsRevision,settings:sharedTeacherSettings()}),
-  fetchSharedTeacherSettings,saveSharedTeacherSettingsNow,
+  fetchSharedTeacherSettings,saveSharedTeacherSettingsNow,applySharedTeacherSettings,
   usedSigs:()=>usedSigs.slice(),usedCoefSigs:()=>usedCoefSigs.slice(),
   syncQueue:()=>JSON.parse(JSON.stringify(syncQueue)),
   sessionId:()=>SESSION_ID,plainText,flushSyncQueue,checkBackendVersion,
@@ -6998,6 +7090,26 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     {manualPeriod:"",rewardOverrideEnabled:true,rewardStages:["g8uc1s1"]});
   console.assert(override.filter(x=>x.access.reward).map(x=>x.stage.id).join(",")==="g8uc1s1",
     "勾選獎勵範圍覆蓋檢查失敗");
+  /* 手動指定段考時段：考試範圍清單只含該學期該次段考小節，
+     不含其他次段考單元；各年級獎勵小節與清單交集一致 */
+  const manualCtx=curriculumContext(new Date(2026,11,15),{manualPeriod:"fall-2"});
+  const manualIds=examRewardStageIds(manualCtx);
+  console.assert(manualIds.length>0&&manualIds.every(id=>{
+      const st=stageById(id);return st.semester==="fall"&&st.exam===2;}),
+    "手動段考範圍清單混入非考試範圍小節",manualIds);
+  [7,8,9].forEach(g=>{
+    const ids=rewardStagesForGrade(g,manualCtx,
+      {rewardOverrideEnabled:false}).map(st=>st.id);
+    console.assert(ids.every(id=>manualIds.includes(id))
+      &&ids.length===manualIds.filter(id=>stageById(id).grade===g).length,
+      "手動段考範圍年級獎勵小節檢查失敗",g,ids);});
+  /* 取消勾選考試範圍小節後改為教師指定：被取消者不再是獎勵小節 */
+  const unchecked=accessList(8,new Date(2026,11,15),
+    {manualPeriod:"fall-2",rewardOverrideEnabled:true,
+     rewardStages:manualIds.filter(id=>id!=="g8uc2s2")});
+  console.assert(!unchecked.find(x=>x.stage.id==="g8uc2s2").access.reward
+    &&unchecked.find(x=>x.stage.id==="g8uc3s1").access.reward,
+    "取消勾選小節檢查失敗");
   /* 出題模式：純離線不呼叫 AI、混合只出魔王題、AI 優先每題可呼叫 */
   console.assert(aiQuestionAllowed("offline",true)===false
     &&aiQuestionAllowed("offline",false)===false
