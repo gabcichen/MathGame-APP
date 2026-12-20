@@ -856,7 +856,7 @@ img,svg,canvas{max-width:100%}
   .v9Actions{width:100%}
 }
 
-/* ===== 操作手冊（教師／學生）：首次登入強制教學＋另開新頁 ===== */
+/* ===== 操作手冊：教師自行開啟教學頁／學生首次登入強制教學 ===== */
 .manualBtn{width:100%;margin-top:10px;border:1.5px solid rgba(57,213,255,.75);border-radius:14px;
   padding:14px 16px;color:#fff;font-weight:900;font-size:17px;text-align:left;line-height:1.55;
   background:linear-gradient(100deg,rgba(12,92,120,.95),rgba(72,36,150,.95))}
@@ -1361,7 +1361,7 @@ body.manual-standalone #pwaUpdate{display:none!important}
       <div id="teacherPortalWrap" style="display:none">
         <div id="teacherIdentity"></div>
         <button class="manualBtn" id="btnTeacherManual" type="button">📖 教師使用手冊
-          <small>首次啟用、建班與共同教師、指派任務、學生 PIN、學習分析、發放獎勵、轉班／升年級／封存、隱私與故障排除（另開新頁，不影響目前登入）</small></button>
+          <small>首次啟用、建班與共同教師、指派任務、學生 PIN、學習分析、發放獎勵、轉班／升年級／封存、隱私與故障排除（另開教學頁面視窗，看不看由你決定，不影響目前登入）</small></button>
         <div class="teacherGrid">
           <div class="teacherCard">
             <h3>🏫 我的班級</h3>
@@ -1677,7 +1677,7 @@ body.manual-standalone #pwaUpdate{display:none!important}
 </main>
 
 
-<!-- ============ 操作手冊（首次登入強制教學／另開新頁／同頁 fallback） ============ -->
+<!-- ============ 操作手冊（教師自行開啟／學生首次強制教學／同頁 fallback） ============ -->
 <div id="manualOverlay" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
   <div class="manualHead">
     <h2 id="manualTitle">📖 操作手冊</h2>
@@ -10887,9 +10887,8 @@ function renderTeacherPortal(){
   $("teacherPortalWrap").style.display=
     tpSession&&!mustChange&&!tpVerifying&&!backendBlocked?"":"none";
   if(!tpSession||mustChange||tpVerifying||backendBlocked)return;
-  /* 正式教師帳號第一次登入（含首次啟用改完密碼後）：先全螢幕
-     強制顯示教師手冊教學，讀完才操作面板（面板在教學下方載入）。 */
-  maybeForceTeacherManual();
+  /* 教師登入（含首次啟用改完密碼後）直接進入面板；教師手冊只由
+     面板按鈕另外跳出教學頁面視窗，看不看由教師自行決定。 */
   const role=teacherRoleById(tpSession.heroRole);
   $("teacherIdentity").innerHTML=`<div class="modeBanner ${tpSession.mode==="backend"?"backend":"local"}">
     ${role.icon} <b>${esc(tpSession.nickname||tpSession.username)}</b>
@@ -18748,12 +18747,15 @@ const runV7MockSelfTest=runV8MockSelfTest;
    - 內容依已交付的教師版（完整章節）與學生版（簡短版）手冊改寫為
      遊戲內 HTML；截圖為手冊示範畫面（已壓縮，放在 assets/manual/），
      不含真實學生資料、密碼、PIN 或啟用碼真值。
-   - 教師／學生正式帳號第一次成功登入（本機尚未記錄看過）時，
-     全螢幕強制顯示教學，捲到接近底部後才能按「我已閱讀，開始使用」。
-   - 看過狀態只存在本機 localStorage，以帳號識別分鍵（教師帳號；
-     學生以 accountSaveId 為主、班級+座號為輔），不存姓名／PIN／密碼。
-     換裝置或清除網站資料後會再看一次。
-   - 之後由教師面板／學生大廳按鈕另開新頁（?manual=teacher|student）；
+   - 教師不強制看手冊：登入後直接進教師面板，只在按下「📖 教師使用
+     手冊」時另外跳出教學頁面視窗，看不看由教師自行決定。舊版留下的
+     教師看過旗標不再讀取，不影響登入。
+   - 學生正式帳號第一次成功登入（本機尚未記錄看過）時，全螢幕強制
+     顯示教學，捲到接近底部後才能按「我已閱讀，開始使用」。
+   - 學生看過狀態只存在本機 localStorage，以 accountSaveId 為主、
+     班級+座號為輔分鍵，不存姓名／PIN／密碼。換帳號會再看一次；
+     換裝置或清除網站資料後也會再看一次。
+   - 教師面板／學生大廳按鈕另開新頁（?manual=teacher|student）；
      彈出視窗被擋或 App 全螢幕模式時，改同頁全螢幕開啟並可關閉返回。
    ================================================================ */
 const MANUAL_ROUTE=(()=>{try{
@@ -19233,10 +19235,6 @@ function manualMarkSeen(kind,keys){
   keys.forEach(k=>{store[kind][k]=now;});
   LS.set(MANUAL_SEEN_KEY,store);
 }
-function teacherManualKeys(){
-  return tpSession&&tpSession.mode==="backend"&&tpSession.username
-    ?["teacher:"+String(tpSession.username).trim().toLowerCase()]:[];
-}
 function studentManualKeys(){
   if(!studentAuthenticated()||!profile)return[];
   const keys=[];
@@ -19289,9 +19287,7 @@ function openManual(kind,opts){
     readDone:false,closeFailed:false};
   $("manualTitle").textContent=manualTitleText(kind,manualState.mode);
   $("manualSub").textContent=manualState.mode==="forced"
-    ?(kind==="teacher"
-      ?"歡迎第一次登入教師模式。請先讀完教師使用手冊，再進入教師面板。"
-      :"歡迎第一次登入學生模式。請先讀完學生操作手冊，再進入學生大廳。")
+    ?"歡迎第一次登入學生模式。請先讀完學生操作手冊，再進入學生大廳。"
     :(kind==="teacher"
       ?"教師使用手冊：建班、指派、分析、獎勵、封存與故障排除。"
       :"學生操作手冊：第一次啟用、設定 PIN、之後登入與開始練習。");
@@ -19368,18 +19364,6 @@ function openManualNewTab(kind){
   if(win){try{win.opener=null;}catch(e){}return;}
   openManual(kind,{mode:"view"});
   toast("瀏覽器擋下新分頁，已改以同頁全螢幕開啟手冊；關閉後回到原畫面，登入狀態不受影響。",6200);
-}
-function maybeForceTeacherManual(){
-  if(MANUAL_ROUTE||manualState)return false;
-  if(!tpSession||tpSession.mode!=="backend"||tpSession.mustChangePassword)
-    return false;
-  const scr=$("scr-teacher");
-  if(!scr||!scr.classList.contains("active"))return false;
-  const keys=teacherManualKeys();
-  if(!keys.length||manualHasSeen("teacher",keys))return false;
-  openManual("teacher",{mode:"forced",accountKeys:keys,
-    onDone:()=>renderTeacherPortal()});
-  return true;
 }
 function maybeForceStudentManual(onDone){
   if(MANUAL_ROUTE||manualState)return false;
