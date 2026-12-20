@@ -760,8 +760,6 @@ img,svg,canvas{max-width:100%}
   background:linear-gradient(165deg,rgba(40,36,104,.88),rgba(14,12,44,.94));line-height:1.65;width:100%}
 .studentCard.sel{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(57,213,255,.35)}
 .adviceList{margin:8px 0 0;padding-left:22px;line-height:1.85}
-.contractBox{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.3);line-height:1.75}
-.contractBox code{color:var(--cyan);word-break:break-word}
 .rolePick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:8px}
 @media (max-width:640px){
   .analysisRow{grid-template-columns:minmax(0,1fr) auto}
@@ -1590,94 +1588,6 @@ img,svg,canvas{max-width:100%}
           <div id="teacherStudentDetail" style="margin-top:14px"></div>
         </div>
       </div>
-
-      <details class="contractBox">
-        <summary style="font-weight:900;cursor:pointer">後端 Code.gs v9 API 契約（前端 adapter）</summary>
-        <p>除 GET <code>ping</code> 外，請求皆帶 <code>appId</code>、<code>clientOrigin</code>、<code>clientPath</code>；
-        v9 端點一律 POST JSON。教師密碼、學生 PIN、啟用碼與教師邀請碼只在操作當下傳送，前端不保存明文、不內嵌初始啟用密碼或範例真值；教師 token 與 studentToken 分開放在 sessionStorage。
-        教師通行證只放 sessionStorage，<code>scope=password_change_only</code> 只能改密碼／登出／查 session，
-        <code>scope=teacher</code> 才能用班級、分析與發放；舊版共用教師通行證分開保存。</p>
-        <ul class="adviceList">
-          <li>帳號：<code>teacher_account_register / activate / login / session_check / logout / change_password</code>、
-          <code>teacher_profile_get/update</code>、<code>teacher_account_settings_get/update</code>。</li>
-          <li>班級與多教師：<code>teacher_class_create / list / update / regenerate_code / members</code>、
-          <code>teacher_class_teachers_list</code>、<code>teacher_class_invite_create/list/revoke/accept</code>、
-          <code>teacher_class_teacher_remove</code>、<code>teacher_class_teacher_role_update</code>、
-          <code>teacher_class_ownership_transfer</code>、<code>teacher_class_leave</code>、
-          <code>teacher_class_join_request_create/list/approve/reject</code>。
-          同一學年同一班級已存在時回 <code>class_already_exists</code>，不建立重複班級，
-          只提供教師邀請碼或加入申請流程。</li>
-          <li>學生唯一帳號與轉班：<code>teacher_student_transfer_create/approve/reject/list</code>、
-          <code>teacher_student_restore</code>；
-          每位學生只有一個全域帳號與一個 active enrollment，轉班保留帳號、PIN、勇者存檔、稱號、卡片、錯題與歷史。</li>
-          <li>入學學年度：<code>admissionSchoolYear</code> 為七年級入學屆別參考，
-          首次建帳號依 <code>schoolYear-(grade-7)</code> 推導（115 學年七／八／九年級為 115／114／113）；
-          升年級、轉班、留級、畢業封存與 restore 不改變。學生不可自行修改；
-          只有班級 owner 可用 <code>teacher_student_admission_year_update
-          {token,classId,seat,admissionSchoolYear,reason?,enrollmentId?,
-          currentAdmissionSchoolYear?}</code> 修正，同座位不同屆歷史學生須帶
-          enrollmentId 或 currentAdmissionSchoolYear 精確選取；co_teacher 回
-          <code>teacher_forbidden</code>，非成員／被移除回 <code>class_not_found</code>。
-          <code>firstEnrolledSchoolYear</code>／<code>accountCreatedSchoolYear</code>／
-          <code>expectedGraduationSchoolYear</code>／<code>classAdmissionSchoolYear</code>／
-          <code>admissionSchoolYearSource</code>／<code>admissionMatchesClass</code>
-          分別表示首次入班、系統建帳號、預期畢業、班級屆別、來源與是否與班級屆別一致；
-          不一致時保留學生原值並提示。排行榜不揭露入學學年度。</li>
-          <li>封存資料查詢：<code>teacher_archive_search
-          {token,admissionSchoolYear?,schoolYear?,schoolClass?,classNumber?,
-          grade?,status?,seat?,keyword?,limit?,offset?}</code>；
-          status 為 active／scheduled／graduated／archived／all，省略時後端預設
-          graduated／archived，UI 選全部才送 <code>status:"all"</code>；
-          limit 預設 50、最大 100。回 results／students／classes／pagination／filters，
-          學生列以 enrollment 為單位，scheduled／封存空班級可回 type:"class" 列；
-          enrollmentId 只作導航鍵、絕不顯示，結果不含 PIN、啟用碼、帳號／存檔 ID、
-          token、joinCode 或 save。只回教師自己成員班級資料；封存資料唯讀，
-          復原入口只依後端 <code>canRestore</code>／<code>readOnly</code> 顯示，
-          co_teacher 不可復原。</li>
-          <li>學生存檔：<code>student_game_save_get {studentToken,accountSaveId?,cls?,seat?,classCode?}</code>、
-          <code>student_game_save_put {studentToken,accountSaveId?,baseRevision,clientUpdatedAt,deviceId,save}</code>；
-          save 為 schemaVersion 1 allowlist，不含 PIN、啟用碼、token、真實姓名、班級代碼，
-          也不含 admissionSchoolYear、firstEnrolledSchoolYear、accountCreatedSchoolYear、
-          expectedGraduationSchoolYear、classAdmissionSchoolYear（meta 亦然；任一位置出現後端回
-          <code>save_sensitive_field</code>）。前端送出前深層移除這些鍵，本機舊存檔一併遷移移除；
-          入學屆別只從 save get／put 回應的 enrollment／learningScope 讀後端權威值顯示。
-          存檔跟著全域帳號走，不跟班級、座號、年級或單一裝置綁死。升年級、轉班、留級、換裝置都不重置；
-          學習範圍只隨目前 enrollment 年級與教師指派更新，舊年級可總複習。衝突以合併後重試，卡片數量以
-          <code>stateAuthority</code>／<code>student_state_sync</code> append-only 事件為權威，
-          已領發放以 <code>grantAuthority</code> 聯集防重複。教師不可讀寫學生存檔。</li>
-          <li>學年 rollover：<code>teacher_student_promotion_action_update</code>、
-          <code>teacher_rollover_status/preview/run</code>、<code>teacher_conflict_list</code>；
-          預設 Asia/Taipei 每年 8/1 七升八、八升九、九年級畢業封存，
-          scheduled 預建班於 rollover 啟用，衝突時不假裝完成。</li>
-          <li>學生 PIN：教師以 <code>teacher_student_activation_create</code> 單一／多座號／範圍／整班產生一次性啟用碼，
-          另有 <code>teacher_student_pin_reset / disable</code> 與 <code>teacher_student_token_revoke</code>；
-          學生以 <code>student_account_activate</code>（alias <code>student_pin_activate</code>）首次設定 PIN、
-          以目前班級、座號與 PIN 呼叫 <code>student_login</code>，
-          <code>student_session_check / logout / pin_change</code> 帶 studentToken，classCode、cls、seat 可選但若帶須一致。
-          <code>student_class_join</code> 不再接受只有 classCode＋cls＋seat。</li>
-          <li>紀錄歸屬：record/event/state/grant 必須帶 <code>studentToken</code>，以後端目前 enrollment 為準；
-          classCode、cls、seat 只作一致性檢查，不能單獨冒充登入。未登入只送自主學習紀錄，
-          已送達但未歸屬的紀錄不改 eventId 重送補歸屬。</li>
-          <li>分析：<code>teacher_class_analysis {token,classId,days,offset,limit}</code>、
-          <code>teacher_student_analysis {token,classId,seat,days,admissionSchoolYear?,enrollmentId?}</code>、
-          <code>teacher_student_state {token,classId,seat,admissionSchoolYear?,enrollmentId?}</code>；
-          封存詳情以 classId＋seat＋admissionSchoolYear 或 enrollmentId 精確選取，
-          班級成員以 <code>teacher_class_members {token,classId,includeHistory:true}</code> 讀取；
-          樣本不足時不作確定診斷。</li>
-          <li>狀態同步：<code>student_state_sync {studentToken,since?,limit?}</code>、<code>teacher_student_state</code>；稱號取聯集、裝備取最新、卡片依 quantityDelta 加總且為卡片數量權威。</li>
-          <li>發放領取：<code>student_grant_list {studentToken}</code>、
-          <code>student_grant_claim {studentToken,grantId,claimEventId}</code>；duplicate 不重複給獎。</li>
-          <li>自訂卡與發放：<code>teacher_custom_card_create/list/update</code>、
-          <code>teacher_grant_create/list</code>、<code>student_grant_list/claim</code>；重複領取不重複給獎。</li>
-          <li><code>ping</code> 須回 <code>version&gt;=9</code> 且 features 含既有教師／學生功能，以及
-          <code>global_student_accounts、single_active_enrollment、multi_teacher_classes、
-          teacher_class_invites、teacher_class_join_requests、student_transfer、
-          annual_rollover、graduate_archive、student_game_save_sync、
-          admission_school_year、teacher_archive_search</code>，才啟用正式帳號與班級流程；
-          缺 admission／archive feature 時顯示需更新 v9 與本機示範，不假裝封存查詢可用；
-          v8 或更舊時顯示需更新後端到 v9，只保留清楚標示的本機示範，不冒充正式資料。</li>
-        </ul>
-      </details>
     </div>
   </section>
 </main>
