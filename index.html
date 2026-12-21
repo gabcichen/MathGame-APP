@@ -1055,6 +1055,148 @@ body.intro-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   #introSplash{display:none!important}
 }
+
+/* ===== 格鬥對戰戰鬥畫面（左右對峙／上方雙血條／中央 VS） ===== */
+.arena{background:
+  repeating-linear-gradient(115deg,rgba(57,213,255,.05) 0 2px,transparent 2px 46px),
+  radial-gradient(620px 340px at 82% 16%,rgba(255,59,87,.26),transparent 60%),
+  radial-gradient(620px 340px at 16% 16%,rgba(57,213,255,.24),transparent 60%),
+  linear-gradient(180deg,#150b3d,#08051f 72%)}
+.arena .floor{height:86px;background:
+  repeating-linear-gradient(90deg,rgba(57,213,255,.16) 0 1px,transparent 1px 64px),
+  linear-gradient(180deg,transparent,rgba(57,213,255,.18));
+  border-top:2px solid rgba(255,211,77,.45)}
+.vsBar{position:relative;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px;align-items:start;padding:14px 16px 2px}
+.vsPlate{margin:0;max-width:none;background:rgba(5,5,26,.78);border-radius:14px;padding:9px 13px}
+.vsLeft{text-align:left;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-right:26px}
+.vsRight{text-align:right;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);padding-left:26px}
+.vsPlate .nm{justify-content:flex-start;font-size:17px}
+.vsRight .nm{justify-content:flex-end}
+.vsPlate .bar{height:19px;margin-top:6px;border:1.5px solid rgba(255,255,255,.55);
+  border-radius:5px;transform:skewX(-14deg)}
+.vsRight .bar{transform:skewX(14deg);display:flex;justify-content:flex-end}
+.vsPlate .bar>i{border-radius:3px}
+.vsRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.vsRight .vsRow{justify-content:flex-end}
+.vsPlate .hpText{font-size:15px;color:#fff}
+.vsPlate .matchup{margin-top:0}
+.vsPlate .heroStatsLine{margin-top:0}
+.vsCenter{display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:2px}
+.vsBadge{width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+  transform:rotate(45deg);border-radius:14px;border:2.5px solid var(--gold);
+  background:linear-gradient(145deg,#ff3b57 0%,#7c1d5e 52%,#1b0f4d 100%);
+  box-shadow:0 0 26px rgba(255,59,87,.65),0 10px 24px rgba(0,0,0,.55)}
+.vsBadge span{transform:rotate(-45deg);font-family:Rajdhani,"Noto Sans TC",sans-serif;
+  font-size:27px;font-weight:700;font-style:italic;letter-spacing:.04em;color:#fff;
+  text-shadow:2px 2px 0 rgba(0,0,0,.55)}
+#hudStreak{font-size:14px;background:rgba(60,8,24,.85)}
+.arenaGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:330px;padding:4px 26px 16px}
+.fighter{position:relative}
+.fighter:after{content:"";position:absolute;left:50%;bottom:2px;width:62%;height:26px;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(0,0,0,.68),transparent 68%)}
+.heroSprite .animeArt{width:clamp(178px,25vw,248px);transform:rotate(-2deg);
+  border-color:rgba(57,213,255,.85);box-shadow:0 18px 36px rgba(0,0,0,.65),0 0 30px rgba(57,213,255,.4)}
+.monsterSprite .animeArt{width:clamp(196px,28vw,282px);transform:rotate(2deg)}
+#bubble{top:104px;left:3%;max-width:min(340px,46%)}
+#partnerBox{left:29%;bottom:22px}
+.clashFx{position:absolute;left:50%;top:52%;z-index:7;pointer-events:none;opacity:0;
+  transform:translate(-50%,-50%) scale(.4) rotate(-8deg);
+  padding:34px 52px;background:linear-gradient(145deg,#ffe873,#ff9d2e 55%,#ff3b57);
+  clip-path:polygon(50% 0,61% 16%,82% 6%,79% 27%,100% 32%,86% 47%,100% 62%,81% 66%,86% 88%,66% 79%,55% 100%,44% 82%,24% 94%,25% 72%,4% 76%,15% 57%,0 42%,18% 34%,12% 12%,33% 20%);
+  filter:drop-shadow(0 0 26px rgba(255,157,46,.85))}
+.clashFx span{display:block;font-size:clamp(24px,4.6vw,40px);font-weight:900;color:#2a1200;
+  letter-spacing:.05em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.clashFx.go{animation:clashPop .85s cubic-bezier(.16,.84,.3,1) both}
+.clashFx.hurt{background:linear-gradient(145deg,#ff8fa5,#ff3b57 55%,#6e0f24)}
+.clashFx.hurt span{color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+@keyframes clashPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-10deg)}
+  22%{opacity:1;transform:translate(-50%,-50%) scale(1.18) rotate(2deg)}
+  40%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%) scale(1.04)}}
+@keyframes heroDash{0%{transform:translateX(0)}30%{transform:translateX(min(17vw,150px)) scale(1.09) rotate(2deg)}
+  55%{transform:translateX(min(15vw,132px)) scale(1.06)}100%{transform:translateX(0)}}
+.lungeAnim{animation:heroDash .6s cubic-bezier(.2,.8,.3,1)!important}
+@keyframes monsterHit{0%,100%{transform:translateX(0);filter:none}
+  18%{transform:translateX(26px) rotate(3deg);filter:brightness(2.1) saturate(.4)}
+  42%{transform:translateX(-14px) rotate(-2deg);filter:brightness(1.5)}
+  68%{transform:translateX(9px)}}
+.hitAnim{animation:monsterHit .55s ease!important}
+@keyframes monsterDash{0%{transform:translateX(0)}32%{transform:translateX(max(-16vw,-140px)) scale(1.08) rotate(-2deg)}
+  100%{transform:translateX(0)}}
+.monsterLunge{animation:monsterDash .6s cubic-bezier(.2,.8,.3,1)!important}
+@keyframes heroHurt{0%,100%{transform:translateX(0);filter:none}
+  18%{transform:translateX(-24px) rotate(-3deg);filter:brightness(1.7) hue-rotate(-32deg)}
+  45%{transform:translateX(12px)}70%{transform:translateX(-7px)}}
+.heroHurt{animation:heroHurt .55s ease!important}
+.qStem{font-size:clamp(20px,3.6vw,28px)}
+.optBtn{font-size:clamp(17px,2.9vw,21px)}
+@media (max-width:640px){
+  .vsBar{gap:7px;padding:10px 10px 0}
+  .vsPlate{padding:7px 10px;border-radius:11px}
+  .vsLeft{padding-right:18px}.vsRight{padding-left:18px}
+  .vsPlate .nm{font-size:13.5px;gap:4px}
+  .vsPlate .badge{font-size:10.5px;padding:1px 6px}
+  .vsPlate .bar{height:15px;margin-top:4px}
+  .vsPlate .hpText{font-size:12.5px}
+  .vsPlate .heroStatsLine{display:none}
+  .vsPlate .matchup{font-size:11px;padding:1px 7px}
+  .vsBadge{width:46px;height:46px;border-radius:11px}
+  .vsBadge span{font-size:20px}
+  #hudStreak{font-size:11.5px;padding:2px 8px;white-space:nowrap}
+  .arenaGrid{min-height:218px;padding:2px 8px 10px}
+  .heroSprite .animeArt{width:clamp(122px,35vw,150px)}
+  .monsterSprite .animeArt{width:clamp(134px,39vw,168px)}
+  #bubble{top:88px;left:3%;max-width:70%}
+  #partnerBox{left:auto;right:56%;bottom:10px}
+  .clashFx{padding:26px 40px}
+  .optGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+  .optBtn{min-height:58px;padding:10px;font-size:15.5px}
+  .qStem{font-size:clamp(17.5px,5vw,21px)}
+}
+@media (orientation:landscape) and (max-height:540px){
+  .arenaGrid{min-height:224px}
+  .heroSprite .animeArt{width:clamp(112px,17vw,140px)}
+  .monsterSprite .animeArt{width:clamp(126px,20vw,164px)}
+  #bubble{top:82px}
+}
+/* ===== 文字精簡：首頁／大廳卡片收緊 ===== */
+.homeChoice{min-height:158px;padding:22px}
+.titleWrap{padding:20px 6px 4px}
+@media (max-width:640px){.homeChoice{min-height:0;padding:18px}}
+/* ===== 開場動畫加速：快速匯聚→閃光衝擊→標題砸落定格 ===== */
+#introSplash{transition:opacity .45s ease}
+.introCore{animation:introCorePulse 1.15s ease-in-out .1s both}
+.introCircle{animation:introCircleIn .7s cubic-bezier(.16,.84,.3,1) both}
+.introSpinA{animation:spinSlow 5.5s linear infinite}
+.introSpinB{animation:spinRev 4s linear infinite}
+.introFormula{animation:introConverge .85s cubic-bezier(.3,.6,.3,1) var(--d,.3s) both;
+  font-size:clamp(20px,6.4vw,32px)}
+.introFlash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 50% 44%,#fff 0%,rgba(255,211,77,.85) 26%,rgba(139,92,255,.35) 52%,transparent 72%);
+  animation:introFlashGo .55s ease-out .92s both}
+@keyframes introFlashGo{0%{opacity:0;transform:scale(.55)}28%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+.introShock{position:absolute;left:50%;top:44%;z-index:2;width:min(88vw,470px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;
+  border:4px solid rgba(255,211,77,.9);box-shadow:0 0 34px rgba(255,157,46,.8),inset 0 0 34px rgba(57,213,255,.55);
+  animation:introShockGo .8s cubic-bezier(.16,.84,.3,1) .95s both}
+@keyframes introShockGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45)}}
+.introSlash{position:absolute;left:-12%;width:124%;height:5px;z-index:1;pointer-events:none;opacity:0;
+  border-radius:4px;background:linear-gradient(90deg,transparent,var(--sc,#39d5ff),#fff,transparent);
+  box-shadow:0 0 18px var(--sc,#39d5ff);transform:rotate(-16deg);
+  animation:introSlashGo .5s ease-out var(--sd,.2s) both}
+@keyframes introSlashGo{0%{opacity:0;transform:rotate(-16deg) translateX(-34%)}
+  30%{opacity:1}100%{opacity:0;transform:rotate(-16deg) translateX(30%)}}
+.introTitle{font-size:clamp(44px,13vw,78px);animation:introTitleSlam .62s cubic-bezier(.16,.84,.3,1) 1.02s both}
+@keyframes introTitleSlam{0%{opacity:0;transform:scale(2.3) rotate(-3deg);letter-spacing:.3em}
+  55%{opacity:1;transform:scale(.94) rotate(.6deg)}
+  72%{transform:scale(1.05) translateY(-3px)}
+  86%{transform:scale(.99) translateY(2px)}
+  100%{opacity:1;transform:none;letter-spacing:.05em}}
+.introSub{animation:introSubIn .45s ease 1.55s both}
+.introSkip{animation:introSubIn .4s ease .35s both}
 </style>
 </head>
 <body>
@@ -1062,6 +1204,10 @@ body.intro-lock{overflow:hidden}
 <div id="introSplash" role="dialog" aria-label="開場動畫，點按任意處跳過">
   <div class="introStage" aria-hidden="true">
     <div class="introCore"></div>
+    <span class="introSlash" style="top:26%;--sd:.12s;--sc:#39d5ff"></span>
+    <span class="introSlash" style="top:48%;--sd:.3s;--sc:#ffd34d"></span>
+    <span class="introSlash" style="top:68%;--sd:.48s;--sc:#ff4d8d"></span>
+    <div class="introShock"></div><div class="introFlash"></div>
     <div class="introCircle">
       <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -1086,28 +1232,28 @@ body.intro-lock{overflow:hidden}
         <circle cx="200" cy="200" r="86" fill="none" stroke="rgba(255,211,77,.45)" stroke-width="1.4"></circle>
       </svg>
     </div>
-    <span class="introFormula" style="--x:-40vw;--y:-32vh;--d:.55s;--fc:#9be1ff">x²</span>
-    <span class="introFormula" style="--x:38vw;--y:-30vh;--d:.7s;--fc:#ffd34d">√Δ</span>
-    <span class="introFormula" style="--x:-42vw;--y:6vh;--d:.85s;--fc:#ffb3d1">π</span>
-    <span class="introFormula" style="--x:41vw;--y:10vh;--d:.95s;--fc:#c4a6ff">a²+b²</span>
-    <span class="introFormula" style="--x:-30vw;--y:32vh;--d:1.05s;--fc:#8ef5c8">Σ</span>
-    <span class="introFormula" style="--x:30vw;--y:34vh;--d:1.15s;--fc:#9be1ff">θ＝</span>
-    <span class="introFormula" style="--x:-8vw;--y:-38vh;--d:1.25s;--fc:#ffd34d">∞</span>
-    <span class="introFormula" style="--x:10vw;--y:40vh;--d:1.35s;--fc:#ffb3d1">÷×</span>
-    <span class="introFormula dot" style="--x:-34vw;--y:-18vh;--d:.65s;--fc:#39d5ff"></span>
-    <span class="introFormula dot" style="--x:34vw;--y:-14vh;--d:.8s;--fc:#ffd34d"></span>
-    <span class="introFormula dot" style="--x:-36vw;--y:22vh;--d:1s;--fc:#b06bff"></span>
-    <span class="introFormula dot" style="--x:36vw;--y:26vh;--d:1.1s;--fc:#ff4d8d"></span>
-    <span class="introFormula dot" style="--x:0vw;--y:-42vh;--d:1.2s;--fc:#3dff8e"></span>
+    <span class="introFormula" style="--x:-40vw;--y:-32vh;--d:.12s;--fc:#9be1ff">x²</span>
+    <span class="introFormula" style="--x:38vw;--y:-30vh;--d:.2s;--fc:#ffd34d">√Δ</span>
+    <span class="introFormula" style="--x:-42vw;--y:6vh;--d:.28s;--fc:#ffb3d1">π</span>
+    <span class="introFormula" style="--x:41vw;--y:10vh;--d:.36s;--fc:#c4a6ff">a²+b²</span>
+    <span class="introFormula" style="--x:-30vw;--y:32vh;--d:.44s;--fc:#8ef5c8">Σ</span>
+    <span class="introFormula" style="--x:30vw;--y:34vh;--d:.5s;--fc:#9be1ff">θ＝</span>
+    <span class="introFormula" style="--x:-8vw;--y:-38vh;--d:.56s;--fc:#ffd34d">∞</span>
+    <span class="introFormula" style="--x:10vw;--y:40vh;--d:.62s;--fc:#ffb3d1">÷×</span>
+    <span class="introFormula dot" style="--x:-34vw;--y:-18vh;--d:.16s;--fc:#39d5ff"></span>
+    <span class="introFormula dot" style="--x:34vw;--y:-14vh;--d:.24s;--fc:#ffd34d"></span>
+    <span class="introFormula dot" style="--x:-36vw;--y:22vh;--d:.4s;--fc:#b06bff"></span>
+    <span class="introFormula dot" style="--x:36vw;--y:26vh;--d:.46s;--fc:#ff4d8d"></span>
+    <span class="introFormula dot" style="--x:0vw;--y:-42vh;--d:.52s;--fc:#3dff8e"></span>
     <div class="introTitle">數勇者の試煉</div>
-    <div class="introSub">翰林版國中數學 ・ 冒險開始</div>
+    <div class="introSub">翰林版國中數學 ・ 戰鬥開始！</div>
   </div>
   <button class="introSkip" id="introSkip" type="button" aria-label="跳過開場動畫">點按跳過 ›</button>
 </div>
 <script>
 /* 開場動畫控制：手機寬度才播（桌機寬螢幕直接進首頁）；
    手冊新頁（?manual=…）與 prefers-reduced-motion 直接跳過；
-   點按任意處／跳過鈕／Esc 立即淡出，自動播放約 4.7 秒內結束。 */
+   點按任意處／跳過鈕／Esc 立即淡出，自動播放約 3.3 秒結束。 */
 (function(){
   var el=document.getElementById("introSplash");
   if(!el)return;
@@ -1136,7 +1282,7 @@ body.intro-lock{overflow:hidden}
   }
   el.addEventListener("click",finish);
   document.addEventListener("keydown",onKey,true);
-  timers.push(setTimeout(finish,4150)); /* 淡出 0.55s，總長約 4.7 秒 */
+  timers.push(setTimeout(finish,2850)); /* 標題定格後淡出，總長約 3.3 秒 */
 })();
 </script>
 <canvas id="fxCanvas"></canvas>
@@ -1156,7 +1302,7 @@ body.intro-lock{overflow:hidden}
     <div class="titleWrap">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
       <h1 class="gameTitle">數勇者の試煉</h1>
-      <div class="gameSub">翰林版國一至國三 ・ 教師指派任務 × 學生自主學習</div>
+      <div class="gameSub">翰林版國一至國三</div>
     </div>
     <div class="homeChoiceWrap">
       <div class="homeChoiceGrid" role="navigation" aria-label="登入身分選擇">
@@ -1166,13 +1312,13 @@ body.intro-lock{overflow:hidden}
         </button>
         <button class="homeChoice teacher" id="btnHomeTeacher" type="button">
           <span class="ic">🧑‍🏫</span><b>教師登入</b>
-          <span>已有帳號直接登入；首次啟用教師帳號請準備由管理者私下提供的初始啟用密碼，啟用後須改成自己的密碼。</span>
+          <span>已有帳號直接登入；首次啟用需管理者私下提供的初始密碼。</span>
         </button>
       </div>
       <div class="homeInstallBox">
         <button class="homeInstallBtn" id="btnInstall" type="button" aria-haspopup="dialog" aria-controls="modalInstall" aria-label="APP下載" title="把遊戲安裝到手機／平板主畫面">
           <span class="homeInstallMain">📲 APP下載</span>
-          <span class="homeInstallSub">安裝到手機／平板主畫面，之後點圖示全螢幕開啟</span>
+          <span class="homeInstallSub">安裝到主畫面，全螢幕開啟</span>
         </button>
         <figure class="homeQr">
           <a href="https://gabcichen.github.io/MathGame-APP/" target="_blank" rel="noopener" aria-label="開啟數勇者の試煉網站（與 QR Code 相同連結）"><svg viewBox="0 0 37 37" role="img" aria-label="QR Code：掃碼用手機開啟數勇者の試煉網站" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="37" fill="#ffffff"/><path d="M4 4h7v1h-7zM12 4h2v1h-2zM15 4h3v1h-3zM23 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h4v1h-4zM20 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h3v1h-3zM22 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM18 7h2v1h-2zM21 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h2v1h-2zM18 8h4v1h-4zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM16 11h1v1h-1zM20 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h5v1h-5zM23 12h2v1h-2zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM4 13h2v1h-2zM8 13h1v1h-1zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h9v1h-9zM32 13h1v1h-1zM4 14h4v1h-4zM10 14h3v1h-3zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h2v1h-2zM6 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h2v1h-2zM32 15h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM11 17h2v1h-2zM14 17h1v1h-1zM19 17h2v1h-2zM23 17h1v1h-1zM26 17h1v1h-1zM30 17h3v1h-3zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM13 18h2v1h-2zM16 18h2v1h-2zM23 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM5 19h2v1h-2zM9 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM26 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM31 20h1v1h-1zM7 21h2v1h-2zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h3v1h-3zM17 22h3v1h-3zM21 22h1v1h-1zM25 22h4v1h-4zM30 22h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h2v1h-2zM15 23h1v1h-1zM21 23h3v1h-3zM27 23h1v1h-1zM30 23h1v1h-1zM5 24h2v1h-2zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h3v1h-3zM24 24h7v1h-7zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h1v1h-1zM14 26h2v1h-2zM18 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM22 27h3v1h-3zM28 27h2v1h-2zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h3v1h-3zM19 28h2v1h-2zM24 28h5v1h-5zM30 28h3v1h-3zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h5v1h-5zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM15 31h2v1h-2zM19 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h2v1h-2zM22 32h4v1h-4zM31 32h1v1h-1z" fill="#000000"/></svg></a>
@@ -1194,7 +1340,7 @@ body.intro-lock{overflow:hidden}
     <div class="titleWrap compact">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
       <h1 class="gameTitle">數勇者の試煉</h1>
-      <div class="gameSub">翰林版國一至國三 ・ 教師指派任務 × 學生自主學習</div>
+      <div class="gameSub">翰林版國一至國三</div>
     </div>
 
     <div id="continueWrap" style="max-width:880px;margin:0 auto"></div>
@@ -1215,23 +1361,22 @@ body.intro-lock{overflow:hidden}
       <div id="studentAccountSummary"></div>
       <div id="lobbySaveSyncStatus" class="small" style="line-height:1.75;margin-top:8px;font-weight:800" aria-live="polite"></div>
       <button class="noticeBtn" id="btnNotice" type="button" aria-haspopup="dialog" aria-controls="modalInfo">
-        <span id="noticeSummary">📢 目前開放範圍載入中…</span> <span class="go">查看小視窗 ›</span>
+        <span id="noticeSummary">📢 目前開放範圍載入中…</span> <span class="go">查看 ›</span>
       </button>
       <div id="lobbyRewardWrap"></div>
       <button class="allocNotice" id="btnAllocLobby" type="button" style="display:none"></button>
-      <button class="btn primary" id="btnOpenCreate" type="button" style="width:100%;margin-top:14px;font-size:19px;padding:15px">選擇小節／例題類型 →</button>
-      <button class="manualBtn" id="btnStudentManual" type="button">📖 學生操作手冊
-        <small>第一次登入設定密碼、之後登入與開始練習（另開新頁，不影響目前登入）</small></button>
-      <button class="btn ghost" id="btnStudentAccount" type="button" style="width:100%;margin-top:10px">帳號、唯一班級與密碼管理</button>
+      <button class="btn primary" id="btnOpenCreate" type="button" style="width:100%;margin-top:14px;font-size:19px;padding:15px">選擇小節開始 →</button>
+      <button class="manualBtn" id="btnStudentManual" type="button">📖 學生操作手冊</button>
+      <button class="btn ghost" id="btnStudentAccount" type="button" style="width:100%;margin-top:10px">帳號與密碼</button>
     </div>
 
     <nav class="quickMenu" aria-label="學生功能">
-      <button id="menuMistakes" type="button">🃏 錯題回顧</button>
-      <button id="menuBoard" type="button">🏆 榮譽排行榜</button>
+      <button id="menuMistakes" type="button">🃏 錯題</button>
+      <button id="menuBoard" type="button">🏆 排行榜</button>
       <button id="menuProfile" type="button">📈 學習成效</button>
-      <button id="menuCards" type="button">🎴 三層卡冊</button>
-      <button id="menuTitles" type="button">🏅 特殊稱號</button>
-      <button id="menuStats" type="button">⭐ 角色屬性</button>
+      <button id="menuCards" type="button">🎴 卡冊</button>
+      <button id="menuTitles" type="button">🏅 稱號</button>
+      <button id="menuStats" type="button">⭐ 屬性</button>
     </nav>
     <footer class="lobbyFooter">
       <button class="copyrightBtn" id="btnCopyright" type="button" aria-haspopup="dialog" aria-controls="modalCopyright">© gabcichen・數勇者の試煉<span class="ipLink">智慧財產權說明</span></button>
@@ -1246,11 +1391,8 @@ body.intro-lock{overflow:hidden}
     </div>
     <div class="panel loginPanel">
       <p class="muted" style="line-height:1.8;margin:0">
-        <b>帳號：年級＋班級＋座號</b>（例如八年十班 5 號就是 81005）。
-        第一次登入要輸入<b>班級代碼（5 個數字）</b>，並<b>設定自己的密碼</b>（輸入兩次）；
-        之後用帳號＋密碼登入。老師看不到你的密碼，也不用私下發任何啟用碼。已經用過的學生，
-        原來的 PIN 就是你的密碼。每位學生只有一個帳號、一個目前班級，
-        轉班與升年級都會保留勇者等級、經驗、卡片、稱號與所有紀錄。
+        <b>帳號：年級＋班級＋座號</b>（八年十班 5 號＝81005）。
+        第一次登入輸入<b>班級代碼（5 個數字）</b>並<b>設定自己的密碼</b>；之後用帳號＋密碼登入。
       </p>
       <div id="currentStudentAccount"></div>
       <div id="studentBackendNotice"></div>
@@ -1264,7 +1406,7 @@ body.intro-lock{overflow:hidden}
         <div id="studentClassCodeField"><label class="f" for="inJoinCode">班級代號（5 位數字）*</label>
           <input type="text" id="inJoinCode" class="studentCodeInput" maxlength="5" inputmode="numeric"
             pattern="[0-9]*" placeholder="老師給的 5 位數字" autocomplete="off">
-          <div class="small muted" style="margin-top:5px;line-height:1.6">全班共用同一組代號；老師重新產生後，舊代號會失效，要改用新代號。</div>
+          
           <div class="err" id="errJoinCode"></div></div>
         <div><label class="f" for="inSeat">座號 *</label>
           <input type="number" id="inSeat" min="1" max="60" inputmode="numeric" placeholder="你的座號">
@@ -1274,7 +1416,7 @@ body.intro-lock{overflow:hidden}
       <div id="studentProfileFields" style="display:none">
         <div class="formGrid">
           <div><label class="f" for="inReal">真實姓名</label><input type="text" id="inReal" maxlength="12" placeholder="老師已填可留空">
-            <div class="small muted">🔒 僅供任課老師核對獎勵與成績使用，不會顯示在排行榜上</div><div class="err" id="errReal"></div></div>
+            <div class="small muted">🔒 僅老師可見，不上排行榜</div><div class="err" id="errReal"></div></div>
           <div><label class="f" for="inNick">遊戲暱稱（排行榜公開）</label><input type="text" id="inNick" maxlength="12" placeholder="例如 蒼炎小翔"><div class="err" id="errNick"></div></div>
         </div>
         <div class="small muted" id="profileFieldsHint" style="line-height:1.65"></div>
@@ -1283,17 +1425,13 @@ body.intro-lock{overflow:hidden}
       <div class="authPanel" id="panelStudentExisting">
         <h3 style="font-weight:900;margin:0 0 4px">我已經有密碼</h3>
         <p class="muted small" style="line-height:1.75;margin:0">
-          帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼。已經設定過的，用帳號＋你自己設定的密碼登入（以前設的 PIN 就是密碼）。
-          還沒設定過密碼，請改選上方「第一次登入，設定我的密碼」；
-          忘記密碼請找老師在「管理與重設密碼」幫你重設，再重新自己設定。
+          用你自己設定的密碼登入（以前的 PIN 就是密碼）。忘記密碼請找老師重設。
         </p>
         <label class="f" for="inStudentAccount">帳號（一般學生留空）</label>
         <input type="text" id="inStudentAccount" autocomplete="username"
           placeholder="測試學生填 testent">
         <div class="small muted" style="margin-top:5px;line-height:1.65">
-          🎮 測試學生：帳號填 <b>testent</b> 免密碼，再填下方暱稱，
-          系統會在「測試用班級」依登入先後編測試座號；一般學生留空，
-          帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼。</div>
+          🎮 測試學生填 <b>testent</b> 免密碼；一般學生留空。</div>
         <div id="studentDemoNickField" style="display:none">
           <label class="f" for="inDemoNick">體驗暱稱 *</label>
           <input type="text" id="inDemoNick" maxlength="12" placeholder="例如 體驗勇者">
@@ -1307,7 +1445,7 @@ body.intro-lock{overflow:hidden}
       <div class="authPanel" id="panelStudentActivate" style="display:none">
         <h3 style="font-weight:900;margin:0 0 4px">第一次登入，設定我的密碼</h3>
         <p class="muted small" style="line-height:1.75;margin:0">
-          老師要先幫你的座號建好，你才能設定密碼。帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼（輸入兩次確認）。如果顯示「座號尚未建立」，請找老師新增座號；
+          輸入班級代碼與座號，設定密碼（兩次確認）。顯示「座號尚未建立」請找老師新增座號；
           如果這個座號已經設定過密碼，請改選「我已經有密碼」登入。
         </p>
         <div class="formGrid">
@@ -1319,9 +1457,7 @@ body.intro-lock{overflow:hidden}
               maxlength="10" placeholder="再輸入一次"></div>
         </div>
         <p class="muted small" style="line-height:1.75;margin:6px 0 0">
-          密碼請設 6～10 位數字；不要用全是同一個數字、連續遞增或遞減、
-          由片段重複組成，也不要用班級代號開頭——太好猜會被擋下來。
-          密碼只有你自己知道，老師也看不到，不要告訴同學。
+          密碼 6～10 位數字，太好猜會被擋下；不要告訴同學。
         </p>
         <button class="btn primary" id="btnStudentActivate" type="button" style="width:100%;margin-top:12px">設定密碼並登入</button>
       </div>
@@ -1329,8 +1465,7 @@ body.intro-lock{overflow:hidden}
       <div class="authPanel" id="panelStudentAutonomous" style="display:none">
         <h3 style="font-weight:900;margin:0 0 4px">先自主學習（未加入教師班級）</h3>
         <p class="muted small" style="line-height:1.75;margin:0">
-          還沒有班級代號時，可先選班級與座號自主學習；紀錄不歸屬教師班級，
-          也不會建立正式學生帳號。之後拿到班級代號，再用上方方式登入正式帳號。
+          還沒有班級代號？先選班級與座號自主學習，之後再登入正式帳號。
         </p>
         <label class="f" for="inClass">目前班級 *</label><select id="inClass"></select>
         <div class="small muted" id="classModeHint" style="margin-top:5px;line-height:1.6"></div>
@@ -1343,7 +1478,7 @@ body.intro-lock{overflow:hidden}
       <button class="btn ghost small" id="btnJoinClassOnly" type="button" style="margin-top:6px">確認目前學生登入狀態</button>
 
       <div class="studentAuthBox" id="studentAuthBox">
-        <h3>🔐 目前帳號與密碼管理</h3>
+        <h3>🔐 帳號與密碼</h3>
         <div class="pinStatus" id="studentAuthStatus" aria-live="polite">尚未以正式學生帳號登入。</div>
         <div id="studentSaveSyncStatus" class="small" style="line-height:1.75;margin-top:6px;font-weight:800" aria-live="polite"></div>
         <div id="studentAuthForms" style="display:none"></div>
@@ -1373,13 +1508,13 @@ body.intro-lock{overflow:hidden}
   <!-- ============ CREATE ============ -->
   <section class="screen" id="scr-create">
     <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回學生大廳</button>
-      <h2 style="font-size:25px;font-weight:900">教師指派 × 自主學習</h2></div>
+      <h2 style="font-size:25px;font-weight:900">選擇修煉</h2></div>
     <div class="panel" style="margin-top:14px">
       <div class="small muted" id="createWho" style="font-weight:800"></div>
       <div id="createRewardWrap"></div>
       <div class="modeGrid" id="modeGrid" role="radiogroup" aria-label="學習方式"></div>
       <div class="enemyPreview" id="enemyPreview" aria-live="polite"></div>
-      <h3 style="margin-top:16px;font-weight:900">選擇主角（12 位各有攻擊／防禦／爆擊率／追擊率／降低剋性）</h3>
+      <h3 style="margin-top:16px;font-weight:900">選擇主角</h3>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px">
         <span class="small muted" id="allocSummary" style="font-weight:800"></span>
         <button class="btn ghost small" id="btnAllocCreate" type="button">⭐ 分配升級點數</button>
@@ -1389,17 +1524,14 @@ body.intro-lock{overflow:hidden}
       <div class="stageGroups" id="stageGrid"></div>
       <div class="categoryPanel" id="categoryPanel">
         <h3 style="font-weight:900" id="categoryHeading">選擇例題類型</h3>
-        <p class="muted small" style="line-height:1.75;margin:6px 0 0">
-          依課本例題的<b>解題類型</b>分類練習（不是複製課本原題，也不標示課本例題編號）。
-          選「全部混合」會輪流出現本小節各類型；選單一類型就專練該類型，修煉中也能隨時切換。
-        </p>
+        <p class="muted small" style="line-height:1.75;margin:6px 0 0">依課本例題類型專練，或選「全部混合」。</p>
         <div class="categoryGrid" id="categoryGrid" role="radiogroup" aria-label="例題類型"></div>
       </div>
       <h3 style="margin-top:20px;font-weight:900">選擇輔助夥伴（可不選）</h3>
-      <p class="muted small" style="line-height:1.7;margin:6px 0 0">夥伴技能每完成 10 題可再使用一次；先不選也可以，擊敗第一隻怪物後再招募。</p>
+      <p class="muted small" style="line-height:1.7;margin:6px 0 0">可先不選，擊敗第一隻怪物後再招募。</p>
       <div class="partnerChoiceGrid" id="partnerChoiceGrid" role="radiogroup" aria-label="輔助夥伴"></div>
       <div id="stageWarn" style="margin-top:14px"></div>
-      <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始學習（不限題數・隨時可結束）</button>
+      <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始修煉</button>
     </div>
   </section>
 
@@ -1414,35 +1546,39 @@ body.intro-lock{overflow:hidden}
         <div class="small muted" id="hudRewardText" style="margin-top:4px;font-weight:800">戰鬥卡 0/10・實質獎勵卡 0/20</div>
       </div>
       <span class="badge el-light" id="hudLevel">Lv.1 基礎</span>
-      <span class="badge el-fire" id="hudStreak">連擊 ×0</span>
       <button class="audioPill" id="btnMusicBattle" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
       <button class="audioPill" id="btnSoundBattle" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings2" title="設定" aria-label="設定">⚙</button>
     </div>
 
-    <div class="trainingAlert" id="trainingAlert">⚠️ 結界崩壞！進入基礎特訓 — 連續答對 2 題才能回到原題（<span id="trainingCount">0 / 2</span>）</div>
+    <div class="trainingAlert" id="trainingAlert">⚠️ 基礎特訓 — 連對 2 題回原題（<span id="trainingCount">0 / 2</span>）</div>
 
     <div class="arena" id="arena">
       <div class="floor"></div>
       <div id="bubble"><div class="who" id="bubbleWho">教練</div><div id="bubbleText"></div></div>
       <div id="partnerBox" style="display:none"></div>
+      <div class="vsBar">
+        <div class="fighterPlate vsPlate vsLeft">
+          <div class="nm"><span id="heroName">主角</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
+          <div class="bar hp"><i id="heroHpBar" style="width:100%"></i></div>
+          <div class="vsRow"><span class="hpText" id="heroHpText">HP 100 / 100</span><span class="heroStatsLine" id="heroStatsLine"></span></div>
+        </div>
+        <div class="vsCenter">
+          <div class="vsBadge" aria-hidden="true"><span>VS</span></div>
+          <span class="badge el-fire" id="hudStreak">連擊 ×0</span>
+        </div>
+        <div class="fighterPlate vsPlate vsRight">
+          <div class="nm"><span class="badge" id="enemyElement"></span><span id="enemyName">巨獸</span></div>
+          <div class="bar enemy"><i id="enemyHpBar" style="width:100%"></i></div>
+          <div class="vsRow"><span class="matchup neu" id="matchupBadge">屬性判定中…</span><span class="hpText" id="enemyHpText">HP 240 / 240</span></div>
+        </div>
+      </div>
+      <div class="clashFx" id="clashFx" aria-hidden="true"><span id="vsFxText"></span></div>
       <div class="arenaGrid">
         <div class="fighter">
           <div class="sprite heroSprite" id="heroSprite" style="position:relative"></div>
-          <div class="fighterPlate">
-            <div class="nm"><span id="heroName">主角</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
-            <div class="bar hp" style="margin-top:6px"><i id="heroHpBar" style="width:100%"></i></div>
-            <div class="hpText" id="heroHpText">HP 100 / 100</div>
-            <div class="heroStatsLine" id="heroStatsLine"></div>
-          </div>
         </div>
         <div class="fighter">
-          <div class="fighterPlate" style="max-width:420px">
-            <div class="nm"><span id="enemyName">巨獸</span><span class="badge" id="enemyElement"></span></div>
-            <div><span class="matchup neu" id="matchupBadge">屬性相剋判定中…</span></div>
-            <div class="bar enemy" style="margin-top:6px;height:20px"><i id="enemyHpBar" style="width:100%"></i></div>
-            <div class="hpText" id="enemyHpText">HP 240 / 240</div>
-          </div>
           <div class="sprite monsterSprite" id="monsterSprite"></div>
         </div>
       </div>
@@ -1461,22 +1597,17 @@ body.intro-lock{overflow:hidden}
       <div class="turnCardBanner" id="turnCardBanner" style="display:none" aria-live="polite"></div>
       <div class="battleCardRow" id="battleCardRow" aria-label="戰鬥卡包"></div>
       <div class="skillRow">
-        <span class="muted small" style="font-weight:800">夥伴技能：</span>
-        <button class="btn small" id="btnWitch" style="display:none">星靈魔女・50/50 刪去兩選項</button>
-        <button class="btn small" id="btnMecha" style="display:none">數據機甲・第一步提示</button>
+        <span class="muted small" style="font-weight:800">夥伴：</span>
+        <button class="btn small" id="btnWitch" style="display:none">星靈魔女・50/50</button>
+        <button class="btn small" id="btnMecha" style="display:none">數據機甲・提示</button>
         <span class="muted small" id="partnerSkillText">尚未招募夥伴</span>
       </div>
       <div class="sessionActions" aria-label="修煉操作">
-        <button class="btn small" id="btnSwitchStage" type="button">⇄ 換小節／例題類型</button>
+        <button class="btn small" id="btnSwitchStage" type="button">⇄ 換小節</button>
         <button class="btn primary small" id="btnDrawBattleCard" type="button" style="display:none">⚔️ 抽戰鬥卡</button>
         <button class="btn primary small" id="btnDrawBattle" type="button" style="display:none">🎴 抽實質獎勵卡</button>
-        <button class="btn ghost small" id="btnEndSession" type="button">⏹ 結束本次修煉</button>
+        <button class="btn ghost small" id="btnEndSession" type="button">⏹ 結束修煉</button>
       </div>
-      <p class="muted small" style="line-height:1.65;margin:8px 0 0">
-        本遊戲結合<b>教師指派任務</b>與<b>學生自主學習</b>：每解一題得下一回合一次性回合卡；
-        教師指派小節每完成 10 題可抽戰鬥卡、每 20 題可抽實質獎勵卡（集滿 3 張同款兌換）；
-        學生也可自主選擇小節、例題類型與題數。答錯時會建議先回先備知識小節複習，再回來挑戰。
-      </p>
     </div>
   </section>
 
@@ -1489,14 +1620,14 @@ body.intro-lock{overflow:hidden}
         <p class="muted" id="resultSub" style="line-height:1.8"></p>
       </div>
       <div class="statGrid" id="resultStats"></div>
-      <h3 style="margin-top:20px;font-weight:900">形成性評量戰報 — 錯誤類型分析</h3>
+      <h3 style="margin-top:20px;font-weight:900">錯誤類型</h3>
       <div id="resultErrors" style="margin-top:8px;line-height:1.9"></div>
       <div id="resultReward"></div>
       <div id="resultAlloc"></div>
       <div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:20px">
-        <button class="btn primary" id="btnResultLobby" style="flex:1">回主大廳</button>
-        <button class="btn" id="btnResultCards" style="flex:1">🎴 我的三層卡冊</button>
-        <button class="btn" id="btnResultAgain" style="flex:1">再選小節修煉</button>
+        <button class="btn primary" id="btnResultLobby" style="flex:1">回大廳</button>
+        <button class="btn" id="btnResultCards" style="flex:1">🎴 卡冊</button>
+        <button class="btn" id="btnResultAgain" style="flex:1">再練一輪</button>
       </div>
     </div>
   </section>
@@ -1508,10 +1639,7 @@ body.intro-lock{overflow:hidden}
     </div>
     <div class="panel" style="margin-top:14px">
       <p class="muted" style="line-height:1.8;margin:0">
-        教師以<b>帳號</b>登入；一個班級可由兩位以上教師共同管理，每位學生只有一個全域帳號、
-        同一時間只有一個 active 班級。教師在班級裡新增學生座號並公布 5 位班級代號，學生第一次登入自己設定密碼後，
-        紀錄才歸屬目前班級與座號；教師看不到學生密碼。系統依班級隔離分析整體與個人弱點、給予補強建議，
-        也能發放補血、特殊卡或自訂獎勵卡。新學年預設 8/1 自動升年級，九年級畢業帳號封存。
+        教師以<b>帳號</b>登入，管理班級、指派任務、看學習分析與發放獎勵。
       </p>
       <div id="teacherModeBanner"></div>
 
@@ -1519,10 +1647,7 @@ body.intro-lock{overflow:hidden}
         <div class="teacherGrid">
           <div class="teacherCard">
             <h3>🔐 已有帳號登入</h3>
-            <p class="muted small" style="line-height:1.75;margin:0">
-              正式帳號由後端管理。已啟用帳號只接受自己的密碼，不能用初始啟用密碼接管；
-              待啟用帳號登入後只能先改密碼。登入失敗多次會暫時鎖定。
-            </p>
+            <p class="muted small" style="line-height:1.75;margin:0">用自己的密碼登入；失敗多次會暫時鎖定。</p>
             <label class="f" for="tpAccount">教師帳號</label>
             <input type="text" id="tpAccount" autocomplete="username" placeholder="例如 math.chen">
             <label class="f" for="tpPassword">密碼</label>
@@ -1530,16 +1655,13 @@ body.intro-lock{overflow:hidden}
             <div class="err" id="tpLoginErr"></div>
             <button class="btn primary" id="btnTpLogin" type="button" style="width:100%;margin-top:8px">登入教師入口</button>
             <p class="small muted" style="line-height:1.7;margin:8px 0 0">
-              🎮 測試教師：帳號填 <b>guester</b> 免密碼（密碼欄可空），
-              登入後只看得到「測試用班級」與虛擬學生練習結果。</p>
+              🎮 測試教師填 <b>guester</b> 免密碼。</p>
             <p class="small muted" id="tpBackendStatus" style="line-height:1.75"></p>
           </div>
           <div class="teacherCard">
             <h3>🌱 首次啟用教師帳號</h3>
             <p class="muted small" style="line-height:1.75;margin:0">
-              初始啟用密碼由管理者私下提供，不會顯示在網頁上。填好新密碼可用「啟用並設定新密碼」一次完成；
-              若先建立待啟用帳號，會拿到受限通行證，必須改成自己的新密碼才能進入面板。
-              新密碼至少 8 碼，且不能與帳號或初始啟用密碼相同。
+              初始啟用密碼由管理者私下提供。新密碼至少 8 碼，不能與帳號或初始密碼相同。
             </p>
             <p class="small" id="tpRegistrationStatus" style="line-height:1.75;font-weight:800"></p>
             <label class="f" for="tpRegAccount">教師帳號</label>
@@ -1559,11 +1681,7 @@ body.intro-lock{overflow:hidden}
           <div class="teacherCard">
             <h3>🧪 本機示範帳號</h3>
             <p class="muted small" style="line-height:1.75;margin:0">
-              後端尚未升級時，可先在本機建立示範帳號預覽完整流程：
-              自設臨時密碼建立帳號後，會強制改密碼才解鎖面板（模擬首次啟用）。
-              示範資料只存在這台裝置、<b>不會同步</b>；為保護學生隱私，示範模式只顯示
-              <b>明確標示的樣本資料</b>，不讀取真實學生姓名、座號與紀錄。
-              正式登入成功後，面板只顯示後端回傳資料，不混用樣本。
+              本機預覽用，資料<b>不會同步</b>，只顯示樣本資料。
             </p>
             <label class="f" for="tpLocalAccount">示範帳號</label>
             <input type="text" id="tpLocalAccount" autocomplete="username" placeholder="例如 teacher.demo">
@@ -2940,9 +3058,9 @@ function elementMult(att,def){if(BEATS[att]===def)return 1.5;if(BEATS[def]===att
 const ELEMENT_CHAIN="🔥火 > 🌪️風 > ⛰️土 > 💧水 > 🔥火、✨光 ⇄ 🌑暗互剋";
 function matchupInfo(att,def){
   const mult=elementMult(att,def);
-  if(mult===1.5)return{mult,kind:"adv",label:"⚔️ 屬性優勢！"+ELEMENTS[att].name+"剋"+ELEMENTS[def].name+"・傷害 ×1.5"};
-  if(mult===0.7)return{mult,kind:"dis",label:"⚠️ 屬性劣勢…"+ELEMENTS[def].name+"剋"+ELEMENTS[att].name+"・傷害 ×0.7"};
-  return{mult,kind:"neu",label:"屬性無相剋・傷害 ×1.0"};
+  if(mult===1.5)return{mult,kind:"adv",label:"⚔️ 屬性優勢 ×1.5"};
+  if(mult===0.7)return{mult,kind:"dis",label:"⚠️ 屬性劣勢 ×0.7"};
+  return{mult,kind:"neu",label:"無相剋 ×1.0"};
 }
 
 /* ---------- 六大能力向度熟練度（取代舊六屬性子技能） ----------
@@ -3918,22 +4036,20 @@ function rewardProgressHTML(context){
       ${pending>0
         ?`<button type="button" class="btn primary small" data-open-draw-kind="${kind}"
             data-open-draw="${esc(context||"")}">抽${title}（待抽 ${pending} 次）</button>`
-        :`<span class="badge el-light">再完成 ${size-prog} 題教師指派小節主線題可抽</span>`}
+        :`<span class="badge el-light">再 ${size-prog} 題可抽</span>`}
       <div class="small muted" style="margin-top:7px">${note}</div>
     </div>`;};
   return `<div class="rewardProgressBox">
-    <div class="rewardProgressHead"><b>🎴 三層卡片進度</b>
-      <span class="small muted">回合卡每解一題得一張・下一題自動啟用</span></div>
+    <div class="rewardProgressHead"><b>🎴 卡片進度</b></div>
     <div class="cardLayers">
       ${layer("⚔️","戰鬥卡",st.battleProgress,BATTLE_DRAW_SIZE,
         st.pendingBattleDraws,"battle",
-        "魔法／攻擊／防禦三選一，存入卡包，任何一題作答前可啟用。")}
+        "三選一，作答前啟用。")}
       ${layer("🎴","實質獎勵卡",st.progress,REWARD_DRAW_SIZE,
         st.pendingDraws,"reward",
-        "三選一加入卡冊，集滿 3 張同款向數學老師兌換實質獎勵。")}
+        "集滿 3 張同款向老師兌換。")}
     </div>
-    <div class="small muted" style="margin-top:9px">可跨教師指派小節、跨次修煉累積；未指派小節與基礎特訓只給經驗值。
-    累計已完成 ${st.total} 題可累積題目、獲得 ${st.battleDrawsEarned} 次戰鬥卡與 ${st.drawsEarned} 次實質獎勵卡抽卡機會。</div>
+    <div class="small muted" style="margin-top:9px">教師指派小節完成題目累積，可跨小節。</div>
   </div>`;
 }
 function renderRewardProgress(){
@@ -4073,10 +4189,8 @@ function turnCardBannerHTML(){
   if(!G)return"";
   const pending=turnCardById(G.pendingTurnCard||"");
   const active=turnCardById(G.activeTurnCard||"");
-  if(active)return "🃏 <b>回合卡啟用中："+active.icon+" "+esc(active.name)+"</b>・"
-    +esc(active.desc)+"（本題用完消失）";
-  if(pending)return "🃏 <b>已獲得回合卡："+pending.icon+" "+esc(pending.name)+"</b>・"
-    +esc(pending.desc)+"（下一題自動啟用）";
+  if(active)return "🃏 <b>回合卡："+active.icon+" "+esc(active.name)+"</b>・"+esc(active.desc);
+  if(pending)return "🃏 <b>回合卡："+pending.icon+" "+esc(pending.name)+"</b>・"+esc(pending.desc);
   return "";
 }
 function renderTurnCardBanner(){
@@ -4091,7 +4205,7 @@ function renderBattleCardRow(){
   const activeId=G.activeBattleCard||"";
   const owned=BATTLE_CARDS.filter(c=>(battleCards[c.id]||0)>0);
   const activeCard=battleCardById(activeId);
-  row.innerHTML=`<span class="muted small" style="font-weight:900">⚔️ 戰鬥卡包（作答前啟用・每題限 1 張）：</span>`
+  row.innerHTML=`<span class="muted small" style="font-weight:900">⚔️ 戰鬥卡包：</span>`
     +(activeCard?`<span class="battleCardBtn activeCard" aria-label="本題啟用中：${esc(activeCard.kindName)}${esc(activeCard.name)}">
         ${activeCard.icon} ${esc(activeCard.name)}（本題啟用中）
         <small>${esc(activeCard.kindName)}・${esc(activeCard.desc)}</small></span>`:"")
@@ -4102,7 +4216,7 @@ function renderBattleCardRow(){
         aria-label="啟用${esc(c.kindName)}${esc(c.name)}，持有 ${battleCards[c.id]} 張">
         ${c.icon} ${esc(c.name)} ×${battleCards[c.id]}${isActive?"（本題啟用中）":""}
         <small>${esc(c.kindName)}・${esc(c.desc)}</small></button>`;}).join("")
-      :`<span class="muted small">尚無戰鬥卡：在教師指派小節每完成 10 題可抽一張魔法／攻擊／防禦卡。</span>`);
+      :`<span class="muted small">尚無（指派小節 10 題抽 1 張）</span>`);
   row.querySelectorAll("[data-use-battle-card]").forEach(btn=>{
     btn.addEventListener("click",()=>useBattleCard(btn.dataset.useBattleCard));});
 }
@@ -6917,12 +7031,8 @@ function renderNotice(){
   const learned=learnedStagesForGrade(grade,ctx);
   const gradeName=["","","","","","","","七","八","九"][grade]+"年級";
   $("noticeSummary").textContent="📢 "+ctx.periodLabel+"・"+gradeName
-    +(assumed?"（範例，選班級後依你的年級）":"")
-    +"：教師指派 "+reward.length+" 個小節可累積戰鬥卡／獎勵卡"
-    +(reward.length?"（"+reward.slice(0,3).map(s=>s.code).join("、")
-      +(reward.length>3?"…":"")+"）":"")
-    +"・自主學習 "+modeStageList("total",grade,ctx).length+" 個小節"
-    +"・"+cardProgressText();
+    +"：★指派 "+reward.length+" 小節・📘自主 "
+    +modeStageList("total",grade,ctx).length+" 小節";
 }
 function renderInfo(){
   const {grade,assumed}=noticeGrade();
@@ -7208,13 +7318,11 @@ function renderEnemyPreview(){
   const info=matchupInfo(hero.el,previewEnemy.el);
   const counter=counterOf(previewEnemy.el);
   const hits=hitsToKill(MONSTER_HP,0,info.mult,st,null);
-  box.innerHTML=`<div class="grow">⚔️ <b>本次修煉首隻怪物預告：</b>${elBadge(previewEnemy.el)}
-    <b>「${esc(previewEnemy.name)}」</b>（${MONSTER_HP} HP，依期望傷害約需 ${hits} 擊）
+  box.innerHTML=`<div class="grow">⚔️ <b>首隻怪物：</b>${elBadge(previewEnemy.el)}
+    <b>「${esc(previewEnemy.name)}」</b> ${MONSTER_HP} HP・約 ${hits} 擊
     <br><span class="matchup ${info.kind}">${info.label}</span>
-    <span class="small muted">　${esc(hero.name)}：攻擊 ${st.atk}・防禦 ${st.def}%・爆擊率 ${st.crit}%・追擊率 ${st.chase}%・降低剋性 ${st.resist}%。
-    ${hero.el===counter?"你已選對相剋屬性！":`選 ${ELEMENTS[counter].icon}<b>${ELEMENTS[counter].name}屬性</b>主角可剋制它（×1.5）。`}
-    相剋鏈：${ELEMENT_CHAIN}</span></div>
-    <button type="button" class="btn ghost small" id="btnRerollEnemy">🎲 換一隻預告</button>`;
+    <span class="small muted">　${hero.el===counter?"已選對相剋屬性！":`選 ${ELEMENTS[counter].icon}<b>${ELEMENTS[counter].name}屬性</b>可剋制它。`}</span></div>
+    <button type="button" class="btn ghost small" id="btnRerollEnemy">🎲 換一隻</button>`;
   const btn=$("btnRerollEnemy");
   if(btn)btn.addEventListener("click",()=>{previewEnemy=randomEnemy();sfx.click();renderEnemyPreview();});
 }
@@ -7232,15 +7340,15 @@ function renderModeGrid(){
     <button type="button" class="modeCard ${selMode==="exam"?"sel":""}" data-mode="exam"
       role="radio" aria-checked="${selMode==="exam"}" ${examList.length?"":"disabled"}>
       <span class="ic">★</span><b>教師指派任務</b>
-      <span>老師指派且對應你的${gradeName}的小節，共 ${examList.length} 個。</span><br>
-      <span class="gold" style="font-weight:900">不限題數・10 題抽戰鬥卡・20 題抽實質獎勵卡</span>
-      ${examList.length?"":'<br><span class="muted">老師目前尚未指派你年級的任務，可先進行學生自主學習。</span>'}
+      <span>${gradeName}共 ${examList.length} 個小節。</span><br>
+      <span class="gold" style="font-weight:900">10 題抽戰鬥卡・20 題抽獎勵卡</span>
+      ${examList.length?"":'<br><span class="muted">尚未指派，先自主學習。</span>'}
     </button>
     <button type="button" class="modeCard total ${selMode==="total"?"sel":""}" data-mode="total"
       role="radio" aria-checked="${selMode==="total"}">
       <span class="ic">📘</span><b>學生自主學習</b>
-      <span>已學習範圍連同教師指派共 ${totalList.length} 個小節，可自主選小節與例題類型。</span><br>
-      <span style="color:var(--cyan);font-weight:900">自主決定題數與節奏；指派小節仍累積抽卡，未指派小節只給經驗值</span>
+      <span>共 ${totalList.length} 個小節，自由選。</span><br>
+      <span style="color:var(--cyan);font-weight:900">指派小節累積抽卡，其餘給經驗值</span>
     </button>`;
   document.querySelectorAll("[data-mode]").forEach(b=>
     b.addEventListener("click",()=>{
@@ -7337,7 +7445,7 @@ function renderPartnerChoice(){
   const grid=$("partnerChoiceGrid");if(!grid)return;
   grid.innerHTML=`<button type="button" class="partnerChoice ${!selPartnerId?"sel":""}"
       data-partner-choice="" role="radio" aria-checked="${!selPartnerId}">
-      <b>🚀 先不選，直接開始</b><span>擊敗第一隻怪物後再招募也可以</span></button>`
+      <b>🚀 先不選</b><span>之後再招募</span></button>`
     +PARTNERS.map(p=>`<button type="button"
       class="partnerChoice ${selPartnerId===p.id?"sel":""}"
       data-partner-choice="${p.id}" role="radio" aria-checked="${selPartnerId===p.id}">
@@ -7353,9 +7461,7 @@ function renderStageGrid(){
   const list=modeStageList(selMode,grade,ctx);
   if(!list.some(st=>st.id===selStage))
     selStage=defaultStageForMode(selMode,grade,ctx);
-  $("stageHeading").textContent=selMode==="exam"
-    ?"選擇教師指派任務小節（"+grade+"年級・可累積戰鬥卡／獎勵卡）"
-    :"自主選擇學習小節";
+  $("stageHeading").textContent=selMode==="exam"?"選擇指派小節":"選擇小節";
   if(!list.length){
     $("stageGrid").innerHTML=`<div class="warnBanner">目前沒有可選小節。${
       selMode==="exam"?"老師尚未指派你年級的任務，請改選學生自主學習。":""}</div>`;
@@ -7376,22 +7482,21 @@ function renderStageGrid(){
             const secStats=sectionStatsFor(st.id);
             const cleared=stats.cleared[st.id]||0;
             const statusBadge=access.reward
-              ?`<span class="badge el-light">★ 教師指派任務・完成題可累積戰鬥卡／獎勵卡</span>`
-              :`<span class="badge el-water">📘 自主學習・經驗值</span>`;
+              ?`<span class="badge el-light">★ 教師指派</span>`
+              :`<span class="badge el-water">📘 自主學習</span>`;
             return `<button type="button" class="stageCard ${access.reward?"reward":"review"} ${st.id===selStage?"sel":""}"
               data-stage="${st.id}" aria-label="${esc(st.name)}，${access.reward?"教師指派任務，可累積戰鬥卡／獎勵卡":"學生自主學習，只給經驗值"}">
               <b style="font-size:17px">${esc(st.name)}</b>
               <div class="stageMeta">${statusBadge}
-                <span class="badge el-water">離線題組 ${OFFLINE_BANK_SIZE} 題</span>
-                <span class="badge" style="border:1px solid ${abilityById(stageAbility(st)).color};color:${abilityById(stageAbility(st)).color}">${abilityById(stageAbility(st)).icon} 主要能力：${abilityById(stageAbility(st)).name}</span>
+                <span class="badge" style="border:1px solid ${abilityById(stageAbility(st)).color};color:${abilityById(stageAbility(st)).color}">${abilityById(stageAbility(st)).icon} ${abilityById(stageAbility(st)).short||abilityById(stageAbility(st)).name}</span>
                 ${secStats.completed?`<span class="badge el-wind">已完成 ${secStats.completed} 題</span>`:""}
                 ${cleared?`<span class="badge el-wind">舊版通關 ${cleared} 次</span>`:""}
               </div>
               <span class="muted small">${esc(st.desc)}</span>
               <div class="small" style="margin-top:8px;font-weight:800">
                 ${secStats.attempts
-                  ?"累計作答正確率："+Math.round(secStats.correctAttempts/secStats.attempts*100)+"%（"+secStats.correctAttempts+" / "+secStats.attempts+" 次）"
-                  :"尚未練習這個小節"}
+                  ?"正確率 "+Math.round(secStats.correctAttempts/secStats.attempts*100)+"%（"+secStats.correctAttempts+" / "+secStats.attempts+"）"
+                  :"尚未練習"}
               </div></button>`;
           }).join("")}</div>`;
         }).join("")}
@@ -7409,12 +7514,12 @@ function renderStageGrid(){
   const access=stage?stageAccess(stage,grade,ctx):null;
   $("stageWarn").innerHTML=!stage?""
     :access.reward
-    ?`<div class="warnBanner" style="border-color:var(--green)">★ <b>${esc(stage.name)}・${esc(categoryText)}</b> 是教師指派任務：完成主線題可獲得經驗值，並跨小節累積卡片進度（目前 ${cardProgressText()}）。題數與節奏由你自主決定，隨時可換小節或結束。</div>`
-    :`<div class="warnBanner">📘 <b>${esc(stage.name)}・${esc(categoryText)}</b> 是學生自主學習：可依自己的需求刷題獲得經驗值、進錯題本，但<b>不推進戰鬥卡／獎勵卡進度</b>。目前 ${cardProgressText()} 會保留。</div>`;
+    ?`<div class="warnBanner" style="border-color:var(--green)">★ <b>${esc(stage.name)}・${esc(categoryText)}</b> 教師指派・${cardProgressText()}</div>`
+    :`<div class="warnBanner">📘 <b>${esc(stage.name)}・${esc(categoryText)}</b> 自主學習・只給經驗值</div>`;
   const startBtn=$("btnStart");
   startBtn.disabled=!stage;
   startBtn.textContent=stage
-    ?"⚔️ 開始學習・"+stage.shortName+"・"+categoryText+"（不限題數）"
+    ?"⚔️ 開始修煉・"+stage.shortName
     :"目前沒有可選小節";
   renderCategoryGrid();
 }
@@ -7568,11 +7673,8 @@ $("btnStart").addEventListener("click",async()=>{
     heroElement:hero.el,enemyName:G.enemyName,enemyElement:G.enemyEl,
     heroStats:G.heroStats,statAlloc:statAlloc(),partnerId:G.partnerId||"",
     rewardEligible:G.rewardEligible,difficulty:G.difficulty},stageMeta));
-  toast(access.reward
-    ?"★ 教師指派任務："+startStage.name+"・"+G.categoryName+"，完成題可跨小節累積（目前 "
-      +cardProgressText()+"）"
-    :"📘 學生自主學習："+startStage.name+"・"+G.categoryName+"，只給經驗值；"
-      +cardProgressText()+" 會保留",4600);
+  toast(access.reward?"★ 教師指派・"+cardProgressText()
+    :"📘 自主學習・只給經驗值",3000);
 });
 function effectiveLvl(){
   const stage=stageById(G.stageId);
@@ -7670,14 +7772,11 @@ function renderBattle(){
   ensureRunTracking();refreshCurrentRewardEligibility();
   const hero=heroById(G.heroId);
   const completed=G.completedQuestions||0;
-  $("hudProgress").textContent=`本次已完成 ${completed} 題・第 ${completed+1} 題`;
-  $("hudStage").textContent=stageById(G.stageId).name+"・"
-    +(G.categoryName||"全部混合")
-    +(G.currentRewardEligible?"・★教師指派任務":"・📘自主學習");
+  $("hudProgress").textContent=`已完成 ${completed} 題・第 ${completed+1} 題`;
+  $("hudStage").textContent=(G.currentRewardEligible?"★ ":"📘 ")
+    +stageById(G.stageId).name+"・"+(G.categoryName||"全部混合");
   $("hudProgBar").style.width=((stats.battleProgress||0)/BATTLE_DRAW_SIZE*100)+"%";
-  $("hudRewardText").textContent=(G.currentRewardEligible
-    ?"★ 教師指派・完成本題累積：":"📘 自主學習・只給經驗值，進度保留：")
-    +cardProgressText();
+  $("hudRewardText").textContent=cardProgressText();
   renderRewardProgress();
   $("hudLevel").textContent=`Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
@@ -7689,17 +7788,16 @@ function renderBattle(){
   $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
   $("heroHpText").textContent=`HP ${Math.max(0,G.hp)} / ${G.maxHp}`;
   const rst=runHeroStats();
-  $("heroStatsLine").textContent=`攻擊 ${rst.atk}・防禦 ${rst.def}%・爆擊率 ${rst.crit}%・追擊率 ${rst.chase}%・降低剋性 ${rst.resist}%`;
+  $("heroStatsLine").textContent=`攻 ${rst.atk}・防 ${rst.def}%・爆 ${rst.crit}%・追 ${rst.chase}%`;
   $("enemyName").textContent=(G.enemyIsBoss?"👑 頭目・":"")+G.enemyName;
   $("enemyElement").outerHTML=elBadge(G.enemyEl).replace('class="badge','id="enemyElement" class="badge');
   const info=matchupInfo(G.playerEl,G.enemyEl);
   const mb=$("matchupBadge");
   mb.className="matchup "+info.kind;
-  mb.textContent=info.label+"・約再 "+hitsToKill(Math.max(G.enemyHp,1),G.streak,
-    G.ignoreNext?Math.max(1,info.mult):info.mult,runHeroStats(),null)+" 擊擊敗（期望值）";
+  mb.textContent=info.label+"・約 "+hitsToKill(Math.max(G.enemyHp,1),G.streak,
+    G.ignoreNext?Math.max(1,info.mult):info.mult,runHeroStats(),null)+" 擊";
   $("enemyHpBar").style.width=Math.max(0,Math.round(G.enemyHp/G.enemyMaxHp*100))+"%";
-  $("enemyHpText").textContent=`HP ${Math.max(0,G.enemyHp)} / ${G.enemyMaxHp}`
-    +(G.enemyIsBoss?"（頭目）":"（一般怪）");
+  $("enemyHpText").textContent=`HP ${Math.max(0,G.enemyHp)} / ${G.enemyMaxHp}`;
   $("monsterSprite").innerHTML=bossArt(G.enemyEl);
   const p=partnerById(G.partnerId);
   $("partnerBox").style.display=p?"":"none";
@@ -7723,13 +7821,6 @@ function buffText(){
   const bc=battleCardById(G.activeBattleCard||"");
   if(bc)parts.push("戰鬥卡「"+bc.name+"」："+bc.desc);
   if(G.shield>0)parts.push(`護盾 ×${G.shield}`);
-  const info=matchupInfo(G.playerEl,G.enemyEl);
-  const incoming=incomingDamage(15,rst,G.enemyEl,G.playerEl);
-  parts.push(info.label+"・怪物還剩 "+Math.max(0,G.enemyHp)+" HP，約再 "
-    +hitsToKill(Math.max(G.enemyHp,1),G.streak,
-      G.ignoreNext?Math.max(1,info.mult):info.mult,rst,null)+" 擊"
-    +"・答錯預估損血 "+incoming.dmg+" HP"
-    +(incoming.countered?"（被剋制，降低剋性 "+rst.resist+"% 已計入）":""));
   return parts.join("・");
 }
 function renderPrerequisiteAdvice(){
@@ -7740,11 +7831,7 @@ function renderPrerequisiteAdvice(){
   const access=stageAccess(stage,profile?gradeFromClass(profile.cls):stage.grade,
     curriculumContext());
   $("prereqAdviceText").innerHTML="🧭 <b>先備知識建議：</b>"+esc(advice.text)
-    +"<br><span class=\"small muted\">前往練習會保留 HP、連擊、夥伴與卡片進度；"
-    +(access.reward
-      ?"這個先備小節同時是教師指派小節，完成主線題可累積戰鬥卡／獎勵卡。"
-      :"這個先備小節屬於自主學習，完成題目可得經驗值，卡片進度會保留。")
-    +"</span>";
+    +"<br><span class=\"small muted\">前往練習保留 HP、連擊、夥伴與卡片進度。</span>";
   $("btnPrereqPractice").textContent="🧭 前往先備小節練習："+stage.name;
   $("btnPrereqPractice").disabled=!!busy;
   box.style.display="";
@@ -7757,13 +7844,8 @@ function renderQuestion(){
   if(!q.sourceStyle)tagSourceStyle(q,inTrain?1:effectiveLvl(),inTrain?"textbook":null);
   const ab=abilityById(q.ability||abilityForQuestion(q,stageById(G.stageId)));
   annotateExampleCategory(q,stageById(G.stageId));
-  $("qTypeTag").outerHTML=`<span class="badge" id="qTypeTag" style="border:1px solid ${ab.color};color:${ab.color}">${ab.icon} ${ab.name}・${esc(stageById(G.stageId).name)}・例題類型：${esc(q.exampleCategoryName||G.categoryName||"全部混合")}・${esc(q.label)}・${esc(q.sourceLabel||SOURCE_STYLE_LABEL[q.sourceStyle]||"課本型")}${q.source==="openai"?"・AI":"・離線"}</span>`;
-  $("qBuffText").textContent=(inTrain
-    ?"基礎特訓中：連續答對 2 題解除警報・特訓只給經驗值，不推進戰鬥卡／獎勵卡進度"
-    :buffText())
-    +(inTrain?"":G.currentRewardEligible
-      ?"・★教師指派任務：完成本題累積 "+cardProgressText()
-      :"・📘學生自主學習：本題只給經驗值，"+cardProgressText()+" 已保留");
+  $("qTypeTag").outerHTML=`<span class="badge" id="qTypeTag" style="border:1px solid ${ab.color};color:${ab.color}">${ab.icon} ${ab.short||ab.name}・${esc(q.exampleCategoryName||G.categoryName||"全部混合")}</span>`;
+  $("qBuffText").textContent=inTrain?"基礎特訓：連對 2 題解除":buffText();
   $("qStem").innerHTML=sanitizeMathHTML(q.stem);
   $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
   if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
@@ -7781,21 +7863,24 @@ function renderSkillButtons(){
   $("btnMecha").style.display=p&&p.id==="mecha"?"":"none";
   $("btnWitch").disabled=!p||G.witchUsed||G.training.active;
   $("btnWitch").textContent=G.witchUsed
-    ?"星靈魔女・50/50（完成 10 題後充能）":"星靈魔女・50/50 刪去兩選項";
+    ?"星靈魔女・50/50（充能中）":"星靈魔女・50/50";
   $("btnMecha").disabled=!p||G.mechaUsed||G.training.active;
   $("btnMecha").textContent=G.mechaUsed
-    ?"數據機甲・提示（完成 10 題後充能）":"數據機甲・第一步提示";
+    ?"數據機甲・提示（充能中）":"數據機甲・提示";
   $("partnerSkillText").textContent=!p?"尚未招募夥伴"
-    :p.id==="dragon"?`爆裂火龍：追擊率 +15%（目前 ${runHeroStats().chase}%），第二擊為第一擊一半`
-    :p.id==="turtle"?`玄武岩靈：每 3 回合生成護盾（目前第 ${G.turn} 回合）`
-    :p.id==="witch"?"星靈魔女：50/50，每完成 10 題充能 1 次"
-    :"數據機甲：第一步提示，每完成 10 題充能 1 次";
+    :p.id==="dragon"?`爆裂火龍・追擊率 ${runHeroStats().chase}%`
+    :p.id==="turtle"?`玄武岩靈・每 3 回合護盾（第 ${G.turn} 回合）`
+    :p.id==="witch"?"星靈魔女・50/50"
+    :"數據機甲・第一步提示";
 }
 function showBubble(who,text){
   $("bubbleWho").textContent=who;$("bubbleText").textContent=text;
   $("bubble").classList.add("show");
 }
 function hideBubble(){$("bubble").classList.remove("show");}
+function showVsFx(text,cls){const fx=$("clashFx");if(!fx)return;
+  $("vsFxText").textContent=text;fx.className="clashFx"+(cls?" "+cls:"");
+  void fx.offsetWidth;fx.classList.add("go");}
 function shakeArena(){const a=$("arena");a.classList.remove("shaking");void a.offsetWidth;a.classList.add("shaking");}
 function fireBeam(){
   const h=centerOf($("heroSprite")),m=centerOf($("monsterSprite")),beam=$("beam");
@@ -8006,17 +8091,16 @@ function onCorrect(btn){
     const m=centerOf($("monsterSprite"));
     burst(m.x,m.y,["#ffd34d","#ff6a2e","#39d5ff","#ff4d8d","#ffffff"],killed?150:90,9);
     showDamage((atk.crit?"💥爆擊 ":"")+(mult===1.5?"屬性相剋 ":"")+"-"+totalHit.toLocaleString(),m.x,m.y-40,"");
+    showVsFx(atk.crit?"爆擊！":chase>0?"追擊！":G.streak>=2?"連擊 ×"+G.streak:"命中！","");
     if(chase>0){showDamage("追擊 +"+chase.toLocaleString(),m.x-30,m.y+50,"small");
       burst(m.x-40,m.y+40,["#ff6a2e","#ffd34d"],50,6);}
     $("enemyHpBar").style.width=Math.round(G.enemyHp/G.enemyMaxHp*100)+"%";
-    $("enemyHpText").textContent=`HP ${G.enemyHp} / ${G.enemyMaxHp}`
-      +(G.enemyIsBoss?"（頭目）":"（一般怪）");
+    $("enemyHpText").textContent=`HP ${G.enemyHp} / ${G.enemyMaxHp}`;
     showBubble(hero.name,killed
-      ?(G.enemyIsBoss?"頭目擊敗！屬性相剋就是勝利關鍵！":"擊敗怪物！下一隻也要看準屬性！")
-      :((atk.crit?"💥爆擊兩倍傷害！":"")+(atk.chaseHit?"🌀追擊追加第二擊！":"")
-        +(mult===1.5?"屬性相剋，爆發啦！還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊！"
-        :mult===0.7?"被剋制傷害打折…還剩 "+G.enemyHp+" HP，擊敗後用附魔扭轉！"
-        :"命中！怪物還剩 "+G.enemyHp+" HP，再約 "+hitsLeft+" 擊擊敗它！")));
+      ?(G.enemyIsBoss?"頭目擊敗！":"擊敗怪物！")
+      :((atk.crit?"💥爆擊！":"")+(atk.chaseHit?"🌀追擊！":"")
+        +(mult===1.5?"屬性相剋！":mult===0.7?"被剋制，傷害打折…":"命中！")
+        +"剩 "+G.enemyHp+" HP，約 "+hitsLeft+" 擊。"));
   },420);
   const usedTurnCard=G.activeTurnCard||"",usedBattleCard=G.activeBattleCard||"";
   G.activeTurnCard="";G.activeBattleCard="";
@@ -8091,6 +8175,8 @@ function onWrong(idx,btn){
   G.damageTaken=(G.damageTaken||0)+dmg;
   G.hp=Math.max(0,G.hp-dmg);
   showDamage(shielded?"護盾抵銷！":"-"+dmg+" HP",h.x,h.y-30,"hurt");
+  $("heroSprite").classList.add("heroHurt");
+  showVsFx(shielded?"護盾！":"受擊！","hurt");
   showBubble("熱血教練",coachWithAdvice);
   fetchCoachHint(G.currentQ,G.options[idx]); // 背景非同步 AI 教練（後端代理優先，失敗保留離線語錄）
   emitAnswerAttempt(false,{comboAfter:G.streak,playerHpAfter:G.hp,enemyHpAfter:G.enemyHp,
@@ -8110,7 +8196,7 @@ function onWrong(idx,btn){
   G.hintUsedThisQ=true; // 教練提示已顯示，同一題下一次作答計入 hintUsed
   turtleCheck();saveGame();renderPrerequisiteAdvice();
   setTimeout(()=>{
-    $("monsterSprite").classList.remove("monsterLunge");busy=false;
+    $("monsterSprite").classList.remove("monsterLunge");$("heroSprite").classList.remove("heroHurt");busy=false;
     if(G.hp<=0){openRestModal();return;}
     if(G.wrongStreak>=2){enterTraining();return;}
     /* 答錯第 1 次：同題保留，選項重排且正解位置絕不等於原位置 */
@@ -8127,11 +8213,9 @@ function onWrong(idx,btn){
 }
 function renderBattleHudOnly(){
   const completed=G.completedQuestions||0;
-  $("hudProgress").textContent=`本次已完成 ${completed} 題・第 ${completed+1} 題`;
+  $("hudProgress").textContent=`已完成 ${completed} 題・第 ${completed+1} 題`;
   $("hudProgBar").style.width=((stats.battleProgress||0)/BATTLE_DRAW_SIZE*100)+"%";
-  $("hudRewardText").textContent=(G.currentRewardEligible
-    ?"★ 教師指派・完成本題累積：":"📘 自主學習・只給經驗值，進度保留：")
-    +cardProgressText();
+  $("hudRewardText").textContent=cardProgressText();
   $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
   $("heroHpText").textContent=`HP ${Math.max(0,G.hp)} / ${G.maxHp}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
@@ -8488,39 +8572,39 @@ function renderResult(){
   $("resultIcon").textContent=r.completedQuestions>0?"🏆":"🌱";
   $("resultTitle").textContent="本次修煉戰報";
   const stageNames=(r.stageIds||[r.stageId]).map(id=>stageById(id).name).join("、");
-  $("resultSub").innerHTML=`本次完成 <b>${r.completedQuestions||0} 題</b>，練過 ${esc(stageNames)}，最後範圍為 ${esc(stageById(r.stageId).name)}・${esc(r.categoryName||"全部混合")}。擊敗 ${r.kills||0} 隻怪物${r.bossKilled?"（含頭目 👑）":""}，總傷害 ${r.totalDamage||0}；屬性優勢攻擊 ${r.advantageHits||0} 次、劣勢 ${r.disadvantageHits||0} 次。`;
+  $("resultSub").innerHTML=`完成 <b>${r.completedQuestions||0} 題</b>・${esc(stageNames)}・擊敗 ${r.kills||0} 隻怪物${r.bossKilled?"（含頭目 👑）":""}`;
   const stat=(v,k)=>`<div class="statBox"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   $("resultStats").innerHTML=
-    stat(r.completedQuestions||0,"本次完成主線題")+
-    stat(Math.round(r.acc*100)+"%","總答對率（主線）")+
+    stat(r.completedQuestions||0,"完成題數")+
+    stat(Math.round(r.acc*100)+"%","答對率")+
     stat(r.mainCorrect+" / "+r.mainAttempts,"答對 / 作答次數")+
-    stat(r.firstTry+" / "+(r.completedQuestions||0),"一次答對題數")+
-    stat("+"+r.xp,"獲得經驗值 XP")+
+    stat(r.firstTry+" / "+(r.completedQuestions||0),"一次答對")+
+    stat("+"+r.xp,"經驗值 XP")+
     stat((r.battleProgress||0)+" / 10","⚔️ 戰鬥卡進度")+
-    stat((r.rewardProgress||0)+" / 20","🎴 實質獎勵卡進度")+
-    stat(((r.pendingBattleDraws||0)+(r.pendingDraws||0))+" 次","待抽卡（戰鬥／獎勵）")+
+    stat((r.rewardProgress||0)+" / 20","🎴 獎勵卡進度")+
+    stat(((r.pendingBattleDraws||0)+(r.pendingDraws||0))+" 次","待抽卡")+
     stat((r.kills||0)+" 隻","擊敗怪物"+(r.bossKilled?"（含頭目）":""))+
-    stat((r.critCount||0)+" 次","💥 爆擊（兩倍傷害）")+
-    stat((r.chaseCount||0)+" 次","🌀 追擊（第二擊）")+
+    stat((r.critCount||0)+" 次","💥 爆擊")+
+    stat((r.chaseCount||0)+" 次","🌀 追擊")+
     stat("Lv."+levelFromXp(stats.xp),titleForLevel(levelFromXp(stats.xp)));
   const errEntries=Object.entries(r.errors||{}).sort((a,b)=>b[1]-a[1]);
   $("resultErrors").innerHTML=errEntries.length
     ?errEntries.map(([k,v],i)=>`<div>${i===0?"🔥 最常犯錯：":"・"}<b>${esc(k)}</b> — 錯 ${v} 次</div>`).join("")
       +(r.prerequisiteText?`<div class="prereqAdvice" style="margin-top:12px"><b>🧭 先備知識建議：</b>${esc(r.prerequisiteText)}</div>`:"")
-      +`<p class="muted small">錯題已自動收錄到大廳「錯題回顧」翻牌卡冊，翻開可看逐步解析與先備知識建議。</p>`
+      +`<p class="muted small">錯題已收進大廳「錯題」，可翻看解析。</p>`
     :r.completedQuestions
-      ?`<p>🎉 本次零失誤！所有題型都完美掌握，堪稱傳說數勇者。</p>`
-      :`<p>本次尚未完成題目；卡片進度與經驗值都不會消失，下次可以接著練。</p>`;
+      ?`<p>🎉 本次零失誤！</p>`
+      :`<p>尚未完成題目，進度保留，下次接著練。</p>`;
   const pendingBattle=stats.pendingBattleDraws||0,pendingReward=stats.pendingDraws||0;
   $("resultReward").innerHTML=(pendingBattle+pendingReward)>0
     ?`<div class="drawCard"><div class="ic">🎴</div>
         <div class="gold" style="font-weight:900;letter-spacing:.25em">卡片待抽</div>
         <b style="font-size:23px">戰鬥卡待抽 ${pendingBattle} 次・實質獎勵卡待抽 ${pendingReward} 次</b>
-        <div class="muted">本次有 ${r.rewardQuestionsSession||0} 題計入教師指派範圍；抽卡時三選一。</div>
+        <div class="muted">抽卡三選一。</div>
         ${pendingBattle?`<button class="btn primary" id="btnResultDrawBattle" type="button" style="width:100%;margin-top:12px">立即抽戰鬥卡（魔法／攻擊／防禦）</button>`:""}
         ${pendingReward?`<button class="btn primary" id="btnResultDraw" type="button" style="width:100%;margin-top:12px">立即抽實質獎勵卡（三選一）</button>`:""}
       </div>`
-    :`<div class="warnBanner" style="margin-top:18px">🎴 ${cardProgressText()} 已保留；本次有 ${r.rewardQuestionsSession||0} 題計入教師指派範圍。之後在任何教師指派小節繼續完成題目，都可跨小節、跨次累積。</div>`;
+    :`<div class="warnBanner" style="margin-top:18px">🎴 ${cardProgressText()} 已保留，可跨小節累積。</div>`;
   const drawBtn=$("btnResultDraw");
   if(drawBtn)drawBtn.addEventListener("click",()=>openDrawModal("reward"));
   const drawBattleBtn=$("btnResultDrawBattle");
@@ -10765,7 +10849,7 @@ function updateInstallButton(){
     b.title="已安裝 APP";b.setAttribute("aria-label","已安裝 APP");
   }else{
     if(main)main.textContent="📲 APP下載";else b.textContent="📲 APP下載";
-    if(sub)sub.textContent="安裝到手機／平板主畫面，之後點圖示全螢幕開啟";
+    if(sub)sub.textContent="安裝到主畫面，全螢幕開啟";
     b.disabled=false;b.classList.remove("is-installed");
     b.title="把遊戲安裝到手機／平板主畫面";b.setAttribute("aria-label","APP下載");
   }
