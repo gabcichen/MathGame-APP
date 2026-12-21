@@ -819,24 +819,27 @@ img,svg,canvas{max-width:100%}
 .homeChoice .ic{font-size:46px;display:block;margin-bottom:10px}
 .homeChoice b{font-size:28px;display:block;letter-spacing:.04em}
 .homeChoice span{color:#e6e2ff;font-size:15px}
-.homeInstallBtn{display:block;width:100%;margin-top:16px;min-height:66px;border-radius:18px;
-  padding:13px 18px;text-align:center;color:#2a1200;border:2px solid var(--gold);
+/* APP下載黃色框：左側安裝按鈕＋右側小 QR Code 同框 */
+.homeInstallBox{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;border-radius:18px;
+  padding:12px 16px;color:#2a1200;border:2px solid var(--gold);
   background:linear-gradient(180deg,#ffd34d,#ff9d2e);
   box-shadow:0 12px 32px rgba(255,157,46,.38);transition:transform .15s,box-shadow .15s}
-.homeInstallBtn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 18px 40px rgba(255,157,46,.5)}
+.homeInstallBox:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(255,157,46,.5)}
+.homeInstallBox:has(.homeInstallBtn.is-installed){background:linear-gradient(180deg,rgba(20,64,44,.95),rgba(10,36,28,.95));
+  border-color:var(--green);color:#c9ffe0;box-shadow:none}
+.homeInstallBtn{flex:1 1 auto;min-width:0;display:block;min-height:66px;padding:6px 4px;
+  text-align:center;color:inherit;background:none;border:none;cursor:pointer;font:inherit}
 .homeInstallBtn .homeInstallMain{display:block;font-size:22px;font-weight:900;letter-spacing:.06em;line-height:1.3}
 .homeInstallBtn .homeInstallSub{display:block;margin-top:2px;font-size:13.5px;font-weight:800;color:#5c3405;line-height:1.5;overflow-wrap:anywhere}
-.homeInstallBtn.is-installed{background:linear-gradient(180deg,rgba(20,64,44,.95),rgba(10,36,28,.95));
-  border-color:var(--green);color:#c9ffe0;box-shadow:none}
+.homeInstallBtn.is-installed{color:#c9ffe0}
 .homeInstallBtn.is-installed .homeInstallSub{color:#9fe8c0}
 .homeInstallBtn:disabled{opacity:.92;cursor:default}
-/* 首頁 QR Code：內嵌 SVG（白底黑碼、含 4 模組靜區），連到正式網站 */
-.homeQr{margin:16px 0 0;border:1.5px solid var(--line);border-radius:18px;padding:18px 16px 16px;
-  text-align:center;background:rgba(20,20,52,.72)}
-.homeQr a{display:inline-block;line-height:0;border-radius:10px;background:#fff;padding:0}
-.homeQr svg{width:min(192px,58vw);height:auto;display:block;border-radius:8px;shape-rendering:crispEdges}
-.homeQrTitle{margin-top:12px;font-weight:900;font-size:17px;color:var(--gold);letter-spacing:.04em}
-.homeQrSub{margin-top:3px;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.65;overflow-wrap:anywhere}
+/* 首頁 QR Code：內嵌 SVG（白底黑碼、含 4 模組靜區），連到正式網站，收在黃色框內 */
+.homeQr{flex:none;margin:0;text-align:center}
+.homeQr a{display:inline-block;line-height:0;border-radius:8px;background:#fff;padding:0}
+.homeQr svg{width:80px;height:80px;display:block;border-radius:8px;shape-rendering:crispEdges}
+.homeQrTitle{margin-top:5px;font-weight:900;font-size:12px;color:#5c3405;letter-spacing:.02em;line-height:1.35;white-space:nowrap}
+.homeInstallBox:has(.homeInstallBtn.is-installed) .homeQrTitle{color:#9fe8c0}
 .authTabs{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
 .authTab{flex:1 1 150px;border:1.5px solid var(--line);border-radius:999px;padding:11px 14px;
   background:rgba(255,255,255,.05);color:var(--ink);font-weight:900;min-height:52px}
@@ -894,8 +897,11 @@ img,svg,canvas{max-width:100%}
   .homeChoice{min-height:0;padding:20px 18px}
   .homeChoice .ic{font-size:36px;margin-bottom:5px}
   .homeChoice b{font-size:24px}
-  .homeInstallBtn{margin-top:12px;min-height:62px;padding:12px 14px}
+  .homeInstallBox{margin-top:12px;padding:10px 12px;gap:10px}
+  .homeInstallBtn{min-height:62px;padding:4px 2px}
   .homeInstallBtn .homeInstallMain{font-size:20px}
+  .homeQr svg{width:72px;height:72px}
+  .homeQrTitle{font-size:11px}
   .authTab{flex:1 1 calc(50% - 5px);padding:10px 8px}
   .v9Actions{width:100%}
 }
@@ -1012,17 +1018,16 @@ body.manual-standalone #pwaUpdate{display:none!important}
           <span>已有帳號直接登入；首次啟用教師帳號請準備由管理者私下提供的初始啟用密碼，啟用後須改成自己的密碼。</span>
         </button>
       </div>
-      <button class="homeInstallBtn" id="btnInstall" type="button" aria-haspopup="dialog" aria-controls="modalInstall" aria-label="APP下載" title="把遊戲安裝到手機／平板主畫面">
-        <span class="homeInstallMain">📲 APP下載</span>
-        <span class="homeInstallSub">安裝到手機／平板主畫面，之後點圖示全螢幕開啟</span>
-      </button>
-      <figure class="homeQr">
-        <a href="https://gabcichen.github.io/MathGame-APP/" target="_blank" rel="noopener" aria-label="開啟數勇者の試煉網站（與 QR Code 相同連結）"><svg viewBox="0 0 37 37" role="img" aria-label="QR Code：掃碼用手機開啟數勇者の試煉網站" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="37" fill="#ffffff"/><path d="M4 4h7v1h-7zM12 4h2v1h-2zM15 4h3v1h-3zM23 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h4v1h-4zM20 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h3v1h-3zM22 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM18 7h2v1h-2zM21 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h2v1h-2zM18 8h4v1h-4zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM16 11h1v1h-1zM20 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h5v1h-5zM23 12h2v1h-2zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM4 13h2v1h-2zM8 13h1v1h-1zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h9v1h-9zM32 13h1v1h-1zM4 14h4v1h-4zM10 14h3v1h-3zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h2v1h-2zM6 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h2v1h-2zM32 15h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM11 17h2v1h-2zM14 17h1v1h-1zM19 17h2v1h-2zM23 17h1v1h-1zM26 17h1v1h-1zM30 17h3v1h-3zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM13 18h2v1h-2zM16 18h2v1h-2zM23 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM5 19h2v1h-2zM9 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM26 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM31 20h1v1h-1zM7 21h2v1h-2zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h3v1h-3zM17 22h3v1h-3zM21 22h1v1h-1zM25 22h4v1h-4zM30 22h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h2v1h-2zM15 23h1v1h-1zM21 23h3v1h-3zM27 23h1v1h-1zM30 23h1v1h-1zM5 24h2v1h-2zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h3v1h-3zM24 24h7v1h-7zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h1v1h-1zM14 26h2v1h-2zM18 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM22 27h3v1h-3zM28 27h2v1h-2zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h3v1h-3zM19 28h2v1h-2zM24 28h5v1h-5zM30 28h3v1h-3zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h5v1h-5zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM15 31h2v1h-2zM19 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h2v1h-2zM22 32h4v1h-4zM31 32h1v1h-1z" fill="#000000"/></svg></a>
-        <figcaption>
-          <div class="homeQrTitle">📷 掃碼用手機開啟</div>
-          <div class="homeQrSub">用手機相機掃描 QR Code 開啟網站，再點「📲 APP下載」安裝<br>gabcichen.github.io/MathGame-APP/</div>
-        </figcaption>
-      </figure>
+      <div class="homeInstallBox">
+        <button class="homeInstallBtn" id="btnInstall" type="button" aria-haspopup="dialog" aria-controls="modalInstall" aria-label="APP下載" title="把遊戲安裝到手機／平板主畫面">
+          <span class="homeInstallMain">📲 APP下載</span>
+          <span class="homeInstallSub">安裝到手機／平板主畫面，之後點圖示全螢幕開啟</span>
+        </button>
+        <figure class="homeQr">
+          <a href="https://gabcichen.github.io/MathGame-APP/" target="_blank" rel="noopener" aria-label="開啟數勇者の試煉網站（與 QR Code 相同連結）"><svg viewBox="0 0 37 37" role="img" aria-label="QR Code：掃碼用手機開啟數勇者の試煉網站" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="37" fill="#ffffff"/><path d="M4 4h7v1h-7zM12 4h2v1h-2zM15 4h3v1h-3zM23 4h2v1h-2zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h4v1h-4zM20 5h3v1h-3zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h3v1h-3zM22 6h2v1h-2zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h1v1h-1zM18 7h2v1h-2zM21 7h1v1h-1zM23 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM14 8h2v1h-2zM18 8h4v1h-4zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM17 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h2v1h-2zM16 11h1v1h-1zM20 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM13 12h1v1h-1zM15 12h1v1h-1zM17 12h5v1h-5zM23 12h2v1h-2zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM4 13h2v1h-2zM8 13h1v1h-1zM15 13h2v1h-2zM18 13h1v1h-1zM20 13h9v1h-9zM32 13h1v1h-1zM4 14h4v1h-4zM10 14h3v1h-3zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM30 14h2v1h-2zM6 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h2v1h-2zM32 15h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM11 17h2v1h-2zM14 17h1v1h-1zM19 17h2v1h-2zM23 17h1v1h-1zM26 17h1v1h-1zM30 17h3v1h-3zM4 18h1v1h-1zM6 18h2v1h-2zM10 18h1v1h-1zM13 18h2v1h-2zM16 18h2v1h-2zM23 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM30 18h3v1h-3zM5 19h2v1h-2zM9 19h1v1h-1zM16 19h1v1h-1zM20 19h1v1h-1zM23 19h2v1h-2zM26 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h2v1h-2zM22 20h1v1h-1zM24 20h2v1h-2zM27 20h3v1h-3zM31 20h1v1h-1zM7 21h2v1h-2zM12 21h1v1h-1zM16 21h1v1h-1zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h3v1h-3zM13 22h3v1h-3zM17 22h3v1h-3zM21 22h1v1h-1zM25 22h4v1h-4zM30 22h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h2v1h-2zM15 23h1v1h-1zM21 23h3v1h-3zM27 23h1v1h-1zM30 23h1v1h-1zM5 24h2v1h-2zM8 24h3v1h-3zM13 24h2v1h-2zM16 24h2v1h-2zM19 24h3v1h-3zM24 24h7v1h-7zM12 25h2v1h-2zM16 25h1v1h-1zM20 25h3v1h-3zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h1v1h-1zM14 26h2v1h-2zM18 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM22 27h3v1h-3zM28 27h2v1h-2zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM13 28h3v1h-3zM19 28h2v1h-2zM24 28h5v1h-5zM30 28h3v1h-3zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h5v1h-5zM25 29h1v1h-1zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM15 31h2v1h-2zM19 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h2v1h-2zM17 32h2v1h-2zM22 32h4v1h-4zM31 32h1v1h-1z" fill="#000000"/></svg></a>
+          <figcaption><div class="homeQrTitle">📷 掃碼用手機開啟</div></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
