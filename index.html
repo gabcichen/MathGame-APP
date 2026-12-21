@@ -156,7 +156,6 @@ label.f{display:block;font-weight:700;margin:12px 0 6px}
 .modal .box{width:min(920px,100%);min-width:0;max-width:100%;animation:fadeIn .3s ease}
 .modalHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .modalHead h2{font-size:24px;font-weight:900}
-#btnInstall{white-space:nowrap}
 #boardWrap,#rosterWrap{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .flashFace{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .installSteps{line-height:2;padding-left:1.4em;margin:10px 0;overflow-wrap:anywhere}
@@ -379,7 +378,6 @@ tr.meRow{background:rgba(255,211,77,.14);font-weight:800}
   .attrRow{grid-template-columns:96px 1fr 74px}
   th,td{padding:9px 5px;font-size:14px}
   .panel{padding:14px}
-  #btnInstall{flex:1 1 auto}
   .menuGrid{grid-template-columns:1fr 1fr;gap:11px}
   .menuCard{min-height:112px;padding:14px}
   .menuCard.heroCard{grid-column:1/-1;min-height:96px}
@@ -460,7 +458,6 @@ img,svg,canvas{max-width:100%}
   .profileChip{flex:1 1 100%;min-width:0;padding:6px 12px 6px 6px;border-radius:14px}
   .avatarBox{width:44px;height:56px;border-radius:11px}
   .avatarBox svg{width:100%;height:100%}
-  #btnInstall{flex:0 1 auto;min-height:44px;padding:8px 10px;font-size:13.5px}
   .audioPill{min-height:44px;padding:7px 7px;font-size:13px;gap:3px}
   .audioPill .st{font-size:11.5px;padding:0 6px}
   .iconBtn{width:44px;height:44px;font-size:18px}
@@ -823,6 +820,17 @@ img,svg,canvas{max-width:100%}
 .homeChoice .ic{font-size:46px;display:block;margin-bottom:10px}
 .homeChoice b{font-size:28px;display:block;letter-spacing:.04em}
 .homeChoice span{color:#e6e2ff;font-size:15px}
+.homeInstallBtn{display:block;width:100%;margin-top:16px;min-height:66px;border-radius:18px;
+  padding:13px 18px;text-align:center;color:#2a1200;border:2px solid var(--gold);
+  background:linear-gradient(180deg,#ffd34d,#ff9d2e);
+  box-shadow:0 12px 32px rgba(255,157,46,.38);transition:transform .15s,box-shadow .15s}
+.homeInstallBtn:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 18px 40px rgba(255,157,46,.5)}
+.homeInstallBtn .homeInstallMain{display:block;font-size:22px;font-weight:900;letter-spacing:.06em;line-height:1.3}
+.homeInstallBtn .homeInstallSub{display:block;margin-top:2px;font-size:13.5px;font-weight:800;color:#5c3405;line-height:1.5;overflow-wrap:anywhere}
+.homeInstallBtn.is-installed{background:linear-gradient(180deg,rgba(20,64,44,.95),rgba(10,36,28,.95));
+  border-color:var(--green);color:#c9ffe0;box-shadow:none}
+.homeInstallBtn.is-installed .homeInstallSub{color:#9fe8c0}
+.homeInstallBtn:disabled{opacity:.92;cursor:default}
 .authTabs{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 4px}
 .authTab{flex:1 1 150px;border:1.5px solid var(--line);border-radius:999px;padding:11px 14px;
   background:rgba(255,255,255,.05);color:var(--ink);font-weight:900;min-height:52px}
@@ -852,6 +860,8 @@ img,svg,canvas{max-width:100%}
   .homeChoice{min-height:0;padding:20px 18px}
   .homeChoice .ic{font-size:36px;margin-bottom:5px}
   .homeChoice b{font-size:24px}
+  .homeInstallBtn{margin-top:12px;min-height:62px;padding:12px 14px}
+  .homeInstallBtn .homeInstallMain{font-size:20px}
   .authTab{flex:1 1 calc(50% - 5px);padding:10px 8px}
   .v9Actions{width:100%}
 }
@@ -950,7 +960,7 @@ body.manual-standalone #pwaUpdate{display:none!important}
 </div>
 
 <main id="app">
-  <!-- ============ HOME：只提供學生／教師兩個登入選擇 ============ -->
+  <!-- ============ HOME：學生／教師兩個登入選擇＋APP下載 ============ -->
   <section class="screen active" id="scr-home">
     <div class="titleWrap">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
@@ -968,6 +978,10 @@ body.manual-standalone #pwaUpdate{display:none!important}
           <span>已有帳號直接登入；首次啟用教師帳號請準備由管理者私下提供的初始啟用密碼，啟用後須改成自己的密碼。</span>
         </button>
       </div>
+      <button class="homeInstallBtn" id="btnInstall" type="button" aria-haspopup="dialog" aria-controls="modalInstall" aria-label="APP下載" title="把遊戲安裝到手機／平板主畫面">
+        <span class="homeInstallMain">📲 APP下載</span>
+        <span class="homeInstallSub">安裝到手機／平板主畫面，之後點圖示全螢幕開啟</span>
+      </button>
     </div>
   </section>
 
@@ -975,7 +989,6 @@ body.manual-standalone #pwaUpdate{display:none!important}
   <section class="screen" id="scr-lobby">
     <div class="topRow" style="justify-content:flex-end">
       <button class="btn ghost small" id="btnStudentHomeBack" type="button">← 回首頁</button>
-      <button class="btn ghost small" id="btnInstall" type="button">📲 加入主畫面</button>
       <button class="audioPill" id="btnMusic" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
       <button class="audioPill" id="btnSound" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings" title="設定" aria-label="設定">⚙</button>
@@ -1720,12 +1733,12 @@ body.manual-standalone #pwaUpdate{display:none!important}
   </div>
 </div></div>
 <div class="modal" id="modalInstall"><div class="box panel" style="max-width:560px">
-  <div class="modalHead"><h2>📲 加入主畫面</h2><button class="iconBtn" data-close="modalInstall" aria-label="關閉">✕</button></div>
+  <div class="modalHead"><h2>📲 APP下載</h2><button class="iconBtn" data-close="modalInstall" aria-label="關閉">✕</button></div>
   <div style="text-align:center">
     <img id="installIconPreview" alt="數勇者の試煉 App 圖示：深色魔法陣與 x²、√Δ 符號" width="112" height="112"
          style="border-radius:26px;box-shadow:0 14px 36px rgba(139,92,255,.55)">
     <div style="font-weight:900;font-size:19px;margin-top:8px">數勇者の試煉</div>
-    <p class="muted small" style="line-height:1.8;margin:4px 0 0">加入後從桌面圖示開啟，即可隱藏瀏覽器網址列、以全螢幕 App 畫面遊玩；Android Chrome 安裝後還可離線開啟本機題庫。</p>
+    <p class="muted small" style="line-height:1.8;margin:4px 0 0">安裝後從主畫面圖示開啟，即可隱藏瀏覽器網址列、以全螢幕 APP 畫面遊玩；Android Chrome 安裝後還可離線開啟本機題庫。</p>
   </div>
   <div id="installSteps"></div>
   <button class="btn primary" data-close="modalInstall" style="width:100%;margin-top:10px">知道了</button>
@@ -10316,7 +10329,7 @@ $("btnChangePass").addEventListener("click",async()=>{
 
 
 /* ================================================================
-   PWA / 加入主畫面（正式檔案結構，與 index.html 同目錄）
+   APP下載（PWA 安裝；正式檔案結構，與 index.html 同目錄）
    - manifest.webmanifest、sw.js、icon-192.png、icon-512.png、
      icon-maskable-512.png、apple-touch-icon.png（180×180）
    - Head 只保留一個正式 manifest link；Data URI 圖示僅作
@@ -10324,7 +10337,7 @@ $("btnChangePass").addEventListener("click",async()=>{
    - Service Worker 以相對路徑註冊，支援 GitHub Pages 子路徑；
      註冊失敗（例如單檔預覽沒有 sw.js）靜默降級，不阻斷遊戲。
    ================================================================ */
-let pwaPngIcon=null,deferredInstallPrompt=null;
+let pwaPngIcon=null,deferredInstallPrompt=null,appInstalled=false;
 let swRegistration=null,swUpdateReady=false,pwaReloading=false;
 
 function drawAppIconPng(){
@@ -10400,8 +10413,20 @@ function isIosDevice(){
 }
 function updateInstallButton(){
   const b=$("btnInstall");if(!b)return;
-  if(isStandaloneApp()){b.textContent="✅ 已加入主畫面";b.disabled=true;b.title="目前正以全螢幕 App 模式遊玩";}
-  else{b.textContent="📲 加入主畫面";b.disabled=false;b.title="把遊戲加入手機／平板主畫面";}
+  const main=b.querySelector(".homeInstallMain");
+  const sub=b.querySelector(".homeInstallSub");
+  if(isStandaloneApp()||appInstalled){
+    if(main)main.textContent="✅ 已安裝 APP";else b.textContent="✅ 已安裝 APP";
+    if(sub)sub.textContent=isStandaloneApp()
+      ?"目前正以全螢幕 APP 模式遊玩":"已安裝完成，請從主畫面圖示開啟";
+    b.disabled=true;b.classList.add("is-installed");
+    b.title="已安裝 APP";b.setAttribute("aria-label","已安裝 APP");
+  }else{
+    if(main)main.textContent="📲 APP下載";else b.textContent="📲 APP下載";
+    if(sub)sub.textContent="安裝到手機／平板主畫面，之後點圖示全螢幕開啟";
+    b.disabled=false;b.classList.remove("is-installed");
+    b.title="把遊戲安裝到手機／平板主畫面";b.setAttribute("aria-label","APP下載");
+  }
 }
 function showInstallGuide(){
   const wrap=$("installSteps");if(!wrap)return;
@@ -10484,8 +10509,8 @@ function initPWA(){
     e.preventDefault();deferredInstallPrompt=e;updateInstallButton();
   });
   window.addEventListener("appinstalled",()=>{
-    deferredInstallPrompt=null;updateInstallButton();
-    toast("🎉 已加入主畫面！之後從桌面魔法陣圖示開啟即可全螢幕遊玩");
+    deferredInstallPrompt=null;appInstalled=true;updateInstallButton();
+    toast("🎉 APP 已安裝！之後從主畫面魔法陣圖示開啟即可全螢幕遊玩");
   });
   const btn=$("btnInstall");
   if(btn)btn.addEventListener("click",async()=>{
@@ -10497,7 +10522,7 @@ function initPWA(){
         /* BeforeInstallPromptEvent 的安裝提示方法（非 window 對話框） */
         promptEvent["prompt"]();
         const choice=await promptEvent.userChoice;
-        if(choice&&choice.outcome==="accepted")toast("🎉 安裝中…完成後就能從主畫面開啟遊戲");
+        if(choice&&choice.outcome==="accepted")toast("🎉 APP 安裝中…完成後就能從主畫面圖示開啟遊戲");
         else showInstallGuide();
       }catch(e){showInstallGuide();}
       updateInstallButton();
@@ -18365,6 +18390,7 @@ async function runV8MockSelfTest(){
           .every(f=>V9_FEATURES.includes(f)),
       homeTwoChoices:document.querySelectorAll(
           "#scr-home .homeChoice").length===2
+        &&!!document.querySelector("#scr-home #btnInstall")
         &&!document.querySelector("#scr-home input")
         &&$("btnHomeStudent").textContent.includes("學生登入")
         &&$("btnHomeTeacher").textContent.includes("教師登入"),
@@ -19557,7 +19583,10 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     manifestCount:document.querySelectorAll('link[rel="manifest"]').length,
     swSupported:"serviceWorker" in navigator,swRegistered:!!swRegistration,
     swUpdateReady:swUpdateReady,online:navigator.onLine,
-    installPromptReady:!!deferredInstallPrompt})};
+    installPromptReady:!!deferredInstallPrompt,appInstalled:appInstalled,
+    installBtnOnHome:!!document.querySelector("#scr-home #btnInstall"),
+    installBtnText:$("btnInstall")
+      ?$("btnInstall").textContent.replace(/\s+/g," ").trim():""})};
 window.MQ.v8=window.MQ.v9;
 window.MQ.v7=window.MQ.v9;
 (function selfCheck(){
@@ -19851,6 +19880,10 @@ window.MQ.v7=window.MQ.v9;
     &&!document.querySelector("#scr-home input")
     &&$("btnHomeStudent")&&$("btnHomeTeacher"),
     "v9 首頁應只有學生／教師兩個登入選擇");
+  console.assert(!!document.querySelector("#scr-home #btnInstall")
+    &&($("btnInstall").textContent.includes("APP下載")
+      ||$("btnInstall").textContent.includes("已安裝 APP")),
+    "首頁登入選項附近應有 APP下載 按鈕（已安裝時顯示已安裝 APP）");
   console.assert(!$("tpRegInitial").value
     &&!$("tpRegInitial").getAttribute("placeholder"),
     "v9 教師初始啟用密碼不可預填或以 placeholder 暗示");
