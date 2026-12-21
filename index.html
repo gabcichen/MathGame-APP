@@ -744,6 +744,18 @@ img,svg,canvas{max-width:100%}
 .modeBanner.backend{border:1.5px solid rgba(61,255,142,.65);background:rgba(61,255,142,.1)}
 .modeBanner.local{border:1.5px solid rgba(255,157,46,.75);background:rgba(255,157,46,.13)}
 .modeBanner.warn{border:1.5px solid rgba(255,59,87,.65);background:rgba(255,59,87,.1)}
+.tpLoadError{border:1.5px solid rgba(255,59,87,.65);background:rgba(255,59,87,.1);
+  border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.75}
+.tpLoadError .btn{margin-top:9px;min-height:48px;width:100%}
+.tpLoadError .btn:disabled{opacity:.65}
+.tpLoading{line-height:1.75;margin:10px 0}
+.tpSkeleton{display:grid;gap:8px;margin-top:10px}
+.tpSkeleton i{display:block;height:16px;border-radius:8px;
+  background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.18),rgba(255,255,255,.07));
+  background-size:200% 100%;animation:tpPulse 1.2s ease-in-out infinite}
+.tpSkeleton i:nth-child(2){width:72%}.tpSkeleton i:nth-child(3){width:48%}
+@keyframes tpPulse{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.tpSkeleton i{animation:none}}
 .classChips{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .classChip{border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);border-radius:14px;
   padding:11px 14px;font-weight:900;text-align:left;line-height:1.5}
@@ -6920,6 +6932,8 @@ $("menuCards").addEventListener("click",()=>{sfx.click();renderCards();openModal
 $("menuTitles").addEventListener("click",()=>{sfx.click();renderTitleWall();openModal("modalTitles");});
 $("btnHomeStudent").addEventListener("click",()=>{sfx.click();openStudentLogin();});
 $("btnHomeTeacher").addEventListener("click",()=>{sfx.click();openTeacherPortal();});
+["pointerenter","touchstart","focus"].forEach(ev=>
+  $("btnHomeTeacher").addEventListener(ev,()=>warmUpBackend(),{passive:true}));
 $("btnStudentLoginBack").addEventListener("click",()=>{sfx.click();showScreen("home");});
 $("btnStudentHomeBack").addEventListener("click",()=>{sfx.click();showScreen("home");});
 $("btnOpenCreate").addEventListener("click",()=>{sfx.click();openCreate();});
@@ -8943,6 +8957,7 @@ const SESSION_ID=uuid();
 const SYNC_QUEUE_MAX=2000;
 let syncDropped=Number(LS.get("mq_syncDropped",0))||0;
 let backendVersion=null,backendCheckedUrl="",backendCheckFailed=false;
+let backendPingInflight=null,backendPingAt=0,backendPingFailedAt=0;
 let backendAiConfigured=null; // null=未確認 true=後端已設定 Key false=未設定/舊版
 let backendTeacherPasswordConfigured=null,backendTeacherSettingsRevision=null;
 const sentEventIds=new Set();
@@ -9507,44 +9522,89 @@ async function checkBackendVersion(force){
   if(!settings.gasUrl){backendVersion=null;backendCheckedUrl="";
     backendCheckFailed=false;backendAiConfigured=null;
     backendFeatures=[];backendRegistrationConfigured=null;
+    backendPingAt=0;backendPingFailedAt=0;
     updateSyncQueueInfo();renderAiBackendStatus();return null;}
-  if(!force&&backendCheckedUrl===settings.gasUrl
-    &&(backendVersion!=null||backendCheckFailed))return backendVersion;
+  /* ping 只做一次並快取：同時多處呼叫共用同一個 in-flight 請求，
+     成功結果 60 秒內直接沿用（force 也至少間隔 10 秒，且後端已就緒
+     時不重 ping）；失敗只快取 8 秒，避免冷啟動逾時後永遠不再確認，
+     也避免每次教師操作都先等一次 ping 才開始讀資料。 */
+  const now=Date.now();
+  if(backendPingInflight&&backendCheckedUrl===settings.gasUrl)
+    return backendPingInflight;
+  if(backendCheckedUrl===settings.gasUrl){
+    const ready=backendVersion!=null&&backendVersion>=9
+      &&typeof V9_FEATURES!=="undefined"
+      &&V9_FEATURES.every(f=>backendFeatures.includes(f));
+    if(backendVersion!=null
+       &&(ready||now-backendPingAt<(force?10000:60000)))
+      return backendVersion;
+    if(backendVersion==null&&backendCheckFailed
+       &&now-backendPingFailedAt<(force?3000:8000))return null;
+  }
   backendCheckedUrl=settings.gasUrl;
+  const urlAtStart=settings.gasUrl;
+  backendPingInflight=(async()=>{
+    try{
+      const ctrl=new AbortController();
+      /* Apps Script 冷啟動常超過舊版 8 秒逾時，誤判成連不上；
+         放寬到 15 秒，且與 session_check 並行，不串行等待。 */
+      const timer=setTimeout(()=>ctrl.abort(),15000);
+      const pingQs=new URLSearchParams(
+        Object.assign({action:"ping"},clientInfo())).toString();
+      const res=await fetch(urlAtStart
+        +(urlAtStart.includes("?")?"&":"?")+pingQs,
+        {signal:ctrl.signal});
+      clearTimeout(timer);
+      if(!res.ok)throw new Error("HTTP "+res.status);
+      const data=await res.json();
+      if(settings.gasUrl!==urlAtStart)return backendVersion;
+      backendVersion=(data&&data.ok&&typeof data.version==="number")
+        ?data.version:null;
+      backendCheckFailed=backendVersion==null;
+      backendPingAt=Date.now();
+      if(backendCheckFailed)backendPingFailedAt=backendPingAt;
+      backendAiConfigured=backendVersion==null?null
+        :typeof data.aiConfigured==="boolean"?data.aiConfigured
+        :backendVersion>=3?null:false;
+      backendTeacherPasswordConfigured=
+        typeof data.teacherPasswordConfigured==="boolean"
+          ?data.teacherPasswordConfigured:null;
+      backendCapabilities=Array.isArray(data.capabilities)
+        ?data.capabilities.map(String):[];
+      backendFeatures=Array.isArray(data.features)
+        ?data.features.map(String):backendCapabilities.slice();
+      backendRegistrationConfigured=
+        typeof data.teacherAccountRegistrationConfigured==="boolean"
+          ?data.teacherAccountRegistrationConfigured:null;
+      if(typeof data.teacherSettingsRevision==="number")
+        backendTeacherSettingsRevision=data.teacherSettingsRevision;
+      renderTeacherAuthStatus();
+    }catch(e){
+      if(settings.gasUrl===urlAtStart){
+        backendVersion=null;backendCheckFailed=true;backendAiConfigured=null;
+        backendTeacherPasswordConfigured=null;backendFeatures=[];
+        backendRegistrationConfigured=null;backendPingFailedAt=Date.now();
+        renderTeacherAuthStatus();}
+    }finally{backendPingInflight=null;}
+    updateSyncQueueInfo();renderAiBackendStatus();
+    return backendVersion;
+  })();
+  return backendPingInflight;
+}
+/* 首頁指向教師登入時先 warm-up：預連線 Apps Script 網域並輕量 ping，
+   把冷啟動等待提前到教師填帳密之前；ping 本身有快取/去重，不重複送。 */
+function warmUpBackend(){
+  if(!settings.gasUrl)return;
   try{
-    const ctrl=new AbortController();
-    const timer=setTimeout(()=>ctrl.abort(),8000);
-    const pingQs=new URLSearchParams(
-      Object.assign({action:"ping"},clientInfo())).toString();
-    const res=await fetch(settings.gasUrl
-      +(settings.gasUrl.includes("?")?"&":"?")+pingQs,
-      {signal:ctrl.signal});
-    clearTimeout(timer);
-    const data=await res.json();
-    backendVersion=(data&&data.ok&&typeof data.version==="number")
-      ?data.version:null;
-    backendCheckFailed=backendVersion==null;
-    backendAiConfigured=backendVersion==null?null
-      :typeof data.aiConfigured==="boolean"?data.aiConfigured
-      :backendVersion>=3?null:false; // v2 無 aiConfigured：尚無後端 AI
-    backendTeacherPasswordConfigured=
-      typeof data.teacherPasswordConfigured==="boolean"
-        ?data.teacherPasswordConfigured:null;
-    backendCapabilities=Array.isArray(data.capabilities)
-      ?data.capabilities.map(String):[];
-    backendFeatures=Array.isArray(data.features)
-      ?data.features.map(String):backendCapabilities.slice();
-    backendRegistrationConfigured=
-      typeof data.teacherAccountRegistrationConfigured==="boolean"
-        ?data.teacherAccountRegistrationConfigured:null;
-    if(typeof data.teacherSettingsRevision==="number")
-      backendTeacherSettingsRevision=data.teacherSettingsRevision;
-    renderTeacherAuthStatus();
-  }catch(e){backendVersion=null;backendCheckFailed=true;backendAiConfigured=null;
-    backendTeacherPasswordConfigured=null;backendFeatures=[];
-    backendRegistrationConfigured=null;renderTeacherAuthStatus();}
-  updateSyncQueueInfo();renderAiBackendStatus();
-  return backendVersion;
+    const origin=new URL(settings.gasUrl).origin;
+    if(!document.querySelector('link[data-gas-preconnect="'+origin+'"]')){
+      const link=document.createElement("link");
+      link.rel="preconnect";link.href=origin;
+      link.dataset.gasPreconnect=origin;
+      document.head.appendChild(link);
+    }
+  }catch(e){}
+  checkBackendVersion();
 }
 
 /* ---------- 設定 / 教師模式 ---------- */
@@ -9561,8 +9621,13 @@ function restoreTeacherSession(){
     const raw=sessionStorage.getItem("mq_teacherSession");
     if(!raw)return;
     const data=JSON.parse(raw);
+    const expMs=data&&data.expiresAt
+      ?(Number.isFinite(Number(data.expiresAt))&&Number(data.expiresAt)>0
+        ?(Number(data.expiresAt)<1e12
+          ?Number(data.expiresAt)*1000:Number(data.expiresAt))
+        :Date.parse(data.expiresAt)):NaN;
     if(data&&data.token&&data.gasUrl===settings.gasUrl&&
-       Date.parse(data.expiresAt)>Date.now()){
+       (!Number.isFinite(expMs)||expMs>Date.now())){
       // 先只保留通行證，不直接解鎖教師面板與本機名冊；
       // 必須經後端驗證簽章與有效期限後才視為已登入。
       teacherToken=data.token;teacherTokenExpiresAt=data.expiresAt;
@@ -9570,29 +9635,45 @@ function restoreTeacherSession(){
     }else sessionStorage.removeItem("mq_teacherSession");
   }catch(e){}
 }
+let teacherVerifyPromise=null;
 async function verifyTeacherSession(){
   if(!teacherToken||!settings.gasUrl)return false;
   if(teacherLoggedIn)return true;
-  try{
-    const data=await backendPost({
-      action:"teacher_session_check",token:teacherToken
-    },15000);
-    if(data&&data.ok===true){
-      teacherLoggedIn=true;teacherSessionPending=false;
-      if(data.expiresAt)teacherTokenExpiresAt=data.expiresAt;
-      backendTeacherPasswordConfigured=true;
-      applySharedTeacherSettings(data,{force:true});
-      renderTeacherPanel();renderTeacherAuthStatus();
-      return true;
+  if(teacherVerifyPromise)return teacherVerifyPromise;
+  teacherVerifyPromise=(async()=>{
+    const delays=[800,1600];
+    for(let attempt=0;attempt<3;attempt++){
+      try{
+        const data=await backendPost({
+          action:"teacher_session_check",token:teacherToken
+        },30000);
+        if(data&&data.ok===true){
+          teacherLoggedIn=true;teacherSessionPending=false;
+          if(data.expiresAt)teacherTokenExpiresAt=data.expiresAt;
+          backendTeacherPasswordConfigured=true;
+          applySharedTeacherSettings(data,{force:true});
+          renderTeacherPanel();renderTeacherAuthStatus();
+          return true;
+        }
+        const code=String((data&&(data.errorCode||data.error))||"");
+        if(["teacher_unauthorized","unauthorized","invalid_token",
+            "token_expired","session_expired"].includes(code)){
+          /* 明確授權失效才清除登入狀態 */
+          clearTeacherSession();teacherSessionPending=false;
+          renderTeacherPanel();renderTeacherAuthStatus();
+          return false;
+        }
+        if(attempt>=2)break;
+      }catch(e){
+        if(attempt>=2)break;
+      }
+      await new Promise(r=>setTimeout(r,delays[attempt]));
     }
-    clearTeacherSession();teacherSessionPending=false;
-    renderTeacherPanel();
+    /* 連不上後端時不解鎖、也不登出；保留通行證稍後再驗證。 */
+    teacherSessionPending=true;renderTeacherAuthStatus();
     return false;
-  }catch(e){
-    // 連不上後端時不解鎖；保留通行證，稍後開啟設定會再驗證。
-    teacherSessionPending=true;
-    return false;
-  }
+  })().finally(()=>{teacherVerifyPromise=null;});
+  return teacherVerifyPromise;
 }
 function setTeacherSession(token,expiresAt){
   teacherToken=token||"";teacherTokenExpiresAt=expiresAt||"";
@@ -10619,10 +10700,197 @@ function tpMissingFeatures(){
    測試可注入 mock transport 驗證 payload，不呼叫正式後端寫入。 */
 let v8Transport=null;
 let v9Transport=null;
-function v9Post(payload){
+function tpRawPost(payload,timeoutMs){
   if(v9Transport)return v9Transport(payload);
   if(v8Transport)return v8Transport(payload);
-  return backendPost(payload,20000);
+  return backendPost(payload,timeoutMs||20000);
+}
+/* ===== 教師後端讀取層：自動重試／去重／短 TTL 快取／錯誤區塊 =====
+   根因：舊版每次 renderTeacherPortal 都無條件重抓班級清單、個人資料、
+   帳號設定、自訂卡，再連鎖抓成員、分析、發放、教師成員、邀請、轉班、
+   rollover 等十多個請求，且每次操作前又 force ping 一次；Apps Script
+   冷啟動＋併發排隊下容易逾時失敗，失敗後又沒有再次讀取入口，只能重整，
+   重整又要重新驗證，形成錯誤循環。
+   這層只處理「唯讀」action：暫時性錯誤（網路、逾時、5xx、429、回應
+   解析失敗、後端忙碌）自動重試 2 次（0.8s／1.6s），相同請求 in-flight
+   去重，短期不變資料短 TTL 快取（寫入操作完成即清除快取），明確授權
+   失效才登出；網路錯誤絕不清除登入狀態。寫入 action 不重試、不快取。 */
+const TP_READ_TTL={
+  teacher_class_list:30000,teacher_class_members:20000,
+  teacher_class_analysis:20000,teacher_student_analysis:20000,
+  teacher_student_state:20000,teacher_profile_get:60000,
+  teacher_account_settings_get:60000,teacher_custom_card_list:60000,
+  teacher_grant_list:20000,teacher_class_teachers_list:30000,
+  teacher_class_invite_list:30000,teacher_student_transfer_list:30000,
+  teacher_class_join_request_list:30000,teacher_rollover_status:60000,
+  teacher_conflict_list:30000,teacher_archive_search:0,
+  teacher_account_session_check:0};
+const TP_AUTH_ERROR_CODES=new Set(["teacher_unauthorized","unauthorized",
+  "invalid_token","token_expired","session_expired",
+  "teacher_session_expired","invalid_teacher_token",
+  "teacher_token_expired"]);
+const TP_TRANSIENT_CODES=new Set(["network_error","backend_unavailable",
+  "service_unavailable","internal_error","server_error","timeout",
+  "request_timeout","lock_timeout","temporarily_unavailable",
+  "backend_busy","busy"]);
+let tpReadCache=new Map(),tpReadInflight=new Map();
+let tpLoadErrors={},tpSessionCheckError="",tpSessionUnverified=false;
+let tpVerifyPromise=null,tpPortalLoadedKey="",tpPortalLoadedAt=0;
+let tpClassDataGen=0,tpClassDataForClassId="",tpSecondaryTimer=null;
+let tpArchiveDetailRow=null,tpAuthExpiredForToken="";
+function tpErrorCodeOf(data){
+  return String((data&&(data.errorCode||data.error))||"");}
+function tpIsAuthError(data){
+  return !!(data&&data.ok!==true
+    &&(data.authExpired===true
+       ||TP_AUTH_ERROR_CODES.has(tpErrorCodeOf(data))));}
+function tpIsTransientData(data){
+  if(!data||data.ok===true)return false;
+  const code=tpErrorCodeOf(data);
+  if(code==="rate_limited"){
+    const wait=Number(data.retryAfterSec)||0;
+    return wait<=5;
+  }
+  return TP_TRANSIENT_CODES.has(code);}
+function tpIsTransientThrown(e){
+  if(!e)return true;
+  if(e.name==="AbortError"||e.name==="SyntaxError")return true;
+  const m=/HTTP\s+(\d+)/.exec(String(e.message||e));
+  if(m){const st=Number(m[1]);return st===408||st===429||st>=500;}
+  return true; /* fetch TypeError 等連線錯誤 */
+}
+const tpSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tpClearReadCache(){tpReadCache.clear();}
+function tpHandleTeacherAuthExpired(token){
+  /* 只有後端明確回報授權失效才登出；舊請求（token 已換）不影響新登入。 */
+  if(!tpSession||tpSession.mode!=="backend")return;
+  if(token&&tpSession.token!==token)return;
+  if(tpAuthExpiredForToken===tpSession.token)return;
+  tpAuthExpiredForToken=tpSession.token;
+  tpLogout("教師通行證已失效，請重新登入。");
+}
+async function tpFetchRead(payload,timeoutMs){
+  const delays=[800,1600];
+  let lastData=null;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const data=await tpRawPost(payload,timeoutMs||30000);
+      if(data&&data.ok===true)return data;
+      lastData=data&&typeof data==="object"?data
+        :{ok:false,errorCode:"network_error"};
+      if(tpIsAuthError(lastData)){
+        if(payload.action!=="teacher_account_session_check")
+          tpHandleTeacherAuthExpired(payload.token);
+        return lastData;
+      }
+      if(!tpIsTransientData(lastData)||attempt>=2)return lastData;
+    }catch(e){
+      lastData={ok:false,errorCode:"network_error",
+        message:String(e&&e.message||e||"network_error")};
+      if(!tpIsTransientThrown(e)||attempt>=2)return lastData;
+    }
+    await tpSleep(delays[attempt]);
+  }
+  return lastData||{ok:false,errorCode:"network_error"};
+}
+function tpReadPost(payload,opts){
+  const options=opts||{};
+  const ttl=TP_READ_TTL[payload.action]||0;
+  const key=JSON.stringify(payload);
+  const cached=tpReadCache.get(key);
+  const age=cached?Date.now()-cached.at:Infinity;
+  if(cached&&ttl&&age<ttl&&!options.force)
+    return Promise.resolve(cached.data);
+  if(cached&&ttl&&age<300000&&!options.force
+     &&typeof options.onStaleUpdate==="function"){
+    /* stale-while-revalidate：先顯示快取，背景更新後再換新資料 */
+    if(!tpReadInflight.has(key)){
+      const bg=tpFetchRead(payload,options.timeoutMs).then(data=>{
+        if(data&&data.ok===true){
+          tpReadCache.set(key,{at:Date.now(),data});
+          options.onStaleUpdate(data);
+        }
+        return data;
+      }).finally(()=>tpReadInflight.delete(key));
+      tpReadInflight.set(key,bg);
+    }
+    return Promise.resolve(cached.data);
+  }
+  if(tpReadInflight.has(key))return tpReadInflight.get(key);
+  const promise=tpFetchRead(payload,options.timeoutMs).then(data=>{
+    if(data&&data.ok===true&&ttl)
+      tpReadCache.set(key,{at:Date.now(),data});
+    return data;
+  }).finally(()=>tpReadInflight.delete(key));
+  tpReadInflight.set(key,promise);
+  return promise;
+}
+function v9Post(payload,timeoutMs,opts){
+  const action=payload&&payload.action;
+  if(action&&Object.prototype.hasOwnProperty.call(TP_READ_TTL,action))
+    return tpReadPost(payload,Object.assign({},opts||{},
+      timeoutMs?{timeoutMs}:{}));
+  let result;
+  try{result=tpRawPost(payload,timeoutMs);}
+  catch(err){tpClearReadCache();throw err;}
+  /* 任何寫入完成後清除讀取快取，後續讀取一定拿到最新資料；
+     寫入本身不自動重試，避免重複建立／發放。 */
+  return Promise.resolve(result).then(data=>{
+    tpClearReadCache();return data;
+  },err=>{tpClearReadCache();throw err;});
+}
+function tpErrorHTML(key,msg){
+  return `<div class="tpLoadError" role="alert">`
+    +`<p style="margin:0">⚠️ ${esc(msg)}</p>`
+    +`<p class="small muted" style="margin:4px 0 0">登入狀態還在，不需要重新登入，也不用重整頁面。</p>`
+    +`<button type="button" class="btn primary small" data-tp-retry="${esc(key)}">再次讀取</button></div>`;
+}
+function tpLoadingHTML(msg){
+  return `<div class="tpLoading" aria-live="polite">`
+    +`<p class="muted" style="margin:0">⏳ ${esc(msg)}</p>`
+    +`<div class="tpSkeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+}
+function tpSetLoadError(key,msg){
+  if(msg)tpLoadErrors[key]=msg;else delete tpLoadErrors[key];}
+const tpRetryHandlers={
+  session:()=>tpVerifyRestoredSession(),
+  classes:opts=>tpLoadClasses(opts),
+  classData:opts=>tpRefreshClassData(opts),
+  members:opts=>tpRefreshClassData(opts),
+  analysis:opts=>tpRefreshClassData(opts),
+  studentDetail:()=>tpLoadStudentDetail(),
+  v9class:opts=>tpLoadV9ClassData(tpSelectedClass(),opts),
+  joinRequests:opts=>tpLoadJoinRequests(opts),
+  transfers:opts=>tpLoadTransfers(opts),
+  rollover:opts=>tpLoadRollover(opts),
+  grants:opts=>tpLoadGrants(opts),
+  customCards:opts=>tpLoadCustomCards(opts),
+  profile:opts=>tpLoadProfile(opts),
+  accountSettings:()=>tpLoadAccountSettings(true),
+  archive:()=>tpArchiveSearch(),
+  archiveDetail:()=>tpArchiveDetail(tpArchiveDetailRow)
+};
+document.addEventListener("click",async e=>{
+  const switchBtn=e.target.closest&&e.target.closest("[data-tp-switch-account]");
+  if(switchBtn){sfx.click();tpLogout("已登出，可改用其他教師帳號登入。");return;}
+  const btn=e.target.closest&&e.target.closest("[data-tp-retry]");
+  if(!btn||btn.disabled)return;
+  const handler=tpRetryHandlers[btn.dataset.tpRetry];
+  if(!handler)return;
+  sfx.click();
+  btn.disabled=true;btn.textContent="讀取中…";
+  try{await handler({force:true,retry:true});}catch(err){}
+  if(document.contains(btn)){btn.disabled=false;btn.textContent="再次讀取";}
+});
+/* 次要區塊（教師成員／轉班／rollover／發放等）延後到主要班級資料
+   讀完後再載入，避免十多個請求同時擠 Apps Script 造成排隊逾時；
+   切換班級時舊的延後工作自動取消，不會蓋掉新班級資料。 */
+function tpDeferSecondary(gen,fn){
+  clearTimeout(tpSecondaryTimer);
+  tpSecondaryTimer=setTimeout(()=>{
+    if(gen!==tpClassDataGen)return;
+    fn();
+  },250);
 }
 const v8Post=v9Post;
 const v7Post=v9Post;
@@ -10740,7 +11008,8 @@ function tpSaveSession(){
       token:tpSession.token||"",scope:tpSession.scope||"",
       expiresAt:tpSession.expiresAt||"",
       mustChangePassword:!!tpSession.mustChangePassword,
-      settingsRevision:tpSession.settingsRevision}));
+      settingsRevision:tpSession.settingsRevision,
+      gasUrl:settings.gasUrl||""}));
     else sessionStorage.removeItem("mq_teacherPortalSession");
   }catch(e){}
 }
@@ -10769,19 +11038,32 @@ async function tpHash(salt,password){
   }
   return "fnv"+h1.toString(16)+h2.toString(16);
 }
+function tpExpiryMs(value){
+  if(value==null||value==="")return NaN;
+  const n=Number(value);
+  if(Number.isFinite(n)&&n>0)return n<1e12?n*1000:n;
+  return Date.parse(value);
+}
 function tpRestoreSession(){
   if(tpSession)return;
   try{
+    /* 教師 token 只存 sessionStorage：同分頁重整保留、關分頁清除，
+       不存密碼。重整後自動 session_check 恢復，不需重新登入。 */
     const data=JSON.parse(sessionStorage.getItem("mq_teacherPortalSession")||"null");
     if(!data||!(data.username||data.account))return;
     data.username=data.username||data.account;
     data.heroRole=data.heroRole||data.role||"barrierMentor";
     if(data.mode==="backend"){
       if(!data.token)return;
-      if(data.expiresAt&&Date.parse(data.expiresAt)<=Date.now()){
+      if(data.gasUrl&&settings.gasUrl&&data.gasUrl!==settings.gasUrl){
         sessionStorage.removeItem("mq_teacherPortalSession");return;
       }
-      tpSession=data;tpVerifying=true; /* 經後端 session check 才解鎖 */
+      const exp=tpExpiryMs(data.expiresAt);
+      if(Number.isFinite(exp)&&exp<=Date.now()){
+        sessionStorage.removeItem("mq_teacherPortalSession");return;
+      }
+      tpSession=data;tpVerifying=true;tpSessionUnverified=false;
+      tpSessionCheckError="";
       return;
     }
     if(data.mode==="local"){
@@ -10795,26 +11077,53 @@ function tpRestoreSession(){
   }catch(e){}
 }
 async function tpVerifyRestoredSession(){
-  if(!tpSession||tpSession.mode!=="backend"||!tpVerifying)return;
-  if(!settings.gasUrl){tpVerifying=false;renderTeacherPortal();return;}
-  await checkBackendVersion(true);
-  if(!tpBackendReady()){
-    /* 後端舊版/連不上：不解鎖正式面板，保留通行證稍後再驗證 */
-    tpVerifying=false;renderTeacherPortal();return;
+  if(!tpSession||tpSession.mode!=="backend")return false;
+  if(!tpVerifying&&!tpSessionUnverified)return true;
+  if(tpVerifyPromise)return tpVerifyPromise;
+  if(!settings.gasUrl){
+    tpVerifying=false;tpSessionUnverified=true;
+    tpSessionCheckError="同步後端已停用（Apps Script URL 已清空），無法驗證教師通行證；登入狀態已保留，填回 URL 後按再次讀取。";
+    renderTeacherPortal();return false;
   }
-  try{
-    const data=await v9Post({action:"teacher_account_session_check",
-      token:tpSession.token});
+  tpVerifying=true;tpSessionCheckError="";
+  renderTeacherPortal();
+  const tokenAtStart=tpSession.token;
+  tpVerifyPromise=(async()=>{
+    /* ping 與 session_check 並行，不再串行等兩次冷啟動；
+       session_check 本身經讀取層自動重試暫時性錯誤。 */
+    const [,data]=await Promise.all([
+      checkBackendVersion(),
+      v9Post({action:"teacher_account_session_check",token:tokenAtStart})
+    ]);
+    if(!tpSession||tpSession.token!==tokenAtStart)return false;
     if(data&&data.ok===true){
       const fresh=tpSessionFromAuth(Object.assign({},data,
         {token:data.token||tpSession.token}),tpSession.username);
       tpSession=fresh;tpSaveSession();
-    }else{
-      tpSession=null;tpSaveSession();
-      toast(v8ErrorText(data,"教師通行證已失效，請重新登入。"));
+      tpVerifying=false;tpSessionUnverified=false;tpSessionCheckError="";
+      tpPortalLoadedKey=""; /* 驗證通過後重新讀班級資料 */
+      renderTeacherPortal();
+      return true;
     }
-  }catch(e){/* 連不上不解鎖，保留 session 供稍後驗證 */}
-  tpVerifying=false;renderTeacherPortal();
+    tpVerifying=false;
+    if(tpIsAuthError(data)){
+      /* 明確授權失效才要求重新登入 */
+      tpSession=null;tpSessionUnverified=false;tpSaveSession();
+      try{sessionStorage.removeItem("mq_teacherScreen");}catch(e){}
+      renderTeacherPortal();
+      toast("教師通行證已失效，請重新登入。");
+      return false;
+    }
+    /* 網路錯誤／逾時／後端忙碌／舊版後端：保留 token，不踢回登入，
+       顯示再次讀取；驗證通過前不解鎖面板與學生資料。 */
+    tpSessionUnverified=true;
+    tpSessionCheckError=backendVersion!=null&&!tpBackendReady()
+      ?"後端目前為 v"+backendVersion+"，需更新 Code.gs v9 並執行 setup 才能驗證教師通行證；登入狀態已保留，更新後按再次讀取。"
+      :"教師通行證驗證失敗（連線問題或後端忙碌），登入狀態已保留，請按再次讀取，不需要重新登入。";
+    renderTeacherPortal();
+    return false;
+  })().finally(()=>{tpVerifyPromise=null;});
+  return tpVerifyPromise;
 }
 function tpRolePickHTML(selected){
   return TEACHER_ROLES.map(r=>`<button type="button"
@@ -10850,7 +11159,12 @@ function tpBackendStatusText(){
 }
 function tpModeBannerHTML(){
   if(tpVerifying)
-    return `<div class="modeBanner warn">⏳ 正在向後端驗證教師通行證，驗證通過前不顯示教師面板與學生資料…</div>`;
+    return `<div class="modeBanner warn">⏳ 正在向後端驗證教師通行證，驗證通過前不顯示教師面板與學生資料…</div>`
+      +tpLoadingHTML("驗證教師登入狀態中（後端冷啟動時可能需要十幾秒）…");
+  if(tpSessionUnverified&&tpSession&&tpSession.mode==="backend")
+    return tpErrorHTML("session",tpSessionCheckError
+        ||"教師通行證驗證失敗，登入狀態已保留，請按再次讀取。")
+      +`<button type="button" class="btn ghost small" data-tp-switch-account="1" style="width:100%">登出並改用其他教師帳號</button>`;
   if(tpSession&&tpSession.mode==="backend"&&backendVersion!=null
      &&!tpBackendReady())
     return `<div class="modeBanner warn">⚠️ 後端目前為 v${backendVersion}，正式教師班級功能需更新 Code.gs v9 並執行 setup
@@ -10878,14 +11192,23 @@ function tpModeBannerHTML(){
     不會把樣本資料冒充真實資料，也不會用班級代碼＋座號冒充學生登入。學生自主學習照常進行。</div>`;
 }
 function openTeacherPortal(){
+  warmUpBackend();
   tpRestoreSession();
+  try{sessionStorage.setItem("mq_teacherScreen","1");}catch(e){}
   showScreen("teacher");
   tpRenderRolePicks();tpRenderCreateStages();
   renderTeacherPortal();
-  if(settings.gasUrl)checkBackendVersion(true).then(async()=>{
-    renderTeacherPortal();
-    await tpVerifyRestoredSession();
-  });
+  if(tpSession&&tpSession.mode==="backend"
+     &&(tpVerifying||tpSessionUnverified)){
+    tpVerifyRestoredSession();
+  }else if(tpSession&&!tpSession.mustChangePassword
+     &&tpPortalLoadedKey&&Date.now()-tpPortalLoadedAt>30000){
+    /* 回到教師面板且資料已超過 30 秒：背景更新班級清單，
+       先顯示現有資料，不整頁重讀、不重 ping。 */
+    tpLoadClasses({force:true,background:true});
+  }else if(!tpSession){
+    checkBackendVersion().then(()=>renderTeacherPortal());
+  }
 }
 function renderTeacherPortal(){
   const banner=$("teacherModeBanner");if(!banner)return;
@@ -10902,16 +11225,17 @@ function renderTeacherPortal(){
         :"初始啟用密碼設定狀態未確認。";
   const mustChange=!!(tpSession&&tpSession.mustChangePassword);
   const backendBlocked=!!(tpSession&&tpSession.mode==="backend"
-    &&backendVersion!=null&&!tpBackendReady());
+    &&backendVersion!=null&&!tpBackendReady()&&!tpSessionUnverified);
   if(backendBlocked&&typeof clearActivationCodes==="function")
     clearActivationCodes();
+  const locked=tpVerifying||tpSessionUnverified;
   $("teacherAuthWrap").style.display=
-    (tpSession&&!tpVerifying&&!backendBlocked)?"none":"";
+    (tpSession&&!backendBlocked)?"none":"";
   $("teacherMustChangeWrap").style.display=
-    mustChange&&!tpVerifying&&!backendBlocked?"":"none";
+    mustChange&&!locked&&!backendBlocked?"":"none";
   $("teacherPortalWrap").style.display=
-    tpSession&&!mustChange&&!tpVerifying&&!backendBlocked?"":"none";
-  if(!tpSession||mustChange||tpVerifying||backendBlocked)return;
+    tpSession&&!mustChange&&!locked&&!backendBlocked?"":"none";
+  if(!tpSession||mustChange||locked||backendBlocked)return;
   /* 教師登入（含首次啟用改完密碼後）直接進入面板；教師手冊只由
      面板按鈕另外跳出教學頁面視窗，看不看由教師自行決定。 */
   const role=teacherRoleById(tpSession.heroRole);
@@ -10922,14 +11246,33 @@ function renderTeacherPortal(){
   $("tpNick").value=tpSession.nickname||"";
   tpRoleSel=tpSession.heroRole||"barrierMentor";
   tpRenderRolePicks();tpRenderAccountSettingsStatus();
-  tpLoadClasses();
-  if(tpSession.mode==="backend"){tpLoadProfile();tpLoadAccountSettings(false);}
-  tpLoadCustomCards();
+  /* 面板重繪不等於重讀資料：同一登入只在首次進入時載入，
+     之後靠快取與各區塊自己的再次讀取／背景更新，避免每次重繪
+     都向後端發出十多個請求造成排隊逾時。 */
+  const loadKey=tpSession.mode+"|"+tpSession.username+"|"
+    +(tpSession.token||"local");
+  if(tpPortalLoadedKey!==loadKey){
+    tpPortalLoadedKey=loadKey;tpPortalLoadedAt=Date.now();
+    tpLoadClasses();
+    if(tpSession.mode==="backend"){
+      /* 登入／session_check 回應已含帳號與設定時不重複讀取 */
+      if(!tpSession.nickname||tpSession.settingsRevision==null)
+        tpLoadProfile();
+      if(tpSession.settings==null&&tpSession.settingsRevision==null)
+        tpLoadAccountSettings(false);
+    }
+    const gen=tpClassDataGen;
+    tpDeferSecondary(gen,()=>tpLoadCustomCards());
+  }
 }
 async function tpLogout(msg){
   if(typeof clearActivationCodes==="function")clearActivationCodes();
   const session=tpSession;
   tpSession=null;tpPendingPassword="";tpVerifying=false;
+  tpSessionUnverified=false;tpSessionCheckError="";
+  tpPortalLoadedKey="";tpPortalLoadedAt=0;tpLoadErrors={};
+  tpClearReadCache();clearTimeout(tpSecondaryTimer);
+  try{sessionStorage.removeItem("mq_teacherScreen");}catch(e){}
   tpClasses=[];tpMembers=[];tpAnalysisStudents=[];tpSelectedClassId="";
   tpSelectedSeat=null;tpSelectedStudentIdentity=null;tpClassAnalysis=null;tpStudentAnalysis=null;
   tpCustomCards=[];tpGrants=[];
@@ -10950,9 +11293,12 @@ async function tpEnsureBackend(errEl){
     errEl.textContent="同步後端已停用，無法使用正式教師帳號；可先用本機示範模式預覽。";
     return false;
   }
+  if(tpBackendReady())return true; /* 已確認就緒不重 ping */
   await checkBackendVersion(true);
   if(!tpBackendReady()){
-    errEl.textContent="需更新後端 Code.gs v9 並執行 setup，正式帳號與班級功能才會生效；目前可先用本機示範模式預覽。";
+    errEl.textContent=backendCheckFailed
+      ?"連不上後端（可能是冷啟動或網路問題），請稍等幾秒再按一次登入，不需要重整頁面。"
+      :"需更新後端 Code.gs v9 並執行 setup，正式帳號與班級功能才會生效；目前可先用本機示範模式預覽。";
     renderTeacherPortal();return false;
   }
   return true;
@@ -10960,7 +11306,9 @@ async function tpEnsureBackend(errEl){
 function tpAcceptAuth(data,username,currentPassword,successMsg){
   tpSession=tpSessionFromAuth(data,username);
   tpPendingPassword=tpSession.mustChangePassword?currentPassword||"":"";
-  tpVerifying=false;tpSaveSession();sfx.blessing();
+  tpVerifying=false;tpSessionUnverified=false;tpSessionCheckError="";
+  tpPortalLoadedKey="";tpClearReadCache();tpAuthExpiredForToken="";
+  tpSaveSession();sfx.blessing();
   renderTeacherPortal();
   toast(tpSession.mustChangePassword
     ?"首次啟用：請先改成自己的新密碼":successMsg,4600);
@@ -11128,11 +11476,13 @@ async function tpChangePassword(){
     renderTeacherPortal();toast("🔑 教師密碼已更新，舊通行證已失效");
   }
 }
-async function tpLoadProfile(){
+async function tpLoadProfile(opts){
   if(!tpSession||tpSession.mode!=="backend"||tpSession.mustChangePassword)return;
   try{
-    const data=await v9Post({action:"teacher_profile_get",token:tpSession.token});
+    const data=await v9Post({action:"teacher_profile_get",token:tpSession.token},
+      null,opts);
     if(data&&data.ok===true){
+      tpSetLoadError("profile","");
       const account=data.account||data.profile||data.teacher||{};
       if(account.nickname)tpSession.nickname=String(account.nickname);
       if(account.heroRole)tpSession.heroRole=String(account.heroRole);
@@ -11144,6 +11494,12 @@ async function tpLoadProfile(){
         <span class="small">發放獎勵時會以此角色與暱稱署名。</span></div>`;
       if(document.activeElement!==$("tpNick"))$("tpNick").value=tpSession.nickname;
       tpRoleSel=tpSession.heroRole;tpRenderRolePicks();
+    }else if(!tpIsAuthError(data)){
+      tpSetLoadError("profile","教師個人資料讀取失敗。");
+      const idEl=$("teacherIdentity");
+      if(idEl&&!idEl.querySelector('[data-tp-retry="profile"]'))
+        idEl.insertAdjacentHTML("beforeend",
+          tpErrorHTML("profile","教師個人資料讀取失敗，班級資料不受影響。"));
     }
   }catch(e){}
 }
@@ -11179,7 +11535,7 @@ async function tpLoadAccountSettings(apply){
   if(!tpSession||tpSession.mode!=="backend"||tpSession.mustChangePassword)return;
   try{
     const data=await v9Post({action:"teacher_account_settings_get",
-      token:tpSession.token});
+      token:tpSession.token},null,apply?{force:true}:null);
     if(data&&data.ok===true){
       const account=data.account||{};
       const settingsObj=data.settings||account.settings||null;
@@ -11195,7 +11551,12 @@ async function tpLoadAccountSettings(apply){
           toast("⚙️ 已從教師帳號讀取設定並套用到這台裝置");
         }else toast("帳號尚無已儲存的教師設定");
       }
-    }else if(apply)toast(v8ErrorText(data));
+    }else if(!tpIsAuthError(data)){
+      const el=$("tpAccountSettingsStatus");
+      if(el)el.innerHTML=tpErrorHTML("accountSettings",
+        "帳號設定讀取失敗（連線問題或後端忙碌）。");
+      if(apply)toast(v8ErrorText(data,"無法連上後端讀取帳號設定"));
+    }
   }catch(e){if(apply)toast("無法連上後端讀取帳號設定");}
 }
 async function tpSaveAccountSettings(){
@@ -11339,8 +11700,21 @@ function tpBuildClassCreatePayload(token,form){
   }
   return{payload};
 }
-async function tpLoadClasses(){
-  if(!tpSession||tpSession.mustChangePassword||tpVerifying)return;
+function tpApplyClassList(data,opts){
+  tpCurrentSchoolYear=data.currentSchoolYear||tpCurrentSchoolYear;
+  tpClasses=(Array.isArray(data.classes)?data.classes:[])
+    .filter(c=>c&&c.status!=="merged")
+    .map(tpNormalizeClass).filter(Boolean);
+  if(!tpClasses.some(c=>c.classId===tpSelectedClassId))
+    tpSelectedClassId=tpClasses.length?tpClasses[0].classId:"";
+  tpSetLoadError("classes","");
+  tpPortalLoadedAt=Date.now();
+  tpRefreshClassData(opts);
+}
+async function tpLoadClasses(opts){
+  const options=opts||{};
+  if(!tpSession||tpSession.mustChangePassword||tpVerifying
+     ||tpSessionUnverified)return;
   if(tpSession.mode==="local"){
     const acc=tpLocalAccountRecord();
     tpClasses=(acc&&Array.isArray(acc.classes)?acc.classes:[])
@@ -11349,23 +11723,44 @@ async function tpLoadClasses(){
       tpSelectedClassId=tpClasses.length?tpClasses[0].classId:"";
     tpRefreshClassData();return;
   }
-  try{
-    const data=await v9Post({action:"teacher_class_list",token:tpSession.token});
-    if(data&&data.ok===true){
+  const wrap=$("teacherClassList");
+  if(wrap&&!tpClasses.length&&!options.background)
+    wrap.innerHTML=tpLoadingHTML("向後端讀取班級清單中…");
+  const data=await v9Post({action:"teacher_class_list",token:tpSession.token},
+    null,{force:!!options.force,
+      onStaleUpdate:fresh=>{
+        if(!tpSession||tpSession.mode!=="backend")return;
+        const before=JSON.stringify(tpClasses.map(c=>c.classId));
+        const after=JSON.stringify((fresh.classes||[])
+          .filter(c=>c&&c.status!=="merged").map(c=>String(c.classId||c.id||"")));
+        if(before!==after)tpApplyClassList(fresh,{background:true});
+        else tpPortalLoadedAt=Date.now();
+      }});
+  if(!tpSession||tpSession.mode!=="backend")return;
+  if(data&&data.ok===true){
+    /* 背景更新且班級沒變時不重讀成員/分析，避免無謂請求 */
+    if(options.background&&tpClasses.length){
+      const before=JSON.stringify(tpClasses.map(c=>c.classId));
+      const after=JSON.stringify((data.classes||[])
+        .filter(c=>c&&c.status!=="merged").map(c=>String(c.classId||c.id||"")));
       tpCurrentSchoolYear=data.currentSchoolYear||tpCurrentSchoolYear;
-      tpClasses=(Array.isArray(data.classes)?data.classes:[])
-        .filter(c=>c&&c.status!=="merged")
-        .map(tpNormalizeClass).filter(Boolean);
-      if(!tpClasses.some(c=>c.classId===tpSelectedClassId))
-        tpSelectedClassId=tpClasses.length?tpClasses[0].classId:"";
-      tpRefreshClassData();
-    }else{
-      $("teacherClassList").innerHTML=
-        `<p class="muted" style="line-height:1.75">${esc(v8ErrorText(data,"班級清單讀取失敗，未顯示任何推測資料。"))}</p>`;
+      tpPortalLoadedAt=Date.now();
+      if(before===after){tpRenderClassList();return;}
     }
-  }catch(e){
-    $("teacherClassList").innerHTML=
-      `<p class="muted" style="line-height:1.75">班級清單讀取失敗（連線問題），未顯示任何推測資料。</p>`;
+    tpApplyClassList(data,options);
+  }else if(tpIsAuthError(data)){
+    /* 讀取層已處理登出，這裡不顯示錯誤區塊 */
+    return;
+  }else{
+    const msg=v8ErrorText(data,"班級清單讀取失敗（連線問題或後端忙碌），未顯示任何推測資料。");
+    tpSetLoadError("classes",msg);
+    if(wrap)wrap.innerHTML=tpErrorHTML("classes",msg)
+      +(tpClasses.length
+        ?`<p class="muted small" style="line-height:1.75">下方仍顯示上次讀到的班級資料。</p>`:"");
+    if(tpClasses.length&&wrap){
+      tpRenderClassList();
+      wrap.insertAdjacentHTML("afterbegin",tpErrorHTML("classes",msg));
+    }
   }
 }
 function tpRenderClassList(){
@@ -12002,6 +12397,9 @@ function tpRenderMembers(){
   const wrap=$("teacherMembers");if(!wrap)return;
   const cls=tpSelectedClass();
   if(!cls){wrap.innerHTML=`<p class="muted small" style="margin:0">尚未選擇班級。</p>`;return;}
+  if(tpLoadErrors.members&&!tpMembers.length){
+    wrap.innerHTML=tpErrorHTML("members",tpLoadErrors.members);return;
+  }
   if(!tpMembers.length){
     wrap.innerHTML=`<p class="muted small" style="line-height:1.75;margin:0">
       尚無成員。${cls.status==="active"
@@ -12013,7 +12411,8 @@ function tpRenderMembers(){
   }
   const canManage=!!(tpSession&&tpSession.mode==="backend"&&tpBackendReady());
   const activeClass=cls.status==="active";
-  wrap.innerHTML=tpMembers.map((m,index)=>{
+  wrap.innerHTML=(tpLoadErrors.members?tpErrorHTML("members",tpLoadErrors.members):"")
+    +tpMembers.map((m,index)=>{
     const archived=tpMemberArchived(m);
     const readOnly=m.readOnly===true||archived;
     const grade=Number(m.grade||cls.grade)||gradeFromClass(m.schoolClass||cls.schoolClass);
@@ -12640,7 +13039,7 @@ function tpPopulateRestoreClasses(){
     if(btn)btn.disabled=!owned.length;
   }
 }
-async function tpLoadTransfers(){
+async function tpLoadTransfers(opts){
   if(!tpSession||tpSession.mustChangePassword)return;
   if(tpSession.mode==="local"){
     const cls=tpSelectedClass();
@@ -12652,39 +13051,54 @@ async function tpLoadTransfers(){
     tpRenderTransfers();return;
   }
   const cls=tpSelectedClass();
-  const requests=[tpSafeV9({action:"teacher_student_transfer_list",
-    token:tpSession.token})];
-  if(cls)requests.push(tpSafeV9({action:"teacher_student_transfer_list",
-    token:tpSession.token,classId:cls.classId}));
+  const readOpts={force:!!(opts&&opts.force)};
+  const requests=[v9Post({action:"teacher_student_transfer_list",
+    token:tpSession.token},null,readOpts)];
+  if(cls)requests.push(v9Post({action:"teacher_student_transfer_list",
+    token:tpSession.token,classId:cls.classId},null,readOpts));
   const results=await Promise.all(requests);
-  const byId=new Map();
+  if(results.some(d=>tpIsAuthError(d)))return;
+  const byId=new Map();let anyOk=false;
   results.forEach(data=>{
-    if(data&&data.ok===true&&Array.isArray(data.transfers))
+    if(data&&data.ok===true&&Array.isArray(data.transfers)){
+      anyOk=true;
       data.transfers.map(tpNormalizeTransfer).filter(Boolean)
         .forEach(tr=>byId.set(tr.transferId||JSON.stringify(tr),tr));
+    }
   });
-  tpTransfers=Array.from(byId.values());
+  if(anyOk){
+    tpTransfers=Array.from(byId.values());
+    tpSetLoadError("transfers",results.some(d=>!d||d.ok!==true)
+      ?"部分轉班申請讀取失敗，清單可能不完整。":"");
+  }else{
+    tpSetLoadError("transfers",v8ErrorText(results[0],
+      "轉班申請讀取失敗（連線問題或後端忙碌）。"));
+  }
   tpRenderTransfers();
 }
-async function tpLoadRollover(){
+async function tpLoadRollover(opts){
   if(!tpSession||tpSession.mustChangePassword)return;
   if(tpSession.mode==="local"){
     tpRollover=tpDemoRollover();tpConflicts=[];
     tpRenderRollover();return;
   }
+  const readOpts={force:!!(opts&&opts.force)};
   const [statusData,conflictData]=await Promise.all([
-    tpSafeV9(buildRolloverPayload("teacher_rollover_status",tpSession.token)),
-    tpSafeV9({action:"teacher_conflict_list",token:tpSession.token,
-      status:"open"})
+    v9Post(buildRolloverPayload("teacher_rollover_status",tpSession.token),
+      null,readOpts),
+    v9Post({action:"teacher_conflict_list",token:tpSession.token,
+      status:"open"},null,readOpts)
   ]);
+  if(tpIsAuthError(statusData)||tpIsAuthError(conflictData))return;
   if(statusData&&statusData.ok===true){
+    tpSetLoadError("rollover","");
     tpCurrentSchoolYear=statusData.currentSchoolYear||tpCurrentSchoolYear;
     tpRollover=tpNormalizeRollover(statusData);
   }else{
-    tpRollover=tpNormalizeRollover({currentSchoolYear:tpCurrentSchoolYear,
-      preview:[],openConflicts:[],
-      message:v8ErrorText(statusData,
-        "學年狀態讀取失敗，未顯示推測結果；請確認 Code.gs v9 已部署並執行 setup。")});
+    tpSetLoadError("rollover",v8ErrorText(statusData,
+      "學年狀態讀取失敗（連線問題或後端忙碌），未顯示推測結果。"));
+    if(!tpRollover)tpRollover=tpNormalizeRollover({
+      currentSchoolYear:tpCurrentSchoolYear,preview:[],openConflicts:[]});
   }
   if(conflictData&&conflictData.ok===true){
     const rows=Array.isArray(conflictData.conflicts)
@@ -12699,13 +13113,16 @@ async function tpLoadRollover(){
   }else tpConflicts=tpRollover.conflicts||[];
   tpRenderRollover();
 }
-async function tpLoadV9ClassData(cls){
+async function tpLoadV9ClassData(cls,opts){
   tpTeacherInviteOnce=null;
   tpPopulateTransferTargets();tpPopulateRestoreClasses();
   if(!cls){
     tpClassTeachers=[];tpClassInvites=[];
     tpRenderV9ClassPanels();
-    tpLoadJoinRequests();tpLoadRollover();tpLoadTransfers();
+    if(tpSession&&tpSession.mode==="backend")
+      await Promise.all([tpLoadJoinRequests(opts),tpLoadRollover(opts),
+        tpLoadTransfers(opts)]);
+    else{tpLoadJoinRequests();tpLoadRollover();tpLoadTransfers();}
     return;
   }
   if(tpSession.mode==="local"){
@@ -12719,24 +13136,42 @@ async function tpLoadV9ClassData(cls){
     tpLoadRollover();tpLoadTransfers();return;
   }
   const token=tpSession.token;
-  const teachersData=await tpSafeV9({
-    action:"teacher_class_teachers_list",token,classId:cls.classId});
-  tpClassTeachers=teachersData&&teachersData.ok===true
-    ?(Array.isArray(teachersData.teachers)?teachersData.teachers:[])
-      .map(tpNormalizeClassTeacher).filter(Boolean):[];
-  if(teachersData&&teachersData.myRole)cls.myRole=teachersData.myRole;
-  if(tpClassTeachers.length)cls.teacherCount=tpClassTeachers.length;
+  const classId=cls.classId;
+  const readOpts={force:!!(opts&&opts.force)};
+  const mayBeOwner=tpIsClassOwner(cls)||!cls.myRole;
+  /* 教師成員、邀請、加入申請、轉班、rollover 互相獨立，全部並行，
+     不再逐一串行等待；各自失敗各自顯示再次讀取。 */
+  const [teachersData,invitesData]=await Promise.all([
+    v9Post({action:"teacher_class_teachers_list",token,classId},
+      null,readOpts),
+    mayBeOwner?v9Post({action:"teacher_class_invite_list",token,classId},
+      null,readOpts):Promise.resolve(null),
+    tpLoadJoinRequests(opts),tpLoadTransfers(opts),tpLoadRollover(opts)
+  ]);
+  if(!tpSession||tpSelectedClassId!==classId)return;
+  if(tpIsAuthError(teachersData))return;
+  if(teachersData&&teachersData.ok===true){
+    tpSetLoadError("v9class","");
+    tpClassTeachers=(Array.isArray(teachersData.teachers)
+      ?teachersData.teachers:[]).map(tpNormalizeClassTeacher).filter(Boolean);
+    if(teachersData.myRole)cls.myRole=teachersData.myRole;
+    if(tpClassTeachers.length)cls.teacherCount=tpClassTeachers.length;
+  }else{
+    tpSetLoadError("v9class",v8ErrorText(teachersData,
+      "班級教師成員讀取失敗（連線問題或後端忙碌），未顯示推測資料。"));
+  }
   if(tpIsClassOwner(cls)){
-    const invitesData=await tpSafeV9({
-      action:"teacher_class_invite_list",token,classId:cls.classId});
-    tpClassInvites=invitesData&&invitesData.ok===true
-      ?(Array.isArray(invitesData.invites)?invitesData.invites:[])
-        .map(tpNormalizeClassInvite).filter(Boolean):[];
+    if(invitesData&&invitesData.ok===true){
+      tpClassInvites=(Array.isArray(invitesData.invites)
+        ?invitesData.invites:[]).map(tpNormalizeClassInvite).filter(Boolean);
+    }else if(invitesData&&!tpIsAuthError(invitesData)){
+      tpSetLoadError("v9class",tpLoadErrors.v9class
+        ||v8ErrorText(invitesData,"教師邀請清單讀取失敗。"));
+    }
   }else tpClassInvites=[];
   tpPopulateTransferTargets();tpPopulateRestoreClasses();
   tpRenderV9ClassPanels();
   tpRenderClassEdit();tpRenderMembers();
-  tpLoadTransfers();tpLoadRollover();
 }
 function tpRenderV9ClassPanels(){
   tpRenderClassExistsNotice();
@@ -12755,7 +13190,8 @@ function tpRenderClassTeachers(){
   const owner=tpIsClassOwner(cls),owners=tpOwnerCount();
   const demo=tpSession&&tpSession.mode==="local";
   wrap.innerHTML=
-    `<p class="muted small" style="line-height:1.75;margin:0">`
+    (tpLoadErrors.v9class?tpErrorHTML("v9class",tpLoadErrors.v9class):"")
+    +`<p class="muted small" style="line-height:1.75;margin:0">`
     +(demo?"🧪 示範教師成員（樣本，未同步）。":"")
     +`一個班級可有兩位以上教師；你的角色：<b>${esc(classTeacherRoleText(tpMyClassRole(cls)||"co_teacher"))}</b>。`
     +(owner?"你是班級管理教師，可邀請、移除共同教師、調整角色、轉移管理權與封存班級。"
@@ -13074,6 +13510,8 @@ function tpRenderJoinRequests(){
   const wrap=$("teacherJoinRequests");if(!wrap)return;
   const demo=tpSession&&tpSession.mode==="local";
   wrap.innerHTML=`<h4 style="margin:12px 0 2px;font-weight:900">加入申請</h4>`
+    +(tpLoadErrors.joinRequests
+      ?tpErrorHTML("joinRequests",tpLoadErrors.joinRequests):"")
     +(demo?`<p class="muted small" style="line-height:1.75;margin:0">🧪 示範加入申請（樣本，未同步）。</p>`:"")
     +(tpJoinRequests.length?tpJoinRequests.map(r=>`<div class="v9Row">
       <div class="v9Main"><b>${esc(r.schoolYear?r.schoolYear+" 學年度 ":"")}${esc(r.schoolClass)} 班</b>
@@ -13099,7 +13537,7 @@ function tpRenderJoinRequests(){
     b.addEventListener("click",()=>tpDecideJoinRequest(
       "teacher_class_join_request_reject",b.dataset.joinReject,"")));
 }
-async function tpLoadJoinRequests(){
+async function tpLoadJoinRequests(opts){
   if(!tpSession||tpSession.mustChangePassword)return;
   if(tpSession.mode==="local"){
     tpJoinRequests=[tpNormalizeJoinRequest({joinRequestId:"demo-join",
@@ -13110,23 +13548,34 @@ async function tpLoadJoinRequests(){
     tpRenderJoinRequests();return;
   }
   const cls=tpSelectedClass();
-  const requests=[tpSafeV9({action:"teacher_class_join_request_list",
-    token:tpSession.token})];
-  if(cls&&tpIsClassOwner(cls))
-    requests.push(tpSafeV9({action:"teacher_class_join_request_list",
-      token:tpSession.token,classId:cls.classId}));
+  const readOpts={force:!!(opts&&opts.force)};
+  const requests=[v9Post({action:"teacher_class_join_request_list",
+    token:tpSession.token},null,readOpts)];
+  if(cls&&(tpIsClassOwner(cls)||!cls.myRole))
+    requests.push(v9Post({action:"teacher_class_join_request_list",
+      token:tpSession.token,classId:cls.classId},null,readOpts));
   const results=await Promise.all(requests);
-  const byId=new Map();
+  if(results.some(d=>tpIsAuthError(d)))return;
+  const byId=new Map();let anyOk=false;
   results.forEach(data=>{
-    if(data&&data.ok===true&&Array.isArray(data.joinRequests))
+    if(data&&data.ok===true&&Array.isArray(data.joinRequests)){
+      anyOk=true;
       data.joinRequests.map(tpNormalizeJoinRequest).filter(Boolean)
         .forEach(r=>{
           const prev=byId.get(r.joinRequestId);
           byId.set(r.joinRequestId,Object.assign({},prev||{},r,
             {canDecide:prev&&prev.canDecide!=null?prev.canDecide:r.canDecide}));
         });
+    }
   });
-  tpJoinRequests=Array.from(byId.values());
+  if(anyOk){
+    tpJoinRequests=Array.from(byId.values());
+    tpSetLoadError("joinRequests",results.some(d=>!d||d.ok!==true)
+      ?"部分加入申請讀取失敗，清單可能不完整。":"");
+  }else{
+    tpSetLoadError("joinRequests",v8ErrorText(results[0],
+      "加入申請讀取失敗（連線問題或後端忙碌）。"));
+  }
   tpRenderJoinRequests();
 }
 async function tpCreateJoinRequest(){
@@ -13201,6 +13650,8 @@ function tpRenderTransfers(){
   const cls=tpSelectedClass();
   const demo=tpSession&&tpSession.mode==="local";
   wrap.innerHTML=`<h4 style="margin:8px 0 2px;font-weight:900">轉班申請</h4>`
+    +(tpLoadErrors.transfers
+      ?tpErrorHTML("transfers",tpLoadErrors.transfers):"")
     +(demo?`<p class="muted small" style="line-height:1.75;margin:0">🧪 示範轉班資料（樣本，未同步）。</p>`:"")
     +(!cls?`<p class="muted small" style="line-height:1.75;margin:0">先選擇來源班級；目標班級必須是你任教的班級。</p>`:"")
     +(tpTransfers.length?tpTransfers.map(tr=>`<div class="v9Row">
@@ -13312,7 +13763,8 @@ function tpRenderRollover(){
   const graduated=tpClasses.filter(c=>
     c.status==="graduated"||c.status==="archived");
   wrap.innerHTML=
-    `<p style="line-height:1.8;margin:0">目前 <b>${esc(r.currentSchoolYear)} 學年度</b>；`
+    (tpLoadErrors.rollover?tpErrorHTML("rollover",tpLoadErrors.rollover):"")
+    +`<p style="line-height:1.8;margin:0">目前 <b>${esc(r.currentSchoolYear)} 學年度</b>；`
     +`rollover 狀態：<b class="gold">${r.rolloverDue===true?"已到期，可執行"
       :r.rolloverDue===false?"尚未到期":"以後端狀態為準"}</b>；`
     +`下一次學年切換：<b class="gold">${esc(nextDate)}</b>。</p>`
@@ -13845,18 +14297,19 @@ async function tpArchiveSearch(page){
       built.payload.offset+built.payload.limit);
     tpRenderArchiveResults(true);return;
   }
-  await checkBackendVersion(true);
+  if(!tpBackendReady())await checkBackendVersion(true);
   if(!tpBackendReady()){
-    if(err)err.textContent=
-      "需更新後端 Code.gs v9 並執行 setup，封存資料查詢才會生效"
+    if(err)err.textContent=backendCheckFailed
+      ?"連不上後端（可能是冷啟動或網路問題），請稍等幾秒再按一次查詢封存資料。"
+      :"需更新後端 Code.gs v9 並執行 setup，封存資料查詢才會生效"
       +(tpMissingFeatures().length
         ?"（缺 "+tpMissingFeatures().join("、")+"）":"")
       +"；目前只保留本機示範，不會假裝封存查詢可用。";
     return;
   }
-  if(wrap)wrap.innerHTML=`<p class="muted small">查詢封存資料中…</p>`;
+  if(wrap)wrap.innerHTML=tpLoadingHTML("查詢封存資料中…");
   try{
-    const data=await v9Post(built.payload);
+    const data=await v9Post(built.payload,45000);
     if(data&&data.ok===true){
       const results=Array.isArray(data.results)?data.results:[];
       const students=Array.isArray(data.students)?data.students:[];
@@ -13868,16 +14321,23 @@ async function tpArchiveSearch(page){
       tpArchiveTotal=pg.total!=null?Number(pg.total)
         :data.total!=null?Number(data.total):tpArchiveRows.length;
       tpRenderArchiveResults(false);
+    }else if(tpIsAuthError(data)){
+      return;
     }else{
       tpArchiveRows=[];tpArchiveTotal=0;
-      if(err)err.textContent=v8ErrorText(data,
-        "封存資料查詢失敗；只可查詢你任教班級的資料。");
+      const msg=v8ErrorText(data,
+        "封存資料查詢失敗（連線問題或後端忙碌）；只可查詢你任教班級的資料。");
+      if(err)err.textContent=msg;
       tpRenderArchiveResults(false);
+      if(wrap)wrap.insertAdjacentHTML("afterbegin",
+        tpErrorHTML("archive",msg));
     }
   }catch(e){
     tpArchiveRows=[];tpArchiveTotal=0;
     if(err)err.textContent="無法連上後端查詢封存資料。";
     tpRenderArchiveResults(false);
+    if(wrap)wrap.insertAdjacentHTML("afterbegin",
+      tpErrorHTML("archive","封存資料查詢失敗（連線問題）。"));
   }
 }
 function tpArchiveScopeText(){
@@ -14023,6 +14483,7 @@ function tpArchiveResponseMatches(row,data){
 async function tpArchiveDetail(row){
   const wrap=$("tpArchiveDetail");
   if(!wrap||!row)return;
+  tpArchiveDetailRow=row;
   const isClass=row.type==="class";
   const head=`<div class="teacherCard">
     <h3>🗄️ ${isClass?"空班級資料":"封存資料"}（唯讀）</h3>
@@ -14074,13 +14535,14 @@ async function tpArchiveDetail(row){
       +`</div>`;
     return;
   }
-  wrap.innerHTML=head+`<p class="muted small">讀取封存班級成員、分析${isClass?"":"與稱號／卡片狀態"}中…</p></div>`;
+  wrap.innerHTML=head+tpLoadingHTML(
+    "讀取封存班級成員、分析"+(isClass?"":"與稱號／卡片狀態")+"中…")+"</div>";
   try{
     const payloads=buildArchiveDetailPayloads(tpSession.token,row);
-    const requests=[v9Post(payloads.members).catch(()=>null),
-      v9Post(payloads.classAnalysis).catch(()=>null)];
+    const requests=[v9Post(payloads.members,45000).catch(()=>null),
+      v9Post(payloads.classAnalysis,45000).catch(()=>null)];
     if(!isClass){
-      requests.push(v9Post(payloads.studentAnalysis).catch(()=>null));
+      requests.push(v9Post(payloads.studentAnalysis,45000).catch(()=>null));
       requests.push(v9Post(payloads.studentState).catch(()=>null));
     }
     const [membersData,classAnalysisData,studentData,stateData]=
@@ -14134,13 +14596,15 @@ async function tpArchiveDetail(row){
       ||(studentData&&tpArchiveResponseMatches(row,studentData)
         &&studentData.state)||null;
     if(state)html+=tpStudentStateHTML(state);
-    if(!membersData&&!classAnalysisData&&!studentData&&!state)
-      html+=`<p class="muted small" style="line-height:1.75">
-        後端未回傳封存詳情；未顯示推測資料。請確認你仍是此班教師成員。</p>`;
+    const anyOk=[membersData,classAnalysisData,studentData,stateData]
+      .some(d=>d&&d.ok===true);
+    if(!anyOk)
+      html+=tpErrorHTML("archiveDetail",
+        "封存詳情讀取失敗（連線問題或後端忙碌），未顯示推測資料；請確認你仍是此班教師成員。");
     wrap.innerHTML=html+`</div>`;
   }catch(e){
-    wrap.innerHTML=head+`<p class="muted small" style="line-height:1.75">
-      封存詳情讀取失敗，未顯示推測資料。</p></div>`;
+    wrap.innerHTML=head+tpErrorHTML("archiveDetail",
+      "封存詳情讀取失敗（連線問題），未顯示推測資料。")+"</div>";
   }
 }
 function tpClearArchiveSearch(){
@@ -14352,11 +14816,18 @@ function tpAnalysisDays(){
   const v=el?Number(el.value):30;
   return [0,7,30,90,180,365].includes(v)?v:30;
 }
-async function tpRefreshClassData(){
+async function tpRefreshClassData(opts){
+  const options=opts||{};
   tpRenderClassList();tpRenderClassEdit();
   const cls=tpSelectedClass();
-  tpClassAnalysis=null;tpStudentAnalysis=null;tpSelectedSeat=null;tpSelectedStudentIdentity=null;
+  const gen=++tpClassDataGen;
+  const sameClass=!!cls&&tpClassDataForClassId===cls.classId;
+  if(!options.background||!sameClass){
+    tpClassAnalysis=null;tpStudentAnalysis=null;
+    tpSelectedSeat=null;tpSelectedStudentIdentity=null;
+  }
   if(!cls){
+    tpClassDataForClassId="";
     tpMembers=[];tpAnalysisStudents=[];
     $("teacherClassAnalysis").innerHTML=
       `<p class="muted" style="line-height:1.8">尚未選擇班級：建立班級後，這裡會顯示班級整體狀況與補強建議。</p>`;
@@ -14365,10 +14836,11 @@ async function tpRefreshClassData(){
     $("teacherStudentDetail").innerHTML="";
     $("tpAnalysisPageInfo").textContent="";
     tpRenderMembers();tpRenderGrantOptions();tpRenderCustomList();tpRenderGrantLog();
-    tpLoadV9ClassData(null);
+    tpDeferSecondary(gen,()=>tpLoadV9ClassData(null));
     return;
   }
   if(tpSession.mode==="local"){
+    tpClassDataForClassId=cls.classId;
     tpMembers=tpDemoStudents(cls);
     tpAnalysisStudents=tpMembers;
     tpClassAnalysis=tpDemoAnalysis(tpMembers,tpAnalysisDays());
@@ -14380,50 +14852,80 @@ async function tpRefreshClassData(){
     tpLoadV9ClassData(cls);
     return;
   }
-  $("teacherClassAnalysis").innerHTML=`<p class="muted">向後端讀取班級成員與分析中…</p>`;
-  try{
-    const [membersData,analysisData]=await Promise.all([
-      v9Post({action:"teacher_class_members",token:tpSession.token,
-        classId:cls.classId,
-        includeHistory:!!($("tpIncludeHistory")&&$("tpIncludeHistory").checked)}),
-      v9Post({action:"teacher_class_analysis",token:tpSession.token,
-        classId:cls.classId,days:tpAnalysisDays(),
-        offset:tpAnalysisOffset,limit:TP_ANALYSIS_LIMIT})
-    ]);
-    if(membersData&&membersData.ok===true){
-      tpMembers=(Array.isArray(membersData.members)?membersData.members:[])
-        .map(m=>tpNormalizeMember(m,cls)).filter(Boolean)
-        .sort((a,b)=>a.seat-b.seat
-          ||(a.admissionSchoolYear||0)-(b.admissionSchoolYear||0));
-    }else tpMembers=[];
-    if(analysisData&&analysisData.ok===true&&analysisData.analysis){
-      tpClassAnalysis=analysisData.analysis;
-      tpAnalysisStudents=Array.isArray(analysisData.students)
-        ?analysisData.students:[];
-      tpAnalysisPagination=analysisData.pagination||null;
-      $("teacherClassAnalysis").innerHTML=tpAnalysisHTML(cls,tpClassAnalysis,
-        {sourceNote:"後端依教師與班級隔離資料",
-         cacheHit:!!analysisData.cacheHit});
-      const pg=tpAnalysisPagination||{};
-      const total=pg.total!=null?pg.total
-        :pg.totalStudents!=null?pg.totalStudents:null;
-      $("tpAnalysisPageInfo").textContent="學生第 "
-        +(tpAnalysisOffset+1)+"～"+(tpAnalysisOffset+tpAnalysisStudents.length)
-        +" 位"+(total!=null?"／共 "+total+" 位":"");
-    }else{
+  if(!sameClass||!tpClassAnalysis)
+    $("teacherClassAnalysis").innerHTML=
+      tpLoadingHTML("向後端讀取班級成員與分析中…");
+  if(!sameClass){
+    const membersWrap=$("teacherMembers");
+    if(membersWrap)membersWrap.innerHTML=
+      tpLoadingHTML("讀取班級名冊中…");
+  }
+  /* 成員與分析互相獨立：並行送出，各自失敗各自顯示再次讀取，
+     不因其中一個失敗就把另一個已讀到的資料丟掉。 */
+  const readOpts={force:!!options.force};
+  const [membersData,analysisData]=await Promise.all([
+    v9Post({action:"teacher_class_members",token:tpSession.token,
+      classId:cls.classId,
+      includeHistory:!!($("tpIncludeHistory")&&$("tpIncludeHistory").checked)},
+      null,readOpts),
+    v9Post({action:"teacher_class_analysis",token:tpSession.token,
+      classId:cls.classId,days:tpAnalysisDays(),
+      offset:tpAnalysisOffset,limit:TP_ANALYSIS_LIMIT},45000,readOpts)
+  ]);
+  if(gen!==tpClassDataGen||!tpSession)return; /* 已切換班級，丟棄舊回應 */
+  tpClassDataForClassId=cls.classId;
+  if(membersData&&membersData.ok===true){
+    tpSetLoadError("members","");
+    tpMembers=(Array.isArray(membersData.members)?membersData.members:[])
+      .map(m=>tpNormalizeMember(m,cls)).filter(Boolean)
+      .sort((a,b)=>a.seat-b.seat
+        ||(a.admissionSchoolYear||0)-(b.admissionSchoolYear||0));
+  }else if(tpIsAuthError(membersData)){
+    return;
+  }else{
+    if(!sameClass)tpMembers=[];
+    tpSetLoadError("members",v8ErrorText(membersData,
+      "班級名冊讀取失敗（連線問題或後端忙碌），未顯示任何推測資料。"));
+  }
+  if(analysisData&&analysisData.ok===true&&analysisData.analysis){
+    tpSetLoadError("analysis","");
+    tpClassAnalysis=analysisData.analysis;
+    tpAnalysisStudents=Array.isArray(analysisData.students)
+      ?analysisData.students:[];
+    tpAnalysisPagination=analysisData.pagination||null;
+    $("teacherClassAnalysis").innerHTML=tpAnalysisHTML(cls,tpClassAnalysis,
+      {sourceNote:"後端依教師與班級隔離資料",
+       cacheHit:!!analysisData.cacheHit});
+    const pg=tpAnalysisPagination||{};
+    const total=pg.total!=null?pg.total
+      :pg.totalStudents!=null?pg.totalStudents:null;
+    $("tpAnalysisPageInfo").textContent="學生第 "
+      +(tpAnalysisOffset+1)+"～"+(tpAnalysisOffset+tpAnalysisStudents.length)
+      +" 位"+(total!=null?"／共 "+total+" 位":"");
+  }else if(tpIsAuthError(analysisData)){
+    return;
+  }else{
+    const msg=v8ErrorText(analysisData,
+      "後端分析讀取失敗（連線問題或後端忙碌），未顯示任何推測資料。");
+    tpSetLoadError("analysis",msg);
+    if(!(sameClass&&tpClassAnalysis)){
       tpAnalysisStudents=[];tpAnalysisPagination=null;
-      $("teacherClassAnalysis").innerHTML=
-        `<p class="muted" style="line-height:1.8">${esc(v8ErrorText(analysisData,"後端分析讀取失敗，未顯示任何推測資料。"))}</p>`;
       $("tpAnalysisPageInfo").textContent="";
     }
-  }catch(e){
-    tpMembers=[];tpAnalysisStudents=[];
-    $("teacherClassAnalysis").innerHTML=
-      `<p class="muted">後端分析讀取失敗（連線問題），未顯示任何推測資料。</p>`;
+    $("teacherClassAnalysis").innerHTML=tpErrorHTML("analysis",msg)
+      +(sameClass&&tpClassAnalysis
+        ?`<p class="muted small" style="line-height:1.75">下方仍顯示上次讀到的分析。</p>`
+          +tpAnalysisHTML(cls,tpClassAnalysis,
+            {sourceNote:"後端依教師與班級隔離資料"})
+        :"");
   }
   tpRenderMembers();tpRenderStudentList();
   tpRenderGrantOptions();tpRenderCustomList();
-  tpLoadGrants();tpLoadV9ClassData(cls);
+  /* 發放紀錄與教師成員/轉班/rollover 等次要區塊延後載入，
+     不與主要班級資料搶後端併發額度。 */
+  tpDeferSecondary(gen,()=>{
+    tpLoadGrants();tpLoadV9ClassData(cls);
+  });
 }
 function tpStudentSummaryForMember(member){
   if(!member)return null;
@@ -14438,6 +14940,11 @@ function tpStudentSummaryForMember(member){
 function tpRenderStudentList(){
   const wrap=$("teacherStudentList");if(!wrap)return;
   const cls=tpSelectedClass();
+  if(!tpMembers.length&&tpLoadErrors.members){
+    wrap.innerHTML=tpErrorHTML("members",tpLoadErrors.members);
+    $("teacherStudentDetail").innerHTML="";
+    return;
+  }
   if(!tpMembers.length){
     wrap.innerHTML=`<p class="muted" style="line-height:1.8">
       此班級尚無學生資料。請學生以 ${esc(cls?cls.schoolClass:"")} 班登入，
@@ -14509,7 +15016,7 @@ async function tpLoadStudentDetail(){
       +`</div>`;
     return;
   }
-  wrap.innerHTML=`<p class="muted">向後端讀取學生個人分析中…</p>`;
+  wrap.innerHTML=tpLoadingHTML("向後端讀取學生個人分析中…");
   try{
     const row={type:"student",classId:cls.classId,seat,
       admissionSchoolYear:identity.admissionSchoolYear,
@@ -14517,11 +15024,14 @@ async function tpLoadStudentDetail(){
     const payloads=buildArchiveDetailPayloads(tpSession.token,row);
     payloads.studentAnalysis.days=tpAnalysisDays();
     const [data,stateData]=await Promise.all([
-      v9Post(payloads.studentAnalysis),
+      v9Post(payloads.studentAnalysis,45000),
       v9Post(payloads.studentState).catch(()=>null)
     ]);
+    if(tpSelectedStudentIdentity!==identity)return;
     if(!data||data.ok!==true||!data.analysis){
-      wrap.innerHTML=`<p class="muted" style="line-height:1.8">${esc(v8ErrorText(data,"學生分析讀取失敗，未顯示推測資料。"))}</p>`;
+      if(tpIsAuthError(data))return;
+      wrap.innerHTML=tpErrorHTML("studentDetail",
+        v8ErrorText(data,"學生分析讀取失敗（連線問題或後端忙碌），未顯示推測資料。"));
       return;
     }
     if(!tpArchiveResponseMatches(row,data)){
@@ -14544,7 +15054,8 @@ async function tpLoadStudentDetail(){
       +(state?tpStudentStateHTML(state):"")
       +`</div>`;
   }catch(e){
-    wrap.innerHTML=`<p class="muted">學生分析讀取失敗（連線問題），未顯示推測資料。</p>`;
+    wrap.innerHTML=tpErrorHTML("studentDetail",
+      "學生分析讀取失敗（連線問題），未顯示推測資料。");
   }
 }
 function tpCountMapTotal(map){
@@ -14577,7 +15088,7 @@ function tpNormalizeCustomCard(c){
     icon:String(c.icon||"🌟"),
     status:c.status==="disabled"?"disabled":"active"};
 }
-async function tpLoadCustomCards(){
+async function tpLoadCustomCards(opts){
   if(!tpSession||tpSession.mustChangePassword)return;
   if(tpSession.mode==="local"){
     const acc=tpLocalAccountRecord();
@@ -14586,23 +15097,27 @@ async function tpLoadCustomCards(){
       .map(tpNormalizeCustomCard).filter(Boolean);
     tpRenderCustomList();tpRenderGrantOptions();return;
   }
-  try{
-    const data=await v9Post({action:"teacher_custom_card_list",
-      token:tpSession.token});
-    if(data&&data.ok===true){
-      tpCustomCards=(Array.isArray(data.customCards)?data.customCards
-        :Array.isArray(data.cards)?data.cards:[])
-        .map(tpNormalizeCustomCard).filter(Boolean);
-    }
-  }catch(e){}
+  const data=await v9Post({action:"teacher_custom_card_list",
+    token:tpSession.token},null,{force:!!(opts&&opts.force)});
+  if(data&&data.ok===true){
+    tpSetLoadError("customCards","");
+    tpCustomCards=(Array.isArray(data.customCards)?data.customCards
+      :Array.isArray(data.cards)?data.cards:[])
+      .map(tpNormalizeCustomCard).filter(Boolean);
+  }else if(!tpIsAuthError(data)){
+    tpSetLoadError("customCards",v8ErrorText(data,
+      "自訂獎勵卡讀取失敗（連線問題或後端忙碌）。"));
+  }
   tpRenderCustomList();tpRenderGrantOptions();
 }
 function tpRenderCustomList(){
   const wrap=$("teacherCustomList");if(!wrap)return;
+  const errHTML=tpLoadErrors.customCards
+    ?tpErrorHTML("customCards",tpLoadErrors.customCards):"";
   if(!tpCustomCards.length){
-    wrap.innerHTML="尚未建立自訂獎勵卡。";return;
+    wrap.innerHTML=errHTML+(errHTML?"":"尚未建立自訂獎勵卡。");return;
   }
-  wrap.innerHTML=tpCustomCards.map(c=>`<div class="memberRow">
+  wrap.innerHTML=errHTML+tpCustomCards.map(c=>`<div class="memberRow">
     <span>${esc(c.icon)} <b>${esc(c.name)}</b>（${esc(c.description)}）
     ${c.status==="disabled"?'<span class="badge el-fire">已停用</span>':""}</span>
     <button type="button" class="btn ghost small" data-tp-custom-toggle="${esc(c.customCardId)}">
@@ -14782,7 +15297,7 @@ async function tpGrant(){
     }else err.textContent=v8ErrorText(data,"後端發放失敗。");
   }catch(e){err.textContent="無法連上後端發放獎勵。";}
 }
-async function tpLoadGrants(){
+async function tpLoadGrants(opts){
   if(!tpSession||tpSession.mustChangePassword)return;
   const cls=tpSelectedClass();
   if(tpSession.mode==="local"){
@@ -14791,24 +15306,29 @@ async function tpLoadGrants(){
       .filter(g=>!cls||g.classId===cls.classId).slice().reverse();
     tpRenderGrantLog();return;
   }
-  try{
-    const payload={action:"teacher_grant_list",token:tpSession.token};
-    if(cls)payload.classId=cls.classId;
-    const data=await v9Post(payload);
-    if(data&&data.ok===true)
-      tpGrants=Array.isArray(data.grants)?data.grants:[];
-  }catch(e){}
+  const payload={action:"teacher_grant_list",token:tpSession.token};
+  if(cls)payload.classId=cls.classId;
+  const data=await v9Post(payload,null,{force:!!(opts&&opts.force)});
+  if(data&&data.ok===true){
+    tpSetLoadError("grants","");
+    tpGrants=Array.isArray(data.grants)?data.grants:[];
+  }else if(!tpIsAuthError(data)){
+    tpSetLoadError("grants",v8ErrorText(data,
+      "發放紀錄讀取失敗（連線問題或後端忙碌）。"));
+  }
   tpRenderGrantLog();
 }
 function tpRenderGrantLog(){
   const wrap=$("teacherGrantLog");if(!wrap)return;
+  const errHTML=tpLoadErrors.grants
+    ?tpErrorHTML("grants",tpLoadErrors.grants):"";
   if(!tpGrants.length){
-    wrap.innerHTML=tpSession&&tpSession.mode==="backend"
+    wrap.innerHTML=errHTML+(errHTML?"":tpSession&&tpSession.mode==="backend"
       ?"尚無發放紀錄；發放後學生登入領取，這裡會顯示領取狀態。"
-      :"尚無發放紀錄。";
+      :"尚無發放紀錄。");
     return;
   }
-  wrap.innerHTML="最近發放："+tpGrants.slice(0,8).map(g=>
+  wrap.innerHTML=errHTML+"最近發放："+tpGrants.slice(0,8).map(g=>
     esc(String(g.seat||""))+" 號・"+esc(g.itemName||g.grantType||"")
     +(g.teacherNickname?"・由 "+esc(g.teacherNickname)+" 發放":"")
     +" ×"+(g.amount||1)
@@ -17089,7 +17609,9 @@ window.addEventListener("pagehide",()=>{
 
 /* ---------- 事件綁定 ---------- */
 $("btnTeacherBack").addEventListener("click",()=>{
-  sfx.click();clearActivationCodes();showScreen("home");});
+  sfx.click();clearActivationCodes();
+  try{sessionStorage.removeItem("mq_teacherScreen");}catch(e){}
+  showScreen("home");});
 $("tabStudentExisting").addEventListener("click",()=>{sfx.click();setStudentAuthMode("existing");});
 $("tabStudentActivate").addEventListener("click",()=>{sfx.click();setStudentAuthMode("activate");});
 $("tabStudentAutonomous").addEventListener("click",()=>{sfx.click();setStudentAuthMode("autonomous");});
@@ -17144,7 +17666,7 @@ function tpRenderCreateStagesCountOnly(){
     +" 個小節（"+grade+" 年級）";
 }
 $("btnTpGrant").addEventListener("click",tpGrant);
-$("btnTpGrantRefresh").addEventListener("click",()=>{sfx.click();tpLoadGrants();});
+$("btnTpGrantRefresh").addEventListener("click",()=>{sfx.click();tpLoadGrants({force:true});});
 $("tpGrantKind").addEventListener("change",tpRenderGrantOptions);
 $("btnTpCreateCustom").addEventListener("click",tpCreateCustom);
 $("btnTpSaveProfile").addEventListener("click",tpSaveProfile);
@@ -17169,7 +17691,7 @@ $("btnTpArchiveNext").addEventListener("click",()=>{
 $("tpAnalysisDays").addEventListener("change",()=>{
   tpAnalysisOffset=0;tpRefreshClassData();});
 $("btnTpAnalysisRefresh").addEventListener("click",()=>{
-  sfx.click();tpRefreshClassData();});
+  sfx.click();tpRefreshClassData({force:true});});
 $("btnTpAnalysisPrev").addEventListener("click",()=>{
   if(tpAnalysisOffset<=0){toast("已經是第一頁學生");return;}
   tpAnalysisOffset=Math.max(0,tpAnalysisOffset-TP_ANALYSIS_LIMIT);
@@ -19461,6 +19983,16 @@ if(settings.gasUrl&&!MANUAL_ROUTE){
   });
   fetchSharedTeacherSettings(); // 讀取全裝置共用教師設定
   if(teacherSessionPending)verifyTeacherSession(); // 通行證經後端驗證才解鎖教師面板
+  /* 重整恢復：教師 token 在 sessionStorage，同分頁重整後自動
+     session_check 並回到教師面板重新讀班級資料，不需重新登入；
+     驗證網路失敗時面板顯示再次讀取，不踢回登入。 */
+  tpRestoreSession();
+  let teacherScreen=false;
+  try{teacherScreen=sessionStorage.getItem("mq_teacherScreen")==="1";}
+  catch(e){}
+  if(tpSession&&teacherScreen)openTeacherPortal();
+  else if(tpSession&&tpSession.mode==="backend"&&tpVerifying)
+    tpVerifyRestoredSession(); /* 背景先驗證，點教師登入直接進面板 */
 }
 
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
@@ -19550,6 +20082,13 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
       schoolYear:studentSession?studentSession.schoolYear:"",
       grade:studentSession?studentSession.grade:"",
       transferStatus:studentSession?studentSession.transferStatus:""}),
+    tpReadState:()=>({cacheSize:tpReadCache.size,
+      inflight:tpReadInflight.size,
+      loadErrors:Object.assign({},tpLoadErrors),
+      sessionUnverified:tpSessionUnverified,
+      verifying:tpVerifying,portalLoadedKey:tpPortalLoadedKey}),
+    tpIsAuthError,tpIsTransientData,tpClearReadCache,
+    tpRetryKeys:()=>Object.keys(tpRetryHandlers),
     portalState:()=>({mode:tpSession?tpSession.mode:null,
       username:tpSession?tpSession.username:null,
       scope:tpSession?tpSession.scope:null,
