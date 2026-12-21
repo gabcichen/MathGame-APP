@@ -1197,6 +1197,201 @@ body.intro-lock{overflow:hidden}
   100%{opacity:1;transform:none;letter-spacing:.05em}}
 .introSub{animation:introSubIn .45s ease 1.55s both}
 .introSkip{animation:introSubIn .4s ease .35s both}
+
+/* ===== 格鬥競技場全版戰鬥畫面（照簡報附圖：全版背景／左右對峙大圖／上方 HUD／中央題目面板／底部技能列） ===== */
+#scr-game .fightStage{position:relative;left:50%;transform:translateX(-50%);
+  width:min(100vw,1560px);padding:0 12px;display:flex;flex-direction:column;
+  min-height:calc(100dvh - 64px)}
+#scr-game .arena{margin-top:0;flex:1;display:flex;flex-direction:column;border-radius:24px;
+  border:1.5px solid rgba(120,160,255,.5);
+  background:
+    radial-gradient(920px 500px at 85% 6%,rgba(168,85,247,.45),transparent 62%),
+    radial-gradient(840px 470px at 9% 14%,rgba(37,99,235,.42),transparent 60%),
+    radial-gradient(760px 440px at 50% 112%,rgba(124,58,237,.45),transparent 65%),
+    linear-gradient(180deg,#0b1038 0%,#070722 46%,#130838 100%)}
+#scr-game .arena:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background-image:radial-gradient(rgba(207,233,255,.95) 1px,transparent 1.7px),
+    radial-gradient(rgba(190,140,255,.9) 1px,transparent 1.7px);
+  background-size:132px 92px,196px 142px;background-position:0 0,64px 42px;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 92%);
+  mask-image:linear-gradient(180deg,#000 55%,transparent 92%)}
+#scr-game .arena .floor{height:38%;border-top:2px solid rgba(57,213,255,.4);
+  background:
+    repeating-linear-gradient(90deg,rgba(57,213,255,.15) 0 1px,transparent 1px 74px),
+    repeating-linear-gradient(0deg,rgba(139,92,255,.18) 0 1px,transparent 1px 34px),
+    linear-gradient(180deg,transparent,rgba(37,99,235,.24) 55%,rgba(88,28,180,.45));
+  transform:perspective(460px) rotateX(26deg) scale(1.18);transform-origin:bottom}
+#scr-game .vsBar{padding:16px 20px 0;gap:14px}
+#scr-game .vsLeft{display:flex;gap:13px;align-items:center}
+#scr-game .vsPlateMain{flex:1;min-width:0}
+#scr-game .hudAvatar{flex:none;width:66px;height:66px;border-radius:50%;overflow:hidden;
+  border:2.5px solid var(--cyan);box-shadow:0 0 18px rgba(57,213,255,.65);background:#0a1030}
+#scr-game .hudAvatar .animeArt{width:100%;height:100%;border:0;border-radius:50%;box-shadow:none}
+#scr-game .bar.mp{height:10px;margin-top:5px}
+#scr-game .bar.mp>i{background:linear-gradient(90deg,#2563eb,var(--cyan));
+  box-shadow:0 0 12px rgba(57,213,255,.85)}
+#scr-game .roundPill{display:flex;align-items:center;gap:11px;padding:8px 24px;
+  background:rgba(5,10,44,.88);border:1.5px solid rgba(57,213,255,.75);
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);
+  box-shadow:0 0 22px rgba(37,99,235,.5);white-space:nowrap}
+#scr-game .roundLabel{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;
+  letter-spacing:.22em;font-size:13px;color:var(--cyan)}
+#scr-game #hudProgress{font-weight:900;font-size:19px}
+#scr-game .qTimer{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;
+  font-size:17px;color:var(--gold)}
+#scr-game .trainingAlert{position:relative;z-index:6;margin:12px auto 0;
+  width:min(920px,calc(100% - 36px))}
+#scr-game .arenaGrid{flex:1;min-height:320px;padding:0 5%;position:relative;z-index:2}
+#scr-game .heroSprite .animeArt{width:min(30vw,400px,45dvh);transform:none;border-radius:20px;
+  border-color:rgba(57,213,255,.9);
+  box-shadow:0 22px 44px rgba(0,0,0,.7),0 0 38px rgba(57,213,255,.45)}
+#scr-game .monsterSprite .animeArt{width:min(36vw,480px,53dvh);transform:none;border-radius:20px;
+  border-color:rgba(192,90,255,.9);
+  box-shadow:0 24px 50px rgba(0,0,0,.75),0 0 44px rgba(168,85,247,.55)}
+#scr-game .magicRing{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  width:min(96%,460px);aspect-ratio:3.4/1;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(57,213,255,.75) 0 3deg,transparent 3deg 13deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 58%,#000 60%,#000 94%,transparent 97%);
+  mask:radial-gradient(closest-side,transparent 58%,#000 60%,#000 94%,transparent 97%);
+  filter:drop-shadow(0 0 10px rgba(57,213,255,.8));animation:ringPulse 2.6s ease-in-out infinite}
+#scr-game .magicRing.foe{background:repeating-conic-gradient(from 0deg,rgba(216,120,255,.8) 0 3deg,transparent 3deg 13deg);
+  filter:drop-shadow(0 0 10px rgba(192,90,255,.85))}
+@keyframes ringPulse{0%,100%{opacity:.75}50%{opacity:1}}
+#scr-game #bubble{top:126px;left:4%;z-index:8}
+#scr-game #partnerBox{left:30%;bottom:auto;top:40%;z-index:5}
+#scr-game .qPanel{position:relative;z-index:6;width:min(940px,calc(100% - 36px));
+  margin:-66px auto 16px;padding:14px 20px 16px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(10,18,66,.9),rgba(8,8,42,.94));
+  border:1.5px solid rgba(57,213,255,.7);
+  box-shadow:0 18px 44px rgba(0,0,0,.62),0 0 30px rgba(37,99,235,.4);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#scr-game .qMeta{justify-content:center;margin-bottom:2px}
+#scr-game .qStem{font-size:clamp(21px,3.4vw,30px);padding:4px 6px 13px;line-height:1.6}
+#scr-game .optGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#scr-game .optBtn{min-height:62px;padding:12px 14px;border-radius:16px;justify-content:center;
+  border-color:rgba(96,165,250,.65);
+  background:linear-gradient(180deg,rgba(30,58,160,.75),rgba(12,20,72,.9));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.4)}
+#scr-game .optBtn:hover:not(:disabled){border-color:var(--cyan);
+  box-shadow:0 0 22px rgba(57,213,255,.55)}
+#scr-game .skillDock{margin-top:10px;padding:10px 14px;border-radius:18px;
+  border:1.5px solid rgba(120,160,255,.45);
+  background:linear-gradient(180deg,rgba(10,14,54,.94),rgba(6,6,34,.96));
+  box-shadow:0 14px 36px rgba(0,0,0,.5)}
+#scr-game .turnCardBanner{margin:0 0 10px}
+#scr-game .battleCardRow{margin:0 0 10px;padding:8px 11px}
+#scr-game .dockRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#scr-game .skillRow{margin-top:0}
+#scr-game .sessionActions{margin-top:0}
+#scr-game .sessionActions .btn{flex:0 1 auto}
+#scr-game .dockReward{font-weight:900;color:var(--gold);font-size:13.5px}
+#scr-game .slashFx{position:absolute;z-index:7;pointer-events:none;opacity:0;
+  right:15%;top:32%;width:min(240px,30vw);transform:rotate(-17deg)}
+#scr-game .slashFx i{display:block;height:7px;margin:27px 0;border-radius:6px;
+  background:linear-gradient(90deg,transparent,#fff,var(--cyan),transparent);
+  box-shadow:0 0 18px var(--cyan);transform:scaleX(0);transform-origin:left center}
+#scr-game .slashFx.go{opacity:1}
+#scr-game .slashFx.go i{animation:slashGo .45s ease-out both}
+#scr-game .slashFx.go i:nth-child(2){animation-delay:.07s}
+#scr-game .slashFx.go i:nth-child(3){animation-delay:.14s}
+#scr-game .slashFx.hurt{right:auto;left:11%;top:34%;transform:rotate(15deg)}
+#scr-game .slashFx.hurt i{background:linear-gradient(90deg,transparent,#fff,#ff3b57,transparent);
+  box-shadow:0 0 18px rgba(255,59,87,.9)}
+@keyframes slashGo{0%{transform:scaleX(0);opacity:0}25%{opacity:1}
+  100%{transform:scaleX(1) translateX(34px);opacity:0}}
+@keyframes heroDash{0%{transform:translateX(0)}30%{transform:translateX(min(24vw,320px)) scale(1.09) rotate(2deg)}
+  55%{transform:translateX(min(21vw,285px)) scale(1.06)}100%{transform:translateX(0)}}
+@keyframes monsterDash{0%{transform:translateX(0)}32%{transform:translateX(max(-22vw,-300px)) scale(1.08) rotate(-2deg)}
+  100%{transform:translateX(0)}}
+@media (max-width:900px){
+  #scr-game .optGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #scr-game .heroSprite .animeArt{width:min(38vw,340px,42dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(44vw,400px,48dvh)}
+  #scr-game .arenaGrid{min-height:280px;padding:0 2%}
+}
+@media (max-width:640px){
+  #scr-game .fightStage{padding:0 6px;
+    min-height:calc(100dvh - 48px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #scr-game .arena{border-radius:18px}
+  #scr-game .vsBar{padding:10px 10px 0;gap:7px}
+  #scr-game .vsLeft{gap:8px}
+  #scr-game .hudAvatar{width:44px;height:44px;border-width:2px}
+  #scr-game .roundPill{padding:5px 15px;gap:7px}
+  #scr-game .roundLabel{font-size:10.5px;letter-spacing:.16em}
+  #scr-game #hudProgress{font-size:15px}
+  #scr-game .qTimer{font-size:14px}
+  #scr-game .trainingAlert{width:calc(100% - 16px);margin-top:9px}
+  #scr-game .arenaGrid{min-height:172px;padding:2px 2% 0}
+  #scr-game .heroSprite .animeArt{width:min(39vw,22dvh,172px);border-radius:15px}
+  #scr-game .monsterSprite .animeArt{width:min(45vw,24dvh,196px);border-radius:15px}
+  #scr-game #bubble{top:100px;left:3%;max-width:74%}
+  #scr-game #partnerBox{left:auto;right:53%;top:118px}
+  #scr-game #partnerBox svg{width:44px;height:44px}
+  #scr-game .qPanel{width:calc(100% - 16px);margin:-34px auto 10px;padding:10px 12px 12px}
+  #scr-game .qStem{font-size:clamp(18px,5.4vw,22px);padding:2px 2px 9px;line-height:1.55}
+  #scr-game .optGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  #scr-game .optBtn{min-height:53px;padding:8px 15px;font-size:17px;justify-content:flex-start}
+  #scr-game .skillDock{padding:8px 10px;border-radius:15px}
+  #scr-game .dockRow{gap:8px}
+  #scr-game .slashFx{right:8%;top:26%}
+  #scr-game .slashFx.hurt{left:5%;top:28%}
+}
+@media (orientation:landscape) and (max-height:540px){
+  #scr-game .fightStage{min-height:calc(100dvh - 30px)}
+  #scr-game .vsBar{padding-top:9px}
+  #scr-game .hudAvatar{width:46px;height:46px}
+  #scr-game .arenaGrid{min-height:148px}
+  #scr-game .heroSprite .animeArt{width:min(24vw,34dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(28vw,38dvh)}
+  #scr-game .qPanel{margin-top:-30px;padding:9px 14px 11px}
+  #scr-game .optGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #scr-game .optBtn{min-height:50px}
+  #scr-game #bubble{top:88px}
+  #scr-game #partnerBox{top:34%}
+}
+@media (prefers-reduced-motion:reduce){
+  #scr-game .fighter .sprite,#scr-game .magicRing{animation:none}
+}
+
+/* 大廳登出鈕（明顯位置；戰鬥中不放避免誤觸） */
+.logoutBtn{border:1.5px solid rgba(255,122,150,.85);color:#ffd7de;font-weight:900;
+  background:linear-gradient(180deg,rgba(140,20,50,.75),rgba(80,10,34,.85));
+  box-shadow:0 6px 18px rgba(255,59,87,.3)}
+.logoutBtn:hover:not(:disabled){border-color:#ff8fa5;box-shadow:0 0 20px rgba(255,59,87,.55)}
+#scr-game .mpTag{font-size:11.5px;font-weight:900;color:var(--cyan);white-space:nowrap}
+#scr-game .heroSprite .animeArt{width:min(29vw,390px,39dvh);
+  -webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 99%);
+  mask-image:linear-gradient(180deg,#000 84%,transparent 99%)}
+#scr-game .monsterSprite .animeArt{width:min(35vw,470px,46dvh);
+  -webkit-mask-image:linear-gradient(180deg,#000 84%,transparent 99%);
+  mask-image:linear-gradient(180deg,#000 84%,transparent 99%)}
+#scr-game .magicRing{bottom:34px;width:min(108%,520px);
+  border:2px solid rgba(57,213,255,.55);
+  box-shadow:0 0 26px rgba(57,213,255,.5),inset 0 0 26px rgba(57,213,255,.35)}
+#scr-game .magicRing.foe{border-color:rgba(216,120,255,.6);
+  box-shadow:0 0 26px rgba(192,90,255,.55),inset 0 0 26px rgba(192,90,255,.4)}
+@media (max-width:640px){
+  #scr-game .magicRing{bottom:20px}
+  #scr-game .mpTag{font-size:10.5px}
+}
+
+/* 手機 HUD：左右血條各佔一半，ROUND pill 浮中央（避免擠壓直排） */
+@media (max-width:640px){
+  #scr-game .vsBar{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}
+  #scr-game .vsCenter{position:absolute;left:50%;top:100%;z-index:7;
+    transform:translateX(-50%);margin-top:7px;gap:5px}
+  #scr-game .roundPill{padding:5px 16px}
+  #scr-game .vsPlate .nm{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  #scr-game #heroName,#scr-game #enemyName{overflow:hidden;text-overflow:ellipsis}
+  #scr-game #heroElement{display:none}
+  #scr-game .mpTag{display:none}
+  #scr-game .hudAvatar{width:38px;height:38px}
+  #scr-game .vsLeft{gap:7px}
+  #scr-game .trainingAlert.show{margin-top:58px}
+  #scr-game #bubble{top:158px}
+  #scr-game #partnerBox{top:168px}
+  #scr-game .arenaGrid{min-height:186px}
+}
 </style>
 </head>
 <body>
@@ -1331,7 +1526,7 @@ body.intro-lock{overflow:hidden}
   <!-- ============ STUDENT LOBBY（登入後） ============ -->
   <section class="screen" id="scr-lobby">
     <div class="topRow" style="justify-content:flex-end">
-      <button class="btn ghost small" id="btnStudentHomeBack" type="button">← 回首頁</button>
+      <button class="btn small logoutBtn" id="btnLobbyLogout" type="button">🚪 登出</button>
       <button class="audioPill" id="btnMusic" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
       <button class="audioPill" id="btnSound" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
       <button class="iconBtn" id="btnSettings" title="設定" aria-label="設定">⚙</button>
@@ -1367,7 +1562,10 @@ body.intro-lock{overflow:hidden}
       <button class="allocNotice" id="btnAllocLobby" type="button" style="display:none"></button>
       <button class="btn primary" id="btnOpenCreate" type="button" style="width:100%;margin-top:14px;font-size:19px;padding:15px">選擇小節開始 →</button>
       <button class="manualBtn" id="btnStudentManual" type="button">📖 學生操作手冊</button>
-      <button class="btn ghost" id="btnStudentAccount" type="button" style="width:100%;margin-top:10px">帳號與密碼</button>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn ghost" id="btnStudentAccount" type="button" style="flex:1">帳號與密碼</button>
+        <button class="btn logoutBtn" id="btnLobbyLogout2" type="button" style="flex:1">🚪 登出</button>
+      </div>
     </div>
 
     <nav class="quickMenu" aria-label="學生功能">
@@ -1537,34 +1735,21 @@ body.intro-lock{overflow:hidden}
 
   <!-- ============ GAME ============ -->
   <section class="screen" id="scr-game">
-    <div class="hud panel" style="padding:12px 16px">
-      <button class="btn ghost small" id="btnQuitGame">← 大廳</button>
-      <div class="progWrap">
-        <div style="display:flex;justify-content:space-between;gap:10px;font-weight:900">
-          <span id="hudProgress">本次已完成 0 題・第 1 題</span><span id="hudStage" class="muted small"></span></div>
-        <div class="bar prog" style="margin-top:5px" aria-label="戰鬥卡卡片進度"><i id="hudProgBar" style="width:0%"></i></div>
-        <div class="small muted" id="hudRewardText" style="margin-top:4px;font-weight:800">戰鬥卡 0/10・實質獎勵卡 0/20</div>
-      </div>
-      <span class="badge el-light" id="hudLevel">Lv.1 基礎</span>
-      <button class="audioPill" id="btnMusicBattle" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
-      <button class="audioPill" id="btnSoundBattle" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
-      <button class="iconBtn" id="btnSettings2" title="設定" aria-label="設定">⚙</button>
-    </div>
-
-    <div class="trainingAlert" id="trainingAlert">⚠️ 基礎特訓 — 連對 2 題回原題（<span id="trainingCount">0 / 2</span>）</div>
-
+    <div class="fightStage">
     <div class="arena" id="arena">
       <div class="floor"></div>
-      <div id="bubble"><div class="who" id="bubbleWho">教練</div><div id="bubbleText"></div></div>
-      <div id="partnerBox" style="display:none"></div>
       <div class="vsBar">
         <div class="fighterPlate vsPlate vsLeft">
-          <div class="nm"><span id="heroName">主角</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
-          <div class="bar hp"><i id="heroHpBar" style="width:100%"></i></div>
-          <div class="vsRow"><span class="hpText" id="heroHpText">HP 100 / 100</span><span class="heroStatsLine" id="heroStatsLine"></span></div>
+          <div class="hudAvatar" id="heroAvatar" aria-hidden="true"></div>
+          <div class="vsPlateMain">
+            <div class="nm"><span id="heroName">主角</span><span class="badge el-light" id="hudLevel">Lv.1 基礎</span><span class="badge" id="heroElement"></span><span class="badge el-water" id="shieldBadge" style="display:none">護盾 ×1</span></div>
+            <div class="bar hp"><i id="heroHpBar" style="width:100%"></i></div>
+            <div class="bar mp" aria-label="戰鬥卡進度"><i id="hudProgBar" style="width:0%"></i></div>
+            <div class="vsRow"><span class="hpText" id="heroHpText">HP 100 / 100</span><span class="mpTag">🎴 戰鬥卡進度</span><span class="heroStatsLine" id="heroStatsLine"></span></div>
+          </div>
         </div>
         <div class="vsCenter">
-          <div class="vsBadge" aria-hidden="true"><span>VS</span></div>
+          <div class="roundPill"><span class="roundLabel">ROUND</span><span id="hudProgress">第 1 題</span><span class="qTimer" id="qTimer">⏱ 0s</span></div>
           <span class="badge el-fire" id="hudStreak">連擊 ×0</span>
         </div>
         <div class="fighterPlate vsPlate vsRight">
@@ -1573,41 +1758,57 @@ body.intro-lock{overflow:hidden}
           <div class="vsRow"><span class="matchup neu" id="matchupBadge">屬性判定中…</span><span class="hpText" id="enemyHpText">HP 240 / 240</span></div>
         </div>
       </div>
+      <div class="trainingAlert" id="trainingAlert">⚠️ 基礎特訓 — 連對 2 題回原題（<span id="trainingCount">0 / 2</span>）</div>
+      <div id="bubble"><div class="who" id="bubbleWho">教練</div><div id="bubbleText"></div></div>
+      <div id="partnerBox" style="display:none"></div>
       <div class="clashFx" id="clashFx" aria-hidden="true"><span id="vsFxText"></span></div>
+      <div class="slashFx" id="slashFx" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="arenaGrid">
-        <div class="fighter">
+        <div class="fighter heroFighter">
+          <div class="magicRing" aria-hidden="true"></div>
           <div class="sprite heroSprite" id="heroSprite" style="position:relative"></div>
         </div>
-        <div class="fighter">
+        <div class="fighter monsterFighter">
+          <div class="magicRing foe" aria-hidden="true"></div>
           <div class="sprite monsterSprite" id="monsterSprite"></div>
         </div>
       </div>
-    </div>
-
-    <div class="panel qPanel">
-      <div class="qMeta"><span class="badge el-light" id="qTypeTag">題型</span>
-        <span class="muted small" id="qBuffText"></span></div>
-      <div class="qStem" id="qStem"></div>
-      <div id="mechaHint" class="warnBanner" style="display:none;margin-bottom:12px"></div>
-      <div class="optGrid" id="optGrid"></div>
-      <div class="prereqAdvice" id="prereqAdvice" style="display:none" aria-live="polite">
-        <div id="prereqAdviceText"></div>
-        <button class="btn primary small" id="btnPrereqPractice" type="button">🧭 前往先備小節練習</button>
+      <div class="panel qPanel">
+        <div class="qMeta"><span class="badge el-light" id="qTypeTag">題型</span>
+          <span class="muted small" id="hudStage"></span>
+          <span class="muted small" id="qBuffText"></span></div>
+        <div class="qStem" id="qStem"></div>
+        <div id="mechaHint" class="warnBanner" style="display:none;margin-bottom:12px"></div>
+        <div class="optGrid" id="optGrid"></div>
+        <div class="prereqAdvice" id="prereqAdvice" style="display:none" aria-live="polite">
+          <div id="prereqAdviceText"></div>
+          <button class="btn primary small" id="btnPrereqPractice" type="button">🧭 前往先備小節練習</button>
+        </div>
       </div>
+    </div>
+    <div class="skillDock">
       <div class="turnCardBanner" id="turnCardBanner" style="display:none" aria-live="polite"></div>
       <div class="battleCardRow" id="battleCardRow" aria-label="戰鬥卡包"></div>
-      <div class="skillRow">
-        <span class="muted small" style="font-weight:800">夥伴：</span>
-        <button class="btn small" id="btnWitch" style="display:none">星靈魔女・50/50</button>
-        <button class="btn small" id="btnMecha" style="display:none">數據機甲・提示</button>
-        <span class="muted small" id="partnerSkillText">尚未招募夥伴</span>
+      <div class="dockRow">
+        <button class="btn ghost small" id="btnQuitGame" type="button">← 大廳</button>
+        <div class="skillRow">
+          <span class="muted small" style="font-weight:800">夥伴：</span>
+          <button class="btn small" id="btnWitch" style="display:none">星靈魔女・50/50</button>
+          <button class="btn small" id="btnMecha" style="display:none">數據機甲・提示</button>
+          <span class="muted small" id="partnerSkillText">尚未招募夥伴</span>
+        </div>
+        <div class="sessionActions" aria-label="修煉操作">
+          <button class="btn small" id="btnSwitchStage" type="button">⇄ 換小節</button>
+          <button class="btn primary small" id="btnDrawBattleCard" type="button" style="display:none">⚔️ 抽戰鬥卡</button>
+          <button class="btn primary small" id="btnDrawBattle" type="button" style="display:none">🎴 抽實質獎勵卡</button>
+          <button class="btn ghost small" id="btnEndSession" type="button">⏹ 結束修煉</button>
+        </div>
+        <span class="dockReward" id="hudRewardText">戰鬥卡 0/10・實質獎勵卡 0/20</span>
+        <button class="audioPill" id="btnMusicBattle" type="button" data-music-toggle title="背景音樂開關" aria-label="背景音樂開關" aria-pressed="true"><span>🎵 音樂</span><span class="st">開</span></button>
+        <button class="audioPill" id="btnSoundBattle" type="button" data-sound-toggle title="音效開關" aria-label="音效開關" aria-pressed="true"><span>🔊 音效</span><span class="st">開</span></button>
+        <button class="iconBtn" id="btnSettings2" title="設定" aria-label="設定">⚙</button>
       </div>
-      <div class="sessionActions" aria-label="修煉操作">
-        <button class="btn small" id="btnSwitchStage" type="button">⇄ 換小節</button>
-        <button class="btn primary small" id="btnDrawBattleCard" type="button" style="display:none">⚔️ 抽戰鬥卡</button>
-        <button class="btn primary small" id="btnDrawBattle" type="button" style="display:none">🎴 抽實質獎勵卡</button>
-        <button class="btn ghost small" id="btnEndSession" type="button">⏹ 結束修煉</button>
-      </div>
+    </div>
     </div>
   </section>
 
@@ -7300,7 +7501,8 @@ $("btnHomeTeacher").addEventListener("click",()=>{sfx.click();openTeacherPortal(
 ["pointerenter","touchstart","focus"].forEach(ev=>
   $("btnHomeTeacher").addEventListener(ev,()=>warmUpBackend(),{passive:true}));
 $("btnStudentLoginBack").addEventListener("click",()=>{sfx.click();showScreen("home");});
-$("btnStudentHomeBack").addEventListener("click",()=>{sfx.click();showScreen("home");});
+["btnLobbyLogout","btnLobbyLogout2"].forEach(id=>{
+  const b=$(id);if(b)b.addEventListener("click",()=>{sfx.click();studentLogout();});});
 $("btnOpenCreate").addEventListener("click",()=>{sfx.click();openCreate();});
 $("btnStudentAccount").addEventListener("click",()=>{sfx.click();openStudentLogin(true);});
 $("btnEnterStudentLobby").addEventListener("click",()=>{
@@ -7772,7 +7974,7 @@ function renderBattle(){
   ensureRunTracking();refreshCurrentRewardEligibility();
   const hero=heroById(G.heroId);
   const completed=G.completedQuestions||0;
-  $("hudProgress").textContent=`已完成 ${completed} 題・第 ${completed+1} 題`;
+  $("hudProgress").textContent=`第 ${completed+1} 題`;
   $("hudStage").textContent=(G.currentRewardEligible?"★ ":"📘 ")
     +stageById(G.stageId).name+"・"+(G.categoryName||"全部混合");
   $("hudProgBar").style.width=((stats.battleProgress||0)/BATTLE_DRAW_SIZE*100)+"%";
@@ -7780,6 +7982,7 @@ function renderBattle(){
   renderRewardProgress();
   $("hudLevel").textContent=`Lv.${G.difficulty} ${["","基礎","進階","魔王"][G.difficulty]}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
+  if($("heroAvatar"))$("heroAvatar").innerHTML=heroArt(hero);
   $("heroSprite").innerHTML=heroArt(hero)+(G.shield>0?`<div class="shieldRing"></div>`:"");
   $("heroName").textContent=hero.name;
   $("heroElement").outerHTML=elBadge(G.playerEl).replace('class="badge','id="heroElement" class="badge');
@@ -7881,6 +8084,26 @@ function hideBubble(){$("bubble").classList.remove("show");}
 function showVsFx(text,cls){const fx=$("clashFx");if(!fx)return;
   $("vsFxText").textContent=text;fx.className="clashFx"+(cls?" "+cls:"");
   void fx.offsetWidth;fx.classList.add("go");}
+function showSlash(cls){const fx=$("slashFx");if(!fx)return;
+  fx.className="slashFx"+(cls?" "+cls:"");
+  void fx.offsetWidth;fx.classList.add("go");}
+/* 中央 HUD 本題計時（僅顯示，不影響作答判定） */
+let qTimerKey="",qTimerStart=0;
+setInterval(()=>{
+  const el=$("qTimer");if(!el||typeof G==="undefined"||!G)return;
+  const scr=$("scr-game");
+  if(!scr||!scr.classList.contains("active"))return;
+  const inTrain=!!(G.training&&G.training.active);
+  const key=inTrain?"t"+(G.trainingSeq||0)+"|"+(G.training.correct||0)
+    :"m"+(G.qIndex||0)+"|"+(G.completedQuestions||0);
+  if(key!==qTimerKey){
+    qTimerKey=key;
+    const shownAt=inTrain?G.training.shownAt:G.shownAt;
+    qTimerStart=shownAt||Date.now();
+  }
+  const sec=Math.max(0,Math.floor((Date.now()-qTimerStart)/1000));
+  el.textContent="⏱ "+(sec>=60?Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"):sec+"s");
+},250);
 function shakeArena(){const a=$("arena");a.classList.remove("shaking");void a.offsetWidth;a.classList.add("shaking");}
 function fireBeam(){
   const h=centerOf($("heroSprite")),m=centerOf($("monsterSprite")),beam=$("beam");
@@ -8086,7 +8309,7 @@ function onCorrect(btn){
   sfx.cast();fireBeam();
   $("heroSprite").classList.add("lungeAnim");
   setTimeout(()=>{
-    sfx.hit();shakeArena();
+    sfx.hit();shakeArena();showSlash("");
     $("monsterSprite").classList.add("hitAnim");
     const m=centerOf($("monsterSprite"));
     burst(m.x,m.y,["#ffd34d","#ff6a2e","#39d5ff","#ff4d8d","#ffffff"],killed?150:90,9);
@@ -8161,6 +8384,7 @@ function onWrong(idx,btn){
   /* 怪物暗黑衝擊波 */
   sfx.hurt();shakeArena();
   const rf=$("redFlash");rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
+  showSlash("hurt");
   $("monsterSprite").classList.add("monsterLunge");
   const h=centerOf($("heroSprite"));
   burst(h.x,h.y,["#8b5cff","#ff3b57","#2a1454"],80,7);
@@ -8213,7 +8437,7 @@ function onWrong(idx,btn){
 }
 function renderBattleHudOnly(){
   const completed=G.completedQuestions||0;
-  $("hudProgress").textContent=`已完成 ${completed} 題・第 ${completed+1} 題`;
+  $("hudProgress").textContent=`第 ${completed+1} 題`;
   $("hudProgBar").style.width=((stats.battleProgress||0)/BATTLE_DRAW_SIZE*100)+"%";
   $("hudRewardText").textContent=cardProgressText();
   $("heroHpBar").style.width=Math.max(0,G.hp)+"%";
@@ -16450,20 +16674,31 @@ async function studentSessionCheck(manual){
 async function studentLogout(){
   const identity=studentAuthIdentity();
   const token=studentSession?studentSession.studentToken:"";
-  if(token&&typeof flushStudentGameSaveSync==="function"){
+  const btns=["btnLobbyLogout","btnLobbyLogout2","btnStudentLogout"]
+    .map(id=>$(id)).filter(Boolean);
+  btns.forEach(b=>{b.disabled=true;b.dataset.label=b.textContent;
+    b.textContent="登出中…同步存檔";});
+  /* 登出前先存本機並同步存檔（逾時不卡住登出，待同步紀錄保留補送） */
+  try{saveStats();if(typeof saveGame==="function")saveGame();}catch(e){}
+  if(typeof flushStudentGameSaveSync==="function"){
     try{
       await Promise.race([
         flushStudentGameSaveSync("logout"),
         new Promise(resolve=>setTimeout(resolve,3500))]);
     }catch(e){}
   }
-  clearStudentSession();
+  clearStudentSession(); /* 清除 session token */
   if(profile){profile.classJoined=false;LS.set("mq_profile",profile);}
   renderStudentAuth();renderJoinCodeStatus();renderLobby();
   renderGameSaveSyncStatus();
-  toast(gameSaveState.pending
-    ?"已登出正式學生帳號；紀錄待同步已保留在這台裝置，重新登入後會補送。"
-    :"已登出正式學生帳號；之後以帳號（年級＋班級＋座號）與密碼重新登入即可。",6200);
+  btns.forEach(b=>{b.disabled=false;
+    if(b.dataset.label)b.textContent=b.dataset.label;});
+  showScreen("home"); /* 回到首頁登入選擇 */
+  toast(token
+    ?(gameSaveState.pending
+      ?"已登出正式學生帳號；紀錄待同步已保留在這台裝置，重新登入後會補送。"
+      :"已登出正式學生帳號；之後以帳號（年級＋班級＋座號）與密碼重新登入即可。")
+    :"已登出；學習紀錄保留在這台裝置，重新登入即可繼續。",6200);
   if(identity&&token&&settings.gasUrl&&tpBackendReady()){
     try{await v9Post(buildStudentAuthPayload(
       "student_logout",identity,token));}catch(e){}
