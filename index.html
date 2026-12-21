@@ -985,9 +985,160 @@ body.manual-standalone #pwaUpdate{display:none!important}
   .manualTable th{white-space:normal}
   .manualFoot .btn{flex:1 1 100%}
 }
+/* ===== 開場動畫（僅手機寬度播放，桌機直接進首頁） =====
+   預設隱藏；下方小腳本判斷為手機寬度、非手冊頁、非 reduced-motion
+   時才加 .play 播放，約 4.7 秒淡出移除，點按任意處可跳過。 */
+#introSplash{display:none;position:fixed;inset:0;z-index:200;overflow:hidden;
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  background:
+    radial-gradient(90vw 60vh at 50% 42%,rgba(91,33,182,.55),transparent 62%),
+    radial-gradient(70vw 50vh at 82% 88%,rgba(57,213,255,.20),transparent 60%),
+    radial-gradient(60vw 44vh at 12% 8%,rgba(255,77,141,.14),transparent 60%),
+    linear-gradient(180deg,#03030f,#0d0730 55%,#050514);
+  transition:opacity .55s ease}
+#introSplash.play{display:flex}
+#introSplash.leaving{opacity:0;pointer-events:none}
+body.intro-lock{overflow:hidden}
+.introStage{position:relative;width:min(94vw,560px);padding:0 8px;pointer-events:none}
+.introCore{position:absolute;left:50%;top:44%;width:min(72vw,380px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,211,77,.34),rgba(139,92,255,.22) 42%,transparent 68%);
+  animation:introCorePulse 2.6s ease-in-out .5s both}
+@keyframes introCorePulse{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+  45%{opacity:1}100%{opacity:.85;transform:translate(-50%,-50%) scale(1.12)}}
+.introCircle{position:relative;width:min(88vw,470px,58vh);margin:0 auto;aspect-ratio:1;
+  animation:introCircleIn 1.5s cubic-bezier(.16,.84,.3,1) both}
+@keyframes introCircleIn{0%{opacity:0;transform:scale(.45) rotate(-14deg)}
+  55%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+.introCircle svg{width:100%;height:100%;display:block;overflow:visible;
+  filter:drop-shadow(0 0 16px rgba(57,213,255,.45)) drop-shadow(0 0 34px rgba(139,92,255,.4))}
+.introSpinA{transform-box:fill-box;transform-origin:center;animation:spinSlow 15s linear infinite}
+.introSpinB{transform-box:fill-box;transform-origin:center;animation:spinRev 11s linear infinite}
+.introRunes{font-family:Rajdhani,"Noto Sans TC",sans-serif;font-size:15.5px;font-weight:700;
+  letter-spacing:4px;fill:rgba(155,225,255,.92)}
+.introFormula{position:absolute;left:50%;top:44%;z-index:3;white-space:nowrap;pointer-events:none;
+  font-family:Rajdhani,"Noto Sans TC",sans-serif;font-weight:700;
+  font-size:clamp(17px,5.4vw,27px);color:var(--fc,#9be1ff);
+  text-shadow:0 0 10px var(--fc,#39d5ff),0 0 26px var(--fc,#39d5ff);
+  opacity:0;animation:introConverge 1.9s cubic-bezier(.3,.6,.3,1) var(--d,.6s) both}
+.introFormula.dot{width:8px;height:8px;border-radius:50%;background:var(--fc,#ffd34d);
+  box-shadow:0 0 12px 3px var(--fc,#ffd34d)}
+@keyframes introConverge{
+  0%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.15)}
+  22%{opacity:1}
+  78%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.35)}}
+.introTitle{position:relative;z-index:4;margin-top:-9%;font-weight:900;line-height:1.15;
+  font-size:clamp(38px,11.5vw,68px);letter-spacing:.05em;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 18%,var(--gold) 55%,#ff6a2e);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(255,157,46,.55)) drop-shadow(0 5px 14px rgba(0,0,0,.65));
+  animation:introTitleIn 1.15s cubic-bezier(.16,.84,.3,1) 1.75s both}
+@keyframes introTitleIn{0%{opacity:0;transform:translateY(26px) scale(.9);letter-spacing:.34em}
+  100%{opacity:1;transform:none;letter-spacing:.05em}}
+.introSub{position:relative;z-index:4;margin-top:10px;color:var(--cyan);font-weight:800;
+  font-size:clamp(12px,3.6vw,16px);letter-spacing:.32em;text-indent:.32em;white-space:nowrap;
+  animation:introSubIn .9s ease 2.45s both}
+@keyframes introSubIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.introSkip{position:absolute;left:50%;transform:translateX(-50%);z-index:5;
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  min-height:48px;padding:11px 24px;border-radius:999px;border:1.5px solid rgba(150,140,255,.65);
+  background:rgba(10,8,40,.72);color:#e6e2ff;font-weight:800;font-size:15px;letter-spacing:.14em;
+  animation:introSubIn .8s ease .9s both}
+.introSkip:active{transform:translateX(-50%) scale(.96)}
+@media (orientation:landscape) and (max-height:540px){
+  .introCircle{width:min(58vw,300px,52vh)}
+  .introTitle{font-size:clamp(30px,9vh,44px);margin-top:-30px}
+  .introSub{margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){
+  #introSplash{display:none!important}
+}
 </style>
 </head>
 <body>
+<!-- 開場動畫：僅手機寬度播放（桌機寬螢幕直接進首頁），點按任意處跳過 -->
+<div id="introSplash" role="dialog" aria-label="開場動畫，點按任意處跳過">
+  <div class="introStage" aria-hidden="true">
+    <div class="introCore"></div>
+    <div class="introCircle">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="introRingPath" d="M200,200 m-156,0 a156,156 0 1,1 312,0 a156,156 0 1,1 -312,0"></path>
+        </defs>
+        <g class="introSpinA">
+          <circle cx="200" cy="200" r="192" fill="none" stroke="rgba(57,213,255,.75)" stroke-width="2" stroke-dasharray="14 10"></circle>
+          <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(255,211,77,.65)" stroke-width="1.6"></circle>
+          <text class="introRunes"><textPath href="#introRingPath">x²+y²=r² ・ √Δ ・ π ・ Σ ・ a²+b²=c² ・ θ ・ ∞ ・ sinθ ・ cosθ ・ ÷ × ＝ ・</textPath></text>
+        </g>
+        <g class="introSpinB">
+          <polygon points="200,62 319,269 81,269" fill="none" stroke="rgba(57,213,255,.85)" stroke-width="2.4" stroke-linejoin="round"></polygon>
+          <polygon points="200,338 81,131 319,131" fill="none" stroke="rgba(255,77,141,.8)" stroke-width="2.4" stroke-linejoin="round"></polygon>
+          <circle cx="200" cy="200" r="112" fill="rgba(21,10,56,.55)" stroke="rgba(176,107,255,.8)" stroke-width="1.8" stroke-dasharray="4 9"></circle>
+          <circle cx="200" cy="62" r="7" fill="#ff6a2e" stroke="#fff" stroke-width="2"></circle>
+          <circle cx="319" cy="131" r="7" fill="#2ee6a8" stroke="#fff" stroke-width="2"></circle>
+          <circle cx="319" cy="269" r="7" fill="#e0a83c" stroke="#fff" stroke-width="2"></circle>
+          <circle cx="200" cy="338" r="7" fill="#3aa0ff" stroke="#fff" stroke-width="2"></circle>
+          <circle cx="81" cy="269" r="7" fill="#ffe873" stroke="#fff" stroke-width="2"></circle>
+          <circle cx="81" cy="131" r="7" fill="#b06bff" stroke="#fff" stroke-width="2"></circle>
+        </g>
+        <circle cx="200" cy="200" r="86" fill="none" stroke="rgba(255,211,77,.45)" stroke-width="1.4"></circle>
+      </svg>
+    </div>
+    <span class="introFormula" style="--x:-40vw;--y:-32vh;--d:.55s;--fc:#9be1ff">x²</span>
+    <span class="introFormula" style="--x:38vw;--y:-30vh;--d:.7s;--fc:#ffd34d">√Δ</span>
+    <span class="introFormula" style="--x:-42vw;--y:6vh;--d:.85s;--fc:#ffb3d1">π</span>
+    <span class="introFormula" style="--x:41vw;--y:10vh;--d:.95s;--fc:#c4a6ff">a²+b²</span>
+    <span class="introFormula" style="--x:-30vw;--y:32vh;--d:1.05s;--fc:#8ef5c8">Σ</span>
+    <span class="introFormula" style="--x:30vw;--y:34vh;--d:1.15s;--fc:#9be1ff">θ＝</span>
+    <span class="introFormula" style="--x:-8vw;--y:-38vh;--d:1.25s;--fc:#ffd34d">∞</span>
+    <span class="introFormula" style="--x:10vw;--y:40vh;--d:1.35s;--fc:#ffb3d1">÷×</span>
+    <span class="introFormula dot" style="--x:-34vw;--y:-18vh;--d:.65s;--fc:#39d5ff"></span>
+    <span class="introFormula dot" style="--x:34vw;--y:-14vh;--d:.8s;--fc:#ffd34d"></span>
+    <span class="introFormula dot" style="--x:-36vw;--y:22vh;--d:1s;--fc:#b06bff"></span>
+    <span class="introFormula dot" style="--x:36vw;--y:26vh;--d:1.1s;--fc:#ff4d8d"></span>
+    <span class="introFormula dot" style="--x:0vw;--y:-42vh;--d:1.2s;--fc:#3dff8e"></span>
+    <div class="introTitle">數勇者の試煉</div>
+    <div class="introSub">翰林版國中數學 ・ 冒險開始</div>
+  </div>
+  <button class="introSkip" id="introSkip" type="button" aria-label="跳過開場動畫">點按跳過 ›</button>
+</div>
+<script>
+/* 開場動畫控制：手機寬度才播（桌機寬螢幕直接進首頁）；
+   手冊新頁（?manual=…）與 prefers-reduced-motion 直接跳過；
+   點按任意處／跳過鈕／Esc 立即淡出，自動播放約 4.7 秒內結束。 */
+(function(){
+  var el=document.getElementById("introSplash");
+  if(!el)return;
+  var manual=false;
+  try{var m=new URLSearchParams(window.location.search).get("manual");
+    manual=(m==="teacher"||m==="student");}catch(e){}
+  var phoneWidth=window.matchMedia("(max-width: 768px)").matches||
+    window.matchMedia("(pointer: coarse) and (max-height: 540px) and (max-width: 1024px)").matches;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(manual||reduced||!phoneWidth){el.remove();return;}
+  document.body.classList.add("intro-lock");
+  el.classList.add("play");
+  var done=false,timers=[];
+  function finish(){
+    if(done)return;done=true;
+    timers.forEach(clearTimeout);
+    document.removeEventListener("keydown",onKey,true);
+    el.classList.add("leaving");
+    document.body.classList.remove("intro-lock");
+    setTimeout(function(){el.remove();},600);
+  }
+  function onKey(e){
+    if(e.key==="Escape"||e.key==="Enter"||e.key===" "){
+      e.preventDefault();finish();
+    }
+  }
+  el.addEventListener("click",finish);
+  document.addEventListener("keydown",onKey,true);
+  timers.push(setTimeout(finish,4150)); /* 淡出 0.55s，總長約 4.7 秒 */
+})();
+</script>
 <canvas id="fxCanvas"></canvas>
 <div id="redFlash"></div>
 <div id="beam"></div>
