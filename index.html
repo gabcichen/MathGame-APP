@@ -300,6 +300,9 @@ label.f{display:block;font-weight:700;margin:12px 0 6px}
 .qPanel{margin-top:14px}
 .qMeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .qStem{font-size:clamp(19px,3.4vw,26px);font-weight:800;line-height:1.75;text-align:center;padding:10px 6px 16px}
+.qFigure{display:flex;justify-content:center;margin:0 auto 14px}
+.qFigSvg{width:min(370px,100%);height:auto;background:rgba(8,15,34,.62);
+  border:1px solid rgba(125,211,252,.3);border-radius:14px}
 .optGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .optBtn{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:15px;
   padding:14px 16px;background:linear-gradient(180deg,rgba(44,40,112,.92),rgba(20,18,60,.95));color:var(--ink);
@@ -1806,6 +1809,7 @@ body.intro-lock{overflow:hidden}
           <span class="muted small" id="hudStage"></span>
           <span class="muted small" id="qBuffText"></span></div>
         <div class="qStem" id="qStem"></div>
+        <div class="qFigure" id="qFigure" style="display:none"></div>
         <div id="mechaHint" class="warnBanner" style="display:none;margin-bottom:12px"></div>
         <div class="optGrid" id="optGrid"></div>
         <div class="prereqAdvice" id="prereqAdvice" style="display:none" aria-live="polite">
@@ -6942,6 +6946,11 @@ function generateUnique(type,lvl,run,plan,stage,categoryId){
   const runSigs=Array.isArray(run)?run:((run&&run.sigs)||[]);
   const runCoefKeys=(run&&!Array.isArray(run)&&run.coefKeys)
     ||runSigs.map(coefKeyFromSig);
+  /* 即時驗算防護：候選題先附圖形再逐題驗算，不合格直接淘汰重出 */
+  const guardCandidate=cand=>{
+    cand.fig=figureForQuestion(cand);
+    return guardAccept(cand);
+  };
   let q=null;
   const maxAttempts=categoryId?700:160;
   for(let attempt=0;attempt<maxAttempts&&!q;attempt++){
@@ -6950,21 +6959,24 @@ function generateUnique(type,lvl,run,plan,stage,categoryId){
     const cand=gen(lvl,spread);
     if(!planCompliant(cand,plan))continue;
     if(!categoryMatches(cand,runStage,categoryId))continue;
-    if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
+    if(isDuplicateQuestion(cand,runSigs,runCoefKeys))continue;
+    if(guardCandidate(cand))q=cand;
   }
   for(let i=0;i<160&&!q;i++){ // 接近參數空間上限：擴大範圍，不清紀錄
     const cand=gen(3,180+i*40);
     if(!planCompliant(cand,plan))continue;
     if(!categoryMatches(cand,runStage,categoryId))continue;
-    if(!isDuplicateQuestion(cand,runSigs,runCoefKeys))q=cand;
+    if(isDuplicateQuestion(cand,runSigs,runCoefKeys))continue;
+    if(guardCandidate(cand))q=cand;
   }
-  if(!q){ // 最後手段仍須符合指定例題類型；參數池不足時擴大範圍重試
+  if(!q){ // 最後手段仍須符合指定例題類型且通過驗算；參數池不足時擴大範圍重試
     for(let i=0;i<300&&!q;i++){
       const cand=gen(3,4200+i*120);
-      if(planCompliant(cand,plan)&&categoryMatches(cand,runStage,categoryId))q=cand;
+      if(planCompliant(cand,plan)&&categoryMatches(cand,runStage,categoryId)
+        &&guardCandidate(cand))q=cand;
     }
   }
-  if(!q)q=gen(3,4200);
+  if(!q)q=safeFallbackQuestion(runStage,categoryId); // 退回安全題型，永不顯示錯題
   attachStageMeta(q,runStage);
   annotateExampleCategory(q,runStage);
   if(isQuadraticStage(runStage))q.aCategory=categoryOfA(q.a);
@@ -6997,6 +7009,8 @@ function buildOfflineBank(stage,count){
     if(!q||sigs.has(q.sig))continue;
     const opts=[q.correct,...(q.distractors||[])].map(stripTags);
     if(opts.length!==4||new Set(opts).size!==4)continue;
+    q.fig=figureForQuestion(q);
+    if(!guardAccept(q))continue; // 離線題組同樣逐題驗算（含圖表數據）
     if(isQuadraticStage(stage)&&categoryOfA(q.a)!==plan.aCategory)continue;
     tagSourceStyle(q,lvl);
     sigs.add(q.sig);bank.push(q);
@@ -7158,6 +7172,2588 @@ function placeOptions(q,targetIdx){
 function newPosAvoiding(oldIdx){ // 答錯重排：新位置絕不等於舊位置
   const pool=[0,1,2,3].filter(i=>i!==oldIdx);return pick(pool);
 }
+
+/* ================================================================
+   即時驗算防護（Question Guard）＋ 幾何／統計圖形
+   離線即時生成的每一題在顯示給學生前先逐題驗算：
+   1) 結構：題幹／正解／3 個干擾選項非空白、無 NaN／undefined／
+      Infinity、無補位假選項（10007 等）、說明與提示存在；
+   2) 選項互不重複：文字相同或數值等值都算重複（19/100 與
+      19%、10√2 與 √200、(x+2)(x+3) 與同係數因式等），
+      確保沒有第二個正確選項；
+   3) 題幹與答案一致：依題幹模板獨立重算正解（角度、畢氏、
+      統計、機率、圓、相似、方程式根、判別式、年齡應用等），
+      正解必須等於重算值、干擾選項不得等於重算值。
+   不合格的題目在 generateUnique／buildOfflineBank 內直接淘汰
+   重出（沿用既有嘗試上限與範圍擴大），全部失敗才退回安全
+   題型，學生不會看到錯題。AI 題同樣過防護，不合格改用離線
+   題；AI 題沒有圖形資料，一律不顯示圖形（不畫假圖）。
+   幾何／統計離線題依生成參數（sig）即時繪製 SVG 圖形，標示
+   的已知量必須出現在題幹中、未知量只標「?」，並由防護驗證。
+   ================================================================ */
+const GUARD_PAD_VALUES=[10007,11007,12007]; // finalizeQ 補位假選項
+let guardStats={checked:0,rejected:0,byReason:{}};
+function guardNormText(html){
+  return plainText(html).replace(/−/g,"-").replace(/×/g,"*")
+    .replace(/÷/g,"/").replace(/≤/g,"<=").replace(/≥/g,">=")
+    .replace(/\s+/g," ").replace(/\s*([，。？：；、])\s*/g,"$1").trim();
+}
+const guardKey=t=>String(t).replace(/\s+/g,"");
+const guardClose=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)
+  &&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+/* 數值算式求值：整數／小數／分數 (a)/(b)／根式 k√m／π 倍數／
+   百分率／角度／次方／括號／隱含乘法。無法解析回 null（不誤攔）。 */
+function guardEval(src){
+  const s=String(src).replace(/\s+/g,"");
+  if(!s||/[^0-9.+\-*/^()√π%°]/.test(s))return null;
+  let i=0;
+  const peek=()=>s[i];
+  function parseExpr(){
+    let v=parseTerm();if(v==null)return null;
+    while(peek()==="+"||peek()==="-"){
+      const op=s[i++],r=parseTerm();if(r==null)return null;
+      v=op==="+"?v+r:v-r;
+    }
+    return v;
+  }
+  function parseTerm(){
+    let v=parseFactor();if(v==null)return null;
+    for(;;){
+      const c=peek();
+      if(c==="*"||c==="/"){
+        i++;const r=parseFactor();if(r==null)return null;
+        if(c==="/"){if(r===0)return null;v=v/r;}else v=v*r;
+      }else if(c!=null&&/[0-9.(√π]/.test(c)){ // 隱含乘法 6π、4√5、2(3)
+        const r=parseFactor();if(r==null)return null;v=v*r;
+      }else break;
+    }
+    return v;
+  }
+  function parseFactor(){
+    let sign=1;
+    if(peek()==="-"){sign=-1;i++;}
+    else if(peek()==="+")i++;
+    const base=parsePostfix();if(base==null)return null;
+    if(peek()==="^"){
+      i++;const e=parseFactor();if(e==null)return null;
+      return sign*Math.pow(base,e);
+    }
+    return sign*base;
+  }
+  function parsePostfix(){
+    let v=parseAtom();if(v==null)return null;
+    while(peek()==="%"||peek()==="°"){if(s[i++]==="%")v=v/100;}
+    return v;
+  }
+  function parseAtom(){
+    const c=peek();
+    if(c==="("){
+      i++;const v=parseExpr();if(v==null||peek()!==")")return null;
+      i++;
+      /* (a)/(b) 是分數整體：(2)/(3) / (7)/(2) = (2/3)÷(7/2) */
+      if(peek()==="/"&&s[i+1]==="("){
+        i+=2;const d=parseExpr();
+        if(d==null||peek()!==")"||d===0)return null;
+        i++;return v/d;
+      }
+      return v;
+    }
+    if(c==="√"){
+      i++;const v=parseAtom();if(v==null||v<0)return null;
+      return Math.sqrt(v);
+    }
+    if(c==="π"){i++;return Math.PI;}
+    const m=/^\d+(?:\.\d+)?|^\.\d+/.exec(s.slice(i));
+    if(!m)return null;
+    i+=m[0].length;return Number(m[0]);
+  }
+  const v=parseExpr();
+  if(v==null||i!==s.length||!Number.isFinite(v))return null;
+  return v;
+}
+/* 一元多項式解析（係數陣列，index=次數）：展開式與因式形式都可，
+   供等值比較與題幹方程式重算。無法解析回 null。 */
+function guardPoly(src){
+  const s=String(src).replace(/\s+/g,"");
+  if(!s||/[^0-9.x+\-*/^()]/.test(s))return null;
+  let i=0;
+  const peek=()=>s[i];
+  const trim=p=>{while(p.length>1&&p[p.length-1]===0)p.pop();return p;};
+  const add=(p,q,sgn)=>{const r=[];for(let k=0;k<Math.max(p.length,q.length);k++)
+    r[k]=(p[k]||0)+sgn*(q[k]||0);return trim(r);};
+  const mul=(p,q)=>{if(p.length+q.length-2>14)return null;
+    const r=Array(p.length+q.length-1).fill(0);
+    p.forEach((a,ai)=>q.forEach((b,bi)=>{r[ai+bi]+=a*b;}));return trim(r);};
+  function parseExpr(){
+    let v=parseTerm();if(!v)return null;
+    while(peek()==="+"||peek()==="-"){
+      const op=s[i++],r=parseTerm();if(!r)return null;
+      v=add(v,r,op==="+"?1:-1);
+    }
+    return v;
+  }
+  function parseTerm(){
+    let v=parseFactor();if(!v)return null;
+    for(;;){
+      const c=peek();
+      if(c==="*"||c==="/"){
+        i++;const r=parseFactor();if(!r)return null;
+        if(c==="/"){
+          if(r.length!==1||r[0]===0)return null;
+          v=trim(v.map(z=>z/r[0]));
+        }else{v=mul(v,r);if(!v)return null;}
+      }else if(c!=null&&/[0-9.(x]/.test(c)){
+        const r=parseFactor();if(!r)return null;
+        v=mul(v,r);if(!v)return null;
+      }else break;
+    }
+    return v;
+  }
+  function parseFactor(){
+    let sign=1;
+    if(peek()==="-"){sign=-1;i++;}
+    else if(peek()==="+")i++;
+    const base=parseAtom();if(!base)return null;
+    if(peek()==="^"){
+      i++;const m=/^\d+/.exec(s.slice(i));if(!m)return null;
+      i+=m[0].length;const e=Number(m[0]);
+      if(e>14)return null;
+      let v=[1];for(let k=0;k<e;k++){v=mul(v,base);if(!v)return null;}
+      return sign<0?v.map(z=>-z):v;
+    }
+    return sign<0?base.map(z=>-z):base;
+  }
+  function parseAtom(){
+    const c=peek();
+    if(c==="("){
+      i++;const v=parseExpr();if(!v||peek()!==")")return null;
+      i++;return v;
+    }
+    if(c==="x"){i++;return[0,1];}
+    const m=/^\d+(?:\.\d+)?|^\.\d+/.exec(s.slice(i));
+    if(!m)return null;
+    i+=m[0].length;return[Number(m[0])];
+  }
+  const v=parseExpr();
+  if(!v||i!==s.length||!v.every(Number.isFinite))return null;
+  return trim(v);
+}
+const guardCoeffsEq=(p,q)=>{
+  const n=Math.max(p.length,q.length);
+  for(let k=0;k<n;k++)if(!guardClose(p[k]||0,q[k]||0))return false;
+  return true;
+};
+function guardSplitTop(s,sep){
+  const parts=[];let depth=0,cur="";
+  for(const ch of s){
+    if(ch==="(")depth++;
+    if(ch===")")depth--;
+    if(ch===sep&&depth===0){parts.push(cur);cur="";}
+    else cur+=ch;
+  }
+  parts.push(cur);return parts;
+}
+/* 選項解析：value 數值／set 根集合（±、或）／poly 多項式／
+   equation 方程式／ineq 不等式／ratio 比（項次相同才算重複，
+   化簡題的未化簡比是合法干擾）／point 坐標／labeled 標籤組／
+   expr 乘積算式（質因數分解、指數展開，形式重要）／text 文字 */
+function guardParseOption(html){
+  const text=guardNormText(html),key=guardKey(text).replace(/，/g,",").replace(/：/g,":");
+  const out={text,key,kind:"text"};
+  if(!key)return out;
+  let m;
+  if(/^[+-]?[\d.]+(?::[+-]?[\d.]+)+$/.test(key)){
+    out.kind="ratio";out.terms=key.split(":").map(Number);return out;
+  }
+  if(key.includes("<")||key.includes(">")){
+    const ineq=guardParseIneq(key);
+    if(ineq){out.kind="ineq";Object.assign(out,ineq);return out;}
+  }
+  if(key.includes("或")){
+    const vals=key.split("或").map(part=>{
+      const e=part.replace(/^x=/,"");return guardEval(e);});
+    if(vals.every(v=>v!=null)){out.kind="set";out.values=vals;return out;}
+  }
+  const labeled=guardSplitTop(key,",");
+  if(labeled.length>=2&&labeled.every(p=>/^[a-zA-Z□△]=/.test(p))){
+    const labels=labeled.map(p=>p[0]);
+    const vals=labeled.map(p=>guardEval(p.slice(2)));
+    if(vals.every(v=>v!=null)){
+      out.kind="labeled";out.labels=labels;out.values=vals;return out;
+    }
+  }
+  if((m=/^\((.+)\)$/.exec(key))){
+    const inner=guardSplitTop(m[1],",");
+    if(inner.length===2){
+      const vals=inner.map(p=>guardEval(p));
+      if(vals.every(v=>v!=null)){
+        out.kind="point";out.values=vals;return out;
+      }
+    }
+  }
+  if((m=/^(.+)與(.+)$/.exec(key))){
+    const vals=[guardEval(m[1]),guardEval(m[2])];
+    if(vals.every(v=>v!=null)){
+      out.kind="point";out.values=vals;return out;
+    }
+  }
+  const bare=key.replace(/^x=/,"");
+  if(bare.includes("±")){
+    const vals=[guardEval(bare.replace("±","+")),
+      guardEval(bare.replace("±","-"))];
+    if(vals.every(v=>v!=null)){out.kind="set";out.values=vals;return out;}
+  }
+  if(key.includes("=")){
+    const sides=key.split("=");
+    if(sides.length===2){
+      const lp=guardPoly(sides[0]),rp=guardPoly(sides[1]);
+      if(lp&&rp){
+        const diff=[];const n=Math.max(lp.length,rp.length);
+        for(let k=0;k<n;k++)diff[k]=(lp[k]||0)-(rp[k]||0);
+        out.kind="equation";out.coeffs=guardNormalizeEquation(diff);
+        return out;
+      }
+      const v=guardEval(sides[1]);
+      if(sides[0]==="x"&&v!=null){
+        out.kind="set";out.values=[v];return out;
+      }
+    }
+    return out;
+  }
+  if(key.includes("x")){
+    const p=guardPoly(key);
+    if(p){
+      out.kind="poly";out.coeffs=p;
+      out.factored=/\)\(|\^2$|x\(/.test(key)&&key.includes("(");
+      return out;
+    }
+    return out;
+  }
+  if(key.includes("*")&&!/^\d+(?:\.\d+)?\*10\^\d+$/.test(key)){
+    out.kind="expr";out.value=guardEval(key);return out;
+  }
+  const v=guardEval(key);
+  if(v!=null){out.kind="value";out.value=v;return out;}
+  return out;
+}
+function guardNormalizeEquation(coeffs){
+  const c=coeffs.slice();
+  while(c.length>1&&c[c.length-1]===0)c.pop();
+  let lead=0;
+  for(let k=c.length-1;k>=0;k--)if(c[k]!==0){lead=c[k];break;}
+  if(lead===0)return[0];
+  return c.map(z=>z/Math.abs(lead)*(lead<0?-1:1));
+}
+function guardParseIneq(key){
+  const num="(-?[\\d.]+)";
+  let m;
+  if((m=new RegExp("^"+num+"(<=|<)x(<=|<)"+num+"$").exec(key)))
+    return{lo:Number(m[1]),loEq:m[2]==="<=",hi:Number(m[4]),hiEq:m[3]==="<="};
+  if((m=new RegExp("^x(<=|>=|<|>)"+num+"$").exec(key))){
+    const v=Number(m[2]);
+    return m[1].startsWith("<")
+      ?{lo:null,loEq:false,hi:v,hiEq:m[1]==="<="}
+      :{lo:v,loEq:m[1]===">=",hi:null,hiEq:false};
+  }
+  if((m=new RegExp("^"+num+"(<=|>=|<|>)x$").exec(key))){
+    const v=Number(m[1]);
+    return m[2].startsWith("<")
+      ?{lo:v,loEq:m[2]==="<=",hi:null,hiEq:false}
+      :{lo:null,loEq:false,hi:v,hiEq:m[2]===">="};
+  }
+  return null;
+}
+const guardSetEq=(a,b)=>{
+  if(a.length!==b.length)return false;
+  const sa=a.slice().sort((x,y)=>x-y),sb=b.slice().sort((x,y)=>x-y);
+  return sa.every((v,i)=>guardClose(v,sb[i]));
+};
+function guardOptionsEquivalent(p,q){
+  if(p.key===q.key)return true;
+  const valOf=o=>o.kind==="value"?o.value
+    :(o.kind==="set"&&o.values.length===1?o.values[0]
+    :(o.kind==="poly"&&o.coeffs.length===1?o.coeffs[0]:null));
+  const pv=valOf(p),qv=valOf(q);
+  if(pv!=null&&qv!=null)return guardClose(pv,qv);
+  if(p.kind==="set"&&q.kind==="set")return guardSetEq(p.values,q.values);
+  if(p.kind==="poly"&&q.kind==="poly"){
+    /* 因式形式與展開式數值相等不算第二正解（因式分解題的展開式
+       是合法干擾）；同形式且係數相同才是重複 */
+    if(!!p.factored!==!!q.factored)return false;
+    return guardCoeffsEq(p.coeffs,q.coeffs);
+  }
+  if(p.kind==="equation"&&q.kind==="equation")
+    return guardCoeffsEq(p.coeffs,q.coeffs);
+  if(p.kind==="ineq"&&q.kind==="ineq")
+    return p.lo===q.lo&&p.hi===q.hi&&p.loEq===q.loEq&&p.hiEq===q.hiEq
+      ||(p.lo!=null&&q.lo!=null&&guardClose(p.lo,q.lo)&&p.loEq===q.loEq
+        &&p.hi!=null&&q.hi!=null&&guardClose(p.hi,q.hi)&&p.hiEq===q.hiEq)
+      ||(p.lo==null&&q.lo==null&&p.hi!=null&&q.hi!=null
+        &&guardClose(p.hi,q.hi)&&p.hiEq===q.hiEq)
+      ||(p.hi==null&&q.hi==null&&p.lo!=null&&q.lo!=null
+        &&guardClose(p.lo,q.lo)&&p.loEq===q.loEq);
+  if(p.kind==="ratio"&&q.kind==="ratio")
+    return p.terms.length===q.terms.length
+      &&p.terms.every((v,i)=>guardClose(v,q.terms[i]));
+  const pairKinds=["point","labeled"];
+  if(pairKinds.includes(p.kind)&&pairKinds.includes(q.kind)){
+    if(p.kind==="labeled"&&q.kind==="labeled"
+      &&p.labels.join()!==q.labels.join())return false;
+    return p.values.length===q.values.length
+      &&p.values.every((v,i)=>guardClose(v,q.values[i]));
+  }
+  return false;
+}
+
+/* ---------- 題幹重算：依模板獨立算出正解再比對 ---------- */
+function guardExpect(ctx){
+  const{correct,ds}=ctx;
+  const single=o=>o.kind==="value"?o.value
+    :(o.kind==="set"&&o.values.length===1?o.values[0]:null);
+  return{
+    /* 正解必須等於重算值、干擾不得等於重算值（第二正解） */
+    value(v){
+      if(v==null||!Number.isFinite(v))return null;
+      const cv=single(correct);
+      if(cv==null)return null; // 正解形式無法解析時不誤攔
+      if(!guardClose(cv,v))return"correct-mismatch";
+      if(ds.some(o=>{const dv=single(o);return dv!=null&&guardClose(dv,v);}))
+        return"second-correct";
+      return"ok";
+    },
+    set(vals){
+      if(!vals||vals.some(v=>!Number.isFinite(v)))return null;
+      if(correct.kind!=="set")return null;
+      if(!guardSetEq(correct.values,vals))return"correct-mismatch";
+      if(ds.some(o=>o.kind==="set"&&guardSetEq(o.values,vals)))
+        return"second-correct";
+      return"ok";
+    },
+    text(t){
+      if(correct.key!==guardKey(t))return"correct-mismatch";
+      if(ds.some(o=>o.key===guardKey(t)))return"second-correct";
+      return"ok";
+    },
+    pair(vals){
+      const pairOf=o=>(o.kind==="point"||o.kind==="labeled")?o.values:null;
+      const cv=pairOf(correct);if(!cv)return null;
+      const eq=o=>{const v=pairOf(o);return v&&v.length===vals.length
+        &&v.every((z,i)=>guardClose(z,vals[i]));};
+      if(!eq(correct))return"correct-mismatch";
+      if(ds.some(eq))return"second-correct";
+      return"ok";
+    },
+    coeffs(c,form){
+      if(correct.kind==="value"&&c.length===1)return this.value(c[0]);
+      if(correct.kind!=="poly")return null;
+      if(form==="factored"&&!correct.factored)return"correct-form";
+      if(form==="expanded"&&correct.factored)return"correct-form";
+      if(!guardCoeffsEq(correct.coeffs,c))return"correct-mismatch";
+      if(ds.some(o=>o.kind==="poly"&&guardCoeffsEq(o.coeffs,c)
+        &&(!form||!!o.factored===(form==="factored"))))
+        return"second-correct";
+      return"ok";
+    },
+    equation(c){
+      const norm=guardNormalizeEquation(c);
+      if(correct.kind!=="equation")return null;
+      if(!guardCoeffsEq(correct.coeffs,norm))return"correct-mismatch";
+      if(ds.some(o=>o.kind==="equation"&&guardCoeffsEq(o.coeffs,norm)))
+        return"second-correct";
+      return"ok";
+    },
+    ratio(terms){
+      if(correct.kind!=="ratio")return null;
+      const eq=o=>o.kind==="ratio"&&o.terms.length===terms.length
+        &&o.terms.every((v,i)=>guardClose(v,terms[i]));
+      if(!eq(correct))return"correct-mismatch";
+      if(ds.some(eq))return"second-correct";
+      return"ok";
+    },
+    ineq(bounds){
+      if(correct.kind!=="ineq")return null;
+      const probe=Object.assign({kind:"ineq"},bounds);
+      if(!guardOptionsEquivalent(correct,probe))return"correct-mismatch";
+      if(ds.some(o=>guardOptionsEquivalent(o,probe)))
+        return"second-correct";
+      return"ok";
+    }
+  };
+}
+const guardNumList=s=>s.split("、").map(z=>Number(z.trim()));
+const guardIsPrime=n=>{
+  if(!Number.isInteger(n)||n<2)return false;
+  for(let i=2;i*i<=n;i++)if(n%i===0)return false;
+  return true;
+};
+const guardGcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);
+  while(b){[a,b]=[b,a%b];}return a;};
+function guardQuadRoots(c){
+  const a=c[2]||0,b=c[1]||0,cc=c[0]||0;
+  if(a===0)return null;
+  const D=b*b-4*a*cc;
+  if(D<0)return[];
+  const s=Math.sqrt(D);
+  return D===0?[(-b)/(2*a)]:[(-b-s)/(2*a),(-b+s)/(2*a)];
+}
+/* 每條規則：[名稱, 題幹正則, (match, expect, ctx) => "ok"|原因|null]
+   null 表示不適用／無法解析，不攔截；"ok" 表示已獨立重算通過。 */
+const GUARD_STEM_RULES=[
+["compare-max",/下列哪一個數最大/, (m,e,ctx)=>{
+  const vals=[ctx.correct,...ctx.ds].map(o=>o.kind==="value"?o.value:null);
+  if(vals.some(v=>v==null))return null;
+  return e.value(Math.max(...vals));}],
+["compare-min",/下列哪一個數最小/, (m,e,ctx)=>{
+  const vals=[ctx.correct,...ctx.ds].map(o=>o.kind==="value"?o.value:null);
+  if(vals.some(v=>v==null))return null;
+  return e.value(Math.min(...vals));}],
+["prime",/下列哪一個數是質數/, (m,e,ctx)=>{
+  const vals=[ctx.correct,...ctx.ds].map(o=>o.kind==="value"?o.value:null);
+  if(vals.some(v=>v==null))return null;
+  if(!guardIsPrime(vals[0]))return"correct-mismatch";
+  if(vals.slice(1).some(guardIsPrime))return"second-correct";
+  return"ok";}],
+["satisfy",/下列哪一個數滿足 x (<=|>=|<|>) (-?[\d.]+)/, (m,e,ctx)=>{
+  const a=Number(m[2]);
+  const sat=v=>m[1]==="<="?v<=a:m[1]===">="?v>=a:m[1]==="<"?v<a:v>a;
+  const vals=[ctx.correct,...ctx.ds].map(o=>o.kind==="value"?o.value:null);
+  if(vals.some(v=>v==null))return null;
+  if(!sat(vals[0]))return"correct-mismatch";
+  if(vals.slice(1).some(sat))return"second-correct";
+  return"ok";}],
+["opposite",/(-?[\d.]+) 的相反數/,(m,e)=>e.value(-Number(m[1]))],
+["abs",/\|(-?[\d.]+)\| 的值/,(m,e)=>e.value(Math.abs(Number(m[1])))],
+["numberline-distance",/數線上 (-?[\d.]+) 與 (-?[\d.]+) 兩點的距離/,
+  (m,e)=>e.value(Math.abs(Number(m[1])-Number(m[2])))],
+["odd-sum",/計算 1\+3\+5\+…\+(\d+)（共 (\d+) 項）/,
+  (m,e)=>e.value(Number(m[2])*Number(m[2]))],
+["calc",/^計算 (.+?)。$/,(m,e)=>e.value(guardEval(m[1]))],
+["calc-radical",/^計算 (.+?)，化成最簡根式。$/,(m,e)=>e.value(guardEval(m[1]))],
+["formula-numeric",/利用乘法公式計算 (\d+)\^2/,(m,e)=>e.value(Number(m[1])**2)],
+["simplify-radical",/^化簡 (.+?)。$/,(m,e)=>e.value(guardEval(m[1]))],
+["rationalize",/將 (.+?) 分母有理化/,(m,e)=>e.value(guardEval(m[1]))],
+["expand-pow",/(\d+)\^(\d+) 展開後是哪一個算式/,(m,e,ctx)=>{
+  const want=Array(Number(m[2])).fill(m[1]).join("*");
+  if(ctx.correct.key!==want)return"correct-mismatch";
+  if(ctx.ds.some(o=>o.key===want))return"second-correct";
+  return"ok";}],
+["scientific",/用科學記號表示 ([\d.]+)/,(m,e,ctx)=>{
+  const n=Number(m[1]);
+  const formOk=o=>/^\d(?:\.\d+)?\*10\^\d+$/.test(o.key)
+    &&o.kind==="value"&&guardClose(o.value,n);
+  if(!formOk(ctx.correct))return"correct-mismatch";
+  if(ctx.ds.some(formOk))return"second-correct";
+  return"ok";}],
+["scientific-exp",/[\d.]+ \* 10\^(\d+) 中，10 的指數/,(m,e)=>e.value(Number(m[1]))],
+["exponent-law",/x\^(\d+) \* x\^(\d+) 化簡後為何/,(m,e)=>{
+  const c=Array(+m[1]+ +m[2]+1).fill(0);c[+m[1]+ +m[2]]=1;
+  return e.coeffs(c,"expanded");}],
+["factor-prime",/將 (\d+) 作質因數分解/,(m,e,ctx)=>{
+  const n=Number(m[1]);
+  const okForm=o=>{
+    if(o.kind!=="expr"||o.value==null||!guardClose(o.value,n))return false;
+    return o.key.split("*").every(f=>{
+      const p=/^(\d+)(?:\^(\d+))?$/.exec(f);
+      return p&&guardIsPrime(Number(p[1]));});
+  };
+  if(!okForm(ctx.correct))return"correct-mismatch";
+  if(ctx.ds.some(okForm))return"second-correct";
+  return"ok";}],
+["prime-factor-max",/(\d+) 的最大質因數/,(m,e)=>{
+  let n=Number(m[1]),best=null;
+  for(let p=2;p<=n;p++)while(n%p===0){best=p;n/=p;}
+  return e.value(best);}],
+["prime-factor-min",/(\d+) 的最小質因數/,(m,e)=>{
+  const n=Number(m[1]);
+  for(let p=2;p<=n;p++)if(n%p===0)return e.value(p);
+  return null;}],
+["prime-exp",/(\d+) 的質因數分解中，質因數 (\d+) 的指數/,(m,e)=>{
+  let n=Number(m[1]);const p=Number(m[2]);let c=0;
+  while(n%p===0){n/=p;c++;}
+  return e.value(c);}],
+["sqrt-roots",/(\d+) 的平方根為何/,(m,e)=>{
+  const r=Math.sqrt(Number(m[1]));return e.set([r,-r]);}],
+["sqrt-between",/√\((\d+)\) 介於哪兩個連續整數之間/,(m,e)=>{
+  const f=Math.floor(Math.sqrt(Number(m[1])));return e.pair([f,f+1]);}],
+["gcd",/(\d+) 與 (\d+) 的最大公因數/,(m,e)=>e.value(guardGcd(+m[1],+m[2]))],
+["lcm",/(\d+) 與 (\d+) 的最小公倍數/,(m,e)=>
+  e.value(+m[1]*+m[2]/guardGcd(+m[1],+m[2]))],
+["combine",/^化簡 \((.+?)\) \+ \((.+?)\)。/,(m,e)=>{
+  const p=guardPoly(m[1]),q=guardPoly(m[2]);if(!p||!q)return null;
+  const c=[];for(let k=0;k<Math.max(p.length,q.length);k++)
+    c[k]=(p[k]||0)+(q[k]||0);
+  return e.coeffs(c,"expanded");}],
+["evaluate-lin",/若 x = (-?[\d.]+)，(.+?) 的值是多少/,(m,e)=>{
+  const p=guardPoly(m[2]);if(!p)return null;
+  const x=Number(m[1]);
+  return e.value(p.reduce((s,c,k)=>s+c*Math.pow(x,k),0));}],
+["expand",/展開 (.+?)(?:。|，結果為何)/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p)return null;
+  return e.coeffs(p,"expanded");}],
+["linear-eq",/解方程式 (.+?) = (-?[\d.]+)，x 是多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length>2||!p[1])return null;
+  return e.value((Number(m[2])-(p[0]||0))/p[1]);}],
+["frac-eq",/解方程式 \(\s*x\s*([+-])\s*([\d.]+)\)\/\((\d+)\) = (-?[\d.]+)/,
+  (m,e)=>e.value(Number(m[3])*Number(m[4])
+    +(m[1]==="+"?-Number(m[2]):Number(m[2])))],
+["price",/買 (\d+) 本筆記本和一支 (\d+) 元的筆，共付 (\d+) 元/,
+  (m,e)=>e.value((+m[3]-+m[2])/+m[1])],
+["consecutive-sum",/兩個連續整數的和是 (\d+)，較小的整數/,
+  (m,e)=>e.value((+m[1]-1)/2)],
+["age",/爸爸比他大 (\d+) 歲，兩人年齡和是 (\d+) 歲/,
+  (m,e)=>e.value((+m[2]-+m[1])/2)],
+["two-var-eval",/若 x = (-?[\d.]+)，y = (-?[\d.]+)，(.+?) 的值是多少/,(m,e)=>{
+  const mm=/^(-?\d*)x([+-])(\d*)y$/.exec(m[3].replace(/\s+/g,""));
+  if(!mm)return null;
+  const a=mm[1]===""||mm[1]==="-"?(mm[1]==="-"?-1:1):Number(mm[1]);
+  const b=(mm[3]===""?1:Number(mm[3]))*(mm[2]==="-"?-1:1);
+  return e.value(a*Number(m[1])+b*Number(m[2]));}],
+["two-var-solveY",/方程式 (.+?) = (-?[\d.]+) 中，若 x = (-?[\d.]+)，y 是多少/,(m,e)=>{
+  const mm=/^(-?\d*)x([+-])(\d*)y$/.exec(m[1].replace(/\s+/g,""));
+  if(!mm)return null;
+  const a=mm[1]===""||mm[1]==="-"?(mm[1]==="-"?-1:1):Number(mm[1]);
+  const b=(mm[3]===""?1:Number(mm[3]))*(mm[2]==="-"?-1:1);
+  if(!b)return null;
+  return e.value((Number(m[2])-a*Number(m[3]))/b);}],
+["two-var-pair",/下列哪一組是方程式 (.+?) = (-?[\d.]+) 的解/,(m,e,ctx)=>{
+  const mm=/^(-?\d*)x([+-])(\d*)y$/.exec(m[1].replace(/\s+/g,""));
+  if(!mm)return null;
+  const a=mm[1]===""||mm[1]==="-"?(mm[1]==="-"?-1:1):Number(mm[1]);
+  const b=(mm[3]===""?1:Number(mm[3]))*(mm[2]==="-"?-1:1);
+  const c=Number(m[2]);
+  const sat=o=>(o.kind==="labeled"||o.kind==="point")
+    &&guardClose(a*o.values[0]+b*o.values[1],c);
+  if(!sat(ctx.correct))return"correct-mismatch";
+  if(ctx.ds.some(sat))return"second-correct";
+  return"ok";}],
+["system",/x \+ y = (-?[\d.]+)、x - y = (-?[\d.]+)，(x|y) 是多少/,(m,e)=>{
+  const s=+m[1],d=+m[2];
+  return e.value(m[3]==="x"?(s+d)/2:(s-d)/2);}],
+["sum-diff",/兩數和是 (\d+)，差是 (\d+)，較大的數/,
+  (m,e)=>e.value((+m[1]+ +m[2])/2)],
+["tickets",/全票每張 (\d+) 元、半票每張 (\d+) 元，買全票與半票共 (\d+) 張，花了 (\d+) 元。全票/,
+  (m,e)=>e.value((+m[4]-+m[2]*+m[3])/(+m[1]-+m[2]))],
+["quadrant",/點 \((-?[\d.]+), (-?[\d.]+)\) 在第幾象限/,(m,e)=>{
+  const x=+m[1],y=+m[2];
+  return e.text(x>0?(y>0?"第一象限":"第四象限"):(y>0?"第二象限":"第三象限"));}],
+["axis-distance",/點 \((-?[\d.]+), (-?[\d.]+)\) 到 (x|y) 軸 的距離/,
+  (m,e)=>e.value(Math.abs(m[3]==="x"?+m[2]:+m[1]))],
+["midpoint",/\((-?[\d.]+), (-?[\d.]+)\) 與 \((-?[\d.]+), (-?[\d.]+)\) 的中點坐標/,
+  (m,e)=>e.pair([(+m[1]+ +m[3])/2,(+m[2]+ +m[4])/2])],
+["move",/點 \((-?[\d.]+), (-?[\d.]+)\) 向(右|左)移 (\d+) 單位、向(上|下)移 (\d+) 單位/,
+  (m,e)=>e.pair([+m[1]+(m[3]==="右"?+m[4]:-+m[4]),
+    +m[2]+(m[5]==="上"?+m[6]:-+m[6])])],
+["reflect",/點 \((-?[\d.]+), (-?[\d.]+)\) 對 (x|y) 軸 作線對稱/,
+  (m,e)=>e.pair(m[3]==="x"?[+m[1],-+m[2]]:[-+m[1],+m[2]])],
+["point-distance",/\((-?[\d.]+), (-?[\d.]+)\) 與 \((-?[\d.]+), (-?[\d.]+)\) 的距離是多少/,
+  (m,e)=>e.value(Math.hypot(+m[3]-+m[1],+m[4]-+m[2]))],
+["line-point",/點 \((-?[\d.]+), y\) 在直線 y = (.+?) 上，y 是多少/,(m,e)=>{
+  const p=guardPoly(m[2]);if(!p||p.length>2)return null;
+  return e.value((p[1]||0)*Number(m[1])+(p[0]||0));}],
+["line-y-intercept",/直線 y = (.+?) 與 y 軸交點的 y 坐標/,(m,e)=>{
+  const p=guardPoly(m[1]);return p?e.value(p[0]||0):null;}],
+["line-x-intercept",/直線 y = (.+?) 與 x 軸交點的 x 坐標/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||!p[1])return null;
+  return e.value(-(p[0]||0)/p[1]);}],
+["line-slope",/(?:直線|函數) y = (.+?) (?:的斜率|圖形的斜率)/,(m,e)=>{
+  const p=guardPoly(m[1]);return p?e.value(p[1]||0):null;}],
+["func-eval",/函數 f\(x\) = (.+?)，f\((-?[\d.]+)\)/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p)return null;
+  const x=Number(m[2]);
+  return e.value(p.reduce((s,c,k)=>s+c*Math.pow(x,k),0));}],
+["func-intercept",/函數 y = (.+?) 圖形與 y 軸交點的 y 坐標/,(m,e)=>{
+  const p=guardPoly(m[1]);return p?e.value(p[0]||0):null;}],
+["slope-two-points",/直線通過 \((-?[\d.]+), (-?[\d.]+)\) 與 \((-?[\d.]+), (-?[\d.]+)\)，斜率/,
+  (m,e)=>+m[3]===+m[1]?null:e.value((+m[4]-+m[2])/(+m[3]-+m[1]))],
+["ratio-simplify",/將 (\d+) : (\d+) 化成最簡整數比/,(m,e)=>{
+  const g=guardGcd(+m[1],+m[2]);return e.ratio([+m[1]/g,+m[2]/g]);}],
+["ratio-sum",/兩數的比是 (\d+) : (\d+)，兩數和是 (\d+)。較大的數/,
+  (m,e)=>e.value(+m[3]*+m[2]/(+m[1]+ +m[2]))],
+["ratio-diff",/兩數的比是 (\d+) : (\d+)，兩數差是 (\d+)。較小的數/,
+  (m,e)=>e.value(+m[3]*+m[1]/(+m[2]-+m[1]))],
+["ratio-solve",/x : (\d+) = (\d+) : (\d+)/,
+  (m,e)=>e.value(+m[1]*+m[2]/+m[3])],
+["ratio-value",/(\d+) : (\d+) 的比值是多少/,(m,e)=>e.value(+m[1]/+m[2])],
+["direct",/y 與 x 成正比，當 x=(\d+) 時 y=(\d+)。當 x=(\d+)/,
+  (m,e)=>e.value(+m[2]*+m[3]/+m[1])],
+["inverse",/y 與 x 成反比，當 x=(\d+) 時 y=(\d+)。當 x=(\d+)/,
+  (m,e)=>e.value(+m[1]*+m[2]/+m[3])],
+["ineq-smallest",/滿足 x > (-?[\d.]+) 的最小整數/,(m,e)=>e.value(+m[1]+1)],
+["ineq-largest",/滿足 x < (-?[\d.]+) 的最大整數/,(m,e)=>e.value(+m[1]-1)],
+["ineq-count",/滿足 (-?[\d.]+) < x <= (-?[\d.]+) 的整數有幾個/,
+  (m,e)=>e.value(+m[2]-+m[1])],
+["ineq-translate",/「x (不小於|不大於|至少|至多|超過|未滿) (-?[\d.]+)」用不等式表示/,(m,e)=>{
+  const a=+m[2];
+  const bounds={"不小於":{lo:a,loEq:true,hi:null,hiEq:false},
+    "至少":{lo:a,loEq:true,hi:null,hiEq:false},
+    "不大於":{lo:null,loEq:false,hi:a,hiEq:true},
+    "至多":{lo:null,loEq:false,hi:a,hiEq:true},
+    "超過":{lo:a,loEq:false,hi:null,hiEq:false},
+    "未滿":{lo:null,loEq:false,hi:a,hiEq:false}}[m[1]];
+  return e.ineq(bounds);}],
+["ineq-solve",/解不等式 (.+?) ([<>]) (-?[\d.]+)，結果為何/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length>2||!p[1])return null;
+  const bound=(Number(m[3])-(p[0]||0))/p[1];
+  let dir=m[2];if(p[1]<0)dir=dir===">"?"<":">";
+  return e.ineq(dir===">"
+    ?{lo:bound,loEq:false,hi:null,hiEq:false}
+    :{lo:null,loEq:false,hi:bound,hiEq:false});}],
+["stats-total",/人數依序是 ([\d、]+) 人，總人數是多少/,
+  (m,e)=>e.value(guardNumList(m[1]).reduce((s,v)=>s+v,0))],
+["stats-diff",/人數依序是 ([\d、]+) 人，最多與最少相差/,
+  (m,e)=>{const d=guardNumList(m[1]);
+    return e.value(Math.max(...d)-Math.min(...d));}],
+["stats-percent",/全班 (\d+) 人中有 (\d+) 人喜歡籃球，占全班百分之幾/,
+  (m,e)=>e.value(+m[2]/+m[1])],
+["pie-angle",/占全部的 \((\d+)\)\/\((\d+)\) ，它的圓心角/,
+  (m,e)=>e.value(360*+m[1]/+m[2])],
+["data-stat",/資料 ([\d、.-]+) 的(平均數|中位數|眾數|全距|第一四分位數 Q1|第三四分位數 Q3|四分位距)是多少/,(m,e)=>{
+  const d=guardNumList(m[1]).sort((a,b)=>a-b),n=d.length;
+  const median=n%2?d[(n-1)/2]:(d[n/2-1]+d[n/2])/2;
+  if(m[2]==="平均數")return e.value(d.reduce((s,v)=>s+v,0)/n);
+  if(m[2]==="中位數")return e.value(median);
+  if(m[2]==="全距")return e.value(d[n-1]-d[0]);
+  if(m[2]==="眾數"){
+    const freq={};d.forEach(v=>freq[v]=(freq[v]||0)+1);
+    const best=Math.max(...Object.values(freq));
+    const modes=Object.keys(freq).filter(k=>freq[k]===best);
+    return modes.length===1?e.value(Number(modes[0])):null;
+  }
+  if(n!==9)return null; // 四分位數依產生器 9 筆資料的位置定義重算
+  const q1=(d[1]+d[2])/2,q3=(d[6]+d[7])/2;
+  return e.value(m[2].includes("Q1")?q1:m[2].includes("Q3")?q3:q3-q1);}],
+["symmetry-axes",/(正方形|長方形（長≠寬）|等腰三角形（非等邊）|圓形)有幾條對稱軸/,(m,e,ctx)=>{
+  const want={"正方形":"4","長方形（長≠寬）":"2",
+    "等腰三角形（非等邊）":"1","圓形":"無限多條"}[m[1]];
+  if(ctx.correct.key!==want)return"correct-mismatch";
+  if(ctx.ds.some(o=>o.key===want))return"second-correct";
+  return"ok";}],
+["polygon-axes",/正 (\d+) 邊形有幾條對稱軸/,(m,e)=>e.value(+m[1])],
+["view-area",/長方體長 (\d+)、寬 (\d+)、高 (\d+)。從正前方看到的長方形面積/,
+  (m,e)=>e.value(+m[1]*+m[3])],
+["poly-addsub",/計算 \((.+?)\) ([+-]) \((.+?)\)，化簡後 x 的係數/,(m,e)=>{
+  const p=guardPoly(m[1]),q=guardPoly(m[3]);if(!p||!q)return null;
+  return e.value((p[1]||0)+(m[2]==="+"?1:-1)*(q[1]||0));}],
+["poly-mul-const",/展開 \(x ([+-]) (\d+)\)\(x ([+-]) (\d+)\)，常數項/,
+  (m,e)=>e.value((m[1]==="-"?-+m[2]:+m[2])*(m[3]==="-"?-+m[4]:+m[4]))],
+["mono-mul",/計算 (-?\d+)x\((.+?)\)，x(?:\^2|²) 項係數/,(m,e)=>{
+  const p=guardPoly(m[2]);if(!p)return null;
+  return e.value(Number(m[1])*(p[1]||0));}],
+["poly-div",/計算 \((.+?)\) \/ x，結果為何/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||(p[0]||0)!==0)return null;
+  return e.coeffs(p.slice(1),"expanded");}],
+["poly-degree",/多項式 (.+?) 是幾次多項式/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p)return null;
+  return e.value(p.length-1);}],
+["pyth-hyp",/直角三角形兩股長 (\d+)、(\d+)，斜邊長/,
+  (m,e)=>e.value(Math.hypot(+m[1],+m[2]))],
+["pyth-leg",/直角三角形斜邊長 (\d+)、一股長 (\d+)，另一股長/,
+  (m,e)=>e.value(Math.sqrt(+m[1]*+m[1]-+m[2]*+m[2]))],
+["pyth-area",/直角三角形兩股長 (\d+)、(\d+)，面積是多少/,
+  (m,e)=>e.value(+m[1]*+m[2]/2)],
+["pyth-perim",/直角三角形兩股長 (\d+)、(\d+)，周長是多少/,
+  (m,e)=>e.value(+m[1]+ +m[2]+Math.hypot(+m[1],+m[2]))],
+["factor",/將 (.+?) 因式分解，結果為何/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p)return null;
+  return e.coeffs(p,"factored");}],
+["cross-coef",/若 (.+?) = \(x ([+-]) (\d+)\)\(x \+ □\)，□ 是多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  const given=m[2]==="-"?-+m[3]:+m[3];
+  return e.value((p[1]||0)-given);}],
+["common-num",/(\d+)x \+ (\d+)y 的公因式中，數字部分最大/,
+  (m,e)=>e.value(guardGcd(+m[1],+m[2]))],
+["relative-freq",/全班 (\d+) 人中有 (\d+) 人在某組，該組相對次數/,
+  (m,e)=>e.value(+m[2]/+m[1])],
+["cumulative",/三組次數依序是 ([\d、]+)，前兩組的累積次數/,
+  (m,e)=>{const d=guardNumList(m[1]);return e.value(d[0]+d[1]);}],
+["group-midpoint",/資料分組 (\d+)～(\d+)（不含 \d+）的組中點/,
+  (m,e)=>e.value((+m[1]+ +m[2])/2)],
+["relative-count",/全班 (\d+) 人，某組相對次數是 (\d+)%/, 
+  (m,e)=>e.value(+m[1]*+m[2]/100)],
+["arith-nth",/等差數列首項 (-?[\d.]+)、公差 (-?[\d.]+)，第 (\d+) 項/,
+  (m,e)=>e.value(+m[1]+(+m[3]-1)*+m[2])],
+["arith-diff",/等差數列 (-?[\d.]+)、(-?[\d.]+)、(-?[\d.]+)、… 的公差/,
+  (m,e)=>e.value(+m[2]-+m[1])],
+["arith-next",/等差數列 (-?[\d.]+)、(-?[\d.]+)、(-?[\d.]+)、… 的下一項/,
+  (m,e)=>e.value(+m[3]+(+m[2]-+m[1]))],
+["arith-sum",/等差級數首項 (\d+)、公差 (-?[\d.]+)，前 (\d+) 項的和/,
+  (m,e)=>e.value(+m[3]*(2*+m[1]+(+m[3]-1)*+m[2])/2)],
+["geo-nth",/等比數列首項 (-?[\d.]+)、公比 (-?[\d.]+)，第 (\d+) 項/,
+  (m,e)=>e.value(+m[1]*Math.pow(+m[2],+m[3]-1))],
+["geo-ratio",/等比數列 (-?[\d.]+)、(-?[\d.]+)、(-?[\d.]+)、… 的公比/,
+  (m,e)=>+m[1]===0?null:e.value(+m[2]/+m[1])],
+["geo-next",/等比數列 (-?[\d.]+)、(-?[\d.]+)、(-?[\d.]+)、… 的下一項/,
+  (m,e)=>+m[1]===0?null:e.value(+m[3]*+m[2]/+m[1])],
+["tri-third",/三角形兩內角 ?(?:是 )?(\d+)°、(\d+)°(?:，第三個內角|。由內角和可推得第三角)/,
+  (m,e)=>e.value(180-+m[1]-+m[2])],
+["tri-exterior",/三角形兩內角是 (\d+)°、(\d+)°，第三個頂點的外角/,
+  (m,e)=>e.value(+m[1]+ +m[2])],
+["tri-isosceles",/等腰三角形頂角是 (\d+)°，一個底角/,
+  (m,e)=>e.value((180-+m[1])/2)],
+["tri-algebra",/三內角分別是 x°、(\d+)x°、(\d+)°。x 是多少/,
+  (m,e)=>e.value((180-+m[2])/(+m[1]+1))],
+["exterior-compare",/外角等於兩個遠內角 (\d+)° 與 (\d+)° 的和/,
+  (m,e)=>e.value(+m[1]+ +m[2])],
+["segment-midpoint",/線段 AB 長 (\d+)，用尺規作圖作出中點 M，AM 長/,
+  (m,e)=>e.value(+m[1]/2)],
+["angle-bisect",/角平分線把 (\d+)° 的角(?:平分|分成兩份)，每(?:一)?份/,
+  (m,e)=>e.value(+m[1]/2)],
+["copy-angle",/複製一個 (\d+)° 的角，複製出的角/,
+  (m,e)=>e.value(+m[1])],
+["compass-radius",/以 O 為圓心、(\d+) 為半徑畫圓，圓上任一點 P 到 O 的距離/,
+  (m,e)=>e.value(+m[1])],
+["compass-diameter",/圓規兩腳距離是 (\d+)（半徑）。這個圓的直徑/,
+  (m,e)=>e.value(2*+m[1])],
+["perp-bisector-seg",/線段 AB 長 (\d+)，作 AB 的中垂線交 AB 於 M。MB 長/,
+  (m,e)=>e.value(+m[1]/2)],
+["congruent-side",/△ABC ≅ △DEF，AB=(\d+)，DE 是 AB 的對應邊。DE 長/,
+  (m,e)=>e.value(+m[1])],
+["congruent-angle",/∠A=(\d+)°，∠D 是 ∠A 的對應角。∠D/,
+  (m,e)=>e.value(+m[1])],
+["congruent-perim",/△ABC 三邊長 (\d+)、(\d+)、(\d+)。△DEF 周長/,
+  (m,e)=>e.value(+m[1]+ +m[2]+ +m[3])],
+["midperp",/點 P 在線段 AB 的中垂線上，PA=(\d+)。PB 長/,
+  (m,e)=>e.value(+m[1])],
+["midperp-perim",/PA=(\d+)，AB=(\d+)。△PAB 的周長/,
+  (m,e)=>e.value(2*+m[1]+ +m[2])],
+["bisector-dist",/P 到角一邊的距離是 (\d+)。P 到另一邊的距離/,
+  (m,e)=>e.value(+m[1])],
+["bisector-angle",/∠BAP=(\d+)°。∠BAC 是多少度/,
+  (m,e)=>e.value(2*+m[1])],
+["midpoint-seg",/M 是線段 AB 的中點，AB=(\d+)。AM 長/,
+  (m,e)=>e.value(+m[1]/2)],
+["largest-angle",/三角形三邊長 (\d+)、(\d+)、(\d+)，最大角對的是哪一邊/,
+  (m,e)=>e.text("長"+Math.max(+m[1],+m[2],+m[3])+"的邊")],
+["triangle-ineq",/三邊長 (\d+)、(\d+)、(\d+) 能否組成三角形/,(m,e)=>{
+  const[a,b,c]=[+m[1],+m[2],+m[3]];
+  return e.text(a+b>c&&a+c>b&&b+c>a?"可以":"不可以");}],
+["third-side-range",/三角形兩邊長 (\d+)、(\d+)，第三邊長 x 必須滿足/,
+  (m,e)=>e.ineq({lo:Math.abs(+m[1]-+m[2]),loEq:false,
+    hi:+m[1]+ +m[2],hiEq:false})],
+["parallel-angle",/一個(同位角|內錯角|同側內角|對頂角)是 (\d+)°，另一個/,
+  (m,e)=>e.value(m[1]==="同側內角"?180-+m[2]:+m[2])],
+["parallel-proof",/同位角之一是 (\d+)°。由平行線性質，另一同位角/,
+  (m,e)=>e.value(+m[1])],
+["para-opposite",/平行四邊形一個內角是 (\d+)°，它的對角/,
+  (m,e)=>e.value(+m[1])],
+["para-consecutive",/平行四邊形一個內角是 (\d+)°，與它相鄰的內角/,
+  (m,e)=>e.value(180-+m[1])],
+["para-diagonal",/一條對角線長 (\d+)，兩對角線交點把這條對角線分成兩段，每段/,
+  (m,e)=>e.value(+m[1]/2)],
+["para-area",/平行四邊形底 (\d+)、高 (\d+)，面積/,
+  (m,e)=>e.value(+m[1]*+m[2])],
+["rect-diag",/長方形長 (\d+)、寬 (\d+)，對角線長/,
+  (m,e)=>e.value(Math.hypot(+m[1],+m[2]))],
+["rhombus-area",/菱形兩對角線長 (\d+)、(\d+)，面積/,
+  (m,e)=>e.value(+m[1]*+m[2]/2)],
+["trapezoid-area",/梯形上底 (\d+)、下底 (\d+)、高 (\d+)，面積/,
+  (m,e)=>e.value((+m[1]+ +m[2])*+m[3]/2)],
+["trapezoid-midline",/梯形上底 (\d+)、下底 (\d+)，中線長/,
+  (m,e)=>e.value((+m[1]+ +m[2])/2)],
+["square-diag",/正方形邊長 (\d+)，對角線長/,
+  (m,e)=>e.value(+m[1]*Math.SQRT2)],
+["continued-ratio-simplify",/將連比 ([\d :]+) 化成最簡整數比/,(m,e)=>{
+  const terms=m[1].split(":").map(z=>Number(z.trim()));
+  const g=terms.reduce((s,v)=>guardGcd(s,v));
+  return e.ratio(terms.map(v=>v/g));}],
+["continued-ratio-part",/三數比為 (\d+) : (\d+) : (\d+)，總和是 (\d+)。第 (\d+) 個數/,
+  (m,e)=>{const base=[+m[1],+m[2],+m[3]];
+    return e.value(+m[4]*base[+m[5]-1]/base.reduce((s,v)=>s+v,0));}],
+["continued-ratio-value",/x : y : z = (\d+) : (\d+) : (\d+)，且 x=(\d+)，z 是多少/,
+  (m,e)=>e.value(+m[4]*+m[3]/+m[1])],
+["segment-ratio",/把一邊分成 (\d+) 與 (\d+) 兩段。較短段占整邊的比例/,
+  (m,e)=>e.value(Math.min(+m[1],+m[2])/(+m[1]+ +m[2]))],
+["midpoint-line",/底邊長 (\d+)，中點連線長是多少/,
+  (m,e)=>e.value(+m[1]/2)],
+["parallel-len",/AD : DB = (\d+) : (\d+)，BC=(\d+)。DE 長/,
+  (m,e)=>e.value(+m[3]*+m[1]/(+m[1]+ +m[2]))],
+["whole-part",/分成 (\d+) : (\d+) 兩段，整邊長 (\d+)。較長段/,
+  (m,e)=>e.value(+m[3]*Math.max(+m[1],+m[2])/(+m[1]+ +m[2]))],
+["similar-side",/邊長比 1 : (\d+)，小圖形一邊長 (\d+)，大圖形對應邊長/,
+  (m,e)=>e.value(+m[1]*+m[2])],
+["similar-perim",/邊長比 1 : (\d+)，小圖形周長 (\d+)，大圖形周長/,
+  (m,e)=>e.value(+m[1]*+m[2])],
+["similar-area",/邊長比 1 : (\d+)，面積比是多少/,
+  (m,e)=>e.ratio([1,+m[1]*+m[1]])],
+["similar-scale",/對應邊長 (\d+) 與 (\d+)，小對大的相似比/,(m,e)=>{
+  const g=guardGcd(+m[1],+m[2]);return e.ratio([+m[1]/g,+m[2]/g]);}],
+["shadow",/(\d+) 公尺高竹竿影長 (\d+) 公尺；大樹影長 (\d+) 公尺。大樹高/,
+  (m,e)=>e.value(+m[1]*+m[3]/+m[2])],
+["sin",/角 A 的對邊 (\d+)、斜邊 (\d+)。sin A/,(m,e)=>e.value(+m[1]/+m[2])],
+["cos",/角 A 的鄰邊 (\d+)、斜邊 (\d+)。cos A/,(m,e)=>e.value(+m[1]/+m[2])],
+["tan",/角 A 的對邊 (\d+)、鄰邊 (\d+)。tan A/,(m,e)=>e.value(+m[1]/+m[2])],
+["special-trig",/(sin|cos|tan) (\d+)° 的值是多少/,(m,e)=>{
+  const r=+m[2]*Math.PI/180;
+  return e.value(m[1]==="sin"?Math.sin(r):m[1]==="cos"?Math.cos(r):Math.tan(r));}],
+["circle-position",/圓半徑 (\d+)，點 P 到圓心距離 (\d+)。點 P 在哪裡/,
+  (m,e)=>e.text(+m[2]<+m[1]?"圓內":+m[2]===+m[1]?"圓上":"圓外")],
+["circle-chord",/圓半徑 (\d+)，圓心到一弦的距離 (\d+)。這條弦長/,
+  (m,e)=>e.value(2*Math.sqrt(+m[1]*+m[1]-+m[2]*+m[2]))],
+["circle-circumference",/圓半徑 (\d+)，圓周長是多少/,
+  (m,e)=>e.value(2*Math.PI*+m[1])],
+["circle-area",/圓半徑 (\d+)，圓面積是多少/,
+  (m,e)=>e.value(Math.PI*+m[1]*+m[1])],
+["circle-diameter",/圓的直徑是 (\d+)，半徑是多少/,
+  (m,e)=>e.value(+m[1]/2)],
+["circle-tangent",/圓半徑 (\d+)，圓外一點 P 到圓心距離 (\d+)。P 到切點的切線長/,
+  (m,e)=>e.value(Math.sqrt(+m[2]*+m[2]-+m[1]*+m[1]))],
+["inscribed",/圓心角 (\d+)°，同弧所對的圓周角/,
+  (m,e)=>e.value(+m[1]/2)],
+["central",/圓周角 (\d+)°，同弧所對的圓心角/,
+  (m,e)=>e.value(2*+m[1])],
+["arc-length",/圓半徑 (\d+)，圓心角 (\d+)° 所對的弧長/,
+  (m,e)=>e.value(2*Math.PI*+m[1]*+m[2]/360)],
+["same-arc",/兩圓周角對同一弧，其中一個是 (\d+)°。另一個/,
+  (m,e)=>e.value(+m[1])],
+["cyclic",/圓內接四邊形一內角 (\d+)°，它的對角/,
+  (m,e)=>e.value(180-+m[1])],
+["centroid",/一中線長 (\d+)，重心把中線分成 2 : 1。重心到頂點的距離/,
+  (m,e)=>e.value(2*+m[1]/3)],
+["centroid-part",/重心到頂點距離 (\d+)，重心把中線分成 2 : 1。這條中線長/,
+  (m,e)=>e.value(3*+m[1]/2)],
+["circumcenter",/外心 O 到一頂點距離 (\d+)。O 到其他頂點的距離/,
+  (m,e)=>e.value(+m[1])],
+["right-circum",/直角三角形斜邊長 (\d+)。它的外接圓半徑/,
+  (m,e)=>e.value(+m[1]/2)],
+["incenter-angle",/一內角 (\d+)°，內心在角平分線上。頂點與內心連線把此角分成每份/,
+  (m,e)=>e.value(+m[1]/2)],
+["incenter-bic",/∠A=(\d+)°，I 是內心。∠BIC/,
+  (m,e)=>e.value(90+ +m[1]/2)],
+["incenter-dist",/內心到一邊距離 (\d+)。它到其他邊的距離/,
+  (m,e)=>e.value(+m[1])],
+["quad-func-eval",/y = (-?[\d.]+)x\^2，當 x=(-?[\d.]+) 時，y 是多少/,
+  (m,e)=>e.value(+m[1]*+m[2]*+m[2])],
+["quad-func-opening",/y = (-?[\d.]+)x\^2 的圖形開口方向/,
+  (m,e)=>e.text(+m[1]>0?"向上":"向下")],
+["quad-func-vertex0",/y = (-?[\d.]+)x\^2 的頂點坐標/,
+  (m,e)=>e.pair([0,0])],
+["quad-func-axis0",/y = (-?[\d.]+)x\^2 的對稱軸/,
+  (m,e)=>e.equation([0,1])],
+["quad-vertex-form",/y = (-?[\d.]+)\(x ([+-]) (\d+)\)\^2 ([+-]) (\d+) 的(頂點坐標|對稱軸|最小值|最大值)/,(m,e)=>{
+  const h=m[2]==="-"?+m[3]:-+m[3],k=m[4]==="-"?-+m[5]:+m[5];
+  if(m[6]==="頂點坐標")return e.pair([h,k]);
+  if(m[6]==="對稱軸")return e.equation([-h,1]);
+  return e.value(k);}],
+["quad-vertex-eval",/y = (-?[\d.]+)\(x ([+-]) (\d+)\)\^2 ([+-]) (\d+)，當 x=(-?[\d.]+) 時，y 是多少/,(m,e)=>{
+  const a=+m[1],h=m[2]==="-"?+m[3]:-+m[3],k=m[4]==="-"?-+m[5]:+m[5];
+  return e.value(a*(+m[6]-h)*(+m[6]-h)+k);}],
+["prob-dice",/擲一顆公正骰子，出現 (\d+) 點的機率/,
+  (m,e)=>e.value(1/6)],
+["prob-dice-greater",/出現點數大於 (\d+) 的機率/,
+  (m,e)=>e.value((6-+m[1])/6)],
+["prob-balls",/紅球 (\d+) 顆、藍球 (\d+) 顆，隨機抽一顆是(紅|藍)球的機率/,
+  (m,e)=>e.value((m[3]==="紅"?+m[1]:+m[2])/(+m[1]+ +m[2]))],
+["prob-coin",/連擲 (\d+) 枚公正硬幣，全部都是正面的機率/,
+  (m,e)=>e.value(1/Math.pow(2,+m[1]))],
+["prob-cards",/編號 1 到 (\d+) 的卡片中隨機抽一張，抽到偶數的機率/,
+  (m,e)=>e.value(Math.floor(+m[1]/2)/+m[1])],
+["prob-complement",/某事件發生機率是 \((\d+)\)\/\((\d+)\)，不發生的機率/,
+  (m,e)=>e.value((+m[2]-+m[1])/+m[2])],
+["box-volume",/長方體長 (\d+)、寬 (\d+)、高 (\d+)，體積是多少/,
+  (m,e)=>e.value(+m[1]*+m[2]*+m[3])],
+["cylinder-volume",/圓柱底面半徑 (\d+)、高 (\d+)，體積是多少/,
+  (m,e)=>e.value(Math.PI*+m[1]*+m[1]*+m[2])],
+["cylinder-lateral",/圓柱底面半徑 (\d+)、高 (\d+)，側面積是多少/,
+  (m,e)=>e.value(2*Math.PI*+m[1]*+m[2])],
+["prism-volume",/三角柱底面三角形底 (\d+)、高 (\d+)，柱高 (\d+)。體積/,
+  (m,e)=>e.value(+m[1]*+m[2]/2*+m[3])],
+["pyramid-volume",/四角錐底面長 (\d+)、寬 (\d+)，高 (\d+)。體積/,
+  (m,e)=>e.value(+m[1]*+m[2]*+m[3]/3)],
+["cone-volume",/圓錐底面半徑 (\d+)、高 (\d+)，體積是多少/,
+  (m,e)=>e.value(Math.PI*+m[1]*+m[1]*+m[2]/3)],
+["cone-slant",/圓錐底面半徑 (\d+)、高 (\d+)，母線長是多少/,
+  (m,e)=>e.value(Math.hypot(+m[1],+m[2]))],
+["cone-lateral",/圓錐底面半徑 (\d+)、母線長 (\d+)，側面積/,
+  (m,e)=>e.value(Math.PI*+m[1]*+m[2])],
+["consecutive-product",/兩個連續正整數的乘積是 (\d+)，較小的正整數/,
+  (m,e)=>e.value((-1+Math.sqrt(1+4*+m[1]))/2)],
+["square-area-app",/正方形邊長增加 (\d+) 公分後，面積變成 (\d+) 平方公分。原邊長/,
+  (m,e)=>e.value(Math.sqrt(+m[2])-+m[1])],
+["rectangle-equation",/長方形長比寬多 (\d+) 公分，面積是 (\d+) 平方公分。設寬為 x 公分，下列哪個方程式正確/,
+  (m,e)=>e.equation([-+m[2],+m[1],1])],
+/* 一元二次方程式：由題幹方程式係數獨立重算 */
+["quad-identify",/方程式 (.+?) = 0 中，二次項係數 a、一次項係數 b、常數項 c 分別是多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  return e.pair([p[2],p[1],p[0]]);}],
+["quad-divide",/用配方法解 (.+?) = 0：全式同除 (-?[\d.]+) 後，一次項係數變成多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3||!p[2])return null;
+  return e.value(p[1]/p[2]);}],
+["quad-leading-step",/用配方法解 (.+?) = 0：全式同除 (-?[\d.]+) 後配方，\s*兩邊應同時加上多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3||!p[2])return null;
+  const half=p[1]/(2*p[2]);return e.value(half*half);}],
+["quad-complete-pair",/將 (.+?) \+ □ 配成 (.+?) 的形式，則 □ 與 △ 分別是多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3||!p[2])return null;
+  return e.pair([p[1]*p[1]/(4*p[2]),p[1]/(2*p[2])]);}],
+["quad-complete-tri",/將 (.+?) \+ □ 配成 (.+?) 的形式，△ 是多少/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3||!p[2])return null;
+  return e.value(p[1]/(2*p[2]));}],
+["quad-discriminant-nature",/方程式 (.+?) = 0 的判別式與解的性質/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  const D=p[1]*p[1]-4*p[2]*p[0];
+  return e.text(D>0?"有兩個相異實數解":D===0?"有重根（兩個相等實數解）":"沒有實數解");}],
+["quad-discriminant",/方程式 (.+?) = 0 的判別式 b\^2 - 4ac 之值/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  return e.value(p[1]*p[1]-4*p[2]*p[0]);}],
+["quad-formula-sub",/方程式 (.+?) = 0 用公式解求解時，正確的代入寫法/,(m,e,ctx)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  if(!ctx.correct.key.includes("±"))return"correct-form";
+  const roots=guardQuadRoots(p);
+  if(!roots||!roots.length)return"correct-mismatch";
+  return e.set(roots);}],
+["quad-root-check",/下列哪一個數是方程式 (.+?) = 0 的解/,(m,e,ctx)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  const roots=guardQuadRoots(p);if(!roots)return null;
+  const isRoot=o=>o.kind==="value"
+    &&roots.some(r=>guardClose(o.value,r));
+  if(!isRoot(ctx.correct))return"correct-mismatch";
+  if(ctx.ds.some(isRoot))return"second-correct";
+  return"ok";}],
+["quad-positive-root",/列式為 (.+?) = 0，其中 x 表示長度/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  const roots=guardQuadRoots(p);if(!roots)return null;
+  const pos=roots.filter(r=>r>0);
+  if(pos.length!==1)return"correct-mismatch";
+  return e.value(pos[0]);}],
+["quad-roots",/(-?\s*[\d.]*x\^2(?:\s*[+-]\s*[\d.]*x)?(?:\s*[+-]\s*[\d.]+)?)\s*=\s*0，其解為何/,(m,e)=>{
+  const p=guardPoly(m[1]);if(!p||p.length!==3)return null;
+  const roots=guardQuadRoots(p);
+  if(!roots||!roots.length)return"correct-mismatch";
+  return e.set(roots);}]
+];
+function guardStemNumbers(stemText){
+  const nums=[];
+  const re=/-?\d+(?:\.\d+)?/g;let m;
+  while((m=re.exec(stemText)))nums.push(Number(m[0]));
+  return nums;
+}
+/* 逐題驗算：回傳 {ok, reasons, checkedBy} */
+function verifyQuestion(q){
+  const reasons=[],checkedBy=[];
+  if(!q||typeof q!=="object")return{ok:false,reasons:["no-question"],checkedBy};
+  const stemText=guardNormText(q.stem||"");
+  const correctText=guardNormText(q.correct||"");
+  const ds=Array.isArray(q.distractors)?q.distractors:[];
+  if(!stemText)reasons.push("blank-stem");
+  if(!correctText)reasons.push("blank-correct");
+  if(ds.length!==3)reasons.push("distractor-count");
+  if(ds.some(d=>!guardNormText(d)))reasons.push("blank-distractor");
+  if(!guardNormText(q.explain||""))reasons.push("blank-explain");
+  if(!guardNormText(q.hint||""))reasons.push("blank-hint");
+  const badToken=/NaN|undefined|Infinity|\[object/;
+  if(badToken.test(stemText)||badToken.test(correctText)
+    ||ds.some(d=>badToken.test(guardNormText(d))))
+    reasons.push("bad-token");
+  const parsedCorrect=guardParseOption(q.correct||"");
+  const parsedDs=ds.map(d=>guardParseOption(d));
+  if(parsedDs.some(o=>o.kind==="value"
+    &&GUARD_PAD_VALUES.includes(o.value)))
+    reasons.push("pad-distractor");
+  const all=[parsedCorrect,...parsedDs];
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)
+    if(guardOptionsEquivalent(all[i],all[j]))
+      reasons.push("duplicate-option");
+  /* 題幹重算（第一條命中的規則即判定；規則回 null 則繼續找） */
+  const ctx={q,stem:stemText,correct:parsedCorrect,ds:parsedDs};
+  const expect=guardExpect(ctx);
+  for(const[name,re,fn]of GUARD_STEM_RULES){
+    const m=re.exec(stemText);
+    if(!m)continue;
+    let result=null;
+    try{result=fn(m,expect,ctx);}catch(err){result=null;}
+    if(result==null)continue;
+    checkedBy.push(name);
+    if(result!=="ok")reasons.push(name+":"+result);
+    break;
+  }
+  /* 圖形一致性：標示的已知量必須出現在題幹、未知量不得標值 */
+  if(q.fig){
+    const figReasons=verifyFigure(q,stemText);
+    if(figReasons.length)reasons.push(...figReasons);
+    else checkedBy.push("figure");
+  }
+  return{ok:reasons.length===0,reasons,checkedBy};
+}
+function guardAccept(q){
+  guardStats.checked++;
+  const v=verifyQuestion(q);
+  if(!v.ok){
+    guardStats.rejected++;
+    v.reasons.forEach(r=>{
+      const key=r.split(":")[0];
+      guardStats.byReason[key]=(guardStats.byReason[key]||0)+1;});
+  }
+  return v.ok;
+}
+/* 安全題型：重出上限仍不合格時退回，答案可由防護獨立重算 */
+function safeFallbackQuestion(stage,categoryId){
+  const a=rand(3,19),b=rand(3,19);
+  const q={type:"basic",label:"基礎計算",attr:stage?stage.attr:"light",
+    stem:`計算 ${a} + ${b}。`,
+    correct:`<span class="math">${a+b}</span>`,
+    distractors:[a-b,a*b,a+b+1].map(v=>`<span class="math">${sNum(v)}</span>`),
+    explain:`${a}+${b}=${a+b}。`,hint:"直接相加。",
+    coach:"直接相加。",source:"offline",
+    sig:"safe|"+(stage?stage.id:"")+"|"+a+"|"+b+"|"+Date.now(),
+    coefKey:"safe|"+a+"|"+b+"|"+Date.now(),
+    exampleCategoryId:categoryId||"",
+    exampleCategoryName:categoryId?"基礎計算":"全部混合"};
+  if(stage)attachStageMeta(q,stage);
+  return q;
+}
+/* 恢復存檔時同樣驗算：舊版本產生的題目或選項排列若不合格，
+   當場換一題新的，學生不會看到錯題；圖形缺失時依參數補繪。 */
+function guardResumeQuestions(){
+  try{
+    const stage=stageById(G.stageId);
+    const optionsOk=(q,options,correctIdx)=>{
+      if(!Array.isArray(options)||options.length!==4)return false;
+      const want=[q.correct,...(q.distractors||[])]
+        .map(o=>guardNormText(o)).sort();
+      const got=options.map(o=>guardNormText(o)).sort();
+      return guardNormText(options[correctIdx])===guardNormText(q.correct)
+        &&want.join("|")===got.join("|");
+    };
+    if(G.currentQ){
+      if(!G.currentQ.fig)G.currentQ.fig=figureForQuestion(G.currentQ);
+      if(!guardAccept(G.currentQ)
+        ||!optionsOk(G.currentQ,G.options,G.correctIdx)){
+        G.currentQ=generateUnique(chooseQuestionType(stage,G.categoryId),
+          effectiveLvl(),{sigs:G.runSigs||[],coefKeys:G.runCoefSigs||[]},
+          null,stage,G.categoryId);
+        G.correctIdx=rand(0,3);
+        G.options=placeOptions(G.currentQ,G.correctIdx);
+        G.eliminated=[];G.qWrongCount=0;
+      }
+    }
+    if(G.training&&G.training.active&&G.training.q){
+      if(!G.training.q.fig)G.training.q.fig=figureForQuestion(G.training.q);
+      if(!guardAccept(G.training.q)
+        ||!optionsOk(G.training.q,G.training.options,G.training.correctIdx)){
+        G.training.q=generateUnique("training",1,
+          {sigs:G.runSigs||[],coefKeys:G.runCoefSigs||[]},
+          null,stage,G.categoryId);
+        G.training.correctIdx=rand(0,3);
+        G.training.options=placeOptions(G.training.q,G.training.correctIdx);
+      }
+    }
+  }catch(e){/* 防護異常不阻擋恢復進度 */}
+}
+
+/* ---------- 幾何／統計圖形：依生成參數即時繪製 SVG ----------
+   圖形規格 fig={kind, givens:[題幹已知量], ...} 由 sig 參數推導；
+   已知量標示數值、未知量只標「?」。verifyFigure 驗證 givens
+   全部出現在題幹中，避免圖形與題幹不一致或洩漏答案。 */
+const FIG_KINDS=new Set(["numberLine","coord","bar","partWhole","pie",
+  "freqBar","histogram","freqLine","relFreqLine","cumFreqLine",
+  "cumRelLine","triangle","rightTriangle","segment","angle","circle",
+  "parallel","quad","similar","segmentRatio","shadow","congruent",
+  "midperp","angleBisector","centroid","circum","incenter","dice",
+  "cards","solid","segments"]);
+/* 統計圖表資料：由題目原始資料即時分組計算組距、組中點、次數、
+   相對次數、累積次數、累積相對次數。verifyFigure 逐點重算核對：
+   次數總和＝總筆數、相對次數總和＝100%、累積最後一點＝總次數
+   （累積相對＝100%），任一不一致就判定圖錯、整題重出。 */
+function guardChartClasses(data){
+  const sorted=data.slice().sort((a,b)=>a-b);
+  const min=sorted[0],max=sorted[sorted.length-1];
+  const need=Math.max(1,Math.ceil((max-min+1)/5));
+  const width=[1,2,3,5,10,15,20,25,50,100].find(w=>w>=need)||100;
+  const start=Math.floor(min/width)*width;
+  const classes=[];
+  for(let lo=start;lo<=max&&classes.length<14;lo+=width){
+    const hi=lo+width;
+    classes.push({lo,hi,mid:(lo+hi)/2,
+      freq:data.filter(v=>v>=lo&&v<hi).length});
+  }
+  while(classes.length>1&&classes[0].freq===0)classes.shift();
+  while(classes.length>1&&classes[classes.length-1].freq===0)classes.pop();
+  return guardChartFinish(classes,data.length);
+}
+function guardChartFinish(classes,total){
+  let cum=0;
+  classes.forEach(c=>{
+    cum+=c.freq;
+    c.rel=total?c.freq/total:0;
+    c.cum=cum;
+    c.cumRel=total?cum/total:0;
+  });
+  return classes;
+}
+function chartFig(kind,data){
+  return{kind,givens:data.slice(),data:data.slice(),
+    classes:guardChartClasses(data),total:data.length};
+}
+function groupedChartFig(kind,counts,labels){
+  const total=counts.reduce((s,v)=>s+v,0);
+  const classes=guardChartFinish(counts.map((freq,i)=>
+    ({label:labels[i],mid:i+1,freq})),total);
+  return{kind,givens:counts.slice(),counts:counts.slice(),
+    classes,total};
+}
+function verifyChart(fig){
+  const reasons=[],classes=fig.classes;
+  if(!Array.isArray(classes)||!classes.length)return["chart-empty"];
+  const total=fig.data?fig.data.length
+    :(fig.counts?fig.counts.reduce((s,v)=>s+v,0)
+    :classes.reduce((s,c)=>s+c.freq,0));
+  if(fig.total!=null&&fig.total!==total)reasons.push("chart-total");
+  let width=null,cum=0,relSum=0;
+  classes.forEach((c,i)=>{
+    if(!Number.isInteger(c.freq)||c.freq<0)
+      reasons.push("chart-freq");
+    if(c.lo!=null&&c.hi!=null){
+      if(width==null)width=c.hi-c.lo;
+      else if(!guardClose(c.hi-c.lo,width))reasons.push("chart-width");
+      if(!guardClose(c.mid,(c.lo+c.hi)/2))reasons.push("chart-midpoint");
+      if(i>0&&classes[i-1].hi!=null
+        &&!guardClose(c.lo,classes[i-1].hi))
+        reasons.push("chart-class-gap");
+      if(fig.data){
+        const recount=fig.data.filter(v=>v>=c.lo&&v<c.hi).length;
+        if(recount!==c.freq)reasons.push("chart-freq-recount");
+      }
+    }
+    if(fig.counts&&c.freq!==fig.counts[i])
+      reasons.push("chart-freq-counts");
+    cum+=c.freq;relSum+=c.rel||0;
+    if(!guardClose(c.rel,total?c.freq/total:0))
+      reasons.push("chart-relative");
+    if(c.cum!==cum)reasons.push("chart-cumulative");
+    if(!guardClose(c.cumRel,total?cum/total:0))
+      reasons.push("chart-cum-relative");
+  });
+  if(cum!==total)reasons.push("chart-freq-sum");
+  if(!guardClose(relSum,1))reasons.push("chart-relative-sum");
+  const last=classes[classes.length-1];
+  if(last.cum!==total)reasons.push("chart-cum-last");
+  if(!guardClose(last.cumRel,1))reasons.push("chart-cumrel-last");
+  return reasons;
+}
+function verifyFigure(q,stemText){
+  const fig=q.fig,reasons=[];
+  if(!fig||!FIG_KINDS.has(fig.kind))return["figure-kind"];
+  if(q.source==="openai")return["figure-ai"]; // AI 題不顯示假圖
+  const stemNums=guardStemNumbers(stemText);
+  const pool=stemNums.slice();
+  for(const g of(fig.givens||[])){
+    if(!Number.isFinite(g)){reasons.push("figure-given-nan");continue;}
+    const idx=pool.findIndex(v=>guardClose(v,g));
+    if(idx<0)reasons.push("figure-given-not-in-stem");
+    else pool.splice(idx,1);
+  }
+  if(fig.classes)reasons.push(...verifyChart(fig));
+  const json=JSON.stringify(fig);
+  if(/NaN|undefined|Infinity/.test(json))reasons.push("figure-bad-value");
+  return reasons;
+}
+function figureForQuestion(q){
+  if(!q||q.source==="openai"||!q.sig)return null;
+  let sig=String(q.sig);
+  if(sig.startsWith("train|"))sig=sig.slice(6);
+  const parts=sig.split("|");
+  if(parts.length<2)return null;
+  const builder=FIG_BUILDERS[parts[0]+"|"+parts[1]];
+  if(!builder)return null;
+  try{
+    const fig=builder(parts.slice(2),q);
+    if(fig&&FIG_KINDS.has(fig.kind))return fig;
+  }catch(e){/* 圖形推導失敗就不顯示，不影響題目 */}
+  return null;
+}
+const figNum=(p,i)=>Number(p[i]);
+const FIG_BUILDERS={
+"g7uc1s1|opposite":p=>{const a=figNum(p,0);return{kind:"numberLine",
+  givens:[a],points:[{v:a,label:String(a)},{v:-a,label:"?",unknown:true}]};},
+"g7uc1s1|abs":p=>{const a=figNum(p,0);return{kind:"numberLine",
+  givens:[a],points:[{v:a,label:String(a)},{v:0,label:"0"}],
+  bracket:{a:Math.min(0,a),b:Math.max(0,a),label:"?"}};},
+"g7uc1s1|distance":p=>{const a=figNum(p,0),b=figNum(p,1);
+  return{kind:"numberLine",givens:[a,b],
+  points:[{v:a,label:String(a)},{v:b,label:String(b)}],
+  bracket:{a:Math.min(a,b),b:Math.max(a,b),label:"?"}};},
+"g7dc2s1|quadrant":p=>{const x=figNum(p,0),y=figNum(p,1);
+  return{kind:"coord",givens:[x,y],
+  points:[{x,y,label:`(${x}, ${y})`}]};},
+"g7dc2s1|distance":p=>{const x=figNum(p,0),y=figNum(p,1),axis=figNum(p,2);
+  return{kind:"coord",givens:[x,y],points:[{x,y,label:`(${x}, ${y})`}],
+  dashedTo:axis?{x,y:0}:{x:0,y},unknownLabel:"?"};},
+"g7dc2s1|midpoint":p=>{const x=figNum(p,0),y=figNum(p,1),
+    x2=figNum(p,2),y2=figNum(p,3);
+  return{kind:"coord",givens:[x,y,x2,y2],
+  points:[{x,y,label:`(${x}, ${y})`},{x:x2,y:y2,label:`(${x2}, ${y2})`},
+    {x:(x+x2)/2,y:(y+y2)/2,label:"?",unknown:true}],
+  segment:[[x,y],[x2,y2]]};},
+"g7dc2s1|move":p=>{const x=figNum(p,0),y=figNum(p,1),
+    a=figNum(p,2),b=figNum(p,3);
+  return{kind:"coord",givens:[x,y,Math.abs(a),Math.abs(b)],
+  points:[{x,y,label:`(${x}, ${y})`},
+    {x:x+a,y:y+b,label:"?",unknown:true}],
+  arrow:[[x,y],[x+a,y+b]]};},
+"g7dc2s2|yIntercept":p=>({kind:"coord",givens:[],
+  line:{m:figNum(p,0),b:figNum(p,1)},markIntercept:"y"}),
+"g7dc2s2|xIntercept":p=>({kind:"coord",givens:[],
+  line:{m:figNum(p,0),b:figNum(p,1)},markIntercept:"x"}),
+"g7dc2s2|slope":p=>({kind:"coord",givens:[],
+  line:{m:figNum(p,0),b:figNum(p,1)}}),
+"g7dc2s2|value":p=>{const m=figNum(p,0),b=figNum(p,1),x=figNum(p,2);
+  return{kind:"coord",givens:[x],line:{m,b},
+  points:[{x,y:m*x+b,label:"?",unknown:true}],dashedTo:{x,y:0}};},
+"g7dc4s1|smallest":p=>{const a=figNum(p,0);return{kind:"numberLine",
+  givens:[a],ray:{from:a,dir:1,eq:false}};},
+"g7dc4s1|largest":p=>{const a=figNum(p,0);return{kind:"numberLine",
+  givens:[a],ray:{from:a,dir:-1,eq:false}};},
+"g7dc4s1|satisfy":p=>{const a=figNum(p,0),le=figNum(p,1)===1;
+  return{kind:"numberLine",givens:[a],
+  ray:{from:a,dir:le?-1:1,eq:true}};},
+"g7dc4s1|countInt":p=>{const lo=figNum(p,0),hi=figNum(p,1);
+  return{kind:"numberLine",givens:[lo,hi],
+  interval:{lo,hi,loEq:false,hiEq:true,intDots:true}};},
+"g7dc4s1|translate":p=>{const a=figNum(p,0),phrase=p[1];
+  const right=["不小於","至少","超過"].includes(phrase);
+  const eq=["不小於","至少","不大於","至多"].includes(phrase);
+  return{kind:"numberLine",givens:[a],
+  ray:{from:a,dir:right?1:-1,eq}};},
+"g7dc5s1|total":p=>({kind:"bar",givens:p.slice(0,3).map(Number),
+  items:["甲","乙","丙"].map((label,i)=>({label,value:figNum(p,i)})),
+  unit:"人"}),
+"g7dc5s1|diff":p=>({kind:"bar",givens:p.slice(0,3).map(Number),
+  items:["甲","乙","丙"].map((label,i)=>({label,value:figNum(p,i)})),
+  unit:"人"}),
+"g7dc5s1|percent":p=>{const part=figNum(p,0),whole=figNum(p,1);
+  return{kind:"partWhole",givens:[whole,part],whole,part,
+  wholeLabel:`全班 ${whole} 人`,partLabel:`喜歡籃球 ${part} 人`,unknownLabel:"? %"};},
+"g7dc5s1|angle":p=>{const n=figNum(p,0),d=figNum(p,1);
+  return{kind:"pie",givens:[n,d],frac:n/d,
+  sliceLabel:`${n}/${d}`,unknownLabel:"?°"};},
+"g7dc5s2|mean":p=>chartFig("histogram",p.map(Number)),
+"g7dc5s2|median":p=>chartFig("cumFreqLine",p.map(Number)),
+"g7dc5s2|mode":p=>chartFig("freqLine",p.map(Number)),
+"g7dc5s2|range":p=>chartFig("relFreqLine",p.map(Number)),
+"g7dc6s1|reflect":p=>{const x=figNum(p,0),y=figNum(p,1),axis=figNum(p,2);
+  return{kind:"coord",givens:[x,y],
+  points:[{x,y,label:`(${x}, ${y})`},
+    axis?{x,y:-y,label:"?",unknown:true}:{x:-x,y,label:"?",unknown:true}],
+  reflectAxis:axis?"x":"y"};},
+"g7dc6s1|viewArea":p=>({kind:"solid",shape:"box",front:true,
+  givens:p.slice(0,3).map(Number),
+  labels:{a:String(figNum(p,0)),b:String(figNum(p,1)),
+    c:String(figNum(p,2))}}),
+"g8uc2s3|hyp":p=>({kind:"rightTriangle",rightAt:"left",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:String(figNum(p,1)),
+  hypLabel:"?"}),
+"g8uc2s3|hypRadical":p=>({kind:"rightTriangle",rightAt:"left",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:String(figNum(p,1)),
+  hypLabel:"?"}),
+"g8uc2s3|leg":p=>({kind:"rightTriangle",rightAt:"left",
+  givens:[figNum(p,0),figNum(p,2)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:"?",
+  hypLabel:String(figNum(p,2))}),
+"g8uc2s3|area":p=>({kind:"rightTriangle",rightAt:"left",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:String(figNum(p,1)),
+  insideLabel:"面積 ?"}),
+"g8uc2s3|perimeter":p=>({kind:"rightTriangle",rightAt:"left",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:String(figNum(p,1)),
+  hypLabel:"?"}),
+"g8uc2s3|distance":p=>{const x0=figNum(p,0),y0=figNum(p,1),
+    pp=figNum(p,2),qq=figNum(p,3);
+  return{kind:"coord",givens:[x0,y0,x0+pp,y0+qq],
+  points:[{x:x0,y:y0,label:`(${x0}, ${y0})`},
+    {x:x0+pp,y:y0+qq,label:`(${x0+pp}, ${y0+qq})`}],
+  segment:[[x0,y0],[x0+pp,y0+qq]],unknownLabel:"?"};},
+"g8uc5s1|relative":p=>{const part=figNum(p,0),total=figNum(p,1);
+  return{kind:"partWhole",givens:[total,part],whole:total,part,
+  wholeLabel:`全班 ${total} 人`,partLabel:`該組 ${part} 人`,unknownLabel:"?"};},
+"g8uc5s1|cumulative":p=>groupedChartFig("cumFreqLine",
+  p.slice(0,3).map(Number),["第1組","第2組","第3組"]),
+"g8uc5s1|midpoint":p=>{const a=figNum(p,0),b=figNum(p,1);
+  return{kind:"histogram",givens:[a,b],hideFreq:true,midUnknown:true,
+  classes:guardChartFinish([{lo:a,hi:b,mid:(a+b)/2,freq:1}],1),
+  total:1};},
+"g8uc5s1|count":p=>{const total=figNum(p,0),pct=figNum(p,1);
+  return{kind:"pie",givens:[total,pct],frac:pct/100,
+  sliceLabel:`${pct}%`,wholeLabel:`全班 ${total} 人`,unknownLabel:"? 人"};},
+"g8dc2s1|evaluate":p=>{const m=figNum(p,0),b=figNum(p,1),x=figNum(p,2);
+  return{kind:"coord",givens:[x],line:{m,b},
+  points:[{x,y:m*x+b,label:"?",unknown:true}],dashedTo:{x,y:0}};},
+"g8dc2s1|slope":p=>({kind:"coord",givens:[],
+  line:{m:figNum(p,0),b:figNum(p,1)}}),
+"g8dc2s1|intercept":p=>({kind:"coord",givens:[],
+  line:{m:figNum(p,0),b:figNum(p,1)},markIntercept:"y"}),
+"g8dc2s1|findM":p=>{const m=figNum(p,0),b=figNum(p,1),
+    x=figNum(p,2),x2=figNum(p,3),y1=m*x+b,y2=m*x2+b;
+  return{kind:"coord",givens:[x,y1,x2,y2],line:{m,b},
+  points:[{x,y:y1,label:`(${x}, ${y1})`},
+    {x:x2,y:y2,label:`(${x2}, ${y2})`}]};},
+"g8dc3s1|third":p=>({kind:"triangle",
+  givens:[figNum(p,0),figNum(p,1)],
+  angles:[figNum(p,0),figNum(p,1),"?"]}),
+"g8dc3s1|exterior":p=>({kind:"triangle",
+  givens:[figNum(p,0),figNum(p,1)],
+  angles:[figNum(p,0),figNum(p,1),null],exteriorLabel:"?"}),
+"g8dc3s1|isosceles":p=>({kind:"triangle",givens:[figNum(p,0)],
+  angles:["?","?",figNum(p,0)],isosceles:true}),
+"g8dc3s2|midpoint":p=>{const a=figNum(p,0);
+  return{kind:"segment",givens:[2*a],wholeLabel:String(2*a),
+  partLabel:"?",midLabel:"M"};},
+"g8dc3s2|perpBisector":p=>{const a=figNum(p,0);
+  return{kind:"segment",givens:[2*a],wholeLabel:String(2*a),
+  partLabel:"?",midLabel:"M",perp:true};},
+"g8dc3s2|bisector":p=>({kind:"angle",givens:[figNum(p,0)],
+  angle:figNum(p,0),label:figNum(p,0)+"°",split:true,partLabel:"?"}),
+"g8dc3s2|copyAngle":p=>({kind:"angle",givens:[figNum(p,0)],
+  angle:figNum(p,0),label:figNum(p,0)+"°"}),
+"g8dc3s2|radius":p=>({kind:"circle",givens:[figNum(p,0)],
+  radiusLabel:String(figNum(p,0)),pointLabel:"P",
+  distLabel:"?",centerLabel:"O"}),
+"g8dc3s2|diameter":p=>({kind:"circle",givens:[figNum(p,0)],
+  radiusLabel:String(figNum(p,0)),diameterLabel:"?",centerLabel:"O"}),
+"g8dc3s3|side":p=>({kind:"congruent",givens:[figNum(p,0)],
+  sideLabel:String(figNum(p,0)),unknownSide:true}),
+"g8dc3s3|angle":p=>({kind:"congruent",givens:[figNum(p,0)],
+  angleLabel:figNum(p,0)+"°",unknownAngle:true}),
+"g8dc3s3|perimeter":p=>({kind:"congruent",
+  givens:p.slice(0,3).map(Number),
+  sides:p.slice(0,3).map(v=>String(Number(v)))}),
+"g8dc3s4|midperp":p=>({kind:"midperp",givens:[figNum(p,0)],
+  paLabel:String(figNum(p,0)),pbLabel:"?"}),
+"g8dc3s4|midperpPerim":p=>({kind:"midperp",
+  givens:[figNum(p,0),figNum(p,1)],
+  paLabel:String(figNum(p,0)),abLabel:String(figNum(p,1)),pbLabel:"?"}),
+"g8dc3s4|angleBisectorDist":p=>({kind:"angleBisector",
+  givens:[figNum(p,0)],distLabel:String(figNum(p,0)),
+  distUnknown:true}),
+"g8dc3s4|angleHalf":p=>({kind:"angle",givens:[figNum(p,0)],
+  angle:figNum(p,0),label:figNum(p,0)+"°",split:true,partLabel:"?"}),
+"g8dc3s4|bisectorAngle":p=>({kind:"angleBisector",
+  givens:[figNum(p,0)],partLabel:figNum(p,0)+"°",wholeLabel:"?°",
+  angle:2*figNum(p,0)}),
+"g8dc3s4|segment":p=>{const a=figNum(p,0);
+  return{kind:"segment",givens:[2*a],wholeLabel:String(2*a),
+  partLabel:"?",midLabel:"M"};},
+"g8dc3s5|largestAngle":p=>({kind:"triangle",
+  givens:p.slice(0,3).map(Number),
+  sideLengths:p.slice(0,3).map(Number),
+  sides:p.slice(0,3).map(v=>String(Number(v)))}),
+"g8dc3s5|inequality":p=>({kind:"segments",
+  givens:p.slice(0,3).map(Number),
+  lengths:p.slice(0,3).map(Number)}),
+"g8dc3s5|range":p=>({kind:"triangle",
+  givens:[figNum(p,0),figNum(p,1)],
+  sideLengths:[figNum(p,0),figNum(p,1),
+    (figNum(p,0)+figNum(p,1))/2],
+  sides:[String(figNum(p,0)),String(figNum(p,1)),"x"]}),
+"g8dc3s5|exteriorCompare":p=>({kind:"triangle",
+  givens:[figNum(p,0),figNum(p,1)],
+  angles:[figNum(p,0),figNum(p,1),null],exteriorLabel:"?"}),
+"g8dc4s1|corresponding":p=>({kind:"parallel",givens:[figNum(p,0)],
+  angle:figNum(p,0),relation:"corresponding"}),
+"g8dc4s1|alternate":p=>({kind:"parallel",givens:[figNum(p,0)],
+  angle:figNum(p,0),relation:"alternate"}),
+"g8dc4s1|supplementary":p=>({kind:"parallel",givens:[figNum(p,0)],
+  angle:figNum(p,0),relation:"supplementary"}),
+"g8dc4s1|vertical":p=>({kind:"parallel",givens:[figNum(p,0)],
+  angle:figNum(p,0),relation:"vertical"}),
+"g8dc4s2|oppositeAngle":p=>({kind:"quad",shape:"parallelogram",
+  givens:[figNum(p,0)],angle:figNum(p,0),
+  angleLabel:figNum(p,0)+"°",oppositeLabel:"?"}),
+"g8dc4s2|consecutive":p=>({kind:"quad",shape:"parallelogram",
+  givens:[figNum(p,0)],angle:figNum(p,0),
+  angleLabel:figNum(p,0)+"°",adjacentLabel:"?"}),
+"g8dc4s2|diagonal":p=>{const a=figNum(p,0);
+  return{kind:"quad",shape:"parallelogram",givens:[2*a],
+  diagonals:true,diagonalLabel:String(2*a),halfLabel:"?"};},
+"g8dc4s2|area":p=>({kind:"quad",shape:"parallelogram",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,0),height:figNum(p,1),
+  baseLabel:String(figNum(p,0)),heightLabel:String(figNum(p,1)),
+  insideLabel:"面積 ?"}),
+"g8dc4s3|rectangleDiag":p=>({kind:"quad",shape:"rectangle",
+  givens:[figNum(p,0),figNum(p,1)],w:figNum(p,1),h:figNum(p,0),
+  baseLabel:String(figNum(p,1)),sideLabel:String(figNum(p,0)),
+  diagonalLabel:"?"}),
+"g8dc4s3|rhombusArea":p=>({kind:"quad",shape:"rhombus",
+  givens:[figNum(p,0),figNum(p,1)],diagonals:true,
+  diagLabels:[String(figNum(p,0)),String(figNum(p,1))],
+  insideLabel:"面積 ?"}),
+"g8dc4s3|trapezoidArea":p=>({kind:"quad",shape:"trapezoid",
+  givens:p.slice(0,3).map(Number),top:figNum(p,0),bottom:figNum(p,1),
+  height:figNum(p,2),topLabel:String(figNum(p,0)),
+  baseLabel:String(figNum(p,1)),heightLabel:String(figNum(p,2)),
+  insideLabel:"面積 ?"}),
+"g8dc4s3|midline":p=>({kind:"quad",shape:"trapezoid",
+  givens:[figNum(p,0),figNum(p,1)],top:figNum(p,0),bottom:figNum(p,1),
+  topLabel:String(figNum(p,0)),baseLabel:String(figNum(p,1)),
+  midlineLabel:"?"}),
+"g8dc4s3|squareDiag":p=>({kind:"quad",shape:"square",
+  givens:[figNum(p,0)],baseLabel:String(figNum(p,0)),
+  diagonalLabel:"?"}),
+"g9uc1s2|segment":p=>({kind:"segmentRatio",
+  givens:[figNum(p,0),figNum(p,1)],
+  adLabel:String(figNum(p,0)),dbLabel:String(figNum(p,1))}),
+"g9uc1s2|midpoint":p=>({kind:"segmentRatio",givens:[figNum(p,0)],
+  bcLabel:String(figNum(p,0)),deLabel:"?",midpoints:true}),
+"g9uc1s2|parallelLen":p=>{const r0=figNum(p,0),r1=figNum(p,1),
+    base=(r0+r1)*figNum(p,2);
+  return{kind:"segmentRatio",givens:[r0,r1,base],
+  ratioLabel:`AD : DB = ${r0} : ${r1}`,
+  bcLabel:String(base),deLabel:"?"};},
+"g9uc1s2|wholePart":p=>{const r0=figNum(p,0),r1=figNum(p,1),
+    total=(r0+r1)*figNum(p,2);
+  return{kind:"segmentRatio",givens:[r0,r1,total],
+  ratioLabel:`${r0} : ${r1}`,wholeLabel:String(total),
+  dbLabel:"?"};},
+"g9uc1s2|solve":p=>({kind:"segmentRatio",
+  givens:[figNum(p,0),figNum(p,1),figNum(p,2)],
+  adLabel:"x",dbLabel:String(figNum(p,0)),
+  ratioLabel:`${figNum(p,1)} : ${figNum(p,2)}`}),
+"g9uc1s3|side":p=>({kind:"similar",givens:[figNum(p,0),figNum(p,1)],
+  scale:figNum(p,1),smallLabel:String(figNum(p,0)),bigLabel:"?"}),
+"g9uc1s3|perimeter":p=>({kind:"similar",
+  givens:[figNum(p,0),figNum(p,1)],scale:figNum(p,1),
+  smallLabel:`周長 ${figNum(p,0)}`,bigLabel:"周長 ?"}),
+"g9uc1s3|areaRatio":p=>({kind:"similar",shape:"square",
+  givens:[1,figNum(p,0)],scale:figNum(p,0),
+  smallLabel:"1",bigLabel:String(figNum(p,0))}),
+"g9uc1s3|scale":p=>({kind:"similar",
+  givens:[figNum(p,0),figNum(p,0)*figNum(p,1)],scale:figNum(p,1),
+  smallLabel:String(figNum(p,0)),
+  bigLabel:String(figNum(p,0)*figNum(p,1))}),
+"g9uc1s4|shadow":p=>({kind:"shadow",
+  givens:p.slice(0,3).map(Number),h:figNum(p,0),
+  shadow:figNum(p,1),shadow2:figNum(p,2)}),
+"g9uc1s4|sin":p=>({kind:"rightTriangle",rightAt:"right",
+  givens:[figNum(p,0),figNum(p,2)],base:figNum(p,1),height:figNum(p,0),
+  heightLabel:String(figNum(p,0)),hypLabel:String(figNum(p,2)),
+  angleLabel:"A"}),
+"g9uc1s4|cos":p=>({kind:"rightTriangle",rightAt:"right",
+  givens:[figNum(p,1),figNum(p,2)],base:figNum(p,1),height:figNum(p,0),
+  baseLabel:String(figNum(p,1)),hypLabel:String(figNum(p,2)),
+  angleLabel:"A"}),
+"g9uc1s4|tan":p=>({kind:"rightTriangle",rightAt:"right",
+  givens:[figNum(p,0),figNum(p,1)],base:figNum(p,1),height:figNum(p,0),
+  heightLabel:String(figNum(p,0)),baseLabel:String(figNum(p,1)),
+  angleLabel:"A"}),
+"g9uc1s4|special":p=>{const m=/(sin|cos|tan) (\d+)°/.exec(p[0]||"");
+  if(!m)return null;const ang=Number(m[2]);
+  return{kind:"rightTriangle",rightAt:"right",givens:[ang],
+  base:Math.cos(ang*Math.PI/180),height:Math.sin(ang*Math.PI/180),
+  angleLabel:ang+"°"};},
+"g9uc2s1|position":p=>({kind:"circle",givens:[figNum(p,0),figNum(p,1)],
+  radiusLabel:String(figNum(p,0)),pointDist:{r:figNum(p,0),
+  dist:figNum(p,1)},distLabel:String(figNum(p,1)),
+  pointLabel:"P",centerLabel:"O"}),
+"g9uc2s1|chord":p=>{const sc=figNum(p,3);
+  return{kind:"circle",givens:[figNum(p,2)*sc,figNum(p,0)*sc],
+  radiusLabel:String(figNum(p,2)*sc),
+  chordDistLabel:String(figNum(p,0)*sc),chordLabel:"?",
+  centerLabel:"O"};},
+"g9uc2s1|circumference":p=>({kind:"circle",givens:[figNum(p,0)],
+  radiusLabel:String(figNum(p,0)),centerLabel:"O",
+  circumferenceLabel:"?"}),
+"g9uc2s1|area":p=>({kind:"circle",givens:[figNum(p,0)],
+  radiusLabel:String(figNum(p,0)),centerLabel:"O",shaded:true,
+  insideLabel:"面積 ?"}),
+"g9uc2s1|diameter":p=>{const r=figNum(p,0);
+  return{kind:"circle",givens:[2*r],diameterLabel:String(2*r),
+  radiusLabel:"?",centerLabel:"O"};},
+"g9uc2s1|tangentLen":p=>{const sc=figNum(p,3);
+  return{kind:"circle",givens:[figNum(p,0)*sc,figNum(p,2)*sc],
+  radiusLabel:String(figNum(p,0)*sc),
+  distLabel:String(figNum(p,2)*sc),tangentLabel:"?",
+  pointLabel:"P",centerLabel:"O"};},
+"g9uc2s2|inscribed":p=>({kind:"circle",givens:[figNum(p,0)],
+  centralAngle:figNum(p,0),centralLabel:figNum(p,0)+"°",
+  inscribedLabel:"?",centerLabel:"O"}),
+"g9uc2s2|central":p=>({kind:"circle",givens:[figNum(p,0)],
+  centralAngle:2*figNum(p,0),centralLabel:"?°",
+  inscribedLabel:figNum(p,0)+"°",centerLabel:"O"}),
+"g9uc2s2|arc":p=>({kind:"circle",givens:[figNum(p,0),figNum(p,1)],
+  radiusLabel:String(figNum(p,0)),centralAngle:figNum(p,1),
+  centralLabel:figNum(p,1)+"°",arcLabel:"?",centerLabel:"O"}),
+"g9uc2s2|sameArc":p=>({kind:"circle",givens:[figNum(p,0)],
+  sameArc:true,inscribedLabel:figNum(p,0)+"°",
+  inscribed2Label:"?",centerLabel:"O"}),
+"g9uc2s2|cyclic":p=>({kind:"circle",givens:[figNum(p,0)],
+  cyclic:true,angleLabel:figNum(p,0)+"°",oppositeLabel:"?",
+  centerLabel:"O"}),
+"g9uc3s1|angleChase":p=>({kind:"triangle",
+  givens:[figNum(p,0),figNum(p,1)],
+  angles:[figNum(p,0),figNum(p,1),"?"]}),
+"g9uc3s1|algebraAngle":p=>p.length<3
+  ?{kind:"parallel",givens:[figNum(p,0)],angle:figNum(p,0),
+    relation:"corresponding"}
+  :({kind:"triangle",
+  givens:[figNum(p,1),figNum(p,2)],
+  angleLabels:["x°",figNum(p,1)+"x°",figNum(p,2)+"°"],
+  angles:[figNum(p,0),figNum(p,1)*figNum(p,0),figNum(p,2)]}),
+"g9uc3s1|parallelProof":p=>({kind:"parallel",givens:[figNum(p,0)],
+  angle:figNum(p,0),relation:"corresponding"}),
+"g9uc3s2|centroid":p=>({kind:"centroid",givens:[figNum(p,0)],
+  medianLabel:String(figNum(p,0)),partLabel:"?"}),
+"g9uc3s2|centroidPart":p=>({kind:"centroid",givens:[2*figNum(p,0)],
+  partLabel:String(2*figNum(p,0)),medianLabel:"?"}),
+"g9uc3s2|circumcenter":p=>({kind:"circum",givens:[figNum(p,0)],
+  radiusLabel:String(figNum(p,0)),otherLabel:"?"}),
+"g9uc3s2|rightCircum":p=>{const a=figNum(p,0);
+  return{kind:"circum",right:true,givens:[2*a],
+  hypLabel:String(2*a),radiusLabel:"?"};},
+"g9uc3s2|incenterAngle":p=>({kind:"incenter",givens:[figNum(p,0)],
+  angle:figNum(p,0),angleLabel:figNum(p,0)+"°",partLabel:"?"}),
+"g9uc3s2|incenterBIC":p=>({kind:"incenter",givens:[figNum(p,0)],
+  angle:figNum(p,0),angleLabel:figNum(p,0)+"°",bicLabel:"?"}),
+"g9uc3s2|incenterDist":p=>({kind:"incenter",givens:[figNum(p,0)],
+  distLabel:String(figNum(p,0)),otherDistLabel:"?"}),
+"g9dc1s1|evaluate":p=>({kind:"coord",givens:[figNum(p,1)],
+  parabola:{a:figNum(p,0),h:0,k:0},
+  points:[{x:figNum(p,1),y:figNum(p,0)*figNum(p,1)**2,
+    label:"?",unknown:true}],dashedTo:{x:figNum(p,1),y:0}}),
+"g9dc1s1|vertex":p=>({kind:"coord",givens:[],
+  parabola:{a:figNum(p,0),h:0,k:0},vertexDot:true}),
+"g9dc1s1|axis":p=>({kind:"coord",givens:[],
+  parabola:{a:figNum(p,0),h:0,k:0},axisLine:0}),
+"g9dc1s2|vertex":p=>({kind:"coord",givens:[],
+  parabola:{a:figNum(p,0),h:figNum(p,1),k:figNum(p,2)},
+  vertexDot:true}),
+"g9dc1s2|axis":p=>({kind:"coord",givens:[],
+  parabola:{a:figNum(p,0),h:figNum(p,1),k:figNum(p,2)},
+  axisLine:figNum(p,1)}),
+"g9dc1s2|extreme":p=>({kind:"coord",givens:[],
+  parabola:{a:figNum(p,0),h:figNum(p,1),k:figNum(p,2)},
+  vertexDot:true,dashedTo:{x:figNum(p,1),y:0}}),
+"g9dc1s2|evaluate":p=>{const a=figNum(p,0),h=figNum(p,1),
+    k=figNum(p,2),x=figNum(p,3);
+  return{kind:"coord",givens:[x],parabola:{a,h,k},
+  points:[{x,y:a*(x-h)*(x-h)+k,label:"?",unknown:true}],
+  dashedTo:{x,y:0}};},
+"g9dc2s1|median":p=>chartFig("cumFreqLine",p.slice(0,9).map(Number)),
+"g9dc2s1|q1":p=>chartFig("cumRelLine",p.slice(0,9).map(Number)),
+"g9dc2s1|q3":p=>chartFig("cumRelLine",p.slice(0,9).map(Number)),
+"g9dc2s1|iqr":p=>chartFig("cumRelLine",p.slice(0,9).map(Number)),
+"g9dc2s1|range":p=>chartFig("histogram",p.slice(0,9).map(Number)),
+"g9dc2s2|dice":p=>({kind:"dice",givens:[figNum(p,0)],
+  highlight:[figNum(p,0)]}),
+"g9dc2s2|diceGreater":p=>({kind:"dice",givens:[figNum(p,0)],
+  highlight:[1,2,3,4,5,6].filter(v=>v>figNum(p,0))}),
+"g9dc2s2|balls":p=>({kind:"bar",
+  givens:[figNum(p,0),figNum(p,1)],
+  items:[{label:"紅球",value:figNum(p,0),color:"#f87171"},
+    {label:"藍球",value:figNum(p,1),color:"#60a5fa"}],unit:"顆"}),
+"g9dc2s2|ballsBlue":p=>({kind:"bar",
+  givens:[figNum(p,0),figNum(p,1)],
+  items:[{label:"紅球",value:figNum(p,0),color:"#f87171"},
+    {label:"藍球",value:figNum(p,1),color:"#60a5fa"}],unit:"顆"}),
+"g9dc2s2|cards":p=>({kind:"cards",givens:[1,figNum(p,0)],
+  total:figNum(p,0)}),
+"g9dc2s2|complement":p=>{const part=figNum(p,0),total=figNum(p,1);
+  const g=guardGcd(part,total);
+  return{kind:"pie",givens:[part/g,total/g],frac:part/total,
+  sliceLabel:`${part/g}/${total/g}`,unknownLabel:"?"};},
+"g9dc3s1|boxVolume":p=>({kind:"solid",shape:"box",
+  givens:p.slice(0,3).map(Number),
+  labels:{a:String(figNum(p,0)),b:String(figNum(p,1)),
+    c:String(figNum(p,2))}}),
+"g9dc3s1|cylinderVolume":p=>({kind:"solid",shape:"cylinder",
+  givens:[figNum(p,0),figNum(p,1)],
+  labels:{r:String(figNum(p,0)),h:String(figNum(p,1))}}),
+"g9dc3s1|cylinderLateral":p=>({kind:"solid",shape:"cylinder",
+  givens:[figNum(p,0),figNum(p,1)],
+  labels:{r:String(figNum(p,0)),h:String(figNum(p,1))}}),
+"g9dc3s1|prismVolume":p=>({kind:"solid",shape:"prism",
+  givens:p.slice(0,3).map(Number),
+  labels:{a:String(figNum(p,0)),b:String(figNum(p,1)),
+    c:String(figNum(p,2))}}),
+"g9dc3s2|pyramidVolume":p=>({kind:"solid",shape:"pyramid",
+  givens:p.slice(0,3).map(Number),
+  labels:{a:String(figNum(p,0)),b:String(figNum(p,1)),
+    c:String(figNum(p,2))}}),
+"g9dc3s2|coneVolume":p=>({kind:"solid",shape:"cone",
+  givens:[figNum(p,0),figNum(p,1)],
+  labels:{r:String(figNum(p,0)),h:String(figNum(p,1))}}),
+"g9dc3s2|slant":p=>({kind:"solid",shape:"cone",
+  givens:[figNum(p,0),figNum(p,1)],
+  labels:{r:String(figNum(p,0)),h:String(figNum(p,1)),slant:"?"}}),
+"g9dc3s2|coneLateral":p=>({kind:"solid",shape:"cone",
+  givens:[figNum(p,0),figNum(p,2)],
+  labels:{r:String(figNum(p,0)),slant:String(figNum(p,2))}}),
+"g8uc4s3|rectangleArea":p=>{const x=figNum(p,0),k=figNum(p,1);
+  return{kind:"quad",shape:"rectangle",givens:[k,x*(x+k)],
+  w:x+k,h:x,baseLabel:`x + ${k}`,sideLabel:"x",
+  insideLabel:`面積 ${x*(x+k)}`};},
+"g8uc4s3|squareArea":p=>{const x=figNum(p,0),k=figNum(p,1);
+  return{kind:"quad",shape:"square",givens:[k,(x+k)*(x+k)],
+  baseLabel:`x + ${k}`,insideLabel:`面積 ${(x+k)*(x+k)}`,
+  growLabel:`增加 ${k}`};},
+};
+
+/* 圖形繪製：深色底、淺色線條、未知量以黃色「?」標示 */
+const FIG_LINE="#dbeafe",FIG_ACCENT="#7dd3fc",
+  FIG_FILL="rgba(125,211,252,0.14)",FIG_LABEL="#f1f5f9",
+  FIG_UNKNOWN="#ffe873",FIG_MUTED="#94a3b8";
+const figR=v=>Math.round(v*10)/10;
+function figText(x,y,s,size){
+  const unknown=String(s).includes("?");
+  return `<text x="${figR(x)}" y="${figR(y)}" text-anchor="middle" `
+    +`dominant-baseline="middle" font-size="${size||14}" `
+    +`font-weight="${unknown?800:600}" `
+    +`fill="${unknown?FIG_UNKNOWN:FIG_LABEL}">${esc(s)}</text>`;
+}
+function figSeg(x1,y1,x2,y2,opts){
+  opts=opts||{};
+  return `<line x1="${figR(x1)}" y1="${figR(y1)}" x2="${figR(x2)}" `
+    +`y2="${figR(y2)}" stroke="${opts.color||FIG_LINE}" `
+    +`stroke-width="${opts.width||2.5}" stroke-linecap="round"`
+    +(opts.dash?` stroke-dasharray="6 5"`:"")+`/>`;
+}
+function figPolyShape(points,fill){
+  return `<polygon points="${points.map(p=>figR(p[0])+","+figR(p[1])).join(" ")}" `
+    +`fill="${fill||FIG_FILL}" stroke="${FIG_LINE}" stroke-width="2.5" `
+    +`stroke-linejoin="round"/>`;
+}
+function figDot(x,y,unknown){
+  return `<circle cx="${figR(x)}" cy="${figR(y)}" r="4.5" `
+    +`fill="${unknown?FIG_UNKNOWN:FIG_ACCENT}" stroke="#0b1220" stroke-width="1.5"/>`;
+}
+function figArc(cx,cy,r,a1,a2,color){
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+  const p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+  let diff=a2-a1;while(diff<0)diff+=Math.PI*2;
+  return `<path d="M ${figR(p1[0])} ${figR(p1[1])} `
+    +`A ${r} ${r} 0 ${diff>Math.PI?1:0} 1 ${figR(p2[0])} ${figR(p2[1])}" `
+    +`fill="none" stroke="${color||FIG_ACCENT}" stroke-width="2.5"/>`;
+}
+function figRightMark(x,y,ux,uy,vx,vy){
+  const s=13;
+  return `<polyline points="${figR(x+ux*s)},${figR(y+uy*s)} `
+    +`${figR(x+(ux+vx)*s)},${figR(y+(uy+vy)*s)} `
+    +`${figR(x+vx*s)},${figR(y+vy*s)}" fill="none" `
+    +`stroke="${FIG_ACCENT}" stroke-width="2"/>`;
+}
+function figAngleLabel(cx,cy,r,midAngle,label){
+  return figArc(cx,cy,r-14,midAngle-0.32,midAngle+0.32)
+    +figText(cx+r*Math.cos(midAngle),cy+r*Math.sin(midAngle),label,13);
+}
+let figClipSeq=0;
+function figureSVG(fig){
+  if(!fig)return"";
+  const render=FIG_RENDERERS[fig.kind];
+  if(!render)return"";
+  let inner="";
+  try{inner=render(fig);}catch(e){return"";}
+  if(!inner)return"";
+  const h=fig.kind==="cards"&&fig.total>20?215:200;
+  return `<svg class="qFigSvg" viewBox="0 0 320 ${h}" role="img" `
+    +`aria-label="題目圖形" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+}
+
+/* 統計圖表繪製：直方圖（相鄰長條、組界與組中點標示）、
+   次數／相對次數／累積次數／累積相對次數折線圖（點在組中點）。
+   座標軸刻度由圖表資料即時計算；累積圖最後一點為總次數／100%。 */
+function figChart(fig,mode){
+  const classes=fig.classes,total=fig.total;
+  const isPct=mode==="rel"||mode==="cumRel";
+  const valueOf=c=>mode==="freq"?c.freq
+    :mode==="rel"?c.rel*100
+    :mode==="cum"?c.cum:c.cumRel*100;
+  const yTitle={freq:"次數",rel:"相對次數（%）",
+    cum:"累積次數",cumRel:"累積相對次數（%）"}[mode];
+  const x0=52,x1=294,y0=158,y1=36;
+  const n=classes.length,slot=(x1-x0)/n;
+  const cx=i=>x0+slot*(i+0.5);
+  let yMax=Math.max(...classes.map(valueOf),1);
+  if(mode==="cum")yMax=Math.max(yMax,total);
+  if(mode==="cumRel")yMax=100;
+  const tickStep=yMax<=5?1:yMax<=10?2:yMax<=20?5:yMax<=50?10:25;
+  yMax=Math.ceil(yMax/tickStep)*tickStep;
+  const Y=v=>y0-(y0-y1)*v/yMax;
+  let s=figText(x0-6,22,yTitle,11.5);
+  for(let v=0;v<=yMax;v+=tickStep){
+    s+=figSeg(x0,Y(v),x1,Y(v),
+      {color:"rgba(148,163,184,0.22)",width:1})
+      +figText(x0-14,Y(v),String(v),10.5);
+  }
+  s+=figSeg(x0,y0,x1,y0,{width:2.5})+figSeg(x0,y0,x0,y1-6,{width:2.5});
+  if(mode==="freq"&&fig.kind==="histogram"){
+    classes.forEach((c,i)=>{
+      const bx=n===1?x0+slot*0.22:x0+slot*i,bw=n===1?slot*0.56:slot;
+      const h=y0-Y(c.freq);
+      s+=`<rect x="${figR(bx+1)}" y="${figR(Y(c.freq))}" `
+        +`width="${figR(bw-2)}" height="${figR(h)}" `
+        +`fill="${FIG_ACCENT}" fill-opacity="0.72" `
+        +`stroke="${FIG_LINE}" stroke-width="1.5"/>`;
+      if(!fig.hideFreq)
+        s+=figText(cx(i),Y(c.freq)-11,String(c.freq),12);
+      if(c.lo!=null){
+        s+=figText(bx,y0+14,String(c.lo),10);
+        if(i===n-1)s+=figText(bx+bw,y0+14,String(c.hi),10);
+        s+=figSeg(cx(i),y0,cx(i),y0+5,{color:FIG_UNKNOWN,width:2});
+        if(fig.midUnknown)
+          s+=figText(cx(i),y0+30,"組中點 ?",11.5);
+        else
+          s+=figText(cx(i),y0+29,String(c.mid),10);
+      }else{
+        s+=figText(cx(i),y0+16,c.label||String(c.mid),11);
+      }
+    });
+    return s;
+  }
+  /* 折線圖：累積圖另以淡色長條顯示各組次數 */
+  if(mode==="cum"){
+    classes.forEach((c,i)=>{
+      s+=`<rect x="${figR(x0+slot*i+3)}" y="${figR(Y(c.freq))}" `
+        +`width="${figR(slot-6)}" height="${figR(y0-Y(c.freq))}" `
+        +`fill="rgba(125,211,252,0.28)" stroke="rgba(219,234,254,0.5)" `
+        +`stroke-width="1"/>`;
+    });
+  }
+  const pts=classes.map((c,i)=>[cx(i),Y(valueOf(c))]);
+  s+=`<polyline points="${pts.map(p=>figR(p[0])+","+figR(p[1])).join(" ")}" `
+    +`fill="none" stroke="${FIG_ACCENT}" stroke-width="3" `
+    +`stroke-linejoin="round"/>`;
+  pts.forEach(p=>{s+=figDot(p[0],p[1]);});
+  classes.forEach((c,i)=>{
+    if(c.label)s+=figText(cx(i),y0+16,c.label,11);
+    else{
+      s+=figText(cx(i),y0+15,String(c.mid),10.5);
+      if(c.lo!=null)
+        s+=figText(cx(i),y0+29,`${c.lo}~${c.hi}`,9.5);
+    }
+  });
+  return s;
+}
+
+const FIG_RENDERERS={
+histogram:fig=>figChart(fig,"freq"),
+freqLine:fig=>figChart(fig,"freq"),
+relFreqLine:fig=>figChart(fig,"rel"),
+cumFreqLine:fig=>figChart(fig,"cum"),
+cumRelLine:fig=>figChart(fig,"cumRel"),
+numberLine(fig){
+  const vals=[];
+  (fig.points||[]).forEach(p=>vals.push(p.v));
+  if(fig.ray)vals.push(fig.ray.from);
+  if(fig.interval)vals.push(fig.interval.lo,fig.interval.hi);
+  if(fig.bracket)vals.push(fig.bracket.a,fig.bracket.b);
+  let lo=Math.min(...vals,0),hi=Math.max(...vals,0);
+  const pad=Math.max(2,(hi-lo)*0.22);lo-=pad;hi+=pad;
+  const X=v=>36+(v-lo)/(hi-lo)*248,y=108;
+  let s=figSeg(24,y,292,y)+`<polygon points="292,${y-5} 304,${y} 292,${y+5}" fill="${FIG_LINE}"/>`;
+  if(hi-lo<=46)for(let v=Math.ceil(lo);v<=hi;v++)
+    s+=figSeg(X(v),y-4,X(v),y+4,{color:FIG_MUTED,width:1.5});
+  if(fig.ray){
+    const x=X(fig.ray.from),end=fig.ray.dir>0?296:28;
+    s+=figSeg(x,y,end,y,{color:FIG_ACCENT,width:5});
+    s+=fig.ray.eq?figDot(x,y)
+      :`<circle cx="${figR(x)}" cy="${y}" r="6" fill="#0b1220" stroke="${FIG_ACCENT}" stroke-width="3"/>`;
+    s+=figText(x,y+26,String(fig.ray.from));
+  }
+  if(fig.interval){
+    const{lo:a,hi:b,loEq,hiEq,intDots}=fig.interval;
+    s+=figSeg(X(a),y,X(b),y,{color:FIG_ACCENT,width:5});
+    s+=loEq?figDot(X(a),y)
+      :`<circle cx="${figR(X(a))}" cy="${y}" r="6" fill="#0b1220" stroke="${FIG_ACCENT}" stroke-width="3"/>`;
+    s+=hiEq?figDot(X(b),y)
+      :`<circle cx="${figR(X(b))}" cy="${y}" r="6" fill="#0b1220" stroke="${FIG_ACCENT}" stroke-width="3"/>`;
+    s+=figText(X(a),y+26,String(a))+figText(X(b),y+26,String(b));
+    if(intDots)for(let v=Math.floor(a)+1;v<=b;v++)
+      if(v>a)s+=figDot(X(v),y-18,true);
+    if(fig.midUnknown)s+=figDot(X((a+b)/2),y,true)
+      +figText(X((a+b)/2),y-26,"?");
+  }
+  if(fig.bracket){
+    const{a,b,label}=fig.bracket;
+    s+=figSeg(X(a),y-34,X(b),y-34,{color:FIG_ACCENT,width:2})
+      +figSeg(X(a),y-40,X(a),y-28,{color:FIG_ACCENT,width:2})
+      +figSeg(X(b),y-40,X(b),y-28,{color:FIG_ACCENT,width:2})
+      +figText((X(a)+X(b))/2,y-52,label);
+  }
+  (fig.points||[]).forEach(p=>{
+    s+=figDot(X(p.v),y,p.unknown)+figText(X(p.v),y+26,p.label);
+  });
+  return s;
+},
+coord(fig){
+  const pts=(fig.points||[]).map(p=>[p.x,p.y]);
+  let xs=[0,...pts.map(p=>p[0])],ys=[0,...pts.map(p=>p[1])];
+  if(fig.line){xs.push(-4,4);ys.push(fig.line.b-4*Math.abs(fig.line.m),
+    fig.line.b+4*Math.abs(fig.line.m));}
+  if(fig.parabola){const{a,h,k}=fig.parabola;
+    xs.push(h-3,h+3);ys.push(k,k+a*9);}
+  if(fig.dashedTo){xs.push(fig.dashedTo.x);ys.push(fig.dashedTo.y);}
+  let xmin=Math.min(...xs),xmax=Math.max(...xs),
+      ymin=Math.min(...ys),ymax=Math.max(...ys);
+  const xpad=Math.max(1.2,(xmax-xmin)*0.16),
+        ypad=Math.max(1.2,(ymax-ymin)*0.16);
+  xmin-=xpad;xmax+=xpad;ymin-=ypad;ymax+=ypad;
+  const X=v=>34+(v-xmin)/(xmax-xmin)*252;
+  const Y=v=>176-(v-ymin)/(ymax-ymin)*152;
+  const clipId="figClip"+(++figClipSeq);
+  let s=`<clipPath id="${clipId}"><rect x="30" y="16" width="262" height="168"/></clipPath>`;
+  const stepX=(xmax-xmin)>16?4:(xmax-xmin)>8?2:1;
+  const stepY=(ymax-ymin)>16?4:(ymax-ymin)>8?2:1;
+  for(let v=Math.ceil(xmin/stepX)*stepX;v<=xmax;v+=stepX)
+    s+=figSeg(X(v),18,X(v),182,{color:"rgba(148,163,184,0.18)",width:1});
+  for(let v=Math.ceil(ymin/stepY)*stepY;v<=ymax;v+=stepY)
+    s+=figSeg(32,Y(v),290,Y(v),{color:"rgba(148,163,184,0.18)",width:1});
+  s+=figSeg(30,Y(0),292,Y(0),{color:FIG_LINE,width:2})
+    +figSeg(X(0),182,X(0),18,{color:FIG_LINE,width:2})
+    +figText(300,Y(0),"x",13)+figText(X(0)+12,22,"y",13)
+    +figText(X(0)-11,Y(0)+13,"0",11);
+  if(fig.reflectAxis==="x")
+    s+=figSeg(30,Y(0),292,Y(0),{color:FIG_ACCENT,width:4});
+  if(fig.reflectAxis==="y")
+    s+=figSeg(X(0),182,X(0),18,{color:FIG_ACCENT,width:4});
+  let body="";
+  if(fig.line){
+    const{m,b}=fig.line;
+    body+=figSeg(X(xmin),Y(m*xmin+b),X(xmax),Y(m*xmax+b),
+      {color:FIG_ACCENT,width:3});
+    if(fig.markIntercept==="y")
+      body+=figDot(X(0),Y(b),true)+figText(X(0)+18,Y(b)-12,"?");
+    if(fig.markIntercept==="x"&&m!==0)
+      body+=figDot(X(-b/m),Y(0),true)+figText(X(-b/m),Y(0)-18,"?");
+  }
+  if(fig.parabola){
+    const{a,h,k}=fig.parabola;let d="";
+    for(let i=0;i<=40;i++){
+      const x=h-3.4+6.8*i/40,y=a*(x-h)*(x-h)+k;
+      d+=(i?"L":"M")+figR(X(x))+" "+figR(Y(y))+" ";
+    }
+    body+=`<path d="${d}" fill="none" stroke="${FIG_ACCENT}" stroke-width="3"/>`;
+    if(fig.vertexDot)body+=figDot(X(h),Y(k),true);
+    if(fig.axisLine!=null)
+      body+=figSeg(X(fig.axisLine),182,X(fig.axisLine),18,
+        {color:FIG_UNKNOWN,width:2,dash:true})
+        +figText(X(fig.axisLine)+14,30,"?");
+  }
+  if(fig.segment)
+    body+=figSeg(X(fig.segment[0][0]),Y(fig.segment[0][1]),
+      X(fig.segment[1][0]),Y(fig.segment[1][1]),
+      {color:FIG_ACCENT,width:3});
+  if(fig.arrow){
+    const[x1,y1]=fig.arrow[0],[x2,y2]=fig.arrow[1];
+    body+=figSeg(X(x1),Y(y1),X(x2),Y(y2),
+      {color:FIG_ACCENT,width:2.5,dash:true});
+  }
+  if(fig.dashedTo&&(fig.points||[]).length){
+    const p=fig.points[fig.points.length-1];
+    body+=figSeg(X(p.x),Y(p.y),X(fig.dashedTo.x),Y(fig.dashedTo.y),
+      {color:FIG_MUTED,width:2,dash:true});
+  }
+  s+=`<g clip-path="url(#${clipId})">${body}</g>`;
+  (fig.points||[]).forEach(p=>{
+    s+=figDot(X(p.x),Y(p.y),p.unknown)
+      +figText(X(p.x)+(p.x>=0?26:-26),Y(p.y)-13,p.label,12.5);
+  });
+  if(fig.unknownLabel&&fig.segment){
+    const mx=(fig.segment[0][0]+fig.segment[1][0])/2,
+          my=(fig.segment[0][1]+fig.segment[1][1])/2;
+    s+=figText(X(mx)+14,Y(my)-12,fig.unknownLabel);
+  }
+  return s;
+},
+bar(fig){
+  const items=fig.items,max=Math.max(...items.map(i=>i.value),1);
+  const base=164,top=34,bw=Math.min(64,220/items.length);
+  const totalW=bw*items.length+(items.length-1)*26;
+  let x=(320-totalW)/2,s=figSeg(28,base,292,base);
+  items.forEach(it=>{
+    const h=(base-top)*it.value/max;
+    s+=`<rect x="${figR(x)}" y="${figR(base-h)}" width="${figR(bw)}" `
+      +`height="${figR(h)}" rx="5" fill="${it.color||FIG_ACCENT}" `
+      +`fill-opacity="0.75" stroke="${FIG_LINE}" stroke-width="1.5"/>`
+      +figText(x+bw/2,base-h-13,String(it.value))
+      +figText(x+bw/2,base+17,it.label,13);
+    x+=bw+26;
+  });
+  return s;
+},
+partWhole(fig){
+  const x0=45,w=230,partW=w*fig.part/fig.whole,y=78,h=46;
+  return figText(160,42,fig.wholeLabel)
+    +`<rect x="${x0}" y="${y}" width="${w}" height="${h}" rx="7" `
+    +`fill="rgba(148,163,184,0.15)" stroke="${FIG_LINE}" stroke-width="2"/>`
+    +`<rect x="${x0}" y="${y}" width="${figR(partW)}" height="${h}" rx="7" `
+    +`fill="${FIG_ACCENT}" fill-opacity="0.75"/>`
+    +figText(160,y+h+28,fig.partLabel)
+    +(fig.unknownLabel?figText(160,y+h+52,fig.unknownLabel,15):"");
+},
+pie(fig){
+  const cx=118,cy=100,r=72;
+  const a1=-Math.PI/2,a2=a1+fig.frac*Math.PI*2;
+  const p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];
+  const p2=[cx+r*Math.cos(a2),cy+r*Math.sin(a2)];
+  const large=fig.frac>0.5?1:0;
+  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(148,163,184,0.13)" `
+    +`stroke="${FIG_LINE}" stroke-width="2.5"/>`;
+  if(fig.frac>=0.999)
+    s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${FIG_ACCENT}" fill-opacity="0.7"/>`;
+  else if(fig.frac>0)
+    s+=`<path d="M ${cx} ${cy} L ${figR(p1[0])} ${figR(p1[1])} `
+      +`A ${r} ${r} 0 ${large} 1 ${figR(p2[0])} ${figR(p2[1])} Z" `
+      +`fill="${FIG_ACCENT}" fill-opacity="0.75" stroke="${FIG_LINE}" stroke-width="2"/>`;
+  const mid=(a1+a2)/2;
+  s+=figText(cx+44*Math.cos(mid),cy+44*Math.sin(mid),fig.sliceLabel,13);
+  if(fig.wholeLabel)s+=figText(248,78,fig.wholeLabel,13);
+  if(fig.unknownLabel)s+=figText(248,112,fig.unknownLabel,16);
+  return s;
+},
+freqBar(fig){
+  const freq={};
+  fig.data.forEach(v=>freq[v]=(freq[v]||0)+1);
+  const vals=Object.keys(freq).map(Number).sort((a,b)=>a-b);
+  const items=vals.map(v=>({label:String(v),value:freq[v]}));
+  return FIG_RENDERERS.bar({items})
+    +figText(160,192,"資料值",11);
+},
+triangle(fig){
+  let A,B,C;
+  if(fig.sideLengths){
+    const[left,right,base]=fig.sideLengths;
+    const cx=(base*base+left*left-right*right)/(2*base);
+    const cy=Math.sqrt(Math.max(1,left*left-cx*cx));
+    A=[0,0];B=[base,0];C=[cx,cy];
+  }else{
+    const raw=fig.angles.map(v=>typeof v==="number"?v:null);
+    const known=raw.filter(v=>v!=null);
+    const third=180-known.reduce((s,v)=>s+v,0);
+    const angs=raw.map(v=>v==null?third:v);
+    const[a,b,c]=angs.map(v=>v*Math.PI/180);
+    const base=10,sideB=base*Math.sin(b)/Math.sin(c);
+    A=[0,0];B=[base,0];C=[sideB*Math.cos(a),sideB*Math.sin(a)];
+  }
+  const xs=[A[0],B[0],C[0]],ys=[A[1],B[1],C[1]];
+  const scale=Math.min(205/(Math.max(...xs)-Math.min(...xs)),
+    118/(Math.max(...ys)-Math.min(...ys)));
+  const ox=160-(Math.min(...xs)+Math.max(...xs))/2*scale;
+  const oy=168-Math.min(...ys)*scale;
+  const T=p=>[ox+p[0]*scale,oy-p[1]*scale];
+  const[a2,b2,c2]=[T(A),T(B),T(C)];
+  let s=figPolyShape([a2,b2,c2]);
+  const centroid=[(a2[0]+b2[0]+c2[0])/3,(a2[1]+b2[1]+c2[1])/3];
+  const labels=fig.angleLabels
+    ||(fig.angles?fig.angles.map(v=>v==null?null
+      :(typeof v==="number"?v+"°":v)):[]);
+  [a2,b2,c2].forEach((p,i)=>{
+    if(labels[i]==null)return;
+    const dx=centroid[0]-p[0],dy=centroid[1]-p[1];
+    const len=Math.hypot(dx,dy)||1;
+    s+=figText(p[0]+dx/len*30,p[1]+dy/len*30,labels[i],13.5);
+  });
+  if(fig.sides){
+    const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    const out=(p,amt)=>{const dx=p[0]-centroid[0],dy=p[1]-centroid[1];
+      const len=Math.hypot(dx,dy)||1;
+      return[p[0]+dx/len*amt,p[1]+dy/len*amt];};
+    const lm=out(mid(a2,c2),17),rm=out(mid(b2,c2),17),
+          bm=out(mid(a2,b2),17);
+    s+=figText(lm[0],lm[1],fig.sides[0])
+      +figText(rm[0],rm[1],fig.sides[1])
+      +figText(bm[0],bm[1],fig.sides[2]);
+  }
+  if(fig.isosceles){
+    const tick=(p,q)=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+      const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);
+      const ux=-dy/len*6,uy=dx/len*6;
+      return figSeg(mx-ux,my-uy,mx+ux,my+uy,{color:FIG_ACCENT,width:2.5});};
+    s+=tick(a2,c2)+tick(b2,c2);
+  }
+  if(fig.exteriorLabel){
+    const dx=c2[0]-a2[0],dy=c2[1]-a2[1],len=Math.hypot(dx,dy);
+    const ext=[c2[0]+dx/len*52,c2[1]+dy/len*52];
+    s+=figSeg(c2[0],c2[1],ext[0],ext[1],{dash:true,color:FIG_MUTED})
+      +figText(c2[0]+34,c2[1]-16,fig.exteriorLabel,16);
+  }
+  return s;
+},
+rightTriangle(fig){
+  const base=fig.base||3,height=fig.height||4;
+  const scale=Math.min(175/base,118/height);
+  const bw=Math.max(46,base*scale),bh=Math.max(40,height*scale);
+  let A,B,C,right;
+  if(fig.rightAt==="right"){
+    A=[62,162];C=[62+bw,162];B=[62+bw,162-bh];right=C;
+  }else{
+    A=[78,162];B=[78+bw,162];C=[78,162-bh];right=A;
+  }
+  let s=figPolyShape([A,B,C]);
+  if(fig.rightAt==="right")
+    s+=figRightMark(C[0],C[1],-1,0,0,-1);
+  else s+=figRightMark(A[0],A[1],1,0,0,-1);
+  if(fig.baseLabel)
+    s+=figText((A[0]+(fig.rightAt==="right"?C[0]:B[0]))/2,180,fig.baseLabel);
+  if(fig.heightLabel){
+    const hx=fig.rightAt==="right"?C[0]+20:A[0]-20;
+    const hy=fig.rightAt==="right"?(C[1]+B[1])/2:(A[1]+C[1])/2;
+    s+=figText(hx,hy,fig.heightLabel);
+  }
+  if(fig.hypLabel){
+    const p=fig.rightAt==="right"?B:C,q=fig.rightAt==="right"?A:B;
+    s+=figText((p[0]+q[0])/2-16,(p[1]+q[1])/2-14,fig.hypLabel);
+  }
+  if(fig.angleLabel){
+    const ang=Math.atan2(bh,bw);
+    s+=figAngleLabel(A[0],A[1],44,-ang/2,fig.angleLabel);
+  }
+  if(fig.insideLabel)
+    s+=figText((A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3+8,fig.insideLabel,13);
+  return s;
+},
+segment(fig){
+  const A=[58,104],B=[262,104],M=[160,104];
+  let s=figSeg(A[0],A[1],B[0],B[1],{width:3})
+    +figDot(A[0],A[1])+figDot(B[0],B[1])+figDot(M[0],M[1])
+    +figText(A[0],A[1]+24,"A")+figText(B[0],B[1]+24,"B")
+    +figText(M[0],M[1]+24,fig.midLabel||"M")
+    +figText(160,66,fig.wholeLabel)
+    +figSeg(A[0],78,B[0],78,{color:FIG_MUTED,width:1.5})
+    +figText(109,132,fig.partLabel);
+  if(fig.perp)
+    s+=figSeg(M[0],40,M[0],168,{dash:true,color:FIG_ACCENT})
+      +figRightMark(M[0],M[1],1,0,0,-1);
+  return s;
+},
+segments(fig){
+  const max=Math.max(...fig.lengths);
+  let s="";
+  fig.lengths.forEach((len,i)=>{
+    const y=58+i*48,w=190*len/max;
+    s+=figSeg(52,y,52+w,y,{color:FIG_ACCENT,width:6})
+      +figText(52+w+24,y,String(len));
+  });
+  return s;
+},
+angle(fig){
+  const V=[82,158],len=192;
+  const ang=Math.max(16,Math.min(164,fig.angle||60))*Math.PI/180;
+  const P=[V[0]+len,V[1]],Q=[V[0]+len*Math.cos(ang),V[1]-len*Math.sin(ang)];
+  let s=figSeg(V[0],V[1],P[0],P[1],{width:3})
+    +figSeg(V[0],V[1],Q[0],Q[1],{width:3})
+    +figArc(V[0],V[1],54,-ang,0)
+    +figText(V[0]+82*Math.cos(ang/2),V[1]-82*Math.sin(ang/2),fig.label);
+  if(fig.split){
+    const mid=ang/2;
+    const R=[V[0]+len*Math.cos(mid),V[1]-len*Math.sin(mid)];
+    s+=figSeg(V[0],V[1],R[0],R[1],{dash:true,color:FIG_ACCENT})
+      +figText(V[0]+104*Math.cos(ang/4),V[1]-104*Math.sin(ang/4),
+        fig.partLabel,15);
+  }
+  return s;
+},
+circle(fig){
+  const O=[150,100];let R=72;
+  if(fig.pointDist){
+    const scale=Math.min(72/fig.pointDist.r,
+      128/Math.max(fig.pointDist.r,fig.pointDist.dist));
+    R=Math.max(30,fig.pointDist.r*scale);
+  }
+  let s=`<circle cx="${O[0]}" cy="${O[1]}" r="${figR(R)}" `
+    +`fill="${fig.shaded?FIG_FILL:"rgba(125,211,252,0.05)"}" `
+    +`stroke="${FIG_LINE}" stroke-width="2.5"/>`
+    +figDot(O[0],O[1]);
+  if(fig.centerLabel)s+=figText(O[0]-14,O[1]+16,fig.centerLabel,13);
+  const onCircle=deg=>[O[0]+R*Math.cos(deg*Math.PI/180),
+    O[1]+R*Math.sin(deg*Math.PI/180)];
+  if(fig.cyclic){
+    const pts=[-115,-25,65,155].map(onCircle);
+    s+=figPolyShape(pts);
+    s+=figText(pts[0][0]+16,pts[0][1]+20,fig.angleLabel,13)
+      +figText(pts[2][0]-16,pts[2][1]-18,fig.oppositeLabel,15);
+    return s;
+  }
+  if(fig.centralAngle!=null||fig.sameArc){
+    const central=fig.centralAngle||80;
+    const A=onCircle(-90-central/2),B=onCircle(-90+central/2);
+    s+=figSeg(O[0],O[1],A[0],A[1])+figSeg(O[0],O[1],B[0],B[1])
+      +figArc(O[0],O[1],R,-Math.PI/2-central*Math.PI/360,
+        -Math.PI/2+central*Math.PI/360,FIG_ACCENT);
+    if(fig.centralLabel)
+      s+=figText(O[0],O[1]-26,fig.centralLabel,13.5);
+    if(fig.arcLabel)
+      s+=figText(O[0],O[1]-R-13,fig.arcLabel,15);
+    if(fig.inscribedLabel){
+      const C=onCircle(90);
+      s+=figSeg(C[0],C[1],A[0],A[1],{width:2})
+        +figSeg(C[0],C[1],B[0],B[1],{width:2})
+        +figDot(C[0],C[1])+figText(C[0],C[1]-22,fig.inscribedLabel,13.5);
+    }
+    if(fig.sameArc){
+      const C=onCircle(125),D=onCircle(55);
+      s+=figSeg(C[0],C[1],A[0],A[1],{width:2})
+        +figSeg(C[0],C[1],B[0],B[1],{width:2})
+        +figSeg(D[0],D[1],A[0],A[1],{width:2})
+        +figSeg(D[0],D[1],B[0],B[1],{width:2})
+        +figText(C[0]+20,C[1]-12,fig.inscribedLabel,13)
+        +figText(D[0]-20,D[1]-12,fig.inscribed2Label,15);
+    }
+    if(fig.radiusLabel)
+      s+=figText((O[0]+A[0])/2-18,(O[1]+A[1])/2,fig.radiusLabel,13);
+    return s;
+  }
+  if(fig.chordLabel){
+    const r=Number(fig.radiusLabel),d=Number(fig.chordDistLabel);
+    const off=R*d/r,half=Math.sqrt(Math.max(10,R*R-off*off));
+    const y=O[1]-off;
+    s+=figSeg(O[0]-half,y,O[0]+half,y,{color:FIG_ACCENT,width:3})
+      +figSeg(O[0],O[1],O[0],y,{dash:true,color:FIG_MUTED})
+      +figSeg(O[0],O[1],O[0]+half,y,{width:2})
+      +figRightMark(O[0],y,1,0,0,1)
+      +figText(O[0],y-16,fig.chordLabel,15)
+      +figText(O[0]+22,(O[1]+y)/2,fig.chordDistLabel,13)
+      +figText(O[0]+half/2+8,(O[1]+y)/2+16,fig.radiusLabel,13);
+    return s;
+  }
+  if(fig.tangentLabel){
+    const r=Number(fig.radiusLabel),d=Number(fig.distLabel);
+    R=Math.min(64,118*r/d);
+    const P=[O[0]+R*d/r,O[1]];
+    const theta=Math.acos(r/d);
+    const T=[O[0]+R*Math.cos(theta),O[1]-R*Math.sin(theta)];
+    s=`<circle cx="${O[0]}" cy="${O[1]}" r="${figR(R)}" `
+      +`fill="rgba(125,211,252,0.05)" stroke="${FIG_LINE}" stroke-width="2.5"/>`
+      +figDot(O[0],O[1])+figText(O[0]-14,O[1]+16,"O",13)
+      +figSeg(O[0],O[1],T[0],T[1])
+      +figSeg(O[0],O[1],P[0],P[1],{dash:true,color:FIG_MUTED})
+      +figSeg(T[0],T[1],P[0],P[1],{color:FIG_ACCENT,width:3})
+      +figDot(P[0],P[1])+figText(P[0]+4,P[1]+22,fig.pointLabel||"P",13)
+      +figText((O[0]+T[0])/2-12,(O[1]+T[1])/2,fig.radiusLabel,13)
+      +figText((O[0]+P[0])/2,O[1]+20,fig.distLabel,13)
+      +figText((T[0]+P[0])/2+10,(T[1]+P[1])/2-12,fig.tangentLabel,15);
+    return s;
+  }
+  if(fig.pointDist){
+    const scale=R/fig.pointDist.r;
+    const P=[O[0]+fig.pointDist.dist*scale,O[1]];
+    const A=onCircle(-55);
+    s+=figSeg(O[0],O[1],A[0],A[1])
+      +figSeg(O[0],O[1],P[0],P[1],{dash:true,color:FIG_MUTED})
+      +figDot(P[0],P[1])+figText(P[0],P[1]-18,fig.pointLabel||"P",13)
+      +figText((O[0]+A[0])/2+14,(O[1]+A[1])/2-8,fig.radiusLabel,13)
+      +figText((O[0]+P[0])/2,O[1]+20,fig.distLabel,13);
+    return s;
+  }
+  if(fig.diameterLabel){
+    s+=figSeg(O[0]-R,O[1],O[0]+R,O[1],{width:2.5})
+      +figText(O[0],O[1]-16,fig.diameterLabel,
+        fig.diameterLabel==="?"?16:14);
+    if(fig.radiusLabel)
+      s+=figText(O[0]+R/2,O[1]+20,fig.radiusLabel,
+        fig.radiusLabel==="?"?16:13);
+    return s;
+  }
+  const A=onCircle(-40);
+  s+=figSeg(O[0],O[1],A[0],A[1]);
+  if(fig.radiusLabel)
+    s+=figText((O[0]+A[0])/2+16,(O[1]+A[1])/2-10,fig.radiusLabel,13.5);
+  if(fig.pointLabel)
+    s+=figDot(A[0],A[1])+figText(A[0]+14,A[1]-8,fig.pointLabel,13);
+  if(fig.distLabel)
+    s+=figText(O[0]+R+34,O[1]-30,"OP = "+fig.distLabel,13);
+  if(fig.circumferenceLabel)
+    s+=figArc(O[0],O[1],R+9,-2.4,-0.7,FIG_UNKNOWN)
+      +figText(O[0],O[1]-R-16,fig.circumferenceLabel,15);
+  if(fig.insideLabel)
+    s+=figText(O[0],O[1]+34,fig.insideLabel,13);
+  return s;
+},
+parallel(fig){
+  const y1=68,y2=140;
+  const visual=Math.max(42,Math.min(138,fig.angle));
+  const dx=72/Math.tan(visual*Math.PI/180);
+  const T=[168,y1],B=[168-dx,y2];
+  const dir=[B[0]-T[0],B[1]-T[1]];
+  const len=Math.hypot(dir[0],dir[1]);
+  const u=[dir[0]/len,dir[1]/len];
+  const P1=[T[0]-u[0]*34,T[1]-u[1]*34],P2=[B[0]+u[0]*34,B[1]+u[1]*34];
+  let s=figSeg(36,y1,284,y1,{width:3})+figSeg(36,y2,284,y2,{width:3})
+    +figSeg(P1[0],P1[1],P2[0],P2[1],{color:FIG_ACCENT,width:3});
+  const corner=(C,side,vert,label)=>{
+    const mx=C[0]+side*30,my=C[1]+vert*19;
+    return figText(mx,my,label,label==="?"?16:13.5);
+  };
+  s+=corner(T,1,1,fig.angle+"°");
+  if(fig.relation==="corresponding")s+=corner(B,1,1,"?");
+  else if(fig.relation==="alternate")s+=corner(B,-1,-1,"?");
+  else if(fig.relation==="supplementary")s+=corner(B,1,-1,"?");
+  else s+=corner(T,-1,-1,"?");
+  return s;
+},
+quad(fig){
+  let pts;
+  if(fig.shape==="parallelogram"){
+    const h=92;let dx=34;
+    if(fig.angle){
+      dx=h/Math.tan(Math.max(30,Math.min(150,fig.angle))*Math.PI/180);
+      dx=Math.max(-58,Math.min(58,dx));
+    }
+    pts=[[86,158],[238,158],[238+dx,158-h],[86+dx,158-h]];
+  }else if(fig.shape==="rectangle"){
+    const ratio=(fig.w||4)/(fig.h||3);
+    const w=Math.min(196,112*ratio),h=w/ratio;
+    const x=(320-w)/2,y=100-h/2;
+    pts=[[x,y+h],[x+w,y+h],[x+w,y],[x,y]];
+  }else if(fig.shape==="square"){
+    pts=[[104,158],[216,158],[216,46],[104,46]];
+  }else if(fig.shape==="rhombus"){
+    pts=[[66,102],[160,38],[254,102],[160,166]];
+  }else{ // trapezoid
+    const top=fig.top||4,bottom=fig.bottom||8;
+    const bw=200,tw=Math.max(56,bw*top/bottom),h=96;
+    pts=[[160-bw/2,158],[160+bw/2,158],[160+tw/2,158-h],[160-tw/2,158-h]];
+  }
+  let s=figPolyShape(pts);
+  const[A,B,C,D]=pts;
+  const centroid=[(A[0]+B[0]+C[0]+D[0])/4,(A[1]+B[1]+C[1]+D[1])/4];
+  if(fig.diagonals){
+    s+=figSeg(A[0],A[1],C[0],C[1],{dash:true,color:FIG_ACCENT,width:2})
+      +figSeg(B[0],B[1],D[0],D[1],{dash:true,color:FIG_ACCENT,width:2})
+      +figDot(centroid[0],centroid[1]);
+    if(fig.diagLabels)
+      s+=figText(centroid[0]+34,centroid[1]-12,fig.diagLabels[0],13)
+        +figText(centroid[0]-14,centroid[1]+30,fig.diagLabels[1],13);
+    if(fig.diagonalLabel)
+      s+=figText((A[0]+C[0])/2-8,(A[1]+C[1])/2-16,fig.diagonalLabel,13.5);
+    if(fig.halfLabel)
+      s+=figText((A[0]+centroid[0])/2,(A[1]+centroid[1])/2+18,
+        fig.halfLabel,15);
+  }
+  if(fig.diagonalLabel&&!fig.diagonals)
+    s+=figSeg(A[0],A[1],C[0],C[1],{dash:true,color:FIG_ACCENT,width:2})
+      +figText(centroid[0]+16,centroid[1]-14,fig.diagonalLabel,15);
+  if(fig.angleLabel)
+    s+=figText(A[0]+30,A[1]-18,fig.angleLabel,13.5);
+  if(fig.oppositeLabel)
+    s+=figText(C[0]-30,C[1]+20,fig.oppositeLabel,16);
+  if(fig.adjacentLabel)
+    s+=figText(B[0]-30,B[1]-18,fig.adjacentLabel,16);
+  if(fig.baseLabel)
+    s+=figText((A[0]+B[0])/2,A[1]+20,fig.baseLabel,13.5);
+  if(fig.topLabel)
+    s+=figText((C[0]+D[0])/2,C[1]-16,fig.topLabel,13.5);
+  if(fig.sideLabel)
+    s+=figText(A[0]-20,(A[1]+D[1])/2,fig.sideLabel,13.5);
+  if(fig.heightLabel){
+    const hx=D[0];
+    s+=figSeg(hx,D[1],hx,A[1],{dash:true,color:FIG_MUTED,width:2})
+      +figRightMark(hx,A[1],1,0,0,-1)
+      +figText(hx+18,(D[1]+A[1])/2,fig.heightLabel,13.5);
+  }
+  if(fig.midlineLabel){
+    const my=(A[1]+D[1])/2;
+    const lx=(A[0]+D[0])/2,rx=(B[0]+C[0])/2;
+    s+=figSeg(lx,my,rx,my,{dash:true,color:FIG_ACCENT,width:2.5})
+      +figText(160,my-15,fig.midlineLabel,15);
+  }
+  if(fig.growLabel){
+    s+=`<rect x="${A[0]}" y="${A[1]-78}" width="78" height="78" `
+      +`fill="none" stroke="${FIG_MUTED}" stroke-width="2" stroke-dasharray="6 5"/>`
+      +figText(A[0]+39,A[1]-39,"x",14)
+      +figText(C[0]+34,(C[1]+D[1])/2+30,fig.growLabel,12);
+  }
+  if(fig.insideLabel)
+    s+=figText(centroid[0],centroid[1]+(fig.diagonals?34:4),
+      fig.insideLabel,13);
+  return s;
+},
+similar(fig){
+  const ratio=Math.min(fig.scale||2,2.1);
+  let s="";
+  if(fig.shape==="square"){
+    const s1=48,s2=s1*ratio;
+    s+=figPolyShape([[58,158],[58+s1,158],[58+s1,158-s1],[58,158-s1]])
+      +figPolyShape([[150,158],[150+s2,158],[150+s2,158-s2],[150,158-s2]])
+      +figText(58+s1/2,176,fig.smallLabel,13)
+      +figText(150+s2/2,176,fig.bigLabel,13);
+    return s;
+  }
+  const b1=72,h1=58,b2=b1*ratio,h2=h1*ratio;
+  s+=figPolyShape([[42,158],[42+b1,158],[42+b1*0.38,158-h1]])
+    +figPolyShape([[150,158],[150+b2,158],[150+b2*0.38,158-h2]])
+    +figText(42+b1/2,176,fig.smallLabel,13)
+    +figText(150+b2/2,176,fig.bigLabel,13);
+  return s;
+},
+segmentRatio(fig){
+  const A=[160,34],B=[66,166],C=[254,166];
+  let t=0.45;
+  const ad=Number(fig.adLabel),db=Number(fig.dbLabel);
+  if(Number.isFinite(ad)&&Number.isFinite(db)&&ad+db>0)t=ad/(ad+db);
+  const D=[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];
+  const E=[A[0]+(C[0]-A[0])*t,A[1]+(C[1]-A[1])*t];
+  let s=figPolyShape([A,B,C])
+    +figSeg(D[0],D[1],E[0],E[1],{color:FIG_ACCENT,width:3.5})
+    +figText(A[0],A[1]-14,"A",13)+figText(B[0]-12,B[1]+8,"B",13)
+    +figText(C[0]+12,C[1]+8,"C",13)
+    +figText(D[0]-16,D[1],"D",13)+figText(E[0]+16,E[1],"E",13);
+  if(fig.adLabel)s+=figText((A[0]+D[0])/2-20,(A[1]+D[1])/2,fig.adLabel,13);
+  if(fig.dbLabel)s+=figText((D[0]+B[0])/2-22,(D[1]+B[1])/2,fig.dbLabel,13.5);
+  if(fig.deLabel)s+=figText(160,D[1]-15,fig.deLabel,15);
+  if(fig.bcLabel)s+=figText(160,184,fig.bcLabel,13.5);
+  if(fig.ratioLabel)s+=figText(160,192,fig.ratioLabel,12.5);
+  if(fig.wholeLabel)
+    s+=figText((A[0]+B[0])/2-38,(A[1]+B[1])/2,fig.wholeLabel,13);
+  if(fig.midpoints){
+    const tick=(p,q)=>{const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;
+      return figSeg(mx-5,my+5,mx+5,my-5,{color:FIG_ACCENT,width:2.5});};
+    s+=tick(A,D)+tick(D,B)+tick(A,E)+tick(E,C);
+  }
+  return s;
+},
+shadow(fig){
+  const treeH=fig.h*fig.shadow2/fig.shadow;
+  const unit=Math.min(118/Math.max(fig.h,treeH),
+    86/Math.max(fig.shadow,fig.shadow2));
+  const ground=166,poleX=74,treeX=196;
+  const poleTop=ground-fig.h*unit,treeTop=ground-treeH*unit;
+  let s=figSeg(30,ground,296,ground,{width:3})
+    +figSeg(poleX,ground,poleX,poleTop,{width:5,color:FIG_ACCENT})
+    +figSeg(treeX,ground,treeX,treeTop,{width:7,color:"#4ade80"})
+    +`<circle cx="${treeX}" cy="${figR(treeTop-8)}" r="17" `
+    +`fill="rgba(74,222,128,0.35)" stroke="#4ade80" stroke-width="2"/>`
+    +figSeg(poleX,poleTop,poleX+fig.shadow*unit,ground,
+      {dash:true,color:FIG_UNKNOWN,width:2})
+    +figSeg(treeX,treeTop,treeX+fig.shadow2*unit,ground,
+      {dash:true,color:FIG_UNKNOWN,width:2})
+    +figSeg(poleX,ground,poleX+fig.shadow*unit,ground,
+      {color:FIG_MUTED,width:5})
+    +figSeg(treeX,ground,treeX+fig.shadow2*unit,ground,
+      {color:FIG_MUTED,width:5})
+    +figText(poleX-20,(ground+poleTop)/2,String(fig.h),13)
+    +figText(poleX+fig.shadow*unit/2,ground+17,String(fig.shadow),13)
+    +figText(treeX-24,(ground+treeTop)/2,"?",16)
+    +figText(treeX+fig.shadow2*unit/2,ground+17,String(fig.shadow2),13);
+  return s;
+},
+congruent(fig){
+  const tri=(ox)=>[[ox,158],[ox+92,158],[ox+30,58]];
+  const t1=tri(36),t2=tri(192);
+  let s=figPolyShape(t1)+figPolyShape(t2);
+  const names1=["A","B","C"],names2=["D","E","F"];
+  t1.forEach((p,i)=>{s+=figText(p[0]+(i===1?12:-10),p[1]+(i===2?-14:16),names1[i],13);});
+  t2.forEach((p,i)=>{s+=figText(p[0]+(i===1?12:-10),p[1]+(i===2?-14:16),names2[i],13);});
+  if(fig.sideLabel)
+    s+=figText((t1[0][0]+t1[1][0])/2,176,fig.sideLabel,13.5);
+  if(fig.unknownSide)
+    s+=figText((t2[0][0]+t2[1][0])/2,176,"?",16);
+  if(fig.angleLabel)
+    s+=figText(t1[0][0]+26,t1[0][1]-16,fig.angleLabel,13);
+  if(fig.unknownAngle)
+    s+=figText(t2[0][0]+26,t2[0][1]-16,"?",16);
+  if(fig.sides){
+    s+=figText((t1[0][0]+t1[1][0])/2,176,fig.sides[0],13)
+      +figText((t1[1][0]+t1[2][0])/2+18,(t1[1][1]+t1[2][1])/2,fig.sides[1],13)
+      +figText((t1[0][0]+t1[2][0])/2-18,(t1[0][1]+t1[2][1])/2,fig.sides[2],13);
+  }
+  return s;
+},
+midperp(fig){
+  const A=[66,160],B=[254,160],M=[160,160],P=[160,52];
+  let s=figSeg(A[0],A[1],B[0],B[1],{width:3})
+    +figSeg(P[0],P[1],A[0],A[1])+figSeg(P[0],P[1],B[0],B[1])
+    +figSeg(P[0],P[1],M[0],M[1],{dash:true,color:FIG_ACCENT})
+    +figRightMark(M[0],M[1],1,0,0,-1)
+    +figDot(P[0],P[1])+figDot(M[0],M[1])
+    +figText(A[0],A[1]+20,"A",13)+figText(B[0],B[1]+20,"B",13)
+    +figText(M[0],M[1]+20,"M",13)+figText(P[0],P[1]-16,"P",13)
+    +figText((P[0]+A[0])/2-16,(P[1]+A[1])/2,fig.paLabel,13.5)
+    +figText((P[0]+B[0])/2+16,(P[1]+B[1])/2,fig.pbLabel,15);
+  if(fig.abLabel)s+=figText(160,184,fig.abLabel,13.5);
+  return s;
+},
+angleBisector(fig){
+  const A=[64,160],ang=(fig.angle||72)*Math.PI/180;
+  const B=[272,160];
+  const C=[A[0]+208*Math.cos(ang),A[1]-208*Math.sin(ang)];
+  const mid=ang/2;
+  const P=[A[0]+128*Math.cos(mid),A[1]-128*Math.sin(mid)];
+  let s=figSeg(A[0],A[1],B[0],B[1],{width:3})
+    +figSeg(A[0],A[1],C[0],C[1],{width:3})
+    +figSeg(A[0],A[1],P[0],P[1],{dash:true,color:FIG_ACCENT})
+    +figDot(P[0],P[1])+figText(P[0]+14,P[1]-8,"P",13)
+    +figText(A[0]-12,A[1]+12,"A",13);
+  if(fig.partLabel)
+    s+=figText(A[0]+76*Math.cos(mid/2),A[1]-76*Math.sin(mid/2),
+      fig.partLabel,13);
+  if(fig.wholeLabel)
+    s+=figText(A[0]+112*Math.cos(ang*0.78),A[1]-112*Math.sin(ang*0.78),
+      fig.wholeLabel,15);
+  if(fig.distLabel){
+    const foot1=[P[0],160];
+    const t=(P[0]-A[0])*Math.cos(ang)+(P[1]-A[1])*(-Math.sin(ang));
+    const foot2=[A[0]+t*Math.cos(ang),A[1]-t*Math.sin(ang)];
+    s+=figSeg(P[0],P[1],foot1[0],foot1[1],{dash:true,color:FIG_MUTED,width:2})
+      +figSeg(P[0],P[1],foot2[0],foot2[1],{dash:true,color:FIG_MUTED,width:2})
+      +figRightMark(foot1[0],foot1[1],1,0,0,-1)
+      +figText(P[0]+20,(P[1]+160)/2,fig.distLabel,13.5);
+    if(fig.distUnknown)
+      s+=figText((P[0]+foot2[0])/2-16,(P[1]+foot2[1])/2,"?",15);
+  }
+  return s;
+},
+centroid(fig){
+  const A=[160,36],B=[62,166],C=[258,166],M=[160,166];
+  const G=[160,36+(166-36)*2/3];
+  return figPolyShape([A,B,C])
+    +figSeg(A[0],A[1],M[0],M[1],{dash:true,color:FIG_ACCENT})
+    +figDot(G[0],G[1],true)+figDot(M[0],M[1])
+    +figText(A[0],A[1]-14,"A",13)+figText(B[0]-12,B[1]+8,"B",13)
+    +figText(C[0]+12,C[1]+8,"C",13)+figText(M[0],M[1]+17,"M",13)
+    +figText(G[0]+16,G[1],"G",13)
+    +figText(G[0]-30,(A[1]+G[1])/2,fig.partLabel,14)
+    +figText(M[0]+36,(G[1]+M[1])/2,fig.medianLabel,13.5);
+},
+circum(fig){
+  const O=[160,100],R=72;
+  let s=`<circle cx="${O[0]}" cy="${O[1]}" r="${R}" `
+    +`fill="rgba(125,211,252,0.05)" stroke="${FIG_LINE}" stroke-width="2.5"/>`;
+  if(fig.right){
+    const A=[O[0]-R,O[1]],B=[O[0]+R,O[1]],C=[O[0]-20,O[1]-69];
+    s+=figPolyShape([A,B,C])
+      +figSeg(O[0],O[1],C[0],C[1],{dash:true,color:FIG_ACCENT})
+      +figDot(O[0],O[1])+figText(O[0],O[1]+20,"O",13)
+      +figText(O[0],O[1]+42,fig.hypLabel,13.5)
+      +figText((O[0]+C[0])/2+18,(O[1]+C[1])/2,fig.radiusLabel,15);
+    return s;
+  }
+  const pts=[-90,150,30].map(d=>[O[0]+R*Math.cos(d*Math.PI/180),
+    O[1]+R*Math.sin(d*Math.PI/180)]);
+  s+=figPolyShape(pts)
+    +figSeg(O[0],O[1],pts[0][0],pts[0][1],{color:FIG_ACCENT,width:2.5})
+    +figSeg(O[0],O[1],pts[2][0],pts[2][1],
+      {dash:true,color:FIG_MUTED,width:2})
+    +figDot(O[0],O[1])+figText(O[0]-14,O[1]+14,"O",13)
+    +figText(O[0]+20,(O[1]+pts[0][1])/2,fig.radiusLabel,13.5)
+    +figText((O[0]+pts[2][0])/2+10,(O[1]+pts[2][1])/2+16,
+      fig.otherLabel,15);
+  return s;
+},
+incenter(fig){
+  const A=[86,44],B=[62,166],C=[262,166];
+  const I=[128,124],r=42;
+  let s=figPolyShape([A,B,C])
+    +`<circle cx="${I[0]}" cy="${I[1]}" r="${r}" fill="rgba(125,211,252,0.08)" `
+    +`stroke="${FIG_ACCENT}" stroke-width="2.5"/>`
+    +figDot(I[0],I[1])+figText(I[0]+15,I[1]-8,"I",13)
+    +figText(A[0]-10,A[1]-10,"A",13)+figText(B[0]-12,B[1]+8,"B",13)
+    +figText(C[0]+12,C[1]+8,"C",13);
+  if(fig.angleLabel)
+    s+=figSeg(A[0],A[1],I[0],I[1],{dash:true,color:FIG_MUTED,width:2})
+      +figText(A[0]+34,A[1]+30,fig.angleLabel,13);
+  if(fig.partLabel)
+    s+=figText(A[0]+52,A[1]+52,fig.partLabel,15);
+  if(fig.bicLabel)
+    s+=figSeg(I[0],I[1],B[0],B[1],{dash:true,color:FIG_MUTED,width:2})
+      +figSeg(I[0],I[1],C[0],C[1],{dash:true,color:FIG_MUTED,width:2})
+      +figText(I[0]+8,I[1]+30,fig.bicLabel,15);
+  if(fig.distLabel)
+    s+=figSeg(I[0],I[1],I[0],166,{dash:true,color:FIG_MUTED,width:2})
+      +figRightMark(I[0],166,1,0,0,-1)
+      +figText(I[0]+20,(I[1]+166)/2,fig.distLabel,13.5)
+      +figText(196,120,fig.otherDistLabel||"",15);
+  return s;
+},
+dice(fig){
+  let s="";
+  for(let v=1;v<=6;v++){
+    const x=34+(v-1)*43,hl=fig.highlight.includes(v);
+    s+=`<rect x="${x}" y="72" width="38" height="38" rx="8" `
+      +`fill="${hl?FIG_ACCENT:"rgba(148,163,184,0.13)"}" `
+      +`fill-opacity="${hl?0.8:1}" stroke="${FIG_LINE}" stroke-width="2"/>`
+      +figText(x+19,91,String(v),17);
+  }
+  return s+figText(160,140,"骰子點數 1～6",12);
+},
+cards(fig){
+  let s="";const per=10,cw=27,ch=34;
+  for(let v=1;v<=fig.total;v++){
+    const i=v-1,x=24+(i%per)*cw,y=34+Math.floor(i/per)*44;
+    const hl=v%2===0;
+    s+=`<rect x="${x}" y="${y}" width="24" height="${ch}" rx="4" `
+      +`fill="${hl?FIG_ACCENT:"rgba(148,163,184,0.13)"}" `
+      +`fill-opacity="${hl?0.8:1}" stroke="${FIG_LINE}" stroke-width="1.2"/>`
+      +figText(x+12,y+ch/2,String(v),11);
+  }
+  return s+figText(160,34+Math.ceil(fig.total/per)*44+8,
+    "偶數卡片",12);
+},
+solid(fig){
+  const L=fig.labels||{};
+  if(fig.shape==="box"){
+    const A=[84,158],B=[206,158],C=[206,72],D=[84,72];
+    const off=[40,-30];
+    const A2=[A[0]+off[0],A[1]+off[1]],B2=[B[0]+off[0],B[1]+off[1]],
+          C2=[C[0]+off[0],C[1]+off[1]],D2=[D[0]+off[0],D[1]+off[1]];
+    let s=figPolyShape([A,B,C,D],fig.front?"rgba(125,211,252,0.3)":FIG_FILL)
+      +figSeg(D[0],D[1],D2[0],D2[1])+figSeg(C[0],C[1],C2[0],C2[1])
+      +figSeg(B[0],B[1],B2[0],B2[1])
+      +figSeg(D2[0],D2[1],C2[0],C2[1])+figSeg(C2[0],C2[1],B2[0],B2[1])
+      +figSeg(A[0],A[1],A2[0],A2[1],{dash:true,color:FIG_MUTED})
+      +figSeg(A2[0],A2[1],B2[0],B2[1],{dash:true,color:FIG_MUTED})
+      +figSeg(A2[0],A2[1],D2[0],D2[1],{dash:true,color:FIG_MUTED})
+      +figText((A[0]+B[0])/2,176,L.a,13.5)
+      +figText(B[0]+20,(B[1]+C[1])/2,L.c,13.5)
+      +figText((B[0]+B2[0])/2+14,(B[1]+B2[1])/2+12,L.b,13.5);
+    if(fig.front)s+=figText((A[0]+B[0])/2,(A[1]+C[1])/2,"前視圖",13);
+    return s;
+  }
+  if(fig.shape==="cylinder"){
+    const cx=150,rx=64,ry=17,top=52,bottom=158;
+    return `<path d="M ${cx-rx} ${top} L ${cx-rx} ${bottom} `
+      +`A ${rx} ${ry} 0 0 0 ${cx+rx} ${bottom} L ${cx+rx} ${top}" `
+      +`fill="${FIG_FILL}" stroke="${FIG_LINE}" stroke-width="2.5"/>`
+      +`<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" `
+      +`fill="rgba(125,211,252,0.2)" stroke="${FIG_LINE}" stroke-width="2.5"/>`
+      +figSeg(cx,top,cx+rx,top,{color:FIG_ACCENT,width:2.5})
+      +figDot(cx,top)
+      +figText(cx+rx/2,top-14,L.r,13.5)
+      +figText(cx+rx+24,(top+bottom)/2,L.h,13.5);
+  }
+  if(fig.shape==="cone"){
+    const apex=[150,40],cx=150,cy=158,rx=70,ry=17;
+    let s=`<path d="M ${apex[0]} ${apex[1]} L ${cx-rx} ${cy} `
+      +`A ${rx} ${ry} 0 0 0 ${cx+rx} ${cy} Z" fill="${FIG_FILL}" `
+      +`stroke="${FIG_LINE}" stroke-width="2.5"/>`
+      +`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" `
+      +`stroke="${FIG_MUTED}" stroke-width="1.8" stroke-dasharray="6 5"/>`
+      +figSeg(cx,cy,cx+rx,cy,{color:FIG_ACCENT,width:2.5})
+      +figText(cx+rx/2,cy+22,L.r,13.5);
+    if(L.h)
+      s+=figSeg(apex[0],apex[1],cx,cy,{dash:true,color:FIG_MUTED,width:2})
+        +figText(cx-18,(apex[1]+cy)/2,L.h,13.5);
+    if(L.slant)
+      s+=figText((apex[0]+cx+rx)/2+18,(apex[1]+cy)/2,L.slant,14);
+    return s;
+  }
+  if(fig.shape==="prism"){
+    const A=[76,158],B=[196,158],C=[76,66],off=[46,-26];
+    const A2=[A[0]+off[0],A[1]+off[1]],B2=[B[0]+off[0],B[1]+off[1]],
+          C2=[C[0]+off[0],C[1]+off[1]];
+    return figPolyShape([A,B,C])
+      +figSeg(A[0],A[1],A2[0],A2[1])+figSeg(B[0],B[1],B2[0],B2[1])
+      +figSeg(C[0],C[1],C2[0],C2[1])
+      +figSeg(A2[0],A2[1],B2[0],B2[1])+figSeg(B2[0],B2[1],C2[0],C2[1])
+      +figSeg(C2[0],C2[1],A2[0],A2[1])
+      +figRightMark(A[0],A[1],1,0,0,-1)
+      +figText((A[0]+B[0])/2,176,L.a,13.5)
+      +figText(A[0]-18,(A[1]+C[1])/2,L.b,13.5)
+      +figText((B[0]+B2[0])/2+14,(B[1]+B2[1])/2+12,L.c,13.5);
+  }
+  // pyramid
+  const A=[76,158],B=[220,158],C=[258,120],D=[114,120],apex=[167,42];
+  const center=[167,139];
+  return figPolyShape([A,B,C,D])
+    +figSeg(apex[0],apex[1],A[0],A[1])+figSeg(apex[0],apex[1],B[0],B[1])
+    +figSeg(apex[0],apex[1],C[0],C[1])+figSeg(apex[0],apex[1],D[0],D[1])
+    +figSeg(apex[0],apex[1],center[0],center[1],
+      {dash:true,color:FIG_MUTED,width:2})
+    +figText((A[0]+B[0])/2,176,L.a,13.5)
+    +figText((B[0]+C[0])/2+18,(B[1]+C[1])/2+8,L.b,13.5)
+    +figText(center[0]+18,(apex[1]+center[1])/2,L.c,13.5);
+}
+};
+
 
 /* ---------- 等級 / 稱號 ---------- */
 const levelFromXp=xp=>Math.floor(Math.sqrt(xp/120))+1;
@@ -7447,6 +10043,7 @@ function renderLobby(){
         <button class="btn primary" id="btnContinue">繼續修煉</button>
         <button class="btn ghost" id="btnRestart">重新開始</button></div></div>`;
     $("btnContinue").addEventListener("click",()=>{sfx.click();G=prog;ensureRunTracking();
+      guardResumeQuestions();
       G.shownKey="";if(G.training)G.training.shownKey="";
       busy=false;renderBattle();showScreen("game");
       emitEvent("run_resumed",{},{questionIndex:G.qIndex,hp:G.hp,streak:G.streak,
@@ -8000,6 +10597,7 @@ function newQuestion(qOverride,planOverride){
   const type=planOverride&&planOverride.requestedType
     ?planOverride.requestedType:chooseQuestionType(stage,G.categoryId);
   const plan=planOverride||adjustedCoeffPlan(type);
+  if(qOverride&&!guardAccept(qOverride))qOverride=null; // AI 題不合格改用離線題
   G.currentQ=qOverride||generateUnique(plan.effectiveType||type,effectiveLvl(),
     {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan,stage,G.categoryId);
   attachStageMeta(G.currentQ,stage);
@@ -8124,6 +10722,9 @@ function renderQuestion(){
   $("qTypeTag").outerHTML=`<span class="badge" id="qTypeTag" style="border:1px solid ${ab.color};color:${ab.color}">${ab.icon} ${ab.short||ab.name}・${esc(q.exampleCategoryName||G.categoryName||"全部混合")}</span>`;
   $("qBuffText").textContent=inTrain?"基礎特訓：連對 2 題解除":buffText();
   $("qStem").innerHTML=sanitizeMathHTML(q.stem);
+  const figEl=$("qFigure");
+  if(figEl){const svg=q.fig?figureSVG(q.fig):"";
+    figEl.innerHTML=svg;figEl.style.display=svg?"":"none";}
   $("mechaHint").style.display=(!inTrain&&G.mechaHintShown)?"":"none";
   if(!inTrain&&G.mechaHintShown)$("mechaHint").innerHTML=`🤖 數據機甲提示：${esc(G.currentQ.hint)}`;
   $("optGrid").innerHTML=opts.map((o,i)=>`
@@ -9576,6 +12177,7 @@ function buildBackendQuestion(data,type,plan,stage,mode,categoryId){
   }
   /* 簽章或正規化係數組與近期/本次修煉重複就不合格，改用離線生成器 */
   if(isDuplicateQuestion(q,G?G.runSigs:[],G?G.runCoefSigs:[]))return null;
+  if(!guardAccept(q))return null; // AI 題同樣逐題驗算，不合格改用離線題
   rememberQuestion(q);
   return q;
 }
@@ -21874,7 +24476,70 @@ window.MQ.v7=window.MQ.v9;
       Object.assign({},completeCfg,
         {gradeClassCounts:{"7":15,"8":12,"9":17}})),
     "後端 classConfig 完整性／比對檢查失敗");
+  /* 即時驗算防護：故意注入錯誤題目必須攔截，正常題目不誤攔 */
+  const guardBase=(stem,correct,ds,extra)=>Object.assign({
+    type:"test",label:"測試",stem,correct,distractors:ds,
+    explain:"說明",hint:"提示",source:"offline",sig:"test|1"},extra||{});
+  const guardM=v=>`<span class="math">${v}</span>`;
+  console.assert(!verifyQuestion(guardBase(
+    "小明今年 x 歲，爸爸比他大 34 歲，兩人年齡和是 42 歲。小明今年幾歲？",
+    guardM(8),[guardM(42),guardM(34),guardM(7)])).ok
+    &&verifyQuestion(guardBase(
+    "小明今年 x 歲，爸爸比他大 34 歲，兩人年齡和是 42 歲。小明今年幾歲？",
+    guardM(4),[guardM(38),guardM(34),guardM(3)])).ok,
+    "驗算防護年齡題檢查失敗");
+  console.assert(!verifyQuestion(guardBase("下列哪一個數最大？",
+    guardM(0),[guardM(-10),guardM(-5),guardM(17)])).ok,
+    "驗算防護比大小第二正解檢查失敗");
+  console.assert(!verifyQuestion(guardBase(
+    "全班 100 人中有 19 人喜歡籃球，占全班百分之幾？",
+    guardM("19%"),
+    ['<span class="math"><span class="frac"><span class="num">19</span>'
+      +'<span class="den">100</span></span></span>',
+     guardM("81%"),guardM("10%")])).ok,
+    "驗算防護數值等值重複檢查失敗");
+  console.assert(!verifyQuestion(guardBase("計算 3 + 4。",
+    guardM(7),[guardM(6),guardM("NaN"),guardM(8)])).ok
+    &&!verifyQuestion(guardBase("計算 3 + 4。",
+    guardM(7),[guardM(6),guardM(10007),guardM(8)])).ok
+    &&!verifyQuestion(guardBase("計算 3 + 4。",
+    guardM(7),[guardM(6),"",guardM(8)])).ok,
+    "驗算防護空白／NaN／補位選項檢查失敗");
+  console.assert(verifyQuestion(guardBase(
+    "將 32 : 40 化成最簡整數比，結果為何？",
+    guardM("4 : 5"),[guardM("32 : 40"),guardM("5 : 4"),guardM("8 : 10")])).ok,
+    "驗算防護化簡比誤攔檢查失敗");
+  console.assert(verifyQuestion(safeFallbackQuestion(
+    stageById("g7uc1s1"),"")).ok,"安全題型驗算檢查失敗");
+  /* 幾何題圖形：依參數繪製、標示已知量、通過驗算；AI 題不顯示假圖 */
+  const geoQ=genSectionQuestion(stageById("g8dc3s1"),1,0,null);
+  geoQ.fig=figureForQuestion(geoQ);
+  console.assert(geoQ.fig&&figureSVG(geoQ.fig).includes("<svg")
+    &&verifyQuestion(geoQ).ok,"幾何題圖形檢查失敗",geoQ.sig);
+  console.assert(!verifyQuestion(guardBase(
+    "三角形兩內角是 30°、60°，第三個內角是多少度？",
+    guardM("90°"),[guardM("60°"),guardM("120°"),guardM("30°")],
+    {source:"openai",
+     fig:{kind:"triangle",givens:[30,60],angles:[30,60,"?"]}})).ok,
+    "AI 題不顯示假圖檢查失敗");
+  /* 統計圖表：相對次數總和 100%、累積最後一點＝總次數／100%，
+     竄改任一點數據必須被攔截重出 */
+  const chartData=[3,5,5,7,9,9,9,12,14];
+  const chartOk=["histogram","freqLine","relFreqLine",
+    "cumFreqLine","cumRelLine"].every(kind=>{
+      const fig=chartFig(kind,chartData);
+      const relSum=fig.classes.reduce((sum,c)=>sum+c.rel,0);
+      const last=fig.classes[fig.classes.length-1];
+      return Math.abs(relSum-1)<1e-9&&last.cum===chartData.length
+        &&Math.abs(last.cumRel-1)<1e-9
+        &&verifyChart(fig).length===0
+        &&figureSVG(fig).includes("<svg");});
+  const chartBad=chartFig("cumFreqLine",chartData);
+  chartBad.classes[0].cum+=1;
+  console.assert(chartOk&&verifyChart(chartBad).length>0,
+    "統計圖表逐點驗算檢查失敗");
 })();
+
 </script>
 </body>
 </html>
