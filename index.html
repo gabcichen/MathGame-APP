@@ -344,6 +344,18 @@ sup{font-size:.62em}
 .cert{border:3px double var(--gold);border-radius:18px;padding:24px;text-align:center;line-height:1.9;
   background:linear-gradient(170deg,#fff8e1,#ffe9b8);color:#3a2a05}
 .cert .serial{font-family:Rajdhani,monospace;font-weight:700;letter-spacing:.12em}
+.cert .voucherStatus{display:inline-block;margin-top:8px;padding:5px 16px;border-radius:999px;
+  font-weight:900;font-size:15px}
+.cert .voucherStatus.pending{background:#b45309;color:#fff7e6}
+.cert .voucherStatus.redeemed{background:#15803d;color:#ecfdf5}
+.cert .voucherStatus.cancelled{background:#6b7280;color:#f9fafb}
+.cert.done{opacity:.92}
+.voucherList{display:grid;gap:10px;margin:10px 0 4px}
+.voucherRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;
+  border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;line-height:1.65;
+  background:linear-gradient(170deg,#6e4a05,#2c1e04 60%,#171243)}
+.voucherRow.done{border-color:var(--line);background:rgba(255,255,255,.04);opacity:.85}
+.voucherRow .voucherMeta{color:var(--muted);font-size:13px}
 /* mistakes flashcards */
 .flashGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px;margin-top:14px}
 .flash{perspective:1100px;min-height:300px;cursor:pointer}
@@ -2073,7 +2085,7 @@ body.intro-lock{overflow:hidden}
           </div>
           <div class="teacherCard">
             <h3>✨ 自訂獎勵卡</h3>
-            <p class="muted small" style="line-height:1.75;margin:0">自己增設可兌現的獎勵卡；學生集滿 3 張同款後向你兌換。停用後不能再發放，已發出的卡不受影響。</p>
+            <p class="muted small" style="line-height:1.75;margin:0">自己增設可兌現的獎勵卡；學生集滿 3 張同款後生成兌換憑證，當場出示給你，你在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。停用後不能再發放，已發出的卡不受影響。</p>
             <div class="formGrid">
               <div><label class="f" for="tpCustomIcon">圖示（本機顯示）</label>
                 <input type="text" id="tpCustomIcon" maxlength="4" placeholder="例如 🌟"></div>
@@ -2400,7 +2412,8 @@ body.intro-lock{overflow:hidden}
     <b class="gold">② 戰鬥卡</b>：在教師指派小節每完成 <b class="gold">10 題</b>抽 1 張（魔法／攻擊／防禦三選一），
     存入卡包，可在任何一題作答前啟用（每題限用 1 張）。<br>
     <b class="gold">③ 實質獎勵卡</b>：在教師指派小節每完成 <b class="gold">20 題</b>抽 1 張（三選一），
-    集滿 <b class="gold">3 張同款</b>向數學老師兌換實質獎勵；可跨小節、跨次累積。
+    集滿 <b class="gold">3 張同款</b>生成兌換憑證，當場出示給數學老師，老師在憑證畫面按下「兌換」即核銷，
+    並同時給你實體卡；核銷前憑證可取消並退回 3 張，核銷後憑證失效、不可重複使用。可跨小節、跨次累積。
     自主學習小節與基礎特訓只給經驗值，不推進戰鬥卡與實質獎勵卡進度。
   </p>
   <div id="battleCardBook"></div>
@@ -2453,7 +2466,7 @@ body.intro-lock{overflow:hidden}
 </div></div>
 
 <div class="modal" id="modalRedeem"><div class="box panel" style="max-width:560px">
-  <div class="modalHead"><h2>🎫 向老師兌換</h2><button class="iconBtn" data-close="modalRedeem" aria-label="關閉">✕</button></div>
+  <div class="modalHead"><h2>🎫 兌換憑證</h2><button class="iconBtn" data-close="modalRedeem" aria-label="關閉">✕</button></div>
   <div id="redeemForm">
     <p class="muted" id="redeemWhat" style="line-height:1.7"></p>
     <label class="f" for="redeemSeat">座號 *</label><input type="number" id="redeemSeat" min="1" max="60">
@@ -4081,7 +4094,10 @@ const partnerById=id=>PARTNERS.find(p=>p.id===id);
    ① 回合卡：每解一題隨機得一張，下一題自動啟用、用完消失，只保留一張不累積。
    ② 戰鬥卡（魔法／攻擊／防禦）：教師指派小節每完成 10 題抽一張（三選一），
       存入卡包，可在任何一題作答前啟用，每題限用一張。
-   ③ 實質獎勵卡：教師指派小節每完成 20 題抽一張（三選一），集滿 3 張同款兌換；
+   ③ 實質獎勵卡：教師指派小節每完成 20 題抽一張（三選一），集滿 3 張同款生成
+      兌換憑證（扣除 3 張），學生當場出示給老師，老師在憑證畫面按下「兌換」
+      即核銷並同時給學生實體卡；核銷前可取消憑證退回 3 張，核銷後憑證失效
+      不可重用、不可取消。教師自訂卡同樣適用此流程。
       以數學任課老師跨班都能兌現為原則，不放導師專屬獎勵。
    未指派小節與基礎特訓只給經驗值，不推進②③進度（①為戰鬥機制，解題即得）。
    舊存檔遷移：舊 rewardProgress（朝 10 題）同時保留為實質獎勵進度（朝 20 題）
@@ -4138,23 +4154,44 @@ BATTLE_CARDS.forEach(c=>{
 const saveBattleCards=()=>{LS.set("mq_battleCards",battleCards);
   markGameSaveDirty("battle_cards");};
 const REWARD_CARDS=[
- {id:"homeworkReduction",name:"數學作業減量卡",icon:"✂️",group:"學習支援",
-  desc:"下一次數學練習作業可少寫 2 題重複練習（核心題不免，老師指定可減題目）"},
  {id:"late",name:"數學作業寬限卡",icon:"🕊️",group:"學習支援",
   desc:"數學作業可延後 1 天繳交一次（需在原期限前先告知老師）"},
  {id:"correctionHelp",name:"訂正救援卡",icon:"🛟",group:"學習支援",
   desc:"數學訂正卡關時，可換老師一次關鍵提示或範例講解"},
- {id:"callout",name:"課堂求救卡",icon:"🆘",group:"學習支援",
+ {id:"callout",name:"課堂求救卡",icon:"🆘",group:"課堂支援",
   desc:"數學課被點名回答時，可求救或請一位同學支援一次"},
- {id:"seatChoice",name:"數學課選座位卡",icon:"💺",group:"課堂選擇",
-  desc:"數學課可優先選座位一次（依當天教室座位安排）"},
- {id:"partnerChoice",name:"選夥伴卡",icon:"🤝",group:"課堂選擇",
-  desc:"數學分組活動可優先選一位夥伴一次（老師保留必要調整權）"},
- {id:"topicChoice",name:"複習主題指定卡",icon:"🎯",group:"課堂選擇",
-  desc:"可指定下一次全班複習的一個小節或例題類型"},
+ {id:"classSkip",name:"數學課課堂免答卡",icon:"🙋",group:"課堂支援",
+  desc:"數學課被點名時，可出示實體卡免答一次"},
  {id:"songChoice",name:"下課點歌卡",icon:"🎵",group:"榮譽體驗",
   desc:"數學課前或下課可點一首適合播放的歌（老師審核）"}
 ];
+/* 已移除的實質獎勵卡（數學作業減量、數學課選座位、選夥伴、複習主題指定，
+   以及更早的導師型卡 notebook／duty）：學生已持有的張數等量轉換為訂正救援卡。
+   轉換在所有讀入路徑（本機存檔、雲端快照、後端事件權威、教師發放）一致套用，
+   且轉換後刪除舊卡鍵，重跑不重複轉換、同步合併不倒退。 */
+const LEGACY_REWARD_CARD_MAP={notebook:"correctionHelp",duty:"correctionHelp",
+  homeworkReduction:"correctionHelp",seatChoice:"correctionHelp",
+  partnerChoice:"correctionHelp",topicChoice:"correctionHelp"};
+function convertLegacyRewardCards(map){
+  if(!map||typeof map!=="object"||Array.isArray(map))return false;
+  let changed=false;
+  Object.keys(LEGACY_REWARD_CARD_MAP).forEach(oldId=>{
+    if(!(oldId in map))return;
+    const n=Math.floor(Number(map[oldId]));
+    if(isFinite(n)&&n>0)
+      map.correctionHelp=(Math.floor(Number(map.correctionHelp))||0)+n;
+    delete map[oldId];changed=true;
+  });
+  return changed;
+}
+/* 兌換憑證狀態：pending 未核銷（可取消退回 3 張）／redeemed 已核銷
+   （老師按下「兌換」，憑證失效不可重用）／cancelled 已取消（3 張已退回）。
+   舊版憑證生成即兌換、無 status 欄位，一律視為已核銷。 */
+function voucherStatusOf(v){
+  if(v&&["pending","redeemed","cancelled"].includes(v.status))return v.status;
+  return v&&v.redeemedAt?"redeemed":"pending";
+}
+const VOUCHER_STATUS_TEXT={pending:"未核銷",redeemed:"已核銷",cancelled:"已取消"};
 /* 教師自訂獎勵卡（本機示範／後端發放後存於本機卡冊定義） */
 let customRewardCards=LS.get("mq_customRewardCards",[]);
 if(!Array.isArray(customRewardCards))customRewardCards=[];
@@ -4165,18 +4202,14 @@ const allRewardCards=()=>REWARD_CARDS.concat(customRewardCards);
 const rewardCardById=id=>allRewardCards().find(c=>c.id===id);
 function saveCustomRewardCards(){LS.set("mq_customRewardCards",customRewardCards);
   markGameSaveDirty("custom_cards");}
-/* 舊卡遷移：導師型卡轉成跨班可兌現的等值卡，張數不消失。 */
+/* 舊卡遷移：已移除卡（及更早的導師型卡）等量轉換為訂正救援卡，張數不消失；
+   轉換後刪除舊卡鍵，只轉換一次。 */
 (function migrateRewardCards(){
-  const map={notebook:"homeworkReduction",duty:"seatChoice"};
-  let changed=false;
-  Object.keys(map).forEach(oldId=>{
-    const n=Math.floor(Number(cards[oldId]));
-    if(isFinite(n)&&n>0){
-      cards[map[oldId]]=(Math.floor(Number(cards[map[oldId]]))||0)+n;
-      changed=true;
-    }
-    if(oldId in cards){delete cards[oldId];changed=true;}
-  });
+  let changed=convertLegacyRewardCards(cards);
+  const customBefore=customRewardCards.length;
+  customRewardCards=customRewardCards.filter(c=>!(c.id in LEGACY_REWARD_CARD_MAP));
+  if(customRewardCards.length!==customBefore){
+    saveCustomRewardCards();changed=true;}
   allRewardCards().forEach(c=>{
     const n=Math.floor(Number(cards[c.id]));
     const clean=isFinite(n)&&n>0?n:0;
@@ -4280,7 +4313,7 @@ function rewardProgressHTML(context){
         "三選一，作答前啟用。")}
       ${layer("🎴","實質獎勵卡",st.progress,REWARD_DRAW_SIZE,
         st.pendingDraws,"reward",
-        "集滿 3 張同款向老師兌換。")}
+        "集滿 3 張同款生成憑證，向老師兌換實體卡。")}
     </div>
     <div class="small muted" style="margin-top:9px">教師指派小節完成題目累積，可跨小節。</div>
   </div>`;
@@ -4332,7 +4365,7 @@ function openDrawModal(kind){
     const options=ensureDrawOptions();
     $("drawTitle").textContent="🎴 實質獎勵卡三選一";
     $("drawSub").innerHTML="你有 <b class=\"gold\">"+stats.pendingDraws
-      +" 次</b>實質獎勵卡抽卡機會。從下面 3 張選 1 張加入卡冊；集滿 3 張同款可向數學老師兌換。"
+      +" 次</b>實質獎勵卡抽卡機會。從下面 3 張選 1 張加入卡冊；集滿 3 張同款可生成憑證，向數學老師兌換實體卡。"
       +"關閉視窗稍後再選，候選卡會保留、不會重抽。";
     $("drawGrid").innerHTML=options.map(id=>{
       const c=rewardCardById(id);
@@ -4386,7 +4419,7 @@ function chooseRewardCard(cardId){
     {runId:G?G.runId||"":"",stage:G?G.stageId:""});
   sfx.victory();
   toast("🎴 獲得「"+card.name+"」！目前持有 "+cards[card.id]+" 張"
-    +(cards[card.id]>=3?"，已可向老師兌換！":""),4200);
+    +(cards[card.id]>=3?"，已可生成憑證向老師兌換實體卡！":""),4200);
   renderRewardProgress();
   if(G&&!G.finished&&typeof renderBattleHudOnly==="function")renderBattleHudOnly();
   if($("modalCards").classList.contains("open"))renderCards();
@@ -9906,7 +9939,7 @@ function renderInfo(){
     +(assumed?'<p class="muted small">尚未選擇班級，上方以八年級為例；選好班級登入後，會依你的年級開放。</p>':"")
     +`<h3>教師指派任務 × 學生自主學習</h3>
       <p>本遊戲同時兼顧兩種學習方式：老師指派任務範圍，學生自主決定練習節奏。不必一次做滿 10 題，做 1 題、3 題或更多都可以，隨時可回大廳保留進度、換小節，或結束修煉看戰報。</p>
-      <p>★ <b>教師指派任務</b>：只對應你自己的年級。在指派小節完成主線題，每 10 題抽 1 張戰鬥卡（魔法／攻擊／防禦）、每 20 題抽 1 張實質獎勵卡，可跨小節、跨次修煉累積；皆為三選一，實質獎勵卡集滿 3 張同款可向數學老師兌換。每解一題另得下一回合一次性回合卡。</p>
+      <p>★ <b>教師指派任務</b>：只對應你自己的年級。在指派小節完成主線題，每 10 題抽 1 張戰鬥卡（魔法／攻擊／防禦）、每 20 題抽 1 張實質獎勵卡，可跨小節、跨次修煉累積；皆為三選一，實質獎勵卡集滿 3 張同款可生成兌換憑證，當場出示給數學老師，老師按下「兌換」即核銷並給你實體卡。每解一題另得下一回合一次性回合卡。</p>
       <p>📘 <b>學生自主學習</b>：包含已學習範圍與教師指派小節，可自主選擇小節、例題類型與題數。未指派小節與基礎特訓只給經驗值，不推進戰鬥卡／獎勵卡進度。</p>
       <p>🧭 <b>先備知識建議</b>：答錯時，系統會依目前小節與例題類型，建議回到哪個年級、第幾章、哪個小節複習，並可一鍵前往先備小節練習。</p>
       <h3>例題類型</h3>
@@ -9914,7 +9947,7 @@ function renderInfo(){
       <h3>三層卡片</h3>
       <p>🃏 <b>回合卡</b>：每解一題隨機得一張，下一題自動啟用、用完消失。<br>
       ⚔️ <b>戰鬥卡</b>：教師指派小節每完成 10 題抽一張魔法／攻擊／防禦卡，存入卡包，任何一題作答前可啟用。<br>
-      🎴 <b>實質獎勵卡</b>：教師指派小節每完成 20 題抽一張，集滿 3 張同款向數學老師兌換。</p>
+      🎴 <b>實質獎勵卡</b>：教師指派小節每完成 20 題抽一張，集滿 3 張同款生成兌換憑證，當場出示給數學老師，老師在憑證畫面按下「兌換」即核銷，並同時給你實體卡；核銷前可取消憑證退回 3 張，核銷後憑證失效、不可重複使用。</p>
       <h3>跨班實質獎勵卡</h3>
       <p>${REWARD_CARDS.map(c=>c.icon+" <b>"+esc(c.name)+"</b>："+esc(c.desc)).join("<br>")}</p>
       <h3>特殊稱號</h3>
@@ -11738,8 +11771,42 @@ $("btnRestEnd").addEventListener("click",()=>{
   closeModal("modalRest");finishSession("knockdown");
 });
 
-/* ---------- 三層卡冊 / 兌換 ---------- */
+/* ---------- 三層卡冊 / 兌換憑證 ---------- */
 let redeemCardId=null;
+function voucherHistory(){
+  if(!Array.isArray(stats.redemptionHistory))stats.redemptionHistory=[];
+  return stats.redemptionHistory;
+}
+function fmtVoucherTime(iso){
+  const t=Date.parse(iso||"");
+  return isFinite(t)?new Date(t).toLocaleString("zh-TW",{hour12:false}):"—";
+}
+function voucherCardDef(v){
+  return rewardCardById(v.cardId)||{id:v.cardId,name:v.cardName||v.cardId,
+    icon:"🎫",group:"",desc:""};
+}
+function voucherListHTML(){
+  const all=voucherHistory().filter(v=>v&&v.serial);
+  if(!all.length)return "";
+  const pending=all.filter(v=>voucherStatusOf(v)==="pending");
+  const done=all.filter(v=>voucherStatusOf(v)!=="pending").slice(-5).reverse();
+  const row=v=>{
+    const st=voucherStatusOf(v),c=voucherCardDef(v);
+    const when=st==="redeemed"?"核銷時間："+fmtVoucherTime(v.redeemedAt)
+      :st==="cancelled"?"取消時間："+fmtVoucherTime(v.cancelledAt)
+      :"生成時間："+fmtVoucherTime(v.createdAt||v.redeemedAt);
+    return `<div class="voucherRow ${st==="pending"?"":"done"}">
+      <span>${c.icon} <b>${esc(c.name)}</b>
+        <span class="badge ${st==="pending"?"el-fire":st==="redeemed"?"el-light":""}">${VOUCHER_STATUS_TEXT[st]}</span><br>
+        <span class="voucherMeta">${when}・流水號 ${esc(v.serial)}</span></span>
+      ${st==="pending"
+        ?`<button type="button" class="btn primary small" data-voucher-open="${esc(v.serial)}">出示憑證給老師</button>`
+        :`<span class="voucherMeta">${st==="redeemed"?"憑證已失效，不可重複使用":"3 張已退回卡冊"}</span>`}
+    </div>`;};
+  return `<h4 style="font-weight:900;margin:14px 0 2px">🎫 我的兌換憑證</h4>
+    <p class="muted small" style="line-height:1.7;margin:2px 0">未核銷憑證請當場出示給數學老師，老師按下「兌換」即核銷並給你實體卡；核銷前可取消退回 3 張，核銷後不可取消、不可重用。</p>
+    <div class="voucherList">${pending.map(row).join("")}${done.map(row).join("")}</div>`;
+}
 function renderCards(){
 renderRewardProgress();
 const book=$("battleCardBook");
@@ -11756,7 +11823,10 @@ if(book){
         <span class="badge el-light">${esc(c.kindName)}</span>
         <span class="bigNum"> ×${battleCards[c.id]||0}</span>
         <div class="small muted">${esc(c.desc)}</div></div>`).join("")}</div>`
-    +`<h3 style="font-weight:900;margin:20px 0 4px">🎴 實質獎勵卡（每 20 題抽一張・集滿 3 張同款兌換）</h3>`;
+    +`<h3 style="font-weight:900;margin:20px 0 4px">🎴 實質獎勵卡（每 20 題抽一張・集滿 3 張同款生成憑證兌換實體卡）</h3>`
+    +voucherListHTML();
+  book.querySelectorAll("[data-voucher-open]").forEach(b=>
+    b.addEventListener("click",()=>openVoucherCert(b.dataset.voucherOpen)));
 }
 const groups=[...new Set(allRewardCards().map(c=>c.group||"其他獎勵"))];
 $("rewardGrid").innerHTML=groups.map(group=>
@@ -11767,12 +11837,12 @@ return `<div class="rewardCard ${ready?"ready":""}">
 <div class="ic">${c.icon}</div><b>${esc(c.name)}</b>
 <div class="muted small">${esc(c.desc)}</div>
 <div class="count">× ${n}</div>
-<div class="small ${ready?"gold":"muted"}">${ready?"✨ 已集滿 3 張，可兌換！":`還差 ${3-n} 張集滿`}</div>
-${ready?`<button class="btn primary" data-redeem="${c.id}" style="margin-top:10px;width:100%">向老師兌換</button>`:""}
+<div class="small ${ready?"gold":"muted"}">${ready?"✨ 已集滿 3 張，可生成憑證！":`還差 ${3-n} 張集滿`}</div>
+${ready?`<button class="btn primary" data-redeem="${c.id}" style="margin-top:10px;width:100%">生成兌換憑證</button>`:""}
 </div>`;}).join("")).join("");
 document.querySelectorAll("[data-redeem]").forEach(b=>b.addEventListener("click",()=>{
 redeemCardId=b.dataset.redeem;const c=rewardCardById(redeemCardId);
-$("redeemWhat").innerHTML=`兌換「${esc(c.name)}」：填寫座號與姓名後生成憑證，拿給數學老師核銷（扣除 3 張，目前 ${cards[c.id]||0} 張）。`;
+$("redeemWhat").innerHTML=`兌換「${esc(c.name)}」實體卡：確認座號與姓名後生成憑證（扣除 3 張，目前 ${cards[c.id]||0} 張）。生成後請當場出示憑證給數學老師，老師在憑證畫面按下「兌換」即核銷，並同時給你實體卡；核銷前可取消憑證退回 3 張，核銷後不可取消、憑證不可重複使用。`;
 if(profile){const rr=seatRangeForClass(profile.cls);
 $("redeemSeat").min=rr.start;$("redeemSeat").max=rr.end;
 $("redeemSeat").value=profile.seat;$("redeemName").value=profile.real;}
@@ -11780,39 +11850,105 @@ $("redeemForm").style.display="";$("redeemCert").style.display="none";$("redeemE
 openModal("modalRedeem");
 }));
 }
+/* 憑證畫面：含班級、座號、姓名、卡名、時間、流水號與核銷狀態。
+   未核銷時顯示老師「兌換」核銷鈕與學生取消鈕；已核銷／已取消只顯示狀態。 */
+function openVoucherCert(serial){
+  const v=voucherHistory().find(x=>x&&x.serial===serial);
+  if(!v){toast("找不到這張兌換憑證");return;}
+  const c=voucherCardDef(v),st=voucherStatusOf(v);
+  const cls=v.cls||(profile?profile.cls:"");
+  const seat=v.seat!=null?v.seat:(profile?profile.seat:"");
+  const name=v.name||(profile?profile.real:"");
+  const created=v.createdAt||(st==="pending"?v.redeemedAt:"");
+  $("redeemForm").style.display="none";
+  $("redeemCert").style.display="";
+  $("redeemCert").innerHTML=`<div class="cert ${st==="pending"?"":"done"}">
+<div style="font-size:44px">${c.icon}</div>
+<div style="font-weight:900;font-size:22px">獎勵卡兌換憑證</div>
+<div style="font-weight:900;font-size:19px">${esc(c.name)}</div>
+<div>${cls?esc(cls)+" 班・":""}${seat!==""?esc(seat)+" 號・":""}${esc(name)}</div>
+<div>生成時間：${fmtVoucherTime(created)}</div>
+${st==="redeemed"?`<div>核銷時間：${fmtVoucherTime(v.redeemedAt)}</div>`:""}
+${st==="cancelled"?`<div>取消時間：${fmtVoucherTime(v.cancelledAt)}</div>`:""}
+<div class="serial">流水號：${esc(v.serial)}</div>
+<div><span class="voucherStatus ${st}">核銷狀態：${VOUCHER_STATUS_TEXT[st]}</span></div>
+<div class="small">${st==="pending"
+  ?"請當場出示此憑證給數學老師。老師確認班級、座號、姓名與卡名後，按下下方「兌換」即完成核銷，老師同時給你實體卡。"
+  :st==="redeemed"?"此憑證已核銷失效，不可重複使用，也不可取消。實體卡由老師當場給你。"
+  :"此憑證已取消，3 張已退回卡冊，不可再使用。"}</div></div>`
+  +(st==="pending"
+    ?`<button class="btn primary" id="btnVoucherRedeem" style="width:100%;margin-top:14px;font-size:18px">兌換（老師按下即核銷）</button>
+      <button class="btn ghost" id="btnVoucherCancel" style="width:100%;margin-top:10px">取消憑證（退回 3 張）</button>
+      <button class="btn ghost" id="btnCertDone" style="width:100%;margin-top:10px">稍後再兌換（關閉，憑證保留）</button>`
+    :`<button class="btn primary" id="btnCertDone" style="width:100%;margin-top:14px">完成</button>`);
+  const doneBtn=$("btnCertDone");
+  if(doneBtn)doneBtn.addEventListener("click",()=>closeModal("modalRedeem"));
+  const redeemBtn=$("btnVoucherRedeem");
+  if(redeemBtn)redeemBtn.addEventListener("click",()=>redeemVoucher(serial));
+  const cancelBtn=$("btnVoucherCancel");
+  if(cancelBtn)cancelBtn.addEventListener("click",()=>cancelVoucher(serial));
+  openModal("modalRedeem");
+}
+/* 老師在憑證畫面按下「兌換」：當場核銷，憑證失效不可重用、不可取消。
+   張數已在生成憑證時扣除，核銷不再扣卡。 */
+function redeemVoucher(serial){
+  const v=voucherHistory().find(x=>x&&x.serial===serial);
+  if(!v||voucherStatusOf(v)!=="pending"){
+    toast("此憑證已核銷或已取消，不能再兌換");openVoucherCert(serial);return;}
+  v.status="redeemed";v.redeemedAt=new Date().toISOString();
+  saveStats();upsertRoster(false);markGameSaveDirty("voucher_redeemed");
+  emitEvent("reward_voucher_redeemed",{},
+    cardEventDetail("reward",voucherCardDef(v),0,
+      {serial,voucherStatus:"redeemed",redeemSeat:v.seat,redeemName:v.name}),
+    {runId:"",stage:""});
+  sfx.victory();renderCards();openVoucherCert(serial);
+  toast("✅ 憑證已核銷，請老師給學生實體卡",4200);
+}
+/* 核銷前取消憑證：退回 3 張到卡冊。核銷後不可取消。 */
+function cancelVoucher(serial){
+  const v=voucherHistory().find(x=>x&&x.serial===serial);
+  if(!v||voucherStatusOf(v)!=="pending"){
+    toast("此憑證已核銷，不能取消");openVoucherCert(serial);return;}
+  const refundId=LEGACY_REWARD_CARD_MAP[v.cardId]||v.cardId;
+  v.status="cancelled";v.cancelledAt=new Date().toISOString();
+  cards[refundId]=(cards[refundId]||0)+3;
+  v.remainingCards=cards[refundId];
+  LS.set("mq_cards",cards);saveStats();upsertRoster(false);
+  markGameSaveDirty("voucher_cancelled");
+  /* 退回事件沿用 reward_card_earned +3，讓後端事件權威同步退回張數 */
+  emitEvent("reward_card_earned",{},
+    cardEventDetail("reward",voucherCardDef(v),3,
+      {serial,voucherStatus:"cancelled",reason:"voucher_cancelled_refund",
+       cardCount:cards[refundId]}),
+    {runId:"",stage:""});
+  sfx.click();renderCards();openVoucherCert(serial);
+  toast("↩️ 憑證已取消，3 張已退回卡冊",4200);
+}
 $("btnDoRedeem").addEventListener("click",()=>{
 const seat=Number($("redeemSeat").value),name=$("redeemName").value.trim();
 const c=rewardCardById(redeemCardId);
-if(!c||(cards[c.id]||0)<3){$("redeemErr").textContent="卡片數量不足 3 張，無法兌換";return;}
+if(!c||(cards[c.id]||0)<3){$("redeemErr").textContent="卡片數量不足 3 張，無法生成憑證";return;}
 const redeemRange=seatRangeForClass(profile?profile.cls:null);
 if(!Number.isInteger(seat)||seat<redeemRange.start||seat>redeemRange.end||!name){
 $("redeemErr").textContent="請填正確座號（"+redeemRange.start+"～"+redeemRange.end+"）與姓名";return;}
 cards[c.id]-=3;LS.set("mq_cards",cards);upsertRoster(false);
-markGameSaveDirty("reward_redeemed");
+markGameSaveDirty("voucher_created");
 const now=new Date(),pad=n=>String(n).padStart(2,"0");
-const stamp=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-const serial="MQ-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
-Math.random().toString(36).slice(2,8).toUpperCase()+"-"+String(seat).padStart(2,"0");
-if(!Array.isArray(stats.redemptionHistory))stats.redemptionHistory=[];
-stats.redemptionHistory.push({serial,cardId:c.id,cardName:c.name,
-  amount:3,remainingCards:cards[c.id],redeemedAt:new Date().toISOString()});
+let serial="";
+do{serial="MQ-"+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+"-"+
+Math.random().toString(36).slice(2,8).toUpperCase()+"-"+String(seat).padStart(2,"0");}
+while(voucherHistory().some(v=>v&&v.serial===serial));
+voucherHistory().push({serial,cardId:c.id,cardName:c.name,amount:3,
+  remainingCards:cards[c.id],cls:profile?String(profile.cls):"",seat,name,
+  status:"pending",createdAt:now.toISOString(),redeemedAt:"",cancelledAt:""});
 saveStats();
+/* 生成憑證即扣除 3 張：沿用 reward_card_redeemed -3 事件，讓後端事件
+   權威同步扣除；detail.voucherStatus 區分未核銷／已核銷／已取消。 */
 emitEvent("reward_card_redeemed",{},
-cardEventDetail("reward",c,-3,{serial,redeemSeat:seat,redeemName:name,
-remainingCards:cards[c.id]}),{runId:"",stage:""});
-$("redeemForm").style.display="none";
-$("redeemCert").style.display="";
-$("redeemCert").innerHTML=`<div class="cert">
-<div style="font-size:44px">${c.icon}</div>
-<div style="font-weight:900;font-size:22px">獎勵卡兌換憑證</div>
-<div style="font-weight:900;font-size:19px">${esc(c.name)}</div>
-<div>${profile?esc(profile.cls)+" 班・":""}${seat} 號・${esc(name)}</div>
-<div>兌換時間：${stamp}</div>
-<div class="serial">防偽流水號：${serial}</div>
-<div class="small">請將此畫面拿給數學老師核銷（已扣除 3 張，剩餘 ${cards[c.id]} 張）</div></div>
-<button class="btn primary" id="btnCertDone" style="width:100%;margin-top:14px">完成</button>`;
-sfx.victory();renderCards();
-$("btnCertDone").addEventListener("click",()=>closeModal("modalRedeem"));
+cardEventDetail("reward",c,-3,{serial,voucherStatus:"pending",
+  redeemSeat:seat,redeemName:name,remainingCards:cards[c.id]}),
+{runId:"",stage:""});
+sfx.victory();renderCards();openVoucherCert(serial);
 });
 
 /* ---------- 錯題回顧（翻牌） ---------- */
@@ -19627,6 +19763,14 @@ function mergeStudentState(state,unsyncedEvents){
         +detail.quantityDelta;
     }
   });
+  /* 已移除卡的歷史事件張數等量併入訂正救援卡（帶正負號先加總再夾 0：
+     生成憑證扣除訂正救援後，舊卡張數不會在同步時復活或重複轉換）。 */
+  Object.keys(LEGACY_REWARD_CARD_MAP).forEach(oldId=>{
+    if(oldId in cards.reward){
+      cards.reward.correctionHelp=(Number(cards.reward.correctionHelp)||0)
+        +(Number(cards.reward[oldId])||0);
+      delete cards.reward[oldId];
+    }});
   Object.values(cards).forEach(map=>Object.keys(map).forEach(id=>{
     map[id]=Math.max(0,Math.floor(map[id])||0);}));
   return{titles,equippedTitle,cards,
@@ -19680,7 +19824,7 @@ async function studentStateSync(){
       Object.entries(merged.cards.reward).forEach(([id,n])=>{
         if(!rewardCardById(id)){
           customRewardCards.push({id,icon:"🌟",name:id,group:"教師自訂",
-            desc:"向發卡老師兌換",custom:true});
+            desc:"集滿 3 張同款生成憑證，向發卡老師兌換實體卡",custom:true});
           saveCustomRewardCards();
         }
         cards[id]=Math.max(0,Math.floor(Number(n))||0);
@@ -19693,6 +19837,7 @@ async function studentStateSync(){
           cards[c.id]=Math.max(0,Math.floor(
             Number(merged.cards.reward[c.id]))||0);
       });
+      Object.keys(LEGACY_REWARD_CARD_MAP).forEach(id=>delete cards[id]);
     }
     saveStats();saveBattleCards();LS.set("mq_cards",cards);
     LS.set("mq_profile",profile);
@@ -19722,16 +19867,18 @@ function applyStudentGrant(grant){
     return{cardLayer:"battle",cardId:id,
       cardName:grant.itemName||battleCardById(id).name};
   }
-  const id=grant.customCardId||grant.itemId||grant.cardId;
+  let id=grant.customCardId||grant.itemId||grant.cardId;
+  /* 老師先前發放的已移除卡，領取時等量轉換為訂正救援卡 */
+  if(id&&LEGACY_REWARD_CARD_MAP[id])id=LEGACY_REWARD_CARD_MAP[id];
   if(id&&!rewardCardById(id)){
     customRewardCards.push({id,icon:"🌟",
       name:grant.itemName||"教師自訂獎勵卡",group:"教師自訂",
-      desc:"集滿 3 張同款向發卡老師兌換",custom:true});
+      desc:"集滿 3 張同款生成憑證，向發卡老師兌換實體卡",custom:true});
     saveCustomRewardCards();
   }
   if(id){cards[id]=(cards[id]||0)+amount;LS.set("mq_cards",cards);}
   return{cardLayer:"reward",cardId:id||"",
-    cardName:grant.itemName||(rewardCardById(id)||{}).name||""};
+    cardName:(rewardCardById(id)||{}).name||grant.itemName||""};
 }
 function shouldApplyGrant(grant,claimedIds,duplicate){
   if(!grant||!grant.grantId)return false;
@@ -19941,6 +20088,17 @@ function normalizeGameSave(raw){
   if(save.progress&&save.progress.finished)save.progress=null;
   save.progressUpdatedAt=String(cleanRaw.progressUpdatedAt
     ||(save.progress&&save.progress.saveUpdatedAt)||"");
+  /* 已移除卡等量轉換為訂正救援卡（任何裝置的舊快照讀入都先轉換，
+     合併時不重複轉換、不倒退）；待抽候選中的已移除卡直接移除，
+     之後抽卡時會以新卡池補滿三選一。 */
+  convertLegacyRewardCards(save.cards);
+  save.customRewardCards=save.customRewardCards
+    .filter(c=>c&&!(c.id in LEGACY_REWARD_CARD_MAP));
+  save.stats.pendingDrawOptions=save.stats.pendingDrawOptions
+    .filter(id=>!(id in LEGACY_REWARD_CARD_MAP));
+  save.stats.redemptionHistory=save.stats.redemptionHistory
+    .filter(v=>v&&typeof v==="object")
+    .map(v=>Object.assign({},v,{status:voucherStatusOf(v)}));
   return save;
 }
 function mergeCountMapsMax(a,b){
@@ -20040,11 +20198,22 @@ function mergeGameSaves(aRaw,bRaw){
     ?(newer.stats.pendingBattleOptions&&newer.stats.pendingBattleOptions.length
       ?newer.stats.pendingBattleOptions.slice(0,3)
       :older.stats.pendingBattleOptions.slice(0,3)):[];
+  /* 憑證合併：同一流水號以終局狀態優先（已核銷 > 已取消 > 未核銷），
+     已核銷憑證不會因舊快照合併而復活成可重用。 */
+  const voucherRank={pending:0,cancelled:1,redeemed:2};
   const redemptionBySerial=new Map();
   [...(sa.redemptionHistory||[]),...(sb.redemptionHistory||[])]
-    .forEach(r=>{if(r&&r.serial)redemptionBySerial.set(r.serial,r);});
+    .forEach(r=>{
+      if(!r||!r.serial)return;
+      const prev=redemptionBySerial.get(r.serial);
+      if(!prev||voucherRank[voucherStatusOf(r)]
+          >=voucherRank[voucherStatusOf(prev)])
+        redemptionBySerial.set(r.serial,
+          Object.assign({},prev||{},r,{status:voucherStatusOf(r)}));
+    });
   so.redemptionHistory=Array.from(redemptionBySerial.values())
-    .sort((x,y)=>String(x.redeemedAt||"").localeCompare(String(y.redeemedAt||"")));
+    .sort((x,y)=>String(x.createdAt||x.redeemedAt||"")
+      .localeCompare(String(y.createdAt||y.redeemedAt||"")));
   so.lastRunFinishedAt=[sa.lastRunFinishedAt,sb.lastRunFinishedAt]
     .filter(Boolean).sort().pop()||"";
   so.saveCreatedAt=[sa.saveCreatedAt,sb.saveCreatedAt]
@@ -20064,8 +20233,25 @@ function mergeGameSaves(aRaw,bRaw){
   so.saveClientUpdatedAt=out.clientUpdatedAt;
   so.cardSystemV2Migrated=true;so.abilityMigrated=true;
   /* 卡片快照取較新者，之後 student_state_sync 再以事件權威校正，
-     避免舊 snapshot 復活已用/已兌換卡。 */
+     避免舊 snapshot 復活已用/已兌換卡。憑證狀態若比卡片快照新
+     （另一裝置已生成／取消憑證），依狀態差異補扣或退回 3 張，
+     合併結果不倒退、也不重複扣退。 */
   out.cards=cloneGameSaveValue(newer.cards||{});
+  convertLegacyRewardCards(out.cards);
+  const newerVouchers=new Map((newer.stats.redemptionHistory||[])
+    .filter(v=>v&&v.serial).map(v=>[v.serial,voucherStatusOf(v)]));
+  so.redemptionHistory.forEach(v=>{
+    const finalStatus=voucherStatusOf(v);
+    const newerStatus=newerVouchers.get(v.serial)||null;
+    if(finalStatus===newerStatus)return;
+    const cardId=LEGACY_REWARD_CARD_MAP[v.cardId]||v.cardId;
+    if(!cardId)return;
+    const deducted=st=>st==="pending"||st==="redeemed";
+    if(deducted(finalStatus)&&!deducted(newerStatus))
+      out.cards[cardId]=Math.max(0,(Number(out.cards[cardId])||0)-3);
+    else if(finalStatus==="cancelled"&&deducted(newerStatus))
+      out.cards[cardId]=(Number(out.cards[cardId])||0)+3;
+  });
   out.battleCards=cloneGameSaveValue(newer.battleCards||{});
   const customById=new Map();
   [...(older.customRewardCards||[]),...(newer.customRewardCards||[])]
@@ -20481,13 +20667,20 @@ function canonicalGameSaveFromLocal(localRaw){
       battleProgressTotal:saveClampInt(st.rewardQuestionsTotal,0,10000000,0),
       rewardProgress:saveClampInt(st.rewardProgress,0,19,0),
       rewardProgressTotal:saveClampInt(st.rewardQuestionsTotal,0,10000000,0),
-      redemptions:(st.redemptionHistory||[]).slice(-500).map(r=>({
-        id:saveCleanText(r.serial||r.id||"",160),
-        cardId:saveCleanText(r.cardId||"",160),
-        cardName:saveCleanText(r.cardName||"",100),
-        quantity:saveClampInt(r.amount||r.quantity,1,9999,3),
-        redeemedAt:saveIso(r.redeemedAt),
-        receiptId:saveCleanText(r.serial||r.receiptId||"",160)}))
+      /* 憑證核銷狀態編入既有 receiptId 欄位（serial:status），不新增
+         schema 欄位；redeemedAt 依狀態放生成／核銷／取消時間。
+         班級座號姓名不進 canonical 存檔，跨裝置顯示時以目前帳號補齊。 */
+      redemptions:(st.redemptionHistory||[]).slice(-500).map(r=>{
+        const serial=saveCleanText(r.serial||r.id||"",140);
+        const status=voucherStatusOf(r);
+        return{id:serial,
+          cardId:saveCleanText(LEGACY_REWARD_CARD_MAP[r.cardId]||r.cardId||"",160),
+          cardName:saveCleanText(r.cardName||"",100),
+          quantity:saveClampInt(r.amount||r.quantity,1,9999,3),
+          redeemedAt:saveIso(status==="pending"
+            ?(r.createdAt||r.redeemedAt)
+            :status==="cancelled"?r.cancelledAt:r.redeemedAt),
+          receiptId:serial?serial+":"+status:""};})
         .filter(r=>!r.id
           ||/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(r.id))},
     grants:{claimedGrantIds:claimedIds,
@@ -20765,12 +20958,13 @@ function localGameSaveFromCanonical(saveRaw,sidecar){
     .filter(r=>r.id).map(r=>[r.id,r.quantity||0]));
   local.battleCards=cardMap(save.cards&&save.cards.battle);
   local.cards=cardMap(save.cards&&save.cards.reward);
+  convertLegacyRewardCards(local.cards);
   ((save.cards&&save.cards.reward)||[]).forEach(r=>{
-    if(r.id&&!rewardCardById(r.id)
+    if(r.id&&!(r.id in LEGACY_REWARD_CARD_MAP)&&!rewardCardById(r.id)
        &&!local.customRewardCards.some(c=>c.id===r.id))
       local.customRewardCards.push({id:r.id,icon:"🌟",
         name:r.name||r.id,group:"教師自訂",
-        desc:"集滿 3 張同款向發卡老師兌換",custom:true});
+        desc:"集滿 3 張同款生成憑證，向發卡老師兌換實體卡",custom:true});
   });
   const cards=save.cards||{};
   local.stats.battleProgress=cards.battleProgress||0;
@@ -20789,10 +20983,15 @@ function localGameSaveFromCanonical(saveRaw,sidecar){
     local.stats.cardsDrawn=Math.max(0,
       local.stats.drawsEarned-local.stats.pendingDraws);
   }
-  local.stats.redemptionHistory=(cards.redemptions||[]).map(r=>({
-    serial:r.receiptId||r.id||"",cardId:r.cardId||"",
-    cardName:r.cardName||"",amount:r.quantity||3,
-    redeemedAt:r.redeemedAt||""}));
+  local.stats.redemptionHistory=(cards.redemptions||[]).map(r=>{
+    const receipt=String(r.receiptId||"");
+    const m=receipt.match(/^(.*):(pending|redeemed|cancelled)$/);
+    const status=m?m[2]:(r.redeemedAt?"redeemed":"pending");
+    return{serial:r.id||(m?m[1]:receipt),cardId:r.cardId||"",
+      cardName:r.cardName||"",amount:r.quantity||3,status,
+      createdAt:status==="pending"?(r.redeemedAt||""):"",
+      redeemedAt:status==="redeemed"?(r.redeemedAt||""):"",
+      cancelledAt:status==="cancelled"?(r.redeemedAt||""):""};});
   local.claimedGrantIds=(save.grants&&save.grants.claimedGrantIds)||[];
   local.claimedGrantAt=Object.fromEntries(
     ((save.grants&&save.grants.claimed)||[])
@@ -20851,7 +21050,7 @@ function applyGameSaveAuthority(stateAuthority,grantAuthority){
       Object.entries(merged.cards.reward).forEach(([id,n])=>{
         if(!rewardCardById(id)){
           customRewardCards.push({id,icon:"🌟",name:id,group:"教師自訂",
-            desc:"集滿 3 張同款向發卡老師兌換",custom:true});
+            desc:"集滿 3 張同款生成憑證，向發卡老師兌換實體卡",custom:true});
           saveCustomRewardCards();
         }
         const next=Math.max(0,Math.floor(Number(n))||0);
@@ -20861,6 +21060,8 @@ function applyGameSaveAuthority(stateAuthority,grantAuthority){
         if(!(c.id in merged.cards.reward)&&cards[c.id]!==0){
           cards[c.id]=0;changed=true;}
       });
+      Object.keys(LEGACY_REWARD_CARD_MAP).forEach(id=>{
+        if(id in cards){delete cards[id];changed=true;}});
     }
     if(changed){
       saveStats();saveBattleCards();LS.set("mq_cards",cards);
@@ -23202,7 +23403,7 @@ teacher:`
   <div class="manualGrid">
     <div><b>每題：回合卡</b>每解一題得到一張下一題的一次性效果，讓學生立刻感受到連續作答的推進感。</div>
     <div><b>每 10 題：戰鬥卡</b>累積 10 題可三選一抽魔法、攻擊或防禦戰鬥卡，作答前啟用。</div>
-    <div><b>每 20 題：實質獎勵卡</b>累積 20 題抽一張可向數學老師兌換的獎勵卡；集滿 3 張同款才能兌換。</div>
+    <div><b>每 20 題：實質獎勵卡</b>累積 20 題抽一張獎勵卡；集滿 3 張同款生成兌換憑證，向數學老師兌換實體卡。</div>
   </div>
   <h4>教師怎麼設定節奏</h4>
   <ul>
@@ -23286,24 +23487,31 @@ teacher:`
   補血數量是 HP 點數；特殊卡與自訂卡先確認項目再發放。</p>
   <h4>實質獎勵與稱號</h4>
   <p>學生在教師指派小節累積 20 題，可抽一張實質獎勵卡；集滿 3 張同款後生成兌換憑證，
-  向數學老師兌換。獎勵卡跨班適用，不因轉班或換教師而消失。</p>
+  當場出示給數學老師，老師在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。
+  獎勵卡跨班適用，不因轉班或換教師而消失。</p>
   <div class="manualGrid">
-    <div><b>常見實質獎勵</b>作業減量、作業寬限、訂正救援、課堂求救、數學課選座位、
-      選夥伴、複習主題指定、下課點歌。實際兌換方式由教師依班級規則說明。</div>
+    <div><b>實質獎勵卡（5 種）</b>數學作業寬限卡、訂正救援卡、課堂求救卡、
+      數學課課堂免答卡（被點名時可出示實體卡免答一次）、下課點歌卡。
+      先前的數學作業減量卡、數學課選座位卡、選夥伴卡、複習主題指定卡已移除，
+      學生原持有的張數已自動等量轉換為訂正救援卡，不需教師處理。</div>
     <div><b>自訂獎勵卡</b>教師可新增自己能兌現的獎勵，例如午休點心卡。
       名稱與兌換內容要具體，避免學生集滿後才發現無法兌換；停用後不能再發放，已發出的卡不受影響。</div>
   </div>
   <p><b>特殊稱號：</b>系統有 19 個可解鎖稱號，學生可選一個顯示。
   例如連續答對 100 題可獲得「百題斬」。稱號是成就回饋，不應拿來公開排名或羞辱未解鎖的學生。</p>
-  <div class="manualCallout sky"><b>兌換原則：</b>先確認憑證與同款卡數量，再兌換並標記完成。
+  <div class="manualCallout sky"><b>兌換原則：</b>先確認憑證上的班級、座號、姓名、卡名與
+  「未核銷」狀態，再由老師在憑證畫面按下「兌換」當場核銷，並同時給學生實體卡。
+  核銷後憑證立即失效、不可重複使用，也不可取消；核銷前學生可自行取消憑證，3 張會退回卡冊。
   不要要求學生把密碼交給教師操作；老師看不到、也不需要知道學生密碼。</div>
   <h4>兌換流程</h4>
   <ol>
     <li>學生在指派小節累積 20 題，抽實質獎勵卡。</li>
-    <li>集滿 3 張同款後，學生生成兌換憑證。</li>
-    <li>教師核對憑證與卡名，依班級規則兌換。</li>
-    <li>完成後標記兌換，避免重複使用。</li>
+    <li>集滿 3 張同款後，學生生成兌換憑證（系統扣除 3 張）。</li>
+    <li>學生當場出示憑證，老師核對班級、座號、姓名、卡名、流水號與未核銷狀態。</li>
+    <li>老師在憑證畫面按下「兌換」即核銷，並同時給學生實體卡；憑證失效，不可重用。</li>
+    <li>若尚未核銷，學生可取消憑證，3 張退回卡冊；核銷後不可取消。</li>
   </ol>
+  <p>教師自訂卡同樣適用此流程：集滿 3 張同款生成憑證，老師按下「兌換」核銷並給實體卡。</p>
 </section>
 <section id="mt-rollover">
   <h3><span class="no">09</span>轉班、升年級與封存</h3>
@@ -23760,6 +23968,7 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   GENERATORS,elementMult,matchupInfo,ABILITIES,abilityById,stageAbility,abilityForQuestion,
   attackDamage,hitsToKill,incomingDamage,MONSTER_HP,BOSS_HP,enemyMaxHpFor,isBossEncounter,rewardEligible,
   REWARD_CARDS,REWARD_DRAW_SIZE,rewardState,addRewardQuestion,ensureDrawOptions,
+  LEGACY_REWARD_CARD_MAP,convertLegacyRewardCards,voucherStatusOf,
   exampleCategoriesForStage,exampleCategoryById,categoryMatches,questionTypeForCategory,
   PREREQUISITE_MAP,prerequisiteFor,stageGradeChapterLabel,
   stats:()=>JSON.parse(JSON.stringify(stats)),cards:()=>Object.assign({},cards),
@@ -24024,11 +24233,79 @@ window.MQ.v7=window.MQ.v9;
     &&enemyMaxHpFor(2,true)===520&&enemyMaxHpFor(100,true)===760
     &&enemyMaxHpFor(100,false)<=420,
     "不限題數怪物循環檢查失敗");
-  /* 跨班獎勵池：不含導師專屬卡，舊卡 ID 已遷移到新卡 */
-  console.assert(REWARD_CARDS.length===8
-    &&!REWARD_CARDS.some(c=>c.id==="notebook"||c.id==="duty")
+  /* 實質獎勵卡池：5 種（作業寬限、訂正救援、課堂求救、課堂免答、下課點歌），
+     已移除卡不在池中；舊卡等量轉換訂正救援且只轉換一次。 */
+  console.assert(REWARD_CARDS.map(c=>c.id).join(",")
+      ==="late,correctionHelp,callout,classSkip,songChoice"
     &&REWARD_CARDS.every(c=>c.group&&c.desc),
-    "跨班獎勵卡池檢查失敗",REWARD_CARDS.map(c=>c.id));
+    "實質獎勵卡池檢查失敗",REWARD_CARDS.map(c=>c.id));
+  (function(){
+    const legacy={correctionHelp:1,homeworkReduction:2,seatChoice:1,
+      partnerChoice:0,topicChoice:3,notebook:1,duty:1,late:2};
+    convertLegacyRewardCards(legacy);
+    const once=legacy.correctionHelp;
+    convertLegacyRewardCards(legacy);
+    const authority=mergeStudentState(
+      {titles:[],cards:{turn:{},battle:{},
+        reward:{correctionHelp:1,seatChoice:2}}},
+      [{eventId:"voucher-1",eventType:"reward_card_redeemed",
+        detail:cardEventDetail("reward",
+          rewardCardById("correctionHelp"),-3)}]);
+    console.assert(once===9&&legacy.correctionHelp===9&&legacy.late===2
+      &&!Object.keys(LEGACY_REWARD_CARD_MAP).some(id=>id in legacy)
+      &&authority.cards.reward.correctionHelp===0
+      &&!("seatChoice" in authority.cards.reward),
+      "舊卡轉換訂正救援／同步不倒退檢查失敗",{legacy,authority});
+    /* 憑證合併：未核銷憑證遇上較新但未扣卡的快照，合併後仍扣 3 張；
+       已核銷不被舊的未核銷快照復活。 */
+    const baseSave=blankGameSave();
+    baseSave.clientUpdatedAt="2026-12-20T00:00:00.000Z";
+    baseSave.cards={late:0};
+    baseSave.stats.redemptionHistory=[{serial:"MQ-TEST-1",cardId:"late",
+      cardName:"數學作業寬限卡",amount:3,status:"pending",
+      createdAt:"2026-12-20T00:00:00.000Z",redeemedAt:"",cancelledAt:""}];
+    const staleSave=blankGameSave();
+    staleSave.clientUpdatedAt="2026-12-21T00:00:00.000Z";
+    staleSave.cards={late:3,seatChoice:2,correctionHelp:1};
+    const mergedVoucher=mergeGameSaves(baseSave,staleSave);
+    const redeemedSave=JSON.parse(JSON.stringify(baseSave));
+    redeemedSave.stats.redemptionHistory[0].status="redeemed";
+    redeemedSave.stats.redemptionHistory[0].redeemedAt=
+      "2026-12-20T01:00:00.000Z";
+    const mergedRedeemed=mergeGameSaves(redeemedSave,baseSave);
+    console.assert(mergedVoucher.cards.late===0
+      &&mergedVoucher.cards.correctionHelp===3
+      &&!("seatChoice" in mergedVoucher.cards)
+      &&voucherStatusOf(mergedVoucher.stats.redemptionHistory[0])==="pending"
+      &&voucherStatusOf(mergedRedeemed.stats.redemptionHistory[0])
+        ==="redeemed",
+      "憑證合併不倒退檢查失敗",{mergedVoucher,mergedRedeemed});
+    /* canonical 存檔往返：憑證三種狀態與舊卡轉換不遺失、不重複 */
+    const canonSave=blankGameSave();
+    canonSave.cards={correctionHelp:1,seatChoice:2,classSkip:3};
+    canonSave.stats.redemptionHistory=[
+      {serial:"MQ-T-P",cardId:"classSkip",cardName:"數學課課堂免答卡",
+       amount:3,status:"pending",createdAt:"2026-12-22T00:00:00.000Z",
+       redeemedAt:"",cancelledAt:""},
+      {serial:"MQ-T-R",cardId:"late",cardName:"數學作業寬限卡",
+       amount:3,status:"redeemed",createdAt:"2026-12-21T00:00:00.000Z",
+       redeemedAt:"2026-12-22T01:00:00.000Z",cancelledAt:""},
+      {serial:"MQ-T-C",cardId:"songChoice",cardName:"下課點歌卡",
+       amount:3,status:"cancelled",createdAt:"2026-12-21T00:00:00.000Z",
+       redeemedAt:"",cancelledAt:"2026-12-22T02:00:00.000Z"}];
+    const canon=canonicalGameSaveFromLocal(canonSave);
+    const restored=localGameSaveFromCanonical(canon.save,null);
+    const restoredStatus=Object.fromEntries(
+      restored.stats.redemptionHistory.map(v=>[v.serial,voucherStatusOf(v)]));
+    console.assert(canon.validation.ok
+      &&restored.cards.correctionHelp===3&&restored.cards.classSkip===3
+      &&!("seatChoice" in restored.cards)
+      &&restoredStatus["MQ-T-P"]==="pending"
+      &&restoredStatus["MQ-T-R"]==="redeemed"
+      &&restoredStatus["MQ-T-C"]==="cancelled",
+      "canonical 憑證狀態／舊卡轉換往返檢查失敗",
+      {canon:canon.save.cards,restored:restored.cards,restoredStatus});
+  })();
   /* 三層卡片：10 題抽戰鬥卡（魔法／攻擊／防禦各一）、20 題抽實質
      獎勵卡；回合卡只保留一張。測試後還原學生資料。 */
   (function(){
