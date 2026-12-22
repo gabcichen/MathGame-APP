@@ -5017,7 +5017,7 @@ function finalizeQ(q,candidates){
   for(const c of candidates){const key=stripTags(c);
     if(!seen.has(key)){seen.add(key);ds.push(c);if(ds.length===3)break;}}
   let pad=2;
-  while(ds.length<3){const c=`<span class="math">${pad*7+3}</span>`;pad++;
+  while(ds.length<3){const c=`<span class="math">${10007+(pad-2)*1000}</span>`;pad++;
     if(!seen.has(stripTags(c))){seen.add(stripTags(c));ds.push(c);}}
   q.distractors=ds;return q;
 }
@@ -5484,7 +5484,7 @@ function sectionQ(stage,type,label,stem,correct,distractors,explain,hint,sigPart
   q.coefKey=q.coefKey||q.sig;
   return finalizeQ(q,(distractors||[]).map(optHTML));
 }
-const linHTML=(a,b)=>MHTML(termHTML(a,"x",true)+termHTML(b,"",a===0));
+const linHTML=(a,b)=>(a===0&&b===0)?MHTML("0"):MHTML(termHTML(a,"x",true)+termHTML(b,"",a===0));
 const quadPolyHTML=(a,b,c)=>polyHTML(a,b,c);
 const pointHTML=(x,y)=>MHTML("("+sNum(x)+", "+sNum(y)+")");
 const pairHTML=(x,y)=>MHTML("x = "+sNum(x)+"，y = "+sNum(y));
@@ -5509,24 +5509,32 @@ function genQuadFactorSection(stage,lvl,spread,plan){
   const variant=pick(["solve","solve","factor","rootCheck"]);
   const extra={a,b,c,aCategory:categoryOfA(a),coefKey:coefKeyOf(a,b,c)};
   if(variant==="factor"){
-    const f1=MHTML("(x"+signedRat(ratNeg(eq.r1r)).replace(/<[^>]+>/g,"")+")");
-    const f2=MHTML("(x"+signedRat(ratNeg(eq.r2r)).replace(/<[^>]+>/g,"")+")");
+    const f1=MHTML("(x")+signedRat(ratNeg(eq.r1r))+MHTML(")");
+    const f2=MHTML("(x")+signedRat(ratNeg(eq.r2r))+MHTML(")");
     const correct=(a===1?"":MHTML(sNum(a)))+f1+f2;
     const wrong1=(a===1?"":MHTML(sNum(a)))
-      +MHTML("(x"+signedRat(eq.r1r).replace(/<[^>]+>/g,"")+")")
-      +MHTML("(x"+signedRat(eq.r2r).replace(/<[^>]+>/g,"")+")");
+      +MHTML("(x")+signedRat(eq.r1r)+MHTML(")")
+      +MHTML("(x")+signedRat(eq.r2r)+MHTML(")");
+    const rootSum=eq.r1r.n/eq.r1r.d+eq.r2r.n/eq.r2r.d;
+    const rootProd=eq.r1r.n*eq.r2r.n/(eq.r1r.d*eq.r2r.d);
     return sectionQ(stage,"factorForm","因式分解法・因式形式",
       `將 ${polyHTML(a,b,c)} 因式分解，結果為何？`,correct,
-      [wrong1,polyHTML(a,-b,c),polyHTML(1,-(eq.r1r.n/eq.r1r.d+eq.r2r.n/eq.r2r.d),eq.r1r.n*eq.r2r.n/(eq.r1r.d*eq.r2r.d))],
+      [wrong1,polyHTML(a,-b,c),
+       a===1?polyHTML(1,rootSum,-rootProd):polyHTML(1,-rootSum,rootProd)],
       `先找兩根 ${rootHTML}，因式為 ${correct}；展開檢查一次項與常數項符號。`,
       "先找乘積為 c、和為 −b/a 的兩根，再寫成 (x−根) 的形式，符號最容易錯。",
       [a,b,c],extra);
   }
   if(variant==="rootCheck"){
     const useFirst=Math.random()<.5,root=useFirst?eq.r1r:eq.r2r;
+    const otherRoot=useFirst?eq.r2r:eq.r1r;
+    const rootDs=[ratNeg(root),ratAddInt(root,1),ratAddInt(root,-1),
+        ratNeg(otherRoot),ratAddInt(root,2),ratAddInt(otherRoot,1)]
+      .filter(r=>r.n*eq.r1r.d!==eq.r1r.n*r.d&&r.n*eq.r2r.d!==eq.r2r.n*r.d)
+      .map(ratHTML);
     return sectionQ(stage,"rootCheck","因式分解法・根的判斷",
       `下列哪一個數是方程式 ${eqHTML(a,b,c)} 的解？`,ratHTML(root),
-      [ratHTML(ratNeg(root)),ratHTML(ratAddInt(root,1)),ratHTML(ratAddInt(root,-1)),ratHTML(ratNeg(useFirst?eq.r2r:eq.r1r))],
+      rootDs,
       `因式分解後由零乘積性質得 ${rootHTML}，所以 ${ratHTML(root)} 是解。`,
       "把選項代入檢查，或先因式分解再用零乘積性質。",
       [a,b,c,useFirst?1:2],extra);
@@ -5579,7 +5587,16 @@ function genQuadApplicationSection(stage,lvl,spread,plan){
       [x,k,a],{a,b,c,aCategory:categoryOfA(a),coefKey:coefKeyOf(a,b,c)});
   }
   const R=rangeFor(lvl,spread);
-  const eq=pickSolveEquation(R,a,plan,lvl,spread);
+  let eq=pickSolveEquation(R,a,plan,lvl,spread);
+  for(let t=0;t<200;t++){
+    const v1=eq.r1r.n/eq.r1r.d,v2=eq.r2r.n/eq.r2r.d;
+    if((v1>0)!==(v2>0))break;
+    eq=pickSolveEquation(R,a,plan,lvl,spread);
+  }
+  if(!((eq.r1r.n/eq.r1r.d>0)!==(eq.r2r.n/eq.r2r.d>0))){
+    const rp=rand(2,9),rn=-rand(2,9);
+    eq={a,b:-a*(rp+rn),c:a*rp*rn,r1r:rat(rp,1),r2r:rat(rn,1)};
+  }
   const positive=eq.r1r.n/eq.r1r.d>0?eq.r1r:eq.r2r;
   const other=positive===eq.r1r?eq.r2r:eq.r1r;
   return sectionQ(stage,"positiveRoot","應用問題・取正根",
@@ -5613,21 +5630,24 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   case "7u1-1": {
     a=nzRand(18+ex);b=nzRand(18+ex);if(b===a)b=a+3;
     const v=pick(["opposite","abs","compare","distance"]);
-    if(v==="opposite")return Q(v,"相反數",`下列哪一個數是 ${sNum(a)} 的相反數？`,-a,[a,Math.abs(a),-Math.abs(a),0],
+    if(v==="opposite")return Q(v,"相反數",`下列哪一個數是 ${sNum(a)} 的相反數？`,-a,[a,0,Math.abs(a)+1],
       `${sNum(a)} 的相反數是 ${sNum(-a)}，兩數和為 0。`,"相反數只改符號，絕對值不變。",[a]);
     if(v==="abs")return Q(v,"絕對值",`<span class="math">|${sNum(a)}|</span> 的值是多少？`,Math.abs(a),[a,-Math.abs(a),0,Math.abs(a)+1],
       `絕對值表示與 0 的距離，所以 |${sNum(a)}|=${Math.abs(a)}。`,"絕對值不會是負數。",[a]);
-    if(v==="compare")return Q(v,"正負數大小",`下列哪一個數最大？`,Math.max(a,b,0),[Math.min(a,b,0),a===Math.max(a,b,0)?b:a,-Math.abs(a),-Math.abs(b)],
-      `正數大於 0，0 大於負數；負數絕對值越大反而越小。`,"先分正、零、負，再比絕對值。",[a,b]);
-    return Q(v,"數線距離",`數線上 ${sNum(a)} 與 ${sNum(b)} 兩點的距離是多少？`,Math.abs(a-b),[a-b,a+b,Math.abs(a)+Math.abs(b),Math.abs(a-b)+2],
+    if(v==="compare"){const mx=Math.max(a,b,0);
+      const cand=[a,b,0,-Math.abs(a),-Math.abs(b),mx-1,mx-2,mx-3]
+        .filter((z,i,arr)=>z<mx&&arr.indexOf(z)===i);
+      return Q(v,"正負數大小",`下列哪一個數最大？`,mx,cand,
+      `正數大於 0，0 大於負數；負數絕對值越大反而越小。`,"先分正、零、負，再比絕對值。",[a,b]);}
+    return Q(v,"數線距離",`數線上 ${sNum(a)} 與 ${sNum(b)} 兩點的距離是多少？`,Math.abs(a-b),[a-b,-(a-b),a+b,Math.abs(a)+Math.abs(b),Math.abs(a-b)+2,Math.abs(a-b)-1],
       `距離＝|${sNum(a)}−(${sNum(b)})|=${Math.abs(a-b)}。`,"距離要用大數減小數，結果為正。",[a,b]);
   }
   case "7u1-2": {
     a=nzRand(20+ex);b=nzRand(20+ex);
     const v=pick(["add","sub","subNeg"]);
-    if(v==="add")return Q(v,"正負數加法",`計算 <span class="math">(${sNum(a)}) + (${sNum(b)})</span>。`,a+b,[a-b,-(a+b),Math.abs(a)+Math.abs(b),a+b+2],
+    if(v==="add")return Q(v,"正負數加法",`計算 <span class="math">(${sNum(a)}) + (${sNum(b)})</span>。`,a+b,[a-b,-(a+b),Math.abs(a)+Math.abs(b),a+b+2,a+b-2],
       `同號相加取同號、異號相減取絕對值較大者的符號，結果 ${sNum(a+b)}。`,"先看兩數符號，再決定加或減絕對值。",[a,b]);
-    if(v==="sub")return Q(v,"正負數減法",`計算 <span class="math">(${sNum(a)}) ${MINUS} (${sNum(b)})</span>。`,a-b,[a+b,-(a-b),Math.abs(a-b),a-b-2],
+    if(v==="sub")return Q(v,"正負數減法",`計算 <span class="math">(${sNum(a)}) ${MINUS} (${sNum(b)})</span>。`,a-b,[a+b,-(a-b),Math.abs(a-b),a-b-2,a-b+2],
       `減去 ${sNum(b)} 等於加上 ${sNum(-b)}，結果 ${sNum(a-b)}。`,"減法先改成加相反數。",[a,b]);
     return Q(v,"減去負數",`計算 <span class="math">${sNum(a)} ${MINUS} (${MINUS}${Math.abs(b)})</span>。`,a+Math.abs(b),[a-Math.abs(b),-(a+Math.abs(b)),Math.abs(a)+Math.abs(b),a],
       `減去負數等於加上正數：${sNum(a)}+${Math.abs(b)}=${sNum(a+Math.abs(b))}。`,"看到 −(−) 要變成 +。",[a,b]);
@@ -5635,34 +5655,45 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   case "7u1-3": {
     a=nzRand(9+Math.floor(ex/2));b=nzRand(9+Math.floor(ex/2));
     const v=pick(["mul","div","mul3"]);
-    if(v==="mul")return Q(v,"正負數乘法",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)})</span>。`,a*b,[-a*b,Math.abs(a*b),a+b,a*b+Math.abs(a)],
+    if(v==="mul")return Q(v,"正負數乘法",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)})</span>。`,a*b,[-a*b,Math.abs(a*b),a+b,a*b+Math.abs(a),a*b-Math.abs(a)],
       `先乘絕對值 ${Math.abs(a)}×${Math.abs(b)}=${Math.abs(a*b)}，再依同號得正、異號得負，結果 ${sNum(a*b)}。`,"先決定符號，再乘絕對值。",[a,b]);
     if(v==="div"){c=a*b;return Q(v,"正負數除法",`計算 <span class="math">(${sNum(c)}) ÷ (${sNum(a)})</span>。`,b,[-b,Math.abs(b),c-a,b+1],
       `${sNum(c)}÷${sNum(a)}=${sNum(b)}，符號依同號得正、異號得負。`,"先決定符號，再除絕對值。",[a,b]);}
-    c=nzRand(5);return Q(v,"三數乘法符號",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)}) × (${sNum(c)})</span>。`,a*b*c,[-a*b*c,Math.abs(a*b*c),a+b+c,a*b*c+2],
+    c=nzRand(5);return Q(v,"三數乘法符號",`計算 <span class="math">(${sNum(a)}) × (${sNum(b)}) × (${sNum(c)})</span>。`,a*b*c,[-a*b*c,Math.abs(a*b*c),a+b+c,a*b*c+2,a*b*c-2],
       `負因數個數決定符號，絕對值相乘得 ${Math.abs(a*b*c)}，結果 ${sNum(a*b*c)}。`,"先數負號個數：奇數個為負、偶數個為正。",[a,b,c]);
   }
   case "7u1-4": {
     a=rand(2,12+Math.floor(ex/2));k=a<=5?rand(2,5):rand(2,4);
     const v=pick(["power","negPower","scientific","coef","tenPower","expandPow"]);
-    if(v==="power")return Q(v,"指數記法",`計算 <span class="math">${a}<sup>${k}</sup></span>。`,Math.pow(a,k),[a*k,Math.pow(a,k-1),Math.pow(k,a),Math.pow(a,k)+a],
+    if(v==="power")return Q(v,"指數記法",`計算 <span class="math">${a}<sup>${k}</sup></span>。`,Math.pow(a,k),[a*k,Math.pow(a,k-1),Math.pow(k,a),Math.pow(a,k)+a,Math.pow(a,k)-a,Math.pow(a,k)+1],
       `${a}^${k} 表示 ${k} 個 ${a} 相乘，結果 ${Math.pow(a,k)}。`,"指數是相乘次數，不是乘上指數。",[a,k]);
     if(v==="negPower"){const e2=pick([2,2,3]),val=e2===2?a*a:-a*a*a;
-      return Q(v,e2===2?"負數平方":"負數立方",`計算 <span class="math">(${MINUS}${a})<sup>${e2}</sup></span>。`,val,[-val,e2*a,-e2*a,val+a],
+      return Q(v,e2===2?"負數平方":"負數立方",`計算 <span class="math">(${MINUS}${a})<sup>${e2}</sup></span>。`,val,[-val,e2*a,-e2*a,val+a,val-a,val+1],
       `(${MINUS}${a})^${e2} 是 ${e2} 個 ${MINUS}${a} 相乘，結果 ${sNum(val)}。`,"括號內的負號也要一起乘，奇次方為負、偶次方為正。",[a,e2]);}
     if(v==="tenPower"){const e3=rand(2,8+Math.floor(ex/3));
       return Q(v,"10 的次方",`計算 <span class="math">10<sup>${e3}</sup></span>。`,Math.pow(10,e3),
         [10*e3,Math.pow(10,e3-1),Math.pow(10,e3+1),e3*100],
         `10^${e3} 是 1 後面有 ${e3} 個 0，結果 ${Math.pow(10,e3)}。`,"10 的幾次方，1 後面就有幾個 0。",[e3]);}
-    if(v==="expandPow")return Q(v,"指數記法展開",`<span class="math">${a}<sup>${k}</sup></span> 展開後是哪一個算式？`,
-      MHTML(Array(k).fill(a).join(" × ")),
-      [MHTML(a+" × "+k),MHTML(Array(k).fill(a).join(" + ")),MHTML(k+"<sup>"+a+"</sup>"),MHTML(a+" + "+k)],
-      `${a}^${k} 表示 ${k} 個 ${a} 相乘。`,"底數是被乘的數，指數是相乘次數。",[a,k]);
+    if(v==="expandPow"){const kk=k===a?k+1:k;
+      const target=Math.pow(a,kk);
+      const expandDs=[
+        [MHTML(a+" × "+kk),a*kk],
+        [MHTML(Array(kk).fill(kk).join(" × ")),Math.pow(kk,kk)],
+        [MHTML(kk+"<sup>"+a+"</sup>"),Math.pow(kk,a)],
+        [MHTML(a+" + "+kk),a+kk],
+        [MHTML(Array(kk+1).fill(a).join(" × ")),Math.pow(a,kk+1)],
+        [MHTML(a+" × "+(kk+1)),a*(kk+1)]]
+        .filter(([,val],i,arr)=>val!==target
+          &&arr.findIndex(([,v2])=>v2===val)===i)
+        .map(([html])=>html);
+      return Q(v,"指數記法展開",`<span class="math">${a}<sup>${kk}</sup></span> 展開後是哪一個算式？`,
+      MHTML(Array(kk).fill(a).join(" × ")),expandDs,
+      `${a}^${kk} 表示 ${kk} 個 ${a} 相乘。`,"底數是被乘的數，指數是相乘次數。",[a,kk]);}
     const tenths=rand(11,99),coef=tenths/10,kk=rand(2,7);
     if(v==="scientific")return Q(v,"科學記號",`用科學記號表示 ${tenths*Math.pow(10,kk-1)}，結果為何？`,
       MHTML(coef+" × 10<sup>"+kk+"</sup>"),
       [MHTML(coef+" × 10<sup>"+(kk-1)+"</sup>"),MHTML(tenths+" × 10<sup>"+kk+"</sup>"),
-       MHTML(coef+" × 10<sup>"+(kk+1)+"</sup>"),MHTML((tenths/100)+" × 10<sup>"+kk+"</sup>")],
+       MHTML(coef+" × 10<sup>"+(kk+2)+"</sup>"),MHTML(((tenths+10)/10)+" × 10<sup>"+kk+"</sup>")],
       `小數點向左移 ${kk} 位，寫成 ${coef}×10^${kk}。`,"科學記號的係數要在 1 以上、10 以下。",[tenths,kk]);
     return Q(v,"科學記號係數",`<span class="math">${coef} × 10<sup>${kk}</sup></span> 中，10 的指數是多少？`,kk,[kk-1,kk+1,coef,10],
       `10^${kk} 的指數是 ${kk}。`,"看 10 右上角的數字。",[tenths,kk]);
@@ -5684,28 +5715,31 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         return facHTML(es)||"1";};
       return Q(v,"質因數分解",`將 ${n} 作質因數分解，結果為何？`,MHTML(facHTML(exps)),
         [MHTML(mut(0)),MHTML(mut(1)),MHTML(mut(2)),MHTML(n+" × 1")],
-        `${n}=${facHTML(exps).replace(/<[^>]+>/g,"")}，每個因數都是質數。`,"一直除以質數，直到商是質數。",[n]);
+        `${n}=${facHTML(exps)}，每個因數都是質數。`,"一直除以質數，直到商是質數。",[n]);
     }
     if(v==="primeFactor"){
       const pf=Math.max(...used);
       return Q(v,"質因數",`${n} 的最大質因數是多少？`,pf,[Math.min(...used),pf+2,n/2,1],
-        `${n} 的質因數分解為 ${facHTML(exps).replace(/<[^>]+>/g,"")}，最大質因數是 ${pf}。`,"先作質因數分解，再看最大的質數。",[n]);
+        `${n} 的質因數分解為 ${facHTML(exps)}，最大質因數是 ${pf}。`,"先作質因數分解，再看最大的質數。",[n]);
     }
     if(v==="smallestPrime"){
       const pf=Math.min(...used);
       return Q(v,"質因數",`${n} 的最小質因數是多少？`,pf,[Math.max(...used),pf+1,1,n],
-        `${n} 的質因數分解為 ${facHTML(exps).replace(/<[^>]+>/g,"")}，最小質因數是 ${pf}。`,"先作質因數分解，再看最小的質數。",[n]);
+        `${n} 的質因數分解為 ${facHTML(exps)}，最小質因數是 ${pf}。`,"先作質因數分解，再看最小的質數。",[n]);
     }
     if(v==="expCount"){
       const idx=pick(used.map(p=>primes.indexOf(p)));
       return Q(v,"質因數分解・指數",`${n} 的質因數分解中，質因數 ${primes[idx]} 的指數是多少？`,
-        exps[idx],[exps[idx]+1,Math.max(0,exps[idx]-1),primes[idx],used.length],
-        `${n}=${facHTML(exps).replace(/<[^>]+>/g,"")}，${primes[idx]} 的指數是 ${exps[idx]}。`,
+        exps[idx],[exps[idx]+1,Math.max(0,exps[idx]-1),primes[idx],used.length,exps[idx]+2],
+        `${n}=${facHTML(exps)}，${primes[idx]} 的指數是 ${exps[idx]}。`,
         "先作質因數分解，再看該質數右上角的指數。",[n,primes[idx]]);
     }
     const prime=pick([2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97]);
     const comp=pick([4,6,8,9,10,12,14,15,16,18,20,21,22,24,25,26,27,28,30,32,33,34,35,36,38,39,40]);
-    return Q(v,"質數判斷",`下列哪一個數是質數？`,prime,[comp,prime*2,prime+1,1],
+    const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true;};
+    const primeDs=[comp,prime*2,prime+1,prime+4,1,4,6,8,9]
+      .filter((z,i,arr)=>z!==prime&&!isP(z)&&arr.indexOf(z)===i);
+    return Q(v,"質數判斷",`下列哪一個數是質數？`,prime,primeDs,
       `${prime} 只有 1 和自己兩個因數，是質數。`,"質數只有 1 和自己兩個因數，1 不是質數。",[prime,comp]);
   }
   case "7u2-2": {
@@ -5722,7 +5756,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const add=Math.random()<.5,r=rat(add?a*d+c*b:a*d-c*b,b*d);
     return Q(add?"fracAdd":"fracSub","分數加減",
       `計算 ${FHTML(a,b)} ${add?"+":MINUS} ${FHTML(c,d)}。`,ratHTML(r),
-      [FHTML(add?a+c:a-c,b+d),FHTML(add?a+c:a-c,b*d),ratHTML(rat(r.n+1,r.d)),ratHTML(rat(-r.n,r.d))],
+      [FHTML(add?a+c:a-c,b+d),FHTML(add?a+c:a-c,b*d),ratHTML(rat(r.n+1,r.d)),ratHTML(rat(-r.n,r.d)),ratHTML(rat(r.n-1,r.d)),ratHTML(rat(r.n+2,r.d))],
       `先通分成分母 ${b*d}，再分子相${add?"加":"減"}，約分得 ${ratHTML(r)}。`,
       "分數加減先通分，分母不能直接相加。",[a,b,c,d,add?1:0]);
   }
@@ -5730,13 +5764,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     a=rand(1,9);b=pick([2,3,4,5,6]);c=rand(1,9);d=pick([2,3,4,5,6]);
     const v=pick(["mul","div","power","law"]);
     if(v==="mul"){const r=rat(a*c,b*d);return Q(v,"分數乘法",`計算 ${FHTML(a,b)} × ${FHTML(c,d)}。`,ratHTML(r),
-      [FHTML(a+c,b+d),FHTML(a*d,b*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*c,b+d)],
+      [FHTML(a+c,b+d),FHTML(a*d,b*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*c,b+d),ratHTML(rat(r.n-1,r.d))],
       `分子乘分子、分母乘分母，約分得 ${ratHTML(r)}。`,"分數乘法不用通分。",[a,b,c,d]);}
     if(v==="div"){const r=rat(a*d,b*c);return Q(v,"分數除法",`計算 ${FHTML(a,b)} ÷ ${FHTML(c,d)}。`,ratHTML(r),
-      [FHTML(a*c,b*d),FHTML(b*d,a*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*d,b+d)],
+      [FHTML(a*c,b*d),FHTML(b*d,a*c),ratHTML(rat(r.n+1,r.d)),FHTML(a*d,b+d),ratHTML(rat(r.n-1,r.d))],
       `除以 ${FHTML(c,d)} 等於乘上倒數 ${FHTML(d,c)}，結果 ${ratHTML(r)}。`,"除法先把除數上下顛倒再乘。",[a,b,c,d]);}
     if(v==="power"){const r=rat(a*a,b*b);return Q(v,"分數平方",`計算 <span class="math">(${a}/${b})<sup>2</sup></span>。`,ratHTML(r),
-      [FHTML(a*a,b),FHTML(a,b*b),FHTML(2*a,2*b),ratHTML(rat(r.n+1,r.d))],
+      [FHTML(a*a,b),FHTML(a,b*b),FHTML(2*a,2*b),ratHTML(rat(r.n+1,r.d)),FHTML(a+1,b+1),FHTML(a*a+1,b*b)],
       `分子分母都要平方：${a}²/${b}²=${ratHTML(r)}。`,"分數平方，分子分母一起平方。",[a,b]);}
     m=rand(2,6);n=rand(2,6);
     return Q(v,"指數律",`<span class="math">x<sup>${m}</sup> × x<sup>${n}</sup></span> 化簡後為何？`,
@@ -5755,17 +5789,17 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       a*x+b,[a*x-b,-(a*x+b),a+b+x,a*x+b+2],
       `代入 x=${sNum(x)}：${sNum(a)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(a*x+b)}。`,"代入時負數要加括號。",[a,b,x]);}
     return Q(v,"分配律",`展開 <span class="math">${sNum(a)}(${termHTML(1,"x",true)}${termHTML(b,"",false)})</span>。`,
-      linHTML(a,a*b),[linHTML(a,b),linHTML(a,-a*b),linHTML(1,a*b),linHTML(a,a+b)],
+      linHTML(a,a*b),[linHTML(a,b),linHTML(a,-a*b),linHTML(1,a*b),linHTML(a,a+b),linHTML(a+1,a*b)],
       `括號內每一項都要乘 ${sNum(a)}，得 ${linHTML(a,a*b)}。`,"分配律不能漏乘常數項。",[a,b]);
   }
   case "7u3-2": {
     a=nzRand(9);x=nzRand(12);b=nzRand(15);c=a*x+b;
     if(Math.random()<.6)return Q("linearEq","解一元一次方程式",`解方程式 ${linHTML(a,b)} <span class="math">= ${sNum(c)}</span>，x 是多少？`,
-      x,[-x,x+1,c-b,ratHTML(rat(c+b,a))],
+      x,[-x,x+1,c-b,ratHTML(rat(c+b,a)),x-1],
       `移項得 ${sNum(a)}x=${sNum(c-b)}，同除 ${sNum(a)} 得 x=${sNum(x)}。`,"先移常數項，再同除 x 的係數。",[a,b,x]);
     const den=pick([2,3,4,5]),rhs=x+rand(1,8);b=den*rhs-x;
     return Q("fracEq","解一元一次方程式",`解方程式 ${fracRaw(MHTML("x"+(b<0?" − "+Math.abs(b):" + "+b)),den)} <span class="math">= ${rhs}</span>，x 是多少？`,
-      x,[-x,rhs-b,den*rhs+b,x+den],
+      x,[-x,rhs-b,den*rhs+b,x+den,x-1],
       `兩邊同乘 ${den} 得 x${b<0?"−":"+"}${Math.abs(b)}=${den*rhs}，所以 x=${sNum(x)}。`,"先同乘分母去掉分數。",[den,b,x]);
   }
   case "7u3-3": {
@@ -5776,8 +5810,8 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="consecutive"){x=rand(5,40);c=2*x+1;
       return Q(v,"應用問題・連續整數",`兩個連續整數的和是 ${c}，較小的整數是多少？`,x,[x+1,c-x,x-1,c-1],
         `設較小數 x，則 x+(x+1)=${c}，解得 x=${x}。`,"連續整數相差 1。",[x]);}
-    x=rand(8,20);k=rand(15,35);c=x+k;
-    return Q(v,"應用問題・年齡",`小明今年 x 歲，爸爸比他大 ${k} 歲，兩人年齡和是 ${c} 歲。小明今年幾歲？`,x,[x+k,c-x,x-1,k],
+    x=rand(8,20);k=rand(15,35);c=2*x+k;
+    return Q(v,"應用問題・年齡",`小明今年 x 歲，爸爸比他大 ${k} 歲，兩人年齡和是 ${c} 歲。小明今年幾歲？`,x,[x+k,k,x-1,x+1,x+2],
       `x+(x+${k})=${c}，解得 x=${x}。`,"爸爸年齡是 x+年齡差。",[x,k]);
   }
   case "7d1-1": {
@@ -5789,8 +5823,11 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="solveY")return Q(v,"二元一次方程式",`方程式 ${MHTML(termHTML(a,"x",true)+termHTML(b,"y",false))} <span class="math">= ${sNum(c)}</span> 中，若 x = ${sNum(x)}，y 是多少？`,
       y,[-y,y+1,c-a*x,ratHTML(rat(c+a*x,b))],
       `代入 x=${sNum(x)} 後移項，同除 ${sNum(b)} 得 y=${sNum(y)}。`,"先代入已知數，再解一元一次方程式。",[a,b,x,y]);
+    const pairDs=[[-x,y],[x,-y],[y,x],[x+1,y],[-y,-x],[x+1,y+1],[x,y+1]]
+      .filter(([px,py])=>a*px+b*py!==c)
+      .map(([px,py])=>pairHTML(px,py));
     return Q(v,"解的判斷",`下列哪一組是方程式 ${MHTML(termHTML(a,"x",true)+termHTML(b,"y",false))} <span class="math">= ${sNum(c)}</span> 的解？`,
-      pairHTML(x,y),[pairHTML(-x,y),pairHTML(x,-y),pairHTML(y,x),pairHTML(x+1,y)],
+      pairHTML(x,y),pairDs,
       `代入 ${pairHTML(x,y)}，左邊等於 ${sNum(c)}，所以是解。`,"把每組 x、y 代入檢查。",[a,b,x,y]);
   }
   case "7d1-2": {
@@ -5824,7 +5861,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="distance"){
       const axis=Math.random()<.5;
       return Q(v,"點到坐標軸距離",`點 ${pointHTML(x,y)} 到 ${axis?"x 軸":"y 軸"} 的距離是多少？`,
-        axis?Math.abs(y):Math.abs(x),[axis?Math.abs(x):Math.abs(y),x,y,Math.abs(x)+Math.abs(y)],
+        axis?Math.abs(y):Math.abs(x),[axis?Math.abs(x):Math.abs(y),x,y,Math.abs(x)+Math.abs(y),Math.abs(x)+Math.abs(y)+1,0],
         `到 ${axis?"x 軸看 |y|":"y 軸看 |x|"}，距離是 ${axis?Math.abs(y):Math.abs(x)}。`,
         "到 x 軸看 y 坐標絕對值，到 y 軸看 x 坐標絕對值。",[x,y,axis?1:0]);}
     const x2=x+2*rand(1,5)*(Math.random()<.5?-1:1),y2=y+2*rand(1,5)*(Math.random()<.5?-1:1);
@@ -5843,17 +5880,17 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     m=nzRand(5);b=nzRand(9);x=nzRand(6);y=m*x+b;
     const v=pick(["yIntercept","xIntercept","value","slope"]);
     if(v==="yIntercept")return Q(v,"圖形截距",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 與 y 軸交點的 y 坐標是多少？`,
-      b,[-b,m,0,b+1],`x=0 時 y=${sNum(b)}，所以 y 截距是 ${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
+      b,[-b,m,0,b+1,b-1,m+1],`x=0 時 y=${sNum(b)}，所以 y 截距是 ${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
     if(v==="xIntercept"){
       const root=rat(-b,m);
       return Q(v,"圖形截距",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 與 x 軸交點的 x 坐標是多少？`,
-        ratHTML(root),[ratHTML(rat(b,m)),NHTML(b),NHTML(m),ratHTML(rat(-m,b))],
+        ratHTML(root),[ratHTML(rat(b,m)),NHTML(b),NHTML(m),ratHTML(rat(-m,b)),ratHTML(rat(b+1,m))],
         `令 y=0，${sNum(m)}x${b<0?"−":"+"}${Math.abs(b)}=0，x=${ratHTML(root)}。`,"與 x 軸交點的 y=0。",[m,b]);}
     if(v==="value")return Q(v,"直線上的點",`點 ${pointHTML(x,"y")} 在直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 上，y 是多少？`,
       y,[-y,m*x-b,x+b,y+1],`代入 x=${sNum(x)}，y=${sNum(m)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(y)}。`,
       "把 x 代入直線方程式。",[m,b,x]);
     return Q(v,"直線斜率",`直線 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 的斜率是多少？`,
-      m,[-m,b,ratHTML(rat(1,m)),0],`y=mx+b 中 x 的係數就是斜率，所以是 ${sNum(m)}。`,
+      m,[-m,b,ratHTML(rat(1,m)),0,m+1],`y=mx+b 中 x 的係數就是斜率，所以是 ${sNum(m)}。`,
       "看 x 前面的係數。",[m,b]);
   }
   case "7d3-1": {
@@ -5904,19 +5941,19 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       a-1,[a,a+1,-a,0],`比 ${sNum(a)} 小的最大整數是 ${sNum(a-1)}。`,"嚴格小於不能等於邊界。",[a]);
     if(v==="countInt"){const lo=rand(-15,5),hi=lo+rand(3,15);
       return Q(v,"不等式的解",`滿足 <span class="math">${sNum(lo)} &lt; x ≤ ${sNum(hi)}</span> 的整數有幾個？`,
-        hi-lo,[hi-lo+1,hi-lo-1,hi+lo,hi],
+        hi-lo,[hi-lo+1,hi-lo-1,hi+lo,hi,hi-lo+2],
         `整數從 ${sNum(lo+1)} 到 ${sNum(hi)}，共 ${hi}−${sNum(lo)}=${hi-lo} 個。`,
         "左邊嚴格大於不含邊界，右邊 ≤ 含邊界。",[lo,hi]);}
     if(v==="satisfy"){const le=Math.random()<.5;
       return Q(v,"不等式的解",`下列哪一個數滿足 <span class="math">x ${le?"≤":"≥"} ${sNum(a)}</span>？`,
-      a,le?[a+1,a+2,Math.abs(a)+2,a+5]:[a-1,a-2,-Math.abs(a)-2,a-5],
+      a,le?[a+1,a+2,a+3,a+5]:[a-1,a-2,a-3,a-5],
       `${sNum(a)} ${le?"小於或等於":"大於或等於"} ${sNum(a)}，所以滿足。`,
       (le?"≤":"≥")+" 包含等於邊界。",[a,le?1:0]);}
     const phrase=pick([["不小於","≥"],["不大於","≤"],["至少","≥"],["至多","≤"],["超過",">"],["未滿","<"]]);
     return Q(v,"不等式表示",`「x ${phrase[0]} ${sNum(a)}」用不等式表示為何？`,
-      MHTML("x "+phrase[1]+" "+sNum(a)),
+      MHTML("x "+phrase[1].replace("<","&lt;")+" "+sNum(a)),
       [">","<","≥","≤","="].filter(s=>s!==phrase[1]).slice(0,4)
-        .map(s=>MHTML("x "+s+" "+sNum(a))),
+        .map(s=>MHTML("x "+s.replace("<","&lt;")+" "+sNum(a))),
       `「${phrase[0]}」寫成 x${phrase[1]}${sNum(a)}。`,"不小於／至少含等於；超過／未滿不含等於。",[a,phrase[0]]);
   }
   case "7d4-2": {
@@ -5926,11 +5963,11 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const signEq=sign===">"?"≥":"≤";
     return Q("solveIneq","解一元一次不等式",
       `解不等式 ${linHTML(a,b)} <span class="math">${greater?"&gt;":"&lt;"} ${sNum(c)}</span>，結果為何？`,
-      MHTML("x "+sign+" "+sNum(x)),
-      [MHTML("x "+(sign===">"?"<":">")+" "+sNum(x)),
+      MHTML("x "+sign.replace("<","&lt;")+" "+sNum(x)),
+      [MHTML("x "+(sign===">"?"&lt;":">")+" "+sNum(x)),
        MHTML("x "+signEq+" "+sNum(x)),
-       MHTML("x "+sign+" "+sNum(-x)),
-       MHTML("x "+sign+" "+sNum(x+1))],
+       MHTML("x "+sign.replace("<","&lt;")+" "+sNum(-x)),
+       MHTML("x "+sign.replace("<","&lt;")+" "+sNum(x+1))],
       `移項得 ${sNum(a)}x ${greater?">":"<"} ${sNum(c-b)}；同除 ${sNum(a)}${a<0?"（負數，不等號方向改變）":""}，得 x ${sign} ${sNum(x)}。`,
       a<0?"同除負數時，不等號方向要反過來。":"先移項，再同除 x 的係數。",
       [a,b,x,greater?1:0]);
@@ -5947,14 +5984,14 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="percent")return Q(v,"統計圖表・百分比",`全班 ${whole} 人中有 ${part} 人喜歡籃球，占全班百分之幾？`,
       MHTML(pct+"%"),
       [MHTML(part+"%"),MHTML((100-pct)+"%"),
-       MHTML(Math.round(pct/10)+"%"),MHTML(whole+"%")],
+       MHTML(Math.round(pct/10)+"%"),MHTML(whole+"%"),MHTML((pct>=90?pct-10:pct+10)+"%")],
       `${part}÷${whole}=${part/whole}，換成百分比是 ${pct}%。`,
       "百分比＝部分÷全部×100%。",[part,whole]);
     const frac=pick([[1,2],[1,3],[1,4],[2,5],[3,10],[1,5]]);
     if(v==="angle")return Q(v,"圓形圖圓心角",`圓形圖中某類別占全部的 ${FHTML(frac[0],frac[1])}，它的圓心角是多少度？`,
       degHTML(360*frac[0]/frac[1]),
       [degHTML(180*frac[0]/frac[1]),degHTML(360*frac[1]/frac[0]>360?90:360*frac[1]/frac[0]),
-       degHTML(90),degHTML(360*frac[0]/frac[1]+10)],
+       degHTML(90),degHTML(360*frac[0]/frac[1]+10),degHTML(360*frac[0]/frac[1]+20),degHTML(45)],
       `圓心角＝360°×${frac[0]}/${frac[1]}=${360*frac[0]/frac[1]}°。`,
       "圓形圖用 360° 乘上所占比例。",frac);
     return Q(v,"統計圖表",`三種運動人數依序是 ${counts.join("、")} 人，最多與最少相差幾人？`,
@@ -5970,16 +6007,16 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const v=pick(["mean","median","mode","range"]);
     if(v==="mean")return Q(v,"平均數",`資料 ${data.join("、")} 的平均數是多少？`,
       Number.isInteger(mean)?mean:FHTML(data.reduce((s,v)=>s+v,0),data.length),
-      [data[2],data[4]-data[0],mean+1,mean-1],
+      [data[2],data[4]-data[0],mean+1,mean-1,mean+2,data[0]],
       `總和 ${data.reduce((s,v)=>s+v,0)}÷${data.length}=${mean}。`,"平均數＝總和÷個數。",data);
     if(v==="median")return Q(v,"中位數",`資料 ${data.join("、")} 的中位數是多少？`,
-      data[2],[data[1],data[3],mean,data[4]-data[0]],
+      data[2],[data[1],data[3],mean,data[4]-data[0],data[2]+1,data[0]],
       `排序後中間的數是 ${data[2]}。`,"先排序，再找正中間。",data);
     const modeVal=rand(2,12),data2=[modeVal,modeVal,modeVal+2,modeVal+5,modeVal+2,modeVal];
     return Q(v==="mode"?"mode":"range",v==="mode"?"眾數":"全距",
       v==="mode"?`資料 ${data2.join("、")} 的眾數是多少？`:`資料 ${data.join("、")} 的全距是多少？`,
       v==="mode"?modeVal:data[4]-data[0],
-      v==="mode"?[modeVal+2,modeVal+5,modeVal+1,modeVal-1]:[data[2],mean,data[4],data[4]-data[0]+1],
+      v==="mode"?[modeVal+2,modeVal+5,modeVal+1,modeVal-1,modeVal+3]:[data[2],mean,data[4],data[4]-data[0]+1,data[4]-data[0]-1,data[0]],
       v==="mode"?`${modeVal} 出現次數最多，是眾數。`:`全距＝最大值−最小值＝${data[4]}−${data[0]}=${data[4]-data[0]}。`,
       v==="mode"?"眾數是出現次數最多的數。":"全距是最大值減最小值。",v==="mode"?data2:data);
   }
@@ -6000,7 +6037,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         "對 x 軸變 y 的符號；對 y 軸變 x 的符號。",[x,y,axis?1:0]);}
     a=rand(2,9);b=rand(2,9);c=rand(2,9);
     if(v==="viewArea")return Q(v,"三視圖",`長方體長 ${a}、寬 ${b}、高 ${c}。從正前方看到的長方形面積是多少？`,
-      a*c,[a*b,b*c,2*(a*b+b*c+c*a),a+b+c],
+      a*c,[a*b,b*c,2*(a*b+b*c+c*a),a+b+c,a*c+1],
       `前視圖是長×高＝${a}×${c}=${a*c}。`,"前視圖看長與高，不看寬。",[a,b,c]);
     n=pick([3,4,5,6,8,10,12]);
     return Q(v,"線對稱",`正 ${n} 邊形有幾條對稱軸？`,n,[n-1,n+1,2*n,Math.floor(n/2)],
@@ -6032,8 +6069,8 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     a=nzRand(8);b=nzRand(10);c=nzRand(12);d=nzRand(8);const e=nzRand(10),f=nzRand(12);
     const add=Math.random()<.5,s=add?1:-1;
     return Q(add?"polyAdd":"polySub","多項式的加減",
-      `計算 <span class="math">(${polyHTML(a,b,c).replace(/<[^>]+>/g,"")}) ${add?"+":MINUS} (${polyHTML(d,e,f).replace(/<[^>]+>/g,"")})</span>，化簡後 x 的係數是多少？`,
-      b+s*e,[b-s*e,a+s*d,c+s*f,b+e],
+      `計算 (${polyHTML(a,b,c)}) ${add?"+":MINUS} (${polyHTML(d,e,f)})，化簡後 x 的係數是多少？`,
+      b+s*e,[b-s*e,a+s*d,c+s*f,b+e,a-s*d,b+2*s*e],
       `只看 x 項：${sNum(b)}${add?"+":"−"}(${sNum(e)})=${sNum(b+s*e)}。`,
       "同次項才能相加減，先只找 x 項。",[a,b,c,d,e,f,add?1:0]);
   }
@@ -6041,19 +6078,19 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     a=nzRand(9);b=nzRand(9);
     const v=pick(["mul","monoMul","div","degree"]);
     if(v==="mul")return Q(v,"多項式乘法",`展開 <span class="math">(x ${a<0?"−":"+"} ${Math.abs(a)})(x ${b<0?"−":"+"} ${Math.abs(b)})</span>，常數項是多少？`,
-      a*b,[a+b,-a*b,a-b,Math.abs(a*b)],
+      a*b,[a+b,-a*b,a-b,Math.abs(a*b),a*b+1],
       `常數項＝${sNum(a)}×${sNum(b)}=${sNum(a*b)}。`,"常數項是兩括號常數相乘。",[a,b]);
     if(v==="monoMul")return Q(v,"多項式乘法",`計算 <span class="math">${sNum(a)}x(${termHTML(b,"x",true)}${termHTML(c=nzRand(9),"",false)})</span>，x² 項係數是多少？`,
-      a*b,[-a*b,a+b,a*c,b*c],`${sNum(a)}x×${sNum(b)}x=${sNum(a*b)}x²。`,
+      a*b,[-a*b,a+b,a*c,b*c,a*b+1],`${sNum(a)}x×${sNum(b)}x=${sNum(a*b)}x²。`,
       "每一項都要乘，x×x=x²。",[a,b,c]);
     if(v==="div"){c=nzRand(12);
-      return Q(v,"多項式除法",`計算 <span class="math">(${polyHTML(a,b,0).replace(/<[^>]+>/g,"")}) ÷ x</span>，結果為何？`,
+      return Q(v,"多項式除法",`計算 (${polyHTML(a,b,0)}) ÷ x，結果為何？`,
         linHTML(a,b),[linHTML(b,a),linHTML(a,-b),MHTML(sNum(a)+"x<sup>2</sup>"),linHTML(1,b)],
         `每一項同除 x：${sNum(a)}x²÷x=${sNum(a)}x，${sNum(b)}x÷x=${sNum(b)}。`,
         "多項式除以單項式，每一項都要除。",[a,b]);}
     const deg=pick([2,3,4]);
     return Q(v,"多項式次數",`多項式 <span class="math">${sNum(a)}x<sup>${deg}</sup>${termHTML(b,"x",false)}${termHTML(c=nzRand(9),"",false)}</span> 是幾次多項式？`,
-      deg,[deg-1,deg+1,Math.abs(a),1],
+      deg,[deg-1,deg+1,Math.abs(a),1,deg+2,0],
       `最高次項是 x^${deg}，所以是 ${deg} 次多項式。`,"看 x 的最高指數。",[a,b,c,deg]);
   }
   case "8u2-1": {
@@ -6085,7 +6122,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       const prod=m*n2,sq=sqrtSimplify(prod);
       return Q(v,"根式乘法",`計算 ${sqrtHTML(m)} × ${sqrtHTML(n2)}，化成最簡根式。`,
         radicalHTML(sq.k,sq.m),
-        [sqrtHTML(m+n2),radicalHTML(sq.k+1,sq.m),NHTML(prod),radicalHTML(sq.k,sq.m+1)],
+        [sqrtHTML(m+n2===prod?m+n2+1:m+n2),radicalHTML(sq.k+1,sq.m),NHTML(prod),radicalHTML(sq.k,sq.m+1)],
         `√${m}×√${n2}=√${prod}=${radicalHTML(sq.k,sq.m).replace(/<[^>]+>/g,"")}。`,
         "根號相乘，根號內相乘後再化簡。",[m,n2]);}
     if(v==="add"){const k2=rand(1,7);
@@ -6095,8 +6132,8 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         "根號內相同才能合併係數。",[k,k2,m]);}
     return Q(v,"分母有理化",`將 ${fracRaw("1",sqrtHTML(m).replace(/<[^>]+>/g,""))} 分母有理化，結果為何？`,
       fracRaw(sqrtHTML(m).replace(/<[^>]+>/g,""),m),
-      [fracRaw("1",m),fracRaw(sqrtHTML(m).replace(/<[^>]+>/g,""),1),
-       fracRaw(m,sqrtHTML(m).replace(/<[^>]+>/g,"")),sqrtHTML(m)],
+      [fracRaw("1",m),sqrtHTML(m),
+       fracRaw(sqrtHTML(m).replace(/<[^>]+>/g,""),m+1),fracRaw("1",m+1)],
       `分子分母同乘 √${m}，得 √${m}/${m}。`,"分母有根號，分子分母同乘該根號。",[m]);
   }
   case "8u2-3": {
@@ -6106,7 +6143,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="hypRadical"){const m=rand(2,15),nn=rand(2,15),ss=sqrtSimplify(m*m+nn*nn);
       return Q(v,"畢氏定理",`直角三角形兩股長 ${m}、${nn}，斜邊長是多少？`,
         radicalHTML(ss.k,ss.m),
-        [NHTML(m+nn),radicalHTML(1,m*m+nn*nn),NHTML(Math.abs(nn-m)),radicalHTML(ss.k,ss.m+1)],
+        [NHTML(m+nn),NHTML(m*m+nn*nn),NHTML(Math.abs(nn-m)),radicalHTML(ss.k,ss.m+1)],
         `斜邊²=${m}²+${nn}²=${m*m+nn*nn}，斜邊=${stripTags(radicalHTML(ss.k,ss.m))}（化為最簡根式）。`,
         "先用畢氏定理，再把根號化簡。",[m,nn]);}
     if(v==="hyp")return Q(v,"畢氏定理",`直角三角形兩股長 ${p}、${q2}，斜邊長是多少？`,r,
@@ -6131,8 +6168,8 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const v=pick(["common","diffSquare","perfect","commonNum"]);
     if(v==="common")return Q(v,"提公因式",`將 ${polyHTML(a,b,0)} 因式分解，結果為何？`,
       MHTML("x("+termHTML(a,"x",true)+termHTML(b,"",false)+")"),
-      [MHTML("x("+termHTML(b,"x",true)+termHTML(a,"",false)+")"),
-       MHTML(a+"x(x"+termHTML(b,"",false)+")"),
+      [MHTML("x("+termHTML(a===b?b+1:b,"x",true)+termHTML(a,"",false)+")"),
+       MHTML((a===1?2:a)+"x(x"+termHTML(b,"",false)+")"),
        polyHTML(a,-b,0),MHTML("x("+termHTML(a,"x",true)+termHTML(-b,"",false)+")")],
       `兩項都有 x，提出 x 得 x(${termHTML(a,"x",true)}${termHTML(b,"",false)})。`,
       "先找每一項共同的因式。",[a,b]);
@@ -6153,7 +6190,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         "看常數項是不是一次項係數一半的平方。",[k]);}
     const g=rand(2,9);a=g*rand(2,8);b=g*rand(2,8);
     return Q(v,"提公因式",`${a}x + ${b}y 的公因式中，數字部分最大是多少？`,gcd(a,b),
-      [a,b,gcd(a,b)+1,1],`${a} 與 ${b} 的最大公因數是 ${gcd(a,b)}。`,
+      [a,b,gcd(a,b)+1,1,gcd(a,b)+2,a+b],`${a} 與 ${b} 的最大公因數是 ${gcd(a,b)}。`,
       "先找係數的最大公因數。",[a,b]);
   }
   case "8u3-2": {
@@ -6162,12 +6199,12 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const factorPair=(p,q2)=>MHTML("(x "+(p<0?"−":"+")+" "+Math.abs(p)+")(x "+(q2<0?"−":"+")+" "+Math.abs(q2)+")");
     if(Math.random()<.65)return Q("cross","十字交乘法",
       `將 ${polyHTML(1,sum,prod)} 因式分解，結果為何？`,factorPair(a,b),
-      [factorPair(-a,-b),factorPair(a,-b),factorPair(-a,b),factorPair(a+1,b)],
+      [a+b===0?factorPair(a+1,b):factorPair(-a,-b),factorPair(a,-b),factorPair(-a,b),factorPair(a+1,b),factorPair(a,b+1)],
       `找兩數和為 ${sNum(sum)}、積為 ${sNum(prod)}，是 ${sNum(a)} 與 ${sNum(b)}。`,
       "十字交乘找和為一次項係數、積為常數項的兩數。",[a,b]);
     return Q("crossCoef","十字交乘法",
       `若 ${polyHTML(1,sum,prod)} = (x ${a<0?"−":"+"} ${Math.abs(a)})(x + □)，□ 是多少？`,
-      b,[-b,a,sum,prod],
+      b,[-b,a,sum,prod,b+1],
       `兩數和要等於 ${sNum(sum)}，${sNum(a)}+□=${sNum(sum)}，□=${sNum(b)}。`,
       "括號內兩數和等於一次項係數。",[a,b]);
   }
@@ -6175,7 +6212,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const total=pick([20,25,40,50,100]),part=rand(1,total-1);
     const v=pick(["relative","cumulative","midpoint","count"]);
     if(v==="relative")return Q(v,"相對次數",`全班 ${total} 人中有 ${part} 人在某組，該組相對次數是多少？`,
-      FHTML(part,total),[FHTML(total,part),FHTML(part,total-part),MHTML(part+"%"),FHTML(part+1,total)],
+      FHTML(part,total),[FHTML(total,part),FHTML(part,total-part),FHTML(total-part,total),FHTML(part+1,total)],
       `相對次數＝${part}÷${total}=${FHTML(part,total)}。`,"相對次數＝該組人數÷總人數。",[part,total]);
     const counts=[rand(2,12),rand(2,12),rand(2,12)];
     if(v==="cumulative")return Q(v,"累積次數",`三組次數依序是 ${counts.join("、")}，前兩組的累積次數是多少？`,
@@ -6188,18 +6225,18 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `組中點＝(${a}+${b})÷2=${(a+b)/2}。`,"組中點是上下限的平均。",[a,b]);
     const pct=pick([10,20,25,40,50,60,75,80].filter(z=>total*z%100===0));
     return Q(v,"相對次數求人數",`全班 ${total} 人，某組相對次數是 ${pct}%，該組有幾人？`,
-      total*pct/100,[pct,total-pct,total*pct/10,total*pct/100+1],
+      total*pct/100,[pct,total-pct,total*pct/10,total*pct/100+1,total*pct/100-1],
       `${total}×${pct}%=${total*pct/100} 人。`,"人數＝總人數×相對次數。",[total,pct]);
   }
   case "8d1-1": {
     a=nzRand(20);d=nzRand(9);n=rand(4,15);
     const v=pick(["nth","diff","next"]);
     if(v==="nth")return Q(v,"等差數列",`等差數列首項 ${sNum(a)}、公差 ${sNum(d)}，第 ${n} 項是多少？`,
-      a+(n-1)*d,[a+n*d,a+(n-1)*Math.abs(d),a+d,a+(n-1)*d+1],
+      a+(n-1)*d,[a+n*d,a+(n-1)*Math.abs(d),a+d,a+(n-1)*d+1,a+(n-1)*d-1],
       `第 n 項＝首項+(n−1)×公差＝${sNum(a)}+${n-1}×(${sNum(d)})=${sNum(a+(n-1)*d)}。`,
       "第 n 項只加 (n−1) 次公差。",[a,d,n]);
     if(v==="diff")return Q(v,"等差數列",`等差數列 ${a}、${a+d}、${a+2*d}、… 的公差是多少？`,
-      d,[-d,a,Math.abs(d),d+1],`後項減前項＝${a+d}−${a}=${sNum(d)}。`,
+      d,[-d,a,Math.abs(d),d+1,d-1,2*d],`後項減前項＝${a+d}−${a}=${sNum(d)}。`,
       "公差＝後項−前項，符號不要弄反。",[a,d]);
     return Q(v,"等差數列",`等差數列 ${a}、${a+d}、${a+2*d}、… 的下一項是多少？`,
       a+3*d,[a+2*d,a+4*d,a-d,a+3*Math.abs(d)],
@@ -6226,7 +6263,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `第 n 項＝首項×公比^(n−1)=${sNum(a)}×(${sNum(r)})^${n-1}=${sNum(a*Math.pow(r,n-1))}。`,
       "第 n 項乘 (n−1) 次公比。",[a,r,n]);
     if(v==="ratio")return Q(v,"等比數列",`等比數列 ${a}、${a*r}、${a*r*r}、… 的公比是多少？`,
-      r,[-r,a,Math.abs(r),r+1],`後項除以前項＝${a*r}÷${a}=${sNum(r)}。`,
+      r,[-r,a,Math.abs(r),r+1,r-1,2*r],`後項除以前項＝${a*r}÷${a}=${sNum(r)}。`,
       "公比＝後項÷前項。",[a,r]);
     return Q(v,"等比數列",`等比數列 ${a}、${a*r}、${a*r*r}、… 的下一項是多少？`,
       a*r*r*r,[a*r*r,a+r,a*r*r*r*-1,a*(r+1)],
@@ -6241,13 +6278,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `f(${sNum(x)})=${sNum(m)}×(${sNum(x)})${b<0?"−":"+"}${Math.abs(b)}=${sNum(m*x+b)}。`,
       "把 x 代入函數式。",[m,b,x]);
     if(v==="slope")return Q(v,"線型函數圖形",`函數 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 圖形的斜率是多少？`,
-      m,[-m,b,0,ratHTML(rat(1,m))],`x 的係數就是斜率，所以是 ${sNum(m)}。`,
+      m,[-m,b,0,ratHTML(rat(1,m)),m+1],`x 的係數就是斜率，所以是 ${sNum(m)}。`,
       "看 x 前面的係數。",[m,b]);
     if(v==="intercept")return Q(v,"線型函數圖形",`函數 <span class="math">y = ${termHTML(m,"x",true)}${termHTML(b,"",false)}</span> 圖形與 y 軸交點的 y 坐標是多少？`,
-      b,[-b,m,0,b+1],`x=0 時 y=${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
+      b,[-b,m,0,b+1,b-1,m+1],`x=0 時 y=${sNum(b)}。`,"與 y 軸交點的 x=0。",[m,b]);
     const x2=x+rand(1,6),y1=m*x+b,y2=m*x2+b;
     return Q(v,"線型函數斜率",`直線通過 ${pointHTML(x,y1)} 與 ${pointHTML(x2,y2)}，斜率是多少？`,
-      m,[-m,ratHTML(rat(1,m)),y2-y1,b],
+      m,[-m,ratHTML(rat(1,m)),y2-y1,b,m+1,m-1],
       `斜率＝(${sNum(y2)}−${sNum(y1)})÷(${sNum(x2)}−${sNum(x)})=${sNum(m)}。`,
       "斜率＝y 變化量÷x 變化量，不要倒置。",[m,b,x,x2]);
   }
@@ -6263,7 +6300,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "外角＝兩個遠內角相加。",[a,b]);
     const vertex=pick([20,30,40,50,60,70,80,100,120]);
     return Q(v,"等腰三角形角度",`等腰三角形頂角是 ${vertex}°，一個底角是多少度？`,
-      degHTML((180-vertex)/2),[degHTML(180-vertex),degHTML(vertex/2),degHTML(90-vertex/2),degHTML((180-vertex)/2+10)],
+      degHTML((180-vertex)/2),[degHTML(180-vertex),degHTML(vertex/2),degHTML(90+vertex/2),degHTML((180-vertex)/2+10),degHTML((180-vertex)/2+20)],
       `兩底角相等，(180−${vertex})÷2=${(180-vertex)/2}°。`,
       "先用 180 減頂角，再除以 2。",[vertex]);
   }
@@ -6292,10 +6329,10 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "中垂線通過中點且與線段垂直。",[a]);
   }
   case "8d3-3": {
-    a=rand(3,20);b=rand(3,20);c=rand(3,20);
+    a=rand(5,14);b=a+rand(0,6);c=b+rand(0,Math.max(0,a-2));
     const v=pick(["side","angle","perimeter"]);
     if(v==="side")return Q(v,"全等三角形",`△ABC ≅ △DEF，AB=${a}，DE 是 AB 的對應邊。DE 長是多少？`,
-      a,[b,c,a+b,a+1],`全等三角形對應邊相等，DE=AB=${a}。`,
+      a,[b,c,a+b,a+1,a-1,b+1],`全等三角形對應邊相等，DE=AB=${a}。`,
       "全等先找對應邊。",[a,b,c]);
     if(v==="angle"){const ang=rand(25,110);
       return Q(v,"全等三角形",`△ABC ≅ △DEF，∠A=${ang}°，∠D 是 ∠A 的對應角。∠D 是多少度？`,
@@ -6322,7 +6359,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "角平分線上的點到兩邊等距。",[a]);
     if(v==="angleHalf"){const ang=2*rand(10,85);
       return Q(v,"角平分線性質",`角平分線把 ${ang}° 的角分成兩份，每份是多少度？`,
-        degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90)],
+        degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90),degHTML(ang/2+20)],
         `${ang}°÷2=${ang/2}°。`,"角平分線分成兩個相等角。",[ang]);}
     if(v==="bisectorAngle"){const half=rand(10,80);
       return Q(v,"角平分線性質",`AP 是 ∠BAC 的角平分線，∠BAP=${half}°。∠BAC 是多少度？`,
@@ -6334,7 +6371,8 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   case "8d3-5": {
     const v=pick(["largestAngle","inequality","exteriorCompare","range"]);
     if(v==="largestAngle"){
-      const sides=[rand(4,9),rand(10,15),rand(16,22)];
+      const s1=rand(6,10),s2=s1+rand(1,5),s3=s2+rand(1,Math.max(1,s1-2));
+      const sides=[s1,s2,s3];
       return Q(v,"邊角關係",`三角形三邊長 ${sides[0]}、${sides[1]}、${sides[2]}，最大角對的是哪一邊？`,
         MHTML("長 "+sides[2]+" 的邊"),
         [MHTML("長 "+sides[0]+" 的邊"),MHTML("長 "+sides[1]+" 的邊"),MHTML("三邊對角一樣大"),MHTML("無法判斷")],
@@ -6346,12 +6384,14 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       const can=third<a+b&&third>Math.abs(a-b);
       return Q(v,"三角形邊長關係",`三邊長 ${a}、${b}、${third} 能否組成三角形？`,
         can?"可以":"不可以",[can?"不可以":"可以","不一定","只有直角三角形可以"],
-        `兩邊和 ${a}+${b}=${a+b}，${can?"大於":"不大於"}第三邊 ${third}，所以${can?"可以":"不可以"}。`,
+        can?`兩邊和 ${a}+${b}=${a+b} 大於第三邊 ${third}，且第三邊大於兩邊差 ${Math.abs(a-b)}，所以可以。`
+          :(third>=a+b?`兩邊和 ${a}+${b}=${a+b} 不大於第三邊 ${third}，所以不可以。`
+                      :`第三邊 ${third} 不大於兩邊差 ${Math.abs(a-b)}，所以不可以。`),
         "任兩邊和要大於第三邊。",[a,b,third]);}
     if(v==="range")return Q(v,"三角形邊長關係",`三角形兩邊長 ${a}、${b}，第三邊長 x 必須滿足下列哪個範圍？`,
-      MHTML(Math.abs(a-b)+" < x < "+(a+b)),
-      [MHTML("x > "+(a+b)),MHTML("x < "+Math.abs(a-b)),
-       MHTML(Math.abs(a-b)+" ≤ x ≤ "+(a+b)),MHTML("0 < x < "+Math.abs(a-b))],
+      MHTML(Math.abs(a-b)+" &lt; x &lt; "+(a+b)),
+      [MHTML("x > "+(a+b)),MHTML("x &lt; "+Math.abs(a-b)),
+       MHTML(Math.abs(a-b)+" ≤ x ≤ "+(a+b)),MHTML("0 &lt; x &lt; "+Math.abs(a-b))],
       `第三邊大於兩邊差、小於兩邊和：${Math.abs(a-b)} &lt; x &lt; ${a+b}。`,
       "第三邊介於兩邊差與兩邊和之間。",[a,b]);
     const ang1=rand(30,80),ang2=rand(30,80);
@@ -6365,7 +6405,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const labels={corresponding:"同位角",alternate:"內錯角",supplementary:"同側內角",vertical:"對頂角"};
     const ans=v==="supplementary"?180-ang:ang;
     return Q(v,"平行線與截角",`兩平行線被截線所截，一個${labels[v]}是 ${ang}°，另一個${labels[v]}是多少度？`,
-      degHTML(ans),[degHTML(180-ans),degHTML(90),degHTML(ans+10),degHTML(Math.abs(ans-10))],
+      degHTML(ans),[degHTML(180-ans),degHTML(90),degHTML(ans+10),degHTML(Math.abs(ans-10)),degHTML(ans+20)],
       v==="supplementary"?`同側內角互補，180−${ang}=${ans}°。`:`${labels[v]}相等，所以是 ${ang}°。`,
       "同位角、內錯角相等；同側內角互補。",[ang,v]);
   }
@@ -6373,10 +6413,10 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     a=rand(4,25);b=rand(4,25);const ang=rand(35,145);
     const v=pick(["oppositeAngle","consecutive","diagonal","area"]);
     if(v==="oppositeAngle")return Q(v,"平行四邊形",`平行四邊形一個內角是 ${ang}°，它的對角是多少度？`,
-      degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang+10),degHTML(ang/2)],
+      degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang+10),degHTML(ang/2),degHTML(ang+20)],
       `平行四邊形對角相等，所以是 ${ang}°。`,"平行四邊形對邊平行、對角相等。",[ang]);
     if(v==="consecutive")return Q(v,"平行四邊形",`平行四邊形一個內角是 ${ang}°，與它相鄰的內角是多少度？`,
-      degHTML(180-ang),[degHTML(ang),degHTML(90),degHTML(180-ang+10),degHTML(ang/2)],
+      degHTML(180-ang),[degHTML(ang),degHTML(90),degHTML(180-ang+10),degHTML(ang/2),degHTML(180-ang+20)],
       `相鄰內角互補，180−${ang}=${180-ang}°。`,"平行四邊形鄰角互補。",[ang]);
     if(v==="diagonal")return Q(v,"平行四邊形對角線",`平行四邊形一條對角線長 ${2*a}，兩對角線交點把這條對角線分成兩段，每段長是多少？`,
       a,[2*a,a/2,a+1,4*a],`平行四邊形對角線互相平分，每段=${2*a}÷2=${a}。`,
@@ -6435,7 +6475,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const v=pick(["segment","midpoint","solve","parallelLen","wholePart"]);
     if(v==="segment")return Q(v,"比例線段",`三角形中一線段平行底邊，把一邊分成 ${a} 與 ${b} 兩段。較短段占整邊的比例是多少？`,
       FHTML(ratio[0],ratio[0]+ratio[1]),
-      [FHTML(ratio[0],ratio[1]),FHTML(ratio[1],ratio[0]+ratio[1]),FHTML(a,b),FHTML(ratio[0]+1,ratio[0]+ratio[1])],
+      [FHTML(ratio[0],ratio[1]),FHTML(ratio[1],ratio[0]+ratio[1]),FHTML(ratio[1],ratio[0]),FHTML(ratio[0]+1,ratio[0]+ratio[1]),FHTML(ratio[0],ratio[0]+ratio[1]+1)],
       `整邊=${a}+${b}=${a+b}，較短段比例=${a}/${a+b}=${FHTML(ratio[0],ratio[0]+ratio[1])}。`,
       "比例的分母是整邊，不是另一段。",[a,b]);
     if(v==="midpoint"){const baseLen=2*rand(4,50);
@@ -6543,13 +6583,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "切線垂直於通過切點的半徑，用畢氏定理。",[...triple,sc]);
   }
   case "9u2-2": {
-    const central=2*rand(10,160);
+    const central=2*rand(10,85);
     const v=pick(["inscribed","central","arc","cyclic","sameArc"]);
     if(v==="inscribed")return Q(v,"圓周角",`圓心角 ${central}°，同弧所對的圓周角是多少度？`,
       degHTML(central/2),[degHTML(central),degHTML(180-central/2),degHTML(central/2+10),degHTML(90)],
       `圓周角是同弧圓心角的一半：${central}÷2=${central/2}°。`,
       "同弧圓周角是圓心角一半。",[central]);
-    if(v==="central"){const insc=rand(10,170);
+    if(v==="central"){const insc=rand(10,85);
       return Q(v,"圓心角",`圓周角 ${insc}°，同弧所對的圓心角是多少度？`,
       degHTML(2*insc),[degHTML(insc),degHTML(180-insc),degHTML(2*insc+10),degHTML(90)],
       `圓心角是同弧圓周角的 2 倍：${insc}×2=${2*insc}°。`,
@@ -6608,7 +6648,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         "重心到頂點是中線的 2/3。",[part]);}
     a=rand(3,40+ex);
     if(v==="circumcenter")return Q(v,"外心",`三角形外心 O 到一頂點距離 ${a}。O 到其他頂點的距離是多少？`,
-      a,[2*a,a/2,a+1,0],`外心到三頂點等距，都是外接圓半徑 ${a}。`,
+      a,[2*a,a/2,a+1,0,a-1],`外心到三頂點等距，都是外接圓半徑 ${a}。`,
       "外心是外接圓圓心。",[a]);
     if(v==="rightCircum")return Q(v,"外心",`直角三角形斜邊長 ${2*a}。它的外接圓半徑是多少？`,
       a,[2*a,4*a,a+1,a/2],`直角三角形外心在斜邊中點，半徑＝斜邊÷2＝${a}。`,
@@ -6622,25 +6662,25 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="incenterBIC"){
       const ang=2*rand(10,70);
       return Q(v,"內心",`△ABC 中 ∠A=${ang}°，I 是內心。∠BIC 是多少度？`,
-        degHTML(90+ang/2),[degHTML(ang),degHTML(180-ang),degHTML(90),degHTML(90-ang/2)],
+        degHTML(90+ang/2),[degHTML(ang),degHTML(180-ang),degHTML(90),degHTML(90-ang/2),degHTML(100+ang/2)],
         `∠BIC=90°+∠A/2=90+${ang/2}=${90+ang/2}°。`,
         "內心與兩頂點的夾角是 90° 加上第三角的一半。",[ang]);}
     return Q(v,"內心",`三角形內心到一邊距離 ${a}。它到其他邊的距離是多少？`,
-      a,[2*a,a/2,a+1,0],`內心到三邊等距，都是內切圓半徑 ${a}。`,
+      a,[2*a,a/2,a+1,0,a-1],`內心到三邊等距，都是內切圓半徑 ${a}。`,
       "內心是內切圓圓心。",[a]);
   }
   case "9d1-1": {
     a=nzRand(6);x=nzRand(8);
     const v=pick(["evaluate","opening","vertex","axis"]);
     if(v==="evaluate")return Q(v,"二次函數求值",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span>，當 x=${sNum(x)} 時，y 是多少？`,
-      a*x*x,[-a*x*x,a*x,a+x,a*x*x+1],
+      a*x*x,[-a*x*x,a*x,a+x,a*x*x+1,a*x*x-1],
       `y=${sNum(a)}×(${sNum(x)})²=${sNum(a*x*x)}。`,"先平方，再乘係數。",[a,x]);
     if(v==="opening")return Q(v,"二次函數圖形",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的圖形開口方向為何？`,
       a>0?"向上":"向下",[a>0?"向下":"向上","向左","向右"],
       `x² 係數 ${sNum(a)} ${a>0?"為正，開口向上":"為負，開口向下"}。`,
       "看 x² 係數正負。",[a]);
     if(v==="vertex")return Q(v,"二次函數頂點",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的頂點坐標為何？`,
-      pointHTML(0,0),[pointHTML(a,0),pointHTML(0,a),pointHTML(1,0),pointHTML(0,1)],
+      pointHTML(0,0),[pointHTML(a,0),pointHTML(0,a),pointHTML(1,0),pointHTML(0,1),pointHTML(2,0),pointHTML(0,2)],
       `基本二次函數 y=ax² 的頂點在原點 (0, 0)。`,"y=ax² 頂點是原點。",[a]);
     return Q(v,"二次函數對稱軸",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span> 的對稱軸為何？`,
       MHTML("x = 0"),[MHTML("y = 0"),MHTML("x = "+sNum(a)),MHTML("y = "+sNum(a)),MHTML("x = 1")],
@@ -6665,7 +6705,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "最值就是頂點的 y 坐標。",[a,h,kk]);
     x=h+rand(1,5);
     return Q(v,"二次函數求值",`函數 ${form}，當 x=${sNum(x)} 時，y 是多少？`,
-      a*(x-h)*(x-h)+kk,[a*(x+h)*(x+h)+kk,a*(x-h)+kk,-(a*(x-h)*(x-h)+kk),a*(x-h)*(x-h)-kk],
+      a*(x-h)*(x-h)+kk,[a*(x+h)*(x+h)+kk,a*(x-h)+kk,-(a*(x-h)*(x-h)+kk),a*(x-h)*(x-h)-kk,a*(x-h)*(x-h)+kk+1],
       `代入得 y=${sNum(a)}×(${sNum(x-h)})²${kk<0?"−":"+"}${Math.abs(kk)}=${sNum(a*(x-h)*(x-h)+kk)}。`,
       "先算括號，再平方。",[a,h,kk,x]);
   }
@@ -6673,7 +6713,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     const start=rand(1,20),step=rand(2,6);
     const data=Array.from({length:9},(_,i)=>start+i*step);
     const v=pick(["median","q1","q3","iqr","range"]);
-    const q1=(data[1]+data[2])/2,q3=(data[5]+data[6])/2;
+    const q1=(data[1]+data[2])/2,q3=(data[6]+data[7])/2;
     const ans={median:data[4],q1,q3,iqr:q3-q1,range:data[8]-data[0]}[v];
     const label={median:"中位數",q1:"第一四分位數 Q1",q3:"第三四分位數 Q3",iqr:"四分位距",range:"全距"}[v];
     return Q(v,"四分位數與盒狀圖",`資料 ${data.join("、")} 的${label}是多少？`,ans,
@@ -6694,7 +6734,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="diceGreater"){
       const k2=rand(1,5),fav=6-k2;
       return Q(v,"機率",`擲一顆公正骰子，出現點數大於 ${k2} 的機率是多少？`,FHTML(fav,6),
-        [FHTML(k2,6),FHTML(fav,5),FHTML(1,6),FHTML(6-fav,6)],
+        [FHTML(k2,6),FHTML(fav,5),FHTML(1,6),FHTML(fav,7),FHTML(fav+1,6)],
         `大於 ${k2} 的點數有 ${fav} 種，機率=${FHTML(fav,6)}。`,
         "先數符合條件的點數有幾種。",[k2]);}
     if(v==="balls"||v==="ballsBlue"){
@@ -6707,7 +6747,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="coin"){
       const n=pick([2,3,4,5]);
       return Q(v,"機率",`連擲 ${n} 枚公正硬幣，全部都是正面的機率是多少？`,
-        FHTML(1,Math.pow(2,n)),[FHTML(1,n),FHTML(n,Math.pow(2,n)),FHTML(1,2),FHTML(Math.pow(2,n)-1,Math.pow(2,n))],
+        FHTML(1,Math.pow(2,n)),[FHTML(1,n),FHTML(n,Math.pow(2,n)),FHTML(1,2),FHTML(Math.pow(2,n)-1,Math.pow(2,n)),FHTML(1,Math.pow(2,n)+1)],
         `全部結果 ${Math.pow(2,n)} 種，全正面 1 種，機率=${FHTML(1,Math.pow(2,n))}。`,
         "每枚硬幣 2 種結果，總數相乘。",[n]);}
     if(v==="cards"){
@@ -6749,12 +6789,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       const base=a*b;
       return Q(v,"角錐體積",`四角錐底面長 ${a}、寬 ${b}，高 ${c}。體積是多少？`,
         FHTML(base*c,3),[NHTML(base*c),FHTML(base*c,2),NHTML(base),FHTML(base*c,3)==="x"?0:base*c/3+1],
-        `錐體體積＝底面積×高÷3＝${a}×${b}×${c}÷3=${base*c/3}。`,
+        `錐體體積＝底面積×高÷3＝${a}×${b}×${c}÷3=${stripTags(FHTML(base*c,3))}。`,
         "錐體體積要除以 3。",[a,b,c]);}
     const r=rand(2,10),h=rand(2,15);
     if(v==="coneVolume")return Q(v,"圓錐體積",`圓錐底面半徑 ${r}、高 ${h}，體積是多少？`,
-      fracRaw(piHTML(r*r*h).replace(/<[^>]+>/g,""),3),
-      [piHTML(r*r*h),piHTML(2*r*h),fracRaw(piHTML(r*h).replace(/<[^>]+>/g,""),3),NHTML(r*r*h/3)],
+      r*r*h%3===0?piHTML(r*r*h/3)
+        :fracRaw(piHTML(r*r*h).replace(/<[^>]+>/g,""),3),
+      [piHTML(r*r*h),piHTML(r===6?r*h:2*r*h),fracRaw(piHTML(r*h).replace(/<[^>]+>/g,""),3),NHTML(r*r*h/3)],
       `圓錐體積＝πr²h÷3=π×${r}²×${h}÷3=${r*r*h}π/3。`,
       "圓錐體積是同底同高圓柱的 1/3。",[r,h]);
     const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
@@ -6839,7 +6880,7 @@ function genTraining(spread,plan){
       correct:num(m),
       explain:`一次項 ${sNum(b)}x 同除 ${sNum(a)} 得 ${sNum(m)}x，所以新的一次項係數是 ${sNum(m)}${a<0?"；同除負數時每一項都要變號":""}。`,
       hint:`把一次項係數 ${sNum(b)} 除以 a＝${sNum(a)}，注意正負號。`,
-      _ds:[num(b),num(-m),num(m+1),num(a)]});}
+      _ds:[num(b),num(-m),num(m+1),num(a),num(m-1)]});}
   if(kind==="completeStep"){
     let b=0;
     for(let t=0;t<200&&!b;t++){
@@ -6853,7 +6894,7 @@ function genTraining(spread,plan){
       correct:ratHTML(half),
       explain:`展開右邊比較一次項：2a△＝b，所以 △＝${fracRaw(sNum(b),sNum(2*a))}＝${ratHTML(half)}。`,
       hint:`用 2a△＝b 求 △（a＝${sNum(a)}${a<0?"，是負數":""}）。`,
-      _ds:[ratHTML(rat(-b,2*a)),ratHTML(rat(b,2)),ratHTML(rat(b,a)),ratHTML(box)]});}
+      _ds:[ratHTML(rat(-b,2*a)),ratHTML(rat(b,2)),ratHTML(rat(b,a)),ratHTML(box),ratHTML(rat(b+1,2*a))]});}
   if(kind==="discriminant"){
     const b=(plan?plan.bSign:(Math.random()<.5?-1:1))*pickMag(bMax);
     const c=(plan?plan.cSign:(Math.random()<.5?-1:1))*pickMag(cMax);
