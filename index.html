@@ -2370,7 +2370,7 @@ body.intro-lock{overflow:hidden}
     </div>
 
     <h3>權利歸屬</h3>
-    <p>本遊戲的程式、介面設計、原創角色、文字、音樂與音效，以及程序化生成的題目，其智慧財產權均屬作者 <b>gabcichen</b> 所有。</p>
+    <p>本遊戲的程式、介面設計、原創角色、文字、音樂與音效，以及程式化生成的題目，其智慧財產權均屬作者 <b>gabcichen</b> 所有。</p>
 
     <h3>使用範圍</h3>
     <p>本遊戲僅供教育學習與課堂形成性評量使用。未經作者書面同意，不得進行下列行為：</p>
@@ -2384,7 +2384,7 @@ body.intro-lock{overflow:hidden}
     <p>學生作答紀錄僅供教師進行教學分析與形成性評量使用，不作其他用途。</p>
 
     <h3>教材名稱與商標</h3>
-    <p>翰林等教材名稱與相關商標屬其各自權利人所有；本遊戲並非翰林官方產品，亦未經翰林授權或背書。遊戲題型僅參考課程綱要與教材範圍，題目內容為程序化原創生成，並非複製課本或習作原題。</p>
+    <p>翰林等教材名稱與相關商標屬其各自權利人所有；本遊戲並非翰林官方產品，亦未經翰林授權或背書。遊戲題型僅參考課程綱要與教材範圍，題目內容為程式化原創生成，並非複製課本或習作原題。</p>
 
     <h3>AI 生成題目</h3>
     <p>AI 生成題目僅供練習使用，可能出現錯誤或不完整之處；題目與解答的正確性，應以任課教師的說明與課本內容為準。</p>
@@ -2646,7 +2646,7 @@ body.intro-lock{overflow:hidden}
       <option value="offline">純離線：完全不呼叫 AI 出題與 AI 教練</option>
     </select>
     <p class="muted small" id="questionModeStatus" style="line-height:1.7"></p>
-    <p class="muted small" style="line-height:1.7">題型原則：所有小節離線與 AI 題皆以翰林課本例題、隨堂練習與習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。題目會標記來源型態（課本型／習作型／魔王高階）。每小節離線題組 <b>200 題</b>，由程序化產生器生成並以題目簽名去重；AI 失敗、超額或回傳不合小節時，自動離線補題，遊戲不中斷。基礎特訓固定離線課本型。</p>
+    <p class="muted small" style="line-height:1.7">題型原則：所有小節離線與 AI 題皆以翰林課本例題、隨堂練習與習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。題目會標記來源型態（課本型／習作型／魔王高階）。每小節離線題組 <b>200 題</b>，由程式化產生器生成並以題目簽名去重；AI 失敗、超額或回傳不合小節時，自動離線補題，遊戲不中斷。基礎特訓固定離線課本型。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
     <p class="muted small" style="line-height:1.7">已內建老師部署的預設 Web App URL，新裝置開啟遊戲即自動同步，不需逐台填寫；如需改用其他後端，可改填 URL 覆寫（老師改過的值優先，不會被預設蓋掉），清空並儲存則停用同步。逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每次修煉結算摘要與全校排行榜。只會傳到目前生效的 URL；排行榜回傳資料仍不顯示真實姓名。停用同步或離線時，事件先進本機佇列（上限 2000 筆），恢復同步／連線後依序補送，不會阻斷遊戲。</p>
     <label class="f" for="setGasUrl">Apps Script Web App URL</label>
@@ -4086,7 +4086,7 @@ const PARTNERS=[
  {id:"dragon",name:"爆裂火龍",kind:"攻擊型",icon:"🐲",color:"#ff6a2e",desc:"追擊率 +15%（上限 50%）：更容易追加第二擊，第二擊為第一擊的一半。"},
  {id:"turtle",name:"玄武岩靈",kind:"防守型",icon:"🐢",color:"#2ee6a8",desc:"每 3 回合自動生成護盾，抵銷一次答錯扣血。"},
  {id:"witch",name:"星靈魔女",kind:"魔法型",icon:"🧙‍♀️",color:"#b06bff",desc:"主動技能：50/50 刪去 2 個錯誤選項；每完成 10 題可再使用一次。"},
- {id:"mecha",name:"數據機甲",kind:"智能型",icon:"🤖",color:"#39d5ff",desc:"主動技能：顯示解題第一步關鍵公式提示（不給答案）；每完成 10 題可再使用一次。"}
+ {id:"mecha",name:"數據機甲",kind:"智慧型",icon:"🤖",color:"#39d5ff",desc:"主動技能：顯示解題第一步關鍵公式提示（不給答案）；每完成 10 題可再使用一次。"}
 ];
 const partnerById=id=>PARTNERS.find(p=>p.id===id);
 
@@ -12051,9 +12051,9 @@ rows=sanitizeLeaderboardRows(arr);
 if(!rows.length)throw new Error("空資料");
 boardSourceText="目前顯示：老師同步的即時排行榜。";
 }catch(e){
-rows=null;boardSourceText="⚠️ 即時排行榜拉取失敗，已退回模擬／本機數據。";
+rows=null;boardSourceText="⚠️ 即時排行榜拉取失敗，已退回模擬／本機資料。";
 }
-}else boardSourceText="目前顯示：內建模擬數據＋本機學生（同步已停用；教師面板填入同步 URL 後可拉取真實排名）。";
+}else boardSourceText="目前顯示：內建模擬資料＋本機學生（同步已停用；教師面板填入同步 URL 後可拉取真實排名）。";
 if(!rows)rows=MOCK_BOARD.slice();
 const me=localBoardRow();
 if(me&&!rows.some(r=>r.cls===me.cls&&r.nick===me.nick))rows.push(me);
@@ -13508,7 +13508,7 @@ function renderTeacherPanel(){
     ?(settings.gasUrl===DEFAULT_GAS_URL
       ?`使用內建預設同步 URL（老師後端）；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`
       :`使用老師自訂的同步 URL；待同步 ${syncQueue.length} 筆（作答當下即嘗試送出，失敗自動保留佇列）。`)
-    :"同步已停用（URL 已清空）：逐題紀錄先保存在本機佇列，填入 URL 後補送；排行榜顯示模擬／本機數據。");
+    :"同步已停用（URL 已清空）：逐題紀錄先保存在本機佇列，填入 URL 後補送；排行榜顯示模擬／本機資料。");
   updateSyncQueueInfo();renderAiBackendStatus();
   if(settings.gasUrl)checkBackendVersion();
 }
@@ -13847,7 +13847,7 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
 });
 $("btnSyncNow").addEventListener("click",async()=>{
   sfx.click();
-  if(!settings.gasUrl){updateSyncStatus("⚠️ 同步已停用（Apps Script URL 已清空），"+syncQueue.length+" 筆紀錄保存在本機佇列；排行榜退回模擬／本機數據。");updateSyncQueueInfo();return;}
+  if(!settings.gasUrl){updateSyncStatus("⚠️ 同步已停用（Apps Script URL 已清空），"+syncQueue.length+" 筆紀錄保存在本機佇列；排行榜退回模擬／本機資料。");updateSyncQueueInfo();return;}
   await checkBackendVersion(true);
   await retrySyncQueue();
   if(lastResult)await syncRecord(lastResult);
@@ -14134,7 +14134,7 @@ const TEACHER_ROLES=[
  {id:"barrierMentor",name:"結界導師",icon:"🛡️",desc:"守護班級學習結界"},
  {id:"formulaSage",name:"配方賢者",icon:"🧪",desc:"拆解公式與迷思"},
  {id:"starNavigator",name:"星圖領航員",icon:"🧭",desc:"指引先備知識航線"},
- {id:"dataStrategist",name:"數據軍師",icon:"📊",desc:"以形成性評量數據決策"}
+ {id:"dataStrategist",name:"數據軍師",icon:"📊",desc:"以形成性評量資料決策"}
 ];
 const teacherRoleById=id=>TEACHER_ROLES.find(r=>r.id===id)||TEACHER_ROLES[0];
 const V7_FEATURES=["multi_teacher_accounts","teacher_classes","class_join_code",
