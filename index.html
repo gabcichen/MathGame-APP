@@ -2546,7 +2546,6 @@ body.intro-lock{overflow:hidden}
 
           <div class="teacherCard" id="tpProfileCard">
             <h3>👤 教師角色與帳號</h3>
-            <p class="small" id="tpTeacherSchoolInfo" style="line-height:1.75;font-weight:800;margin:0 0 4px"></p>
             <label class="f" for="tpNick">教師暱稱</label>
             <input type="text" id="tpNick" maxlength="16">
             <label class="f">教師角色</label>
@@ -18228,15 +18227,13 @@ function v8ErrorText(data,fallback){
     save_corrupt:"後端勇者存檔不完整，未回傳截斷存檔；本機紀錄已保留，請聯絡管理者。",
     grant_not_found:"找不到這筆教師發放，請重新登入後再確認。",
     grant_not_claimable:"這筆教師發放目前不可領取（可能已領取、已過期或班級已變更）。",
-    not_admin:"只有管理者可以建立其他學校教師。",
-    admin_forbidden:"只有管理者可以建立其他學校教師。",
-    teacher_not_admin:"只有管理者可以建立其他學校教師。",
+    not_admin:"此操作目前未開放，請聯絡管理者。",
+    admin_forbidden:"此操作目前未開放，請聯絡管理者。",
+    teacher_not_admin:"此操作目前未開放，請聯絡管理者。",
     username_exists:"此教師帳號已存在，請換一個帳號。",
     teacher_username_exists:"此教師帳號已存在，請換一個帳號。",
-    invalid_city:"請選擇縣市。",invalid_school:"請填學校名稱。",
     invalid_username:"教師帳號請用 3～32 個英數字、點、底線或連字號。",
-    preset_password_too_short:"預設密碼至少 8 碼。",
-    weak_password:"預設密碼至少 8 碼，且不可與帳號相同。",
+    weak_password:"密碼至少 8 碼，且不可與帳號相同。",
     revision_conflict:"帳號設定已被其他裝置更新，請重新讀取後再儲存。",
     settings_revision_conflict:"帳號設定已被其他裝置更新，請重新讀取後再儲存。"
   };
@@ -18263,9 +18260,6 @@ function tpSessionFromAuth(data,fallbackUsername){
     username:String(account.username||fallbackUsername||""),
     nickname:String(account.nickname||account.username||fallbackUsername||""),
     heroRole:String(account.heroRole||"barrierMentor"),
-    city:String(account.city||(data&&data.city)||""),
-    school:String(account.school||(data&&data.school)||""),
-    isAdmin:account.isAdmin===true||!!(data&&data.isAdmin===true),
     token:data&&data.token?String(data.token):"",
     scope,mustChangePassword:scope==="password_change_only"
       ||!!account.mustChangePassword||!!(data&&data.mustChangePassword),
@@ -18279,8 +18273,6 @@ function tpSaveSession(){
     if(tpSession)sessionStorage.setItem("mq_teacherPortalSession",JSON.stringify({
       mode:tpSession.mode,username:tpSession.username,
       nickname:tpSession.nickname,heroRole:tpSession.heroRole,
-      city:tpSession.city||"",school:tpSession.school||"",
-      isAdmin:tpSession.isAdmin===true,
       token:tpSession.token||"",scope:tpSession.scope||"",
       expiresAt:tpSession.expiresAt||"",
       mustChangePassword:!!tpSession.mustChangePassword,
@@ -18347,7 +18339,6 @@ function tpRestoreSession(){
       const acc=tpFindLocal(data.username);
       if(!acc||acc.status==="disabled")return;
       data.nickname=acc.nickname;data.heroRole=acc.heroRole||acc.role;
-      data.city="";data.school="";data.isAdmin=false;
       data.mustChangePassword=!!acc.mustChangePassword;
       data.scope=data.mustChangePassword?"password_change_only":"teacher";
       tpSession=data;
@@ -18511,9 +18502,6 @@ function renderTeacherPortal(){
   if(backendBlocked&&typeof clearActivationCodes==="function")
     clearActivationCodes();
   const locked=tpVerifying||tpSessionUnverified;
-  /* 管理者區塊只在管理者本人登入且驗證通過時渲染；
-     其他教師、未登入、驗證中一律不留在 DOM。 */
-  if(!tpSession||mustChange||locked||backendBlocked)tpRenderAdminCard();
   $("teacherAuthWrap").style.display=
     (tpSession&&!backendBlocked)?"none":"";
   $("teacherMustChangeWrap").style.display=
@@ -18525,7 +18513,6 @@ function renderTeacherPortal(){
      面板按鈕另外跳出教學頁面視窗，看不看由教師自行決定。 */
   tpSetSection(tpCurrentSection);tpRenderUpgradeBanner();tpApplyExperienceUI();
   $("teacherIdentity").innerHTML=tpIdentityHTML();
-  tpRenderTeacherSchoolInfo();tpRenderAdminCard();
   $("tpNick").value=tpSession.nickname||"";
   tpRoleSel=tpSession.heroRole||"barrierMentor";
   tpRenderRolePicks();tpRenderAccountSettingsStatus();
@@ -18562,7 +18549,6 @@ async function tpLogout(msg){
   tpClassTeachers=[];tpClassInvites=[];tpTransfers=[];tpRollover=null;
   tpJoinRequests=[];tpConflicts=[];tpCurrentSchoolYear=null;
   tpTeacherInviteOnce=null;tpClassExistsNotice="";tpCurrentSection="overview";tpSaveSession();
-  const adminCard=$("tpAdminCard");if(adminCard)adminCard.remove();
   renderTeacherPortal();
   if(msg)toast(msg);
   if(session&&session.mode==="backend"&&session.token&&settings.gasUrl){
@@ -18759,9 +18745,6 @@ async function tpChangePasswordWith(currentPassword,newPassword,errEl){
       fresh.mustChangePassword=false;fresh.scope="teacher";
       if(!fresh.nickname||fresh.nickname===fresh.username)
         fresh.nickname=tpSession.nickname;
-      if(!fresh.city)fresh.city=tpSession.city||"";
-      if(!fresh.school)fresh.school=tpSession.school||"";
-      if(!fresh.isAdmin)fresh.isAdmin=tpSession.isAdmin===true;
       tpSession=fresh;
     }catch(e){errEl.textContent="無法連上後端改密碼，請稍後再試。";return false;}
   }
@@ -18799,13 +18782,8 @@ async function tpLoadProfile(opts){
       const account=data.account||data.profile||data.teacher||{};
       if(account.nickname)tpSession.nickname=String(account.nickname);
       if(account.heroRole)tpSession.heroRole=String(account.heroRole);
-      if(account.city!=null)tpSession.city=String(account.city||"");
-      if(account.school!=null)tpSession.school=String(account.school||"");
-      if(typeof account.isAdmin==="boolean")
-        tpSession.isAdmin=account.isAdmin;
       tpSaveSession();
       $("teacherIdentity").innerHTML=tpIdentityHTML();
-      tpRenderTeacherSchoolInfo();tpRenderAdminCard();
       if(document.activeElement!==$("tpNick"))$("tpNick").value=tpSession.nickname;
       tpRoleSel=tpSession.heroRole;tpRenderRolePicks();
     }else if(!tpIsAuthError(data)){
@@ -18831,10 +18809,6 @@ async function tpSaveProfile(){
       const account=data.account||{};
       if(account.nickname)tpSession.nickname=String(account.nickname);
       if(account.heroRole)tpSession.heroRole=String(account.heroRole);
-      if(account.city!=null)tpSession.city=String(account.city||"");
-      if(account.school!=null)tpSession.school=String(account.school||"");
-      if(typeof account.isAdmin==="boolean")
-        tpSession.isAdmin=account.isAdmin;
     }catch(e){err.textContent="無法連上後端儲存角色與暱稱。";return;}
   }
   if(tpSession.mode==="local"){tpSession.nickname=nickname;tpSession.heroRole=tpRoleSel;}
@@ -18842,181 +18816,14 @@ async function tpSaveProfile(){
   toast("👤 教師角色與暱稱已儲存");
 }
 
-/* ---------- 教師縣市／學校與管理者建立教師 ----------
-   後端 publicTeacherAccount 回傳 city、school、isAdmin；舊版後端
-   （v9.3）不回傳這些欄位時，縣市學校顯示尚未回傳、管理者區塊
-   完全不渲染（DOM 不出現），其他功能照常、不報錯。
-   管理者區塊只在 account.isAdmin=true 本人登入並驗證通過後，
-   才動態建立 DOM；其他教師、體驗模式、未登入都不渲染。 */
-const TAIWAN_CITIES=["臺北市","新北市","桃園市","臺中市","臺南市","高雄市",
-  "基隆市","新竹市","新竹縣","苗栗縣","彰化縣","南投縣","雲林縣",
-  "嘉義市","嘉義縣","屏東縣","宜蘭縣","花蓮縣","臺東縣","澎湖縣",
-  "金門縣","連江縣"];
-function tpIsAdmin(){
-  return !!(tpSession&&tpSession.mode==="backend"
-    &&tpSession.isAdmin===true&&!tpSession.mustChangePassword
-    &&!tpVerifying&&!tpSessionUnverified&&!tpIsExperience());
-}
-function tpTeacherSchoolText(){
-  if(!tpSession)return"";
-  const city=String(tpSession.city||"").trim();
-  const school=String(tpSession.school||"").trim();
-  return city&&school?city+"・"+school:city||school;
-}
+/* ---------- 教師身分顯示 ----------
+   教師註冊維持初始啟用密碼制；教材版本為翰林／南一／康軒三家切換。 */
 function tpIdentityHTML(){
   const role=teacherRoleById(tpSession.heroRole);
-  const schoolText=tpTeacherSchoolText();
   return `<div class="modeBanner ${tpSession.mode==="backend"?"backend":"local"}">
     ${role.icon} <b>${esc(tpSession.nickname||tpSession.username)}</b>
-    （${esc(role.name)}・帳號 ${esc(tpSession.username)}・${tpIsExperience()?"🎮 體驗模式":tpSession.mode==="backend"?"後端正式帳號":"本機示範帳號"}${schoolText?"・🏫 "+esc(schoolText):""}${tpSession.isAdmin===true&&tpSession.mode==="backend"?"・🛡️ 管理者":""}）
+    （${esc(role.name)}・帳號 ${esc(tpSession.username)}・${tpIsExperience()?"🎮 體驗模式":tpSession.mode==="backend"?"後端正式帳號":"本機示範帳號"}）
     <span class="small">發放獎勵時會以此角色與暱稱署名。</span></div>`;
-}
-function tpRenderTeacherSchoolInfo(){
-  const el=$("tpTeacherSchoolInfo");if(!el)return;
-  if(!tpSession){el.textContent="";return;}
-  const schoolText=tpTeacherSchoolText();
-  el.textContent=tpSession.mode!=="backend"
-    ?"🏫 本機示範帳號（無縣市／學校資料）"
-    :schoolText
-      ?"🏫 "+schoolText+(tpSession.isAdmin===true?"・管理者":"")
-      :"🏫 縣市／學校：後端尚未回傳（部署新版後端後自動顯示）";
-}
-function tpAdminErrorText(data,fallback){
-  const code=v8ErrorCode(data);
-  if(["unknown_action","backend_not_upgraded"].includes(code))
-    return "後端尚未部署新版管理者功能，請先部署新版後端後再試；其他教師功能不受影響。";
-  return v8ErrorText(data,fallback);
-}
-function tpAdminTeacherStatusText(t){
-  const raw=String((t&&t.status)||"").toLowerCase();
-  if(t&&(t.disabled||raw==="disabled"))return"已停用";
-  if(t&&(t.mustChangePassword||raw==="must_change_password"
-      ||raw==="password_change_only"))return"待首次改密碼";
-  if(!raw||raw==="active"||raw==="enabled")return"啟用中";
-  return String(t.status);
-}
-function tpAdminRenderTeacherList(rows){
-  const listEl=$("tpAdminTeacherList");if(!listEl)return;
-  if(!rows.length){
-    listEl.textContent="目前沒有教師資料。";return;
-  }
-  listEl.innerHTML=`<div style="overflow-x:auto"><table class="rosterTable">
-    <thead><tr><th>帳號</th><th>暱稱</th><th>縣市</th><th>學校</th><th>狀態</th></tr></thead>
-    <tbody>${rows.map(t=>`<tr>
-      <td><b>${esc(t.username||t.account||"")}</b>${t.isAdmin===true?" 🛡️":""}</td>
-      <td>${esc(t.nickname||"")}</td>
-      <td>${esc(t.city||"—")}</td>
-      <td>${esc(t.school||"—")}</td>
-      <td>${esc(tpAdminTeacherStatusText(t))}</td></tr>`).join("")}
-    </tbody></table></div>`;
-}
-async function tpAdminLoadTeachers(){
-  if(!tpIsAdmin())return;
-  const listEl=$("tpAdminTeacherList");if(!listEl)return;
-  listEl.textContent="教師清單讀取中…";
-  try{
-    const data=await v9Post({action:"admin_teacher_list",
-      token:tpSession.token});
-    if(!tpIsAdmin())return;
-    if(data&&data.ok===true){
-      const rows=Array.isArray(data.teachers)?data.teachers
-        :Array.isArray(data.accounts)?data.accounts
-        :Array.isArray(data.list)?data.list:[];
-      tpAdminRenderTeacherList(rows);
-    }else{
-      listEl.textContent=tpAdminErrorText(data,
-        "教師清單讀取失敗，請稍後再試。");
-    }
-  }catch(e){
-    if(tpIsAdmin())
-      listEl.textContent="無法連上後端讀取教師清單，請確認網路後再試。";
-  }
-}
-async function tpAdminCreateTeacher(){
-  if(!tpIsAdmin())return;
-  const err=$("tpAdminErr"),result=$("tpAdminResult");
-  err.textContent="";if(result)result.textContent="";
-  const city=$("tpAdminCity").value;
-  const school=$("tpAdminSchool").value.trim();
-  const username=$("tpAdminUsername").value.trim();
-  const nickname=$("tpAdminNickname").value.trim();
-  const presetPassword=$("tpAdminPresetPassword").value;
-  if(!TAIWAN_CITIES.includes(city)){err.textContent="請選擇縣市。";return;}
-  if(!school){err.textContent="請填學校名稱。";return;}
-  if(!/^[A-Za-z0-9._-]{3,32}$/.test(username)){
-    err.textContent="教師帳號請用 3～32 個英數字、點、底線或連字號。";return;}
-  const pwErr=tpValidateNewPassword(username,"",presetPassword);
-  if(pwErr){
-    err.textContent=pwErr.replace("新密碼","預設密碼");return;}
-  const btn=$("btnTpAdminCreate");
-  btn.disabled=true;btn.textContent="建立中…";
-  try{
-    const data=await v9Post({action:"admin_teacher_create",
-      token:tpSession.token,city,school,username,nickname,presetPassword});
-    if(data&&data.ok===true){
-      const created=data.account||data.teacher||{};
-      const shownCity=String(created.city||city);
-      const shownSchool=String(created.school||school);
-      const shownUser=String(created.username||username);
-      const shownNick=String(created.nickname||nickname||"");
-      if(result)result.textContent="✅ 已建立教師："+shownCity+"・"
-        +shownSchool+"・帳號 "+shownUser
-        +(shownNick?"（"+shownNick+"）":"")
-        +"。請私下把預設密碼交給該教師。";
-      $("tpAdminUsername").value="";$("tpAdminNickname").value="";
-      sfx.victory();
-      toast("🛡️ 已建立教師帳號："+shownCity+"・"+shownSchool+"・"+shownUser,4600);
-      tpAdminLoadTeachers();
-    }else{
-      err.textContent=tpAdminErrorText(data,"建立教師失敗，請稍後再試。");
-    }
-  }catch(e){
-    err.textContent="無法連上後端建立教師，請確認網路與後端已部署新版後再試。";
-  }finally{
-    /* 預設密碼送出後立即清除，不留在畫面、不存本機 */
-    const pwEl=$("tpAdminPresetPassword");if(pwEl)pwEl.value="";
-    btn.disabled=false;btn.textContent="建立教師帳號";
-  }
-}
-function tpRenderAdminCard(){
-  const existing=$("tpAdminCard");
-  if(!tpIsAdmin()){
-    if(existing)existing.remove();
-    return;
-  }
-  if(existing)return;
-  const anchor=$("tpProfileCard");if(!anchor)return;
-  const card=document.createElement("div");
-  card.className="teacherCard";card.id="tpAdminCard";
-  card.innerHTML=`
-    <h3>🛡️ 管理者：建立其他學校教師</h3>
-    <p class="muted small" style="line-height:1.75;margin:0">只有管理者看得到這個欄位。建立後請私下把預設密碼交給該教師；畫面不會顯示密碼，預設密碼也不會保存在這台裝置。</p>
-    <div class="formGrid">
-      <div><label class="f" for="tpAdminCity">縣市</label>
-        <select id="tpAdminCity"></select></div>
-      <div><label class="f" for="tpAdminSchool">學校名稱</label>
-        <input type="text" id="tpAdminSchool" maxlength="30" placeholder="例如 三民國中"></div>
-      <div><label class="f" for="tpAdminUsername">教師帳號</label>
-        <input type="text" id="tpAdminUsername" autocomplete="off" maxlength="32" placeholder="例如 math.chen"></div>
-      <div><label class="f" for="tpAdminNickname">暱稱（選填）</label>
-        <input type="text" id="tpAdminNickname" maxlength="16" placeholder="排行榜／發放署名暱稱"></div>
-      <div><label class="f" for="tpAdminPresetPassword">預設密碼</label>
-        <input type="password" id="tpAdminPresetPassword" autocomplete="new-password" placeholder="至少 8 碼，私下交給該教師"></div>
-    </div>
-    <div class="err" id="tpAdminErr" aria-live="polite"></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn primary" id="btnTpAdminCreate" type="button" style="flex:1">建立教師帳號</button>
-      <button class="btn ghost" id="btnTpAdminRefresh" type="button" style="flex:1">重新整理教師清單</button>
-    </div>
-    <div id="tpAdminResult" class="small" style="line-height:1.8;margin-top:10px;font-weight:800" aria-live="polite"></div>
-    <div id="tpAdminTeacherList" class="small muted" style="line-height:1.8;margin-top:6px"></div>`;
-  anchor.after(card);
-  $("tpAdminCity").innerHTML=`<option value="">請選擇縣市</option>`
-    +TAIWAN_CITIES.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  $("btnTpAdminCreate").addEventListener("click",tpAdminCreateTeacher);
-  $("btnTpAdminRefresh").addEventListener("click",()=>{
-    sfx.click();tpAdminLoadTeachers();});
-  tpAdminLoadTeachers();
 }
 function tpRenderAccountSettingsStatus(){
   const el=$("tpAccountSettingsStatus");if(!el)return;
@@ -28225,10 +28032,6 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     tpRetryKeys:()=>Object.keys(tpRetryHandlers),
     portalState:()=>({mode:tpSession?tpSession.mode:null,
       username:tpSession?tpSession.username:null,
-      city:tpSession?tpSession.city||"":null,
-      school:tpSession?tpSession.school||"":null,
-      isAdmin:!!(tpSession&&tpSession.isAdmin===true),
-      adminCardInDom:!!document.getElementById("tpAdminCard"),
       scope:tpSession?tpSession.scope:null,
       mustChangePassword:!!(tpSession&&tpSession.mustChangePassword),
       classes:tpClasses.length,
