@@ -2062,7 +2062,7 @@ body.intro-lock{overflow:hidden}
     <div class="panel loginPanel">
       <p class="muted" style="line-height:1.8;margin:0">
         家長登入後只能查看<b>自己孩子</b>的學習狀況（課堂模式與自主練習模式分開顯示）。
-        畫面只顯示座號與暱稱，不顯示學生真實姓名。
+        畫面只顯示座號與遮罩姓名（如 12號 陳○○），不顯示學生真實姓名。
       </p>
       <div id="parentBackendNotice"></div>
 
@@ -2087,8 +2087,12 @@ body.intro-lock{overflow:hidden}
           <h3 style="font-weight:900;margin:0 0 4px">家長註冊：綁定孩子</h3>
           <p class="muted small" style="line-height:1.75;margin:0">
             先自設家長帳號與密碼，再輸入孩子班級的<b>班級代碼</b>，從名單中選自己的孩子完成綁定。
-            名單只顯示座號與暱稱。
+            名單以遮罩顯示（如 12號 陳○○），不顯示真名。點選後不可更動，選錯請找老師解除綁定。
           </p>
+          <label class="f" for="inParentRegName">家長姓名 *</label>
+          <input type="text" id="inParentRegName" autocomplete="name"
+            placeholder="例如 王小明（供老師核對綁定身分）">
+          <div class="small muted" style="margin-top:5px;line-height:1.65">家長姓名只供任課教師／導師核對這筆綁定是不是正確的家長，不會顯示在排行榜。</div>
           <div class="formGrid">
             <div><label class="f" for="inParentRegAccount">自設家長帳號 *</label>
               <input type="text" id="inParentRegAccount" autocomplete="username" placeholder="例如 parent.chen"></div>
@@ -2101,12 +2105,12 @@ body.intro-lock{overflow:hidden}
             placeholder="老師給的班級代碼">
           <button class="btn" id="btnParentLoadStudents" type="button" style="width:100%;margin-top:12px">讀取該班學生名單</button>
           <div class="small" id="parentRegClassInfo" style="line-height:1.7;margin-top:10px;font-weight:800" aria-live="polite"></div>
-          <label class="f" for="selParentRegStudent">選擇自己的孩子（座號＋暱稱）*</label>
+          <label class="f" for="selParentRegStudent">選擇自己的孩子（座號＋遮罩姓名）*</label>
           <select id="selParentRegStudent" disabled>
             <option value="">請先輸入班級代碼並讀取名單</option>
           </select>
           <div class="parentConfirmBox" id="parentRegConfirmBox" style="display:none" role="alert">
-            <div id="parentRegConfirmText">⚠️ 點選後不可更動，請確認是自己孩子。</div>
+            <div id="parentRegConfirmText">⚠️ 點選後不可更動，請確認是自己孩子；選錯請找老師解除綁定。</div>
             <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
               <button class="btn primary" id="btnParentRegConfirmChild" type="button" style="flex:1">確認是自己孩子</button>
               <button class="btn ghost" id="btnParentRegReselect" type="button" style="flex:1">重新選擇</button>
@@ -2124,7 +2128,7 @@ body.intro-lock{overflow:hidden}
           請確認下方兩位孩子資料無誤；若有疑問，請聯絡任課教師或導師處理，不要重新註冊。
         </p>
         <div id="parentSiblingList"></div>
-        <button class="btn primary" id="btnParentSiblingOk" type="button" style="width:100%;margin-top:14px">確認無誤，前往家長登入</button>
+        <button class="btn primary" id="btnParentSiblingOk" type="button" style="width:100%;margin-top:14px">確認無誤，查看學習紀錄</button>
       </div>
 
       <div class="authPanel" id="panelParentChange" style="display:none">
@@ -2752,9 +2756,13 @@ body.intro-lock{overflow:hidden}
           <div class="teacherCard" id="tpParentActivityCard">
             <h3>👨‍👩‍👧 家長活動（任課班級管理者／導師）</h3>
             <p class="muted small" style="line-height:1.75;margin:0">
-              查看本班家長帳號綁定的孩子（座號＋暱稱）、登入次數、累計瀏覽時間與最後登入時間，
+              查看本班家長姓名（供核對綁定身分）、綁定的孩子（座號＋遮罩姓名）、
+              登入次數、累計瀏覽時間與最後登入時間，
               了解家長是否已開始關心孩子學習狀況。不顯示學生真實姓名。
+              家長選錯孩子時，可用每筆的「解除綁定」救回，家長帳號保留、可重新綁定；
+              不是正確家長時，用「停用（剔除）」停用該家長帳號、釋出綁定名額。
             </p>
+            <div id="tpParentActivityStatus" style="margin-top:10px" aria-live="polite"></div>
             <div id="tpParentActivityBody" style="margin-top:10px" aria-live="polite">
               <p class="muted small" style="line-height:1.75;margin:0">尚未讀取。</p>
             </div>
@@ -29975,23 +29983,36 @@ if(MANUAL_ROUTE){
    家長登入／註冊綁定／孩子學習狀況／瀏覽時間／教師家長區
    後端端點（v9.4 約定，沿用 postToGas 的 action payload 格式）：
    parent_class_students {classCode}
-     -> {className,students:[{seat,nickname}]}
-   parent_register {username,password,classCode,seat}
-     -> {children:[{seat,nickname,className}]}（手足時兩位）
+     -> {className,students:[{seat,maskedName}]}（遮罩顯示「12號 陳○○」；
+        相容舊 nickname 時前端自行遮罩，絕不原樣顯示真名）
+   parent_register {username,password,parentName,classCode,seat}
+     -> {token?,mustChangePassword?,
+         children:[{seat,maskedName,className}]}（手足時兩位）
+        綁定即生效、直接進學習紀錄（首次密碼先改密碼）；
+        回傳無 token 時前端以註冊帳密自動 parent_login，不需家長再登入一次
    parent_login {username,password}
      -> {token,mustChangePassword,
-         children:[{childKey,seat,nickname,className}]}
+         children:[{childKey,seat,maskedName,className}]}
    parent_change_password {token,newPassword}
    parent_child_stats {token,childKey} -> {child,classroom,autonomous}
    parent_session_ping {token,seconds}
    teacher_sibling_bind/unbind {token,classId,seatA,seatB}
    teacher_parent_activity {token,classId}
-     -> {parents:[{username,children,loginCount,totalSeconds,
-                    lastLoginAt}]}
+     -> {parents:[{username,parentName,children,loginCount,
+                    totalSeconds,lastLoginAt,disabled?}]}
+        （parentName 供教師核對綁定身分）
+   teacher_parent_unbind {token,classId,seat,username}
+     （seat＝該筆第一位孩子座號；username＝該筆家長帳號，
+       兩位家長綁同一孩子時後端必須靠 username 區分；
+       任課班級管理者與導師皆可，救回選錯綁定，家長帳號保留）
+   teacher_parent_unbind {token,classId,seat,username,disable:true}
+     （同一端點加 disable:true＝停用／剔除該家長帳號：
+       無法再登入查看、釋出綁定名額）
    現行 v9.3 後端無這些端點（unknown_action 等）時，平靜提示
    「家長功能待後端更新後啟用」，不報錯、不白屏。
-   家長畫面與家長活動只顯示座號＋暱稱，永不顯示學生真實姓名：
-   即使後端多回真名字段，前端一律不讀、不呈現。
+   家長註冊名單只顯示座號＋遮罩姓名（maskedName 優先），
+   家長端孩子有 maskedName 時顯示座號＋maskedName；
+   永不顯示學生真實姓名：即使後端多回真名字段，前端一律不讀、不呈現。
    ============================================================ */
 const PARENT_PENDING_TEXT="家長功能待後端更新後啟用";
 let parentSession=null; /* {token,username,mustChangePassword,children} */
@@ -30031,6 +30052,9 @@ function parentFriendlyError(err,fallback){
     forbidden:"目前身分不能執行這個操作，請確認登入身分與班級。",
     sibling_already_bound:"這兩位座號已經綁定為手足了。",
     sibling_not_bound:"這兩位座號目前沒有手足綁定，不需要解除。",
+    parent_limit_reached:"此學生已有兩位家長綁定，無法再綁定",
+    parent_not_bound:"這位孩子目前沒有家長綁定，不需要解除。",
+    not_bound:"這位孩子目前沒有家長綁定，不需要解除。",
     invalid_seat:"座號不正確，請重新選擇兩位不同的座號。",
     same_seat:"請選擇兩位不同的座號。"};
   if(map[code])return map[code];
@@ -30051,8 +30075,30 @@ function parentShowPendingNotice(){
 function parentClearPendingNotice(){
   const el=$("parentBackendNotice");if(el)el.innerHTML="";
 }
+function parentMaskNameValue(v){
+  /* 相容舊 nickname：只留首字、其餘遮罩，絕不原樣顯示（可能是真名） */
+  const chars=[...String(v||"").trim()];
+  if(!chars.length)return"";
+  return chars[0]+"○".repeat(Math.max(1,chars.length-1));
+}
+function parentMaskedNameOf(c){
+  if(!c||typeof c!=="object")return"";
+  const masked=String(c.maskedName||"").trim(); /* maskedName 優先 */
+  return masked||parentMaskNameValue(c.nickname);
+}
+function parentSeatMaskedLabel(c){
+  /* 註冊下拉／確認框格式：「12號 陳○○」 */
+  if(!c)return"孩子";
+  const seat=c.seat!=null&&c.seat!==""?c.seat+"號":"";
+  const masked=parentMaskedNameOf(c)||(seat?"○○":"");
+  return [seat,masked].filter(Boolean).join(" ")||"孩子";
+}
 function parentChildLabel(c){
   if(!c)return"孩子";
+  const masked=String(c.maskedName||"").trim();
+  if(masked) /* 家長端：座號＋maskedName */
+    return (c.className?c.className+"・":"")
+      +(c.seat!=null?c.seat+"號 ":"")+masked;
   const nick=String(c.nickname||"").trim();
   return (c.className?c.className+"・":"")
     +(c.seat!=null?c.seat+" 號":"")+(nick?"・"+nick:"");
@@ -30062,6 +30108,7 @@ function parentNormalizeChildren(list){
     childKey:String(c.childKey||c.key||"")
       ||((c.className||"")+"|"+(c.seat==null?"":c.seat)),
     seat:c.seat==null?null:Number(c.seat),
+    maskedName:String(c.maskedName||""),
     nickname:String(c.nickname||""),
     className:String(c.className||"")}));
 }
@@ -30165,7 +30212,7 @@ async function parentLogout(){
   parentShowPanel("auth");parentSetAuthTab(false);
   toast("已登出家長帳號");
 }
-/* ---------- 註冊：班級代碼 -> 座號＋暱稱名單 -> 確認孩子 -> 綁定 ---------- */
+/* ---------- 註冊：班級代碼 -> 座號＋遮罩姓名名單 -> 確認孩子 -> 綁定即生效 ---------- */
 async function parentLoadClassStudents(){
   const errEl=$("errParentRegister"),info=$("parentRegClassInfo");
   const sel=$("selParentRegStudent"),btn=$("btnParentLoadStudents");
@@ -30180,6 +30227,7 @@ async function parentLoadClassStudents(){
     parentRegClassName=String(data.className||"");
     parentRegStudents=(Array.isArray(data.students)?data.students:[])
       .map(st=>({seat:Number(st.seat),
+        maskedName:String(st.maskedName||""),
         nickname:String(st.nickname||"")}))
       .filter(st=>Number.isFinite(st.seat))
       .sort((a,b)=>a.seat-b.seat);
@@ -30187,12 +30235,12 @@ async function parentLoadClassStudents(){
     $("parentRegConfirmBox").style.display="none";
     sel.innerHTML=`<option value="">請選擇自己的孩子</option>`
       +parentRegStudents.map(st=>`<option value="${st.seat}">`
-        +`${st.seat} 號${st.nickname?"・"+esc(st.nickname):"・（未設定暱稱）"}`
-        +`</option>`).join("");
+        +`${esc(parentSeatMaskedLabel(st))}</option>`).join("");
     sel.disabled=!parentRegStudents.length;
     info.textContent=parentRegStudents.length
       ?`已讀取${parentRegClassName?"「"+parentRegClassName+"」":"該班"}名單`
-        +`（${parentRegStudents.length} 位，只顯示座號與暱稱），請選擇自己的孩子。`
+        +`（${parentRegStudents.length} 位，遮罩顯示如「12號 陳○○」，不顯示真名），`
+        +`請選擇自己的孩子。點選後不可更動，選錯請找老師解除綁定。`
       :"這個班級目前沒有可選的學生座號，請向老師確認班級代碼。";
   }catch(err){
     sel.disabled=true;info.textContent="";
@@ -30213,18 +30261,54 @@ function parentRegAskConfirmChild(){
   parentRegConfirmedSeat=null;
   $("parentRegConfirmText").innerHTML=
     `⚠️ <b>點選後不可更動，請確認是自己孩子</b>：`
-    +`${parentRegClassName?esc(parentRegClassName)+"・":""}${st.seat} 號`
-    +`${st.nickname?"・"+esc(st.nickname):""}。`
-    +`確認後才能完成註冊綁定，綁錯需請老師協助處理。`;
+    +`${parentRegClassName?esc(parentRegClassName)+"・":""}`
+    +`${esc(parentSeatMaskedLabel(st))}。`
+    +`選錯請找老師解除綁定；確認後完成註冊綁定，`
+    +`綁定完成即可直接查看孩子學習紀錄。`;
   box.style.display="";
+}
+async function parentEnterAfterAuth(data,username,fallbackChildren,
+    forceChangePassword){
+  /* 綁定／登入即生效：不讀 pending／approval 欄位、不顯示等待畫面。
+     首次密碼先改密碼，改完（或本來就是自設密碼）直接進學習紀錄。 */
+  const token=String(data&&data.token||"");
+  if(!token)return false;
+  const children=parentNormalizeChildren(
+    Array.isArray(data.children)&&data.children.length
+      ?data.children:fallbackChildren);
+  parentSession={token,username:String(username||""),
+    mustChangePassword:!!data.mustChangePassword||!!forceChangePassword,
+    children};
+  parentChildKey=children.length?children[0].childKey:"";
+  parentStatsCache={};
+  parentSaveSession();
+  parentStartPing();
+  if(parentSession.mustChangePassword){
+    parentShowPanel("change");
+    toast("第一次登入請先改密碼，改完直接查看孩子學習紀錄",4600);
+  }else{
+    parentShowPanel("main");parentRenderMain();
+    await parentLoadStats(true);
+  }
+  return true;
+}
+function parentGoSessionHome(){
+  if(parentSession&&parentSession.token){
+    if(parentSession.mustChangePassword)parentShowPanel("change");
+    else{parentShowPanel("main");parentRenderMain();
+      parentLoadStats(false);}
+  }else{parentShowPanel("auth");parentSetAuthTab(false);}
 }
 async function parentRegister(){
   const errEl=$("errParentRegister"),btn=$("btnParentRegister");
+  const parentName=$("inParentRegName").value.trim();
   const username=$("inParentRegAccount").value.trim();
   const password=$("inParentRegPassword").value;
   const classCode=$("inParentClassCode").value.trim();
   const st=parentRegSelectedStudent();
   errEl.textContent="";
+  if(!parentName){
+    errEl.textContent="請填寫家長姓名（供老師核對綁定身分）。";return;}
   if(!username){errEl.textContent="請自設家長帳號。";return;}
   if(!password){
     errEl.textContent="請輸入密碼（第一次註冊可用首次密碼 parents）。";return;}
@@ -30239,13 +30323,41 @@ async function parentRegister(){
   btn.disabled=true;
   try{
     const data=await parentApi({action:"parent_register",
-      username,password,classCode,seat:st.seat});
+      username,password,parentName,classCode,seat:st.seat});
     parentClearPendingNotice();
     const children=parentNormalizeChildren(data.children);
     $("inParentAccount").value=username;
     $("inParentPassword").value="";
-    if(children.length>=2){
-      /* 雙胞胎／手足：一併綁定，顯示另一位孩子確認畫面 */
+    /* 綁定後直接進學習紀錄：後端有給 token 直接用；
+       沒給就以剛註冊的帳密自動登入，不讓家長再登入一次。 */
+    const forceChange=password.toLowerCase()==="parents";
+    let entered=false;
+    if(data.token){
+      entered=await parentEnterAfterAuth(
+        data,username,children,forceChange);
+    }else{
+      try{
+        const loginData=await parentApi(
+          {action:"parent_login",username,password});
+        entered=await parentEnterAfterAuth(
+          loginData,username,children,forceChange);
+      }catch(loginErr){
+        if(isParentBackendMissing(loginErr))
+          parentShowPendingNotice();
+      }
+    }
+    $("inParentRegPassword").value="";
+    if(entered){
+      toast(children.length>=2
+        ?`註冊綁定完成，已一併綁定手足（共 ${children.length} 位孩子），`
+          +(parentSession.mustChangePassword
+            ?"請先改密碼，改完直接查看學習紀錄"
+            :"可切換查看兩位孩子學習紀錄")
+        :parentSession.mustChangePassword
+          ?"註冊綁定完成，請先改密碼，改完直接查看孩子學習紀錄"
+          :"註冊綁定完成，已直接進入孩子學習紀錄",5600);
+    }else if(children.length>=2){
+      /* 自動登入沒成功時才顯示手足確認，之後回登入頁 */
       $("parentSiblingList").innerHTML=children.map((c,i)=>
         `<div class="parentChildCard">${i===0?"🧑 孩子":"👧👦 另一位孩子（手足）"}：`
         +`<b>${esc(parentChildLabel(c))}</b></div>`).join("");
@@ -30253,7 +30365,7 @@ async function parentRegister(){
       toast("註冊完成，已一併綁定手足，請確認另一位孩子資料",5200);
     }else{
       parentShowPanel("auth");parentSetAuthTab(false);
-      toast("註冊完成，請用家長帳號登入；首次密碼 parents 登入後會請你改密碼",5600);
+      toast("註冊綁定完成，請用家長帳號登入查看孩子學習紀錄",5600);
     }
   }catch(err){
     if(isParentBackendMissing(err))parentShowPendingNotice();
@@ -30275,22 +30387,10 @@ async function parentLogin(){
     const data=await parentApi(
       {action:"parent_login",username,password});
     parentClearPendingNotice();
-    parentSession={token:String(data.token||""),username,
-      mustChangePassword:!!data.mustChangePassword,
-      children:parentNormalizeChildren(data.children)};
-    parentChildKey=parentSession.children.length
-      ?parentSession.children[0].childKey:"";
-    parentStatsCache={};
-    parentSaveSession();
     $("inParentPassword").value="";
-    parentStartPing();
-    if(parentSession.mustChangePassword){
-      parentShowPanel("change");
-      toast("第一次登入請先改密碼",4200);
-    }else{
-      parentShowPanel("main");parentRenderMain();
-      await parentLoadStats(true);
-    }
+    const entered=await parentEnterAfterAuth(data,username,null,false);
+    if(!entered)
+      errEl.textContent="登入沒有完成，請確認帳號與密碼後再試一次。";
   }catch(err){
     if(isParentBackendMissing(err))parentShowPendingNotice();
     errEl.textContent=parentFriendlyError(err,
@@ -30439,6 +30539,11 @@ async function parentLoadStats(force){
     const data=await parentApi({action:"parent_child_stats",
       token:parentSession.token,childKey:child.childKey});
     parentClearPendingNotice();
+    if(data.child&&String(data.child.maskedName||"").trim()
+        &&!child.maskedName){
+      child.maskedName=String(data.child.maskedName).trim();
+      parentSaveSession();parentRenderMain();
+    }
     parentStatsCache[child.childKey]=data;
     parentRenderStats();
   }catch(err){
@@ -30494,12 +30599,136 @@ function tpParentActivityHTML(parents){
     const kidText=kids.length?kids.map(c=>
       typeof c==="object"?parentChildLabel(c):String(c)).join("、")
       :"—";
+    /* 解除綁定 seat 取該筆第一位孩子座號；
+       本卡只對任課班級管理者與導師顯示（tpRenderParentTeacherArea） */
+    const firstSeat=kids.length&&typeof kids[0]==="object"
+      ?Number(kids[0].seat):NaN;
+    const parentName=String(p.parentName||p.name
+      ||p.displayName||"").trim();
+    const isDisabled=p.disabled===true||p.active===false
+      ||String(p.status||"")==="disabled";
+    const btnAttrs=`data-parent-username="${esc(p.username||"")}"
+          data-parent-name="${esc(parentName)}"`;
+    const unbindBtn=Number.isFinite(firstSeat)
+      ?`<button class="btn ghost small" type="button"
+          data-parent-unbind-seat="${firstSeat}" ${btnAttrs}
+          style="margin-top:8px">解除綁定</button>`
+      :`<button class="btn ghost small" type="button" disabled
+          title="這筆沒有孩子座號，無法解除綁定"
+          style="margin-top:8px">解除綁定</button>`;
+    const disableBtn=isDisabled
+      ?`<button class="btn ghost small" type="button" disabled
+          style="margin-top:8px">已停用</button>`
+      :Number.isFinite(firstSeat)
+        ?`<button class="btn ghost small" type="button"
+            data-parent-disable-seat="${firstSeat}" ${btnAttrs}
+            style="margin-top:8px">停用（剔除）</button>`
+        :`<button class="btn ghost small" type="button" disabled
+            title="這筆沒有孩子座號，無法停用"
+            style="margin-top:8px">停用（剔除）</button>`;
     return `<div class="parentActivityRow">
-      <b>${esc(p.username||"家長帳號")}</b>・孩子：${esc(kidText)}<br>
+      <b>${esc(parentName||"（未填家長姓名）")}</b>
+      <span class="muted small">（帳號：${esc(p.username||"家長帳號")}）</span>
+      ${isDisabled?`<span class="muted small">・已停用</span>`:""}
+      ・孩子：${esc(kidText)}<br>
       <span class="muted small">登入 ${Number(p.loginCount)||0} 次・
       瀏覽時間 ${fmtDur(p.totalSeconds)}・
-      最後登入 ${esc(fmtAt(p.lastLoginAt))}</span></div>`;
+      最後登入 ${esc(fmtAt(p.lastLoginAt))}</span><br>
+      <span style="display:inline-flex;gap:8px;flex-wrap:wrap">
+      ${unbindBtn}${disableBtn}</span></div>`;
   }).join("");
+}
+async function tpParentUnbindAction(seat,username,btn,parentName){
+  const cls=typeof tpSelectedClass==="function"?tpSelectedClass():null;
+  const status=$("tpParentActivityStatus");
+  if(!cls){toast("請先建立或點選班級。",4600);return;}
+  const owner=typeof tpIsClassOwner==="function"&&tpIsClassOwner(cls);
+  const homeroom=typeof tpIsHomeroomClass==="function"
+    &&tpIsHomeroomClass(cls);
+  if(!owner&&!homeroom){
+    toast("只有任課班級管理者或導師可以解除家長綁定。",5200);return;}
+  const token=tpParentTeacherToken();
+  if(!token){
+    if(status)status.innerHTML=`<div class="parentNotice">👨‍👩‍👧 `
+      +`${PARENT_PENDING_TEXT}，需以正式教師帳號登入並更新後端後使用。</div>`;
+    return;
+  }
+  askConfirm("解除家長綁定",
+    `確定解除家長「${parentName||username||"家長帳號"}」`
+    +`（帳號：${username||"家長帳號"}）與 ${seat}號 孩子的綁定嗎？`
+    +`這是為了救回家長選錯孩子時使用：解除後該家長將不能再查看`
+    +`這位孩子的學習紀錄；家長帳號本身保留、不會被刪除，`
+    +`之後可重新綁定正確的孩子。`,
+    "確認解除綁定",async()=>{
+      if(btn)btn.disabled=true;
+      try{
+        await parentApi({action:"teacher_parent_unbind",
+          token,classId:cls.classId,seat,username});
+        if(status)status.innerHTML="";
+        toast(`✅ 已解除 ${seat}號 的家長綁定，家長帳號保留，`
+          +`可重新綁定正確的孩子。`,5600);
+        tpParentActivityCache.data=null;
+        await tpLoadParentActivity(true); /* 成功後刷新清單 */
+      }catch(err){
+        if(isParentBackendMissing(err)){
+          /* v9.3 無此端點：平靜提示待後端更新，不報錯 */
+          if(status)status.innerHTML=`<div class="parentNotice">👨‍👩‍👧 `
+            +`${PARENT_PENDING_TEXT}，老師更新後端後即可解除家長綁定；`
+            +`家長帳號與現有綁定不受影響。</div>`;
+          toast("👨‍👩‍👧 "+PARENT_PENDING_TEXT
+            +"，老師更新後端後即可解除家長綁定。",6200);
+        }else{
+          toast(parentFriendlyError(err,
+            "解除家長綁定沒有完成，請稍後再試一次。"),6200);
+        }
+      }finally{if(btn)btn.disabled=false;}
+    });
+}
+async function tpParentDisableAction(seat,username,btn,parentName){
+  const cls=typeof tpSelectedClass==="function"?tpSelectedClass():null;
+  const status=$("tpParentActivityStatus");
+  if(!cls){toast("請先建立或點選班級。",4600);return;}
+  const owner=typeof tpIsClassOwner==="function"&&tpIsClassOwner(cls);
+  const homeroom=typeof tpIsHomeroomClass==="function"
+    &&tpIsHomeroomClass(cls);
+  if(!owner&&!homeroom){
+    toast("只有任課班級管理者或導師可以停用家長帳號。",5200);return;}
+  const token=tpParentTeacherToken();
+  if(!token){
+    if(status)status.innerHTML=`<div class="parentNotice">👨‍👩‍👧 `
+      +`${PARENT_PENDING_TEXT}，需以正式教師帳號登入並更新後端後使用。</div>`;
+    return;
+  }
+  askConfirm("停用（剔除）家長帳號",
+    `確定停用（剔除）家長「${parentName||username||"家長帳號"}」`
+    +`（帳號：${username||"家長帳號"}，綁定 ${seat}號 孩子）嗎？`
+    +`停用後該家長帳號將無法登入查看孩子學習紀錄，綁定名額釋出，`
+    +`正確的家長之後可重新綁定。`
+    +`若只是選錯孩子、這位家長本人還要重新綁定，請取消並改用「解除綁定」。`,
+    "確認停用（剔除）",async()=>{
+      if(btn)btn.disabled=true;
+      try{
+        await parentApi({action:"teacher_parent_unbind",
+          token,classId:cls.classId,seat,username,disable:true});
+        if(status)status.innerHTML="";
+        toast(`✅ 已停用（剔除）家長「${parentName||username}」，`
+          +`綁定名額已釋出。`,5600);
+        tpParentActivityCache.data=null;
+        await tpLoadParentActivity(true); /* 成功後刷新清單 */
+      }catch(err){
+        if(isParentBackendMissing(err)){
+          /* v9.3 無此端點：平靜提示待後端更新，不報錯 */
+          if(status)status.innerHTML=`<div class="parentNotice">👨‍👩‍👧 `
+            +`${PARENT_PENDING_TEXT}，老師更新後端後即可停用家長帳號；`
+            +`現有綁定不受影響。</div>`;
+          toast("👨‍👩‍👧 "+PARENT_PENDING_TEXT
+            +"，老師更新後端後即可停用家長帳號。",6200);
+        }else{
+          toast(parentFriendlyError(err,
+            "停用家長帳號沒有完成，請稍後再試一次。"),6200);
+        }
+      }finally{if(btn)btn.disabled=false;}
+    });
 }
 async function tpLoadParentActivity(force){
   const body=$("tpParentActivityBody");if(!body)return;
@@ -30612,9 +30841,8 @@ async function tpSiblingBindAction(unbind){
     const st=parentRegSelectedStudent();if(!st)return;
     parentRegConfirmedSeat=st.seat;
     $("parentRegConfirmText").innerHTML=
-      `✅ 已確認是自己孩子：${st.seat} 號`
-      +`${st.nickname?"・"+esc(st.nickname):""}。`
-      +`點選後不可更動，請完成註冊綁定。`;
+      `✅ 已確認是自己孩子：${esc(parentSeatMaskedLabel(st))}。`
+      +`點選後不可更動，選錯請找老師解除綁定；請完成註冊綁定。`;
     $("errParentRegister").textContent="";
   });
   on("btnParentRegReselect","click",()=>{
@@ -30623,8 +30851,25 @@ async function tpSiblingBindAction(unbind){
     $("parentRegConfirmBox").style.display="none";
   });
   on("btnParentRegister","click",parentRegister);
-  on("btnParentSiblingOk","click",()=>{
-    parentShowPanel("auth");parentSetAuthTab(false);});
+  on("btnParentSiblingOk","click",parentGoSessionHome);
+  const actBody=$("tpParentActivityBody");
+  if(actBody)actBody.addEventListener("click",e=>{
+    const unbindBtn=e.target&&e.target.closest
+      ?e.target.closest("[data-parent-unbind-seat]"):null;
+    if(unbindBtn&&!unbindBtn.disabled){
+      tpParentUnbindAction(Number(unbindBtn.dataset.parentUnbindSeat),
+        unbindBtn.dataset.parentUsername||"",unbindBtn,
+        unbindBtn.dataset.parentName||"");
+      return;
+    }
+    const disableBtn=e.target&&e.target.closest
+      ?e.target.closest("[data-parent-disable-seat]"):null;
+    if(disableBtn&&!disableBtn.disabled)
+      tpParentDisableAction(
+        Number(disableBtn.dataset.parentDisableSeat),
+        disableBtn.dataset.parentUsername||"",disableBtn,
+        disableBtn.dataset.parentName||"");
+  });
   on("btnParentLogin","click",parentLogin);
   on("btnParentChangePassword","click",parentChangePassword);
   on("btnParentChangeLogout","click",parentLogout);
@@ -30831,6 +31076,8 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
       missing:adminAiState.missing,loading:adminAiState.loading})},
     parent:{openParentLogin,parentNormalizeStats,parentFriendlyError,
       isParentBackendMissing,tpRenderParentTeacherArea,
+      parentSeatMaskedLabel,parentChildLabel,parentNormalizeChildren,
+      tpParentActivityHTML,tpParentUnbindAction,tpParentDisableAction,
       state:()=>({loggedIn:!!(parentSession&&parentSession.token),
         children:parentSession?parentSession.children.length:0,
         childKey:parentChildKey,mode:parentMode,
