@@ -921,14 +921,23 @@ img,svg,canvas{max-width:100%}
   .printOnly{display:block}
 }
 
-/* ===== v9：雙登入首頁／全域學生帳號／多教師班級／學年 rollover ===== */
-.homeChoiceWrap{max-width:880px;margin:22px auto 0;position:relative}
-.homeChoiceGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* ===== v9：學生／教師／家長三登入首頁／全域學生帳號／多教師班級／學年 rollover ===== */
+.homeChoiceWrap{max-width:1080px;margin:22px auto 0;position:relative}
+.homeChoiceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .homeChoice{text-align:left;border-radius:22px;padding:26px 22px;min-height:190px;color:var(--ink);
   border:2px solid var(--line);line-height:1.65;transition:transform .15s,box-shadow .15s,border-color .15s}
 .homeChoice:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 18px 42px rgba(255,157,46,.32)}
 .homeChoice.student{background:linear-gradient(155deg,rgba(12,92,120,.94),rgba(18,16,60,.96))}
 .homeChoice.teacher{background:linear-gradient(155deg,rgba(104,48,150,.94),rgba(24,14,62,.96))}
+.homeChoice.parent{background:linear-gradient(155deg,rgba(16,96,110,.94),rgba(30,16,78,.96))}
+/* ===== 家長登入／孩子學習狀況 ===== */
+.parentNotice{border:1.5px solid rgba(57,213,255,.55);border-radius:14px;padding:12px 14px;background:linear-gradient(120deg,rgba(57,213,255,.12),rgba(139,92,255,.12));line-height:1.75;font-weight:800;margin-top:12px}
+.parentConfirmBox{border:2px solid var(--gold);border-radius:15px;padding:13px 15px;background:rgba(255,211,77,.1);line-height:1.8;margin-top:12px;font-weight:800}
+.parentChildCard{border:1.5px solid rgba(57,213,255,.5);border-radius:15px;padding:13px 15px;background:rgba(57,213,255,.07);line-height:1.8;margin-top:10px}
+.parentWeakList{margin:8px 0 0;padding-left:22px;line-height:1.85}
+.parentActivityRow{border-bottom:1px solid rgba(150,140,255,.16);padding:11px 0;line-height:1.75;overflow-wrap:anywhere}
+.parentActivityRow:last-child{border-bottom:none}
+@media (max-width:900px){.homeChoiceGrid{grid-template-columns:1fr}}
 .homeChoice .ic{font-size:46px;display:block;margin-bottom:10px}
 .homeChoice b{font-size:28px;display:block;letter-spacing:.04em}
 .homeChoice span{color:#e6e2ff;font-size:15px}
@@ -1544,6 +1553,181 @@ body.intro-lock{overflow:hidden}
   #scr-game #partnerBox{top:168px}
   #scr-game .arenaGrid{min-height:186px}
 }
+
+/* ================================================================
+   響應式自適應（平板 768–1180px／桌機高度一屏優先）
+   用 clamp()／vw／dvh 依視窗寬高縮放字體、間距、競技場高度與
+   英雄／怪物圖尺寸，必要時雙欄（首頁三身分、教師卡、表單）；
+   戰鬥畫面固定為一屏高：HUD＋競技場（可縮）＋題目選項＋技能列
+   同屏，不需上下捲動。手機（<=640px）既有單指捲動規則不更動，
+   本區塊只作用於 min-width:641px。
+   ================================================================ */
+@media (min-width:641px){
+  #app{max-width:min(1240px,100vw);
+    padding:clamp(8px,1.5dvh,16px) clamp(12px,2vw,24px)
+      clamp(10px,2dvh,24px)}
+  .panel{padding:clamp(12px,2dvh,18px) clamp(14px,2vw,20px)}
+  .titleWrap{padding:clamp(6px,1.6dvh,18px) 6px 2px}
+  .titleWrap.compact{padding:clamp(4px,1dvh,12px) 6px 2px}
+  .gameTitle{font-size:clamp(34px,min(6vw,7.5dvh),60px)}
+  .gameSub{font-size:clamp(12px,1.9dvh,15px);line-height:1.5}
+  .topRow{gap:clamp(8px,1.2vw,12px)}
+  .btn{min-height:clamp(46px,6.2dvh,54px);
+    padding:clamp(9px,1.5dvh,13px) clamp(14px,1.8vw,20px)}
+  .btn.small{min-height:clamp(42px,5.6dvh,48px)}
+  label.f{margin:clamp(8px,1.4dvh,12px) 0 5px}
+  input[type=text],input[type=password],input[type=number],
+  input[type=time],input[type=date],select,textarea{
+    min-height:clamp(44px,6dvh,52px);padding:clamp(9px,1.4dvh,12px) 14px}
+  /* 首頁登入：三身分雙／三欄同屏，不直向堆疊 */
+  .homeChoiceWrap{margin-top:clamp(10px,2.2dvh,22px)}
+  .homeChoiceGrid{grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(10px,1.6vw,16px)}
+  .homeChoice{min-height:clamp(128px,23dvh,190px);
+    padding:clamp(14px,2.4dvh,24px) clamp(13px,1.8vw,22px);
+    font-size:clamp(13.5px,1.9dvh,15.5px);line-height:1.55}
+  .homeChoice .ic{font-size:clamp(28px,5dvh,46px);
+    margin-bottom:clamp(2px,1dvh,10px)}
+  .homeChoice b{font-size:clamp(20px,3.4dvh,28px)}
+  .homeInstallBox{margin-top:clamp(10px,2dvh,16px);
+    padding:clamp(8px,1.5dvh,12px) clamp(12px,2vw,16px)}
+  .homeQr svg{width:clamp(58px,9dvh,80px);height:clamp(58px,9dvh,80px)}
+  /* 大廳 */
+  .loginPanel{max-width:min(920px,100%);margin-top:clamp(8px,1.6dvh,16px)}
+  .quickMenu{grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:clamp(7px,1vw,10px);margin-top:clamp(9px,1.6dvh,14px)}
+  .quickMenu button{min-height:clamp(46px,6.4dvh,56px);
+    padding:clamp(8px,1.4dvh,12px) 6px;font-size:clamp(13px,1.9dvh,15px)}
+  .lobbyFooter{margin-top:clamp(8px,1.6dvh,18px)}
+  .menuGrid{gap:clamp(10px,1.4vw,14px);margin-top:clamp(12px,2dvh,22px)}
+  .menuCard{min-height:clamp(96px,15dvh,132px);
+    padding:clamp(12px,2dvh,18px)}
+  /* 選擇小節（建立修煉）：卡片縮放＋開始鈕吸底，主要操作不需捲到底 */
+  .modeGrid{gap:clamp(10px,1.4vw,14px);margin-top:clamp(8px,1.4dvh,12px)}
+  .heroGrid{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));
+    gap:clamp(10px,1.4vw,14px)}
+  .heroCard .animeArt{width:min(150px,19dvh,100%)}
+  .heroCard svg{width:min(150px,19dvh,100%)}
+  .stageGroupGrid{grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));
+    gap:clamp(9px,1.2vw,12px)}
+  .categoryGrid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+  .partnerChoiceGrid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+  #btnStart{position:sticky;bottom:clamp(8px,1.6dvh,14px);z-index:6;
+    box-shadow:0 14px 34px rgba(0,0,0,.55),0 8px 26px rgba(255,122,46,.45)}
+  /* 家長／學生登入表單雙欄 */
+  .formGrid{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+  .authTabs{margin:clamp(9px,1.6dvh,14px) 0 4px}
+  .parentChildCard,.parentNotice,.parentConfirmBox{
+    padding:clamp(10px,1.6dvh,14px);line-height:1.65}
+  /* 教師面板主要區：卡片雙／三欄、間距隨高度縮放 */
+  .teacherGrid{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));
+    gap:clamp(10px,1.4vw,14px);margin-top:clamp(9px,1.6dvh,14px)}
+  .teacherCard{padding:clamp(12px,1.9dvh,16px);line-height:1.6}
+  .teacherCard h3{font-size:clamp(16px,2.4dvh,19px)}
+  .modal{padding:clamp(10px,2dvh,18px) clamp(10px,2vw,14px)
+    clamp(14px,3dvh,40px)}
+  .modal .box{width:min(960px,100%)}
+  /* ---------- 戰鬥畫面一屏 ---------- */
+  #scr-game .fightStage{height:calc(100dvh - clamp(34px,5dvh,52px));
+    min-height:0;width:min(100vw,1560px);
+    padding:0 clamp(6px,1vw,12px)}
+  #scr-game .arena{flex:1 1 auto;min-height:0}
+  #scr-game .vsBar{padding:clamp(9px,1.8dvh,16px) clamp(12px,2vw,20px) 0;
+    gap:clamp(8px,1.4vw,14px);flex:none}
+  #scr-game .hudAvatar{width:clamp(44px,7dvh,66px);
+    height:clamp(44px,7dvh,66px)}
+  #scr-game .roundPill{padding:clamp(5px,1dvh,8px) clamp(14px,2.4vw,24px)}
+  #scr-game #hudProgress{font-size:clamp(15px,2.4dvh,19px)}
+  #scr-game .trainingAlert{margin-top:clamp(7px,1.4dvh,12px);
+    padding:clamp(8px,1.5dvh,13px) 16px;font-size:clamp(14px,2.2dvh,17px)}
+  #scr-game .arenaGrid{flex:1 1 auto;min-height:0;
+    padding:0 clamp(8px,3.5vw,56px)}
+  #scr-game .fighter{min-height:0}
+  #scr-game .heroSprite .animeArt{width:min(27vw,360px,35dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(33vw,440px,41dvh)}
+  #scr-game .heroSprite svg{width:min(24vw,300px,32dvh)}
+  #scr-game .monsterSprite svg{width:min(32vw,400px,38dvh)}
+  #scr-game #bubble{top:clamp(74px,13dvh,126px);
+    font-size:clamp(13px,2dvh,15px);padding:clamp(8px,1.4dvh,11px) 13px}
+  #scr-game .qPanel{flex:none;width:min(980px,calc(100% - 24px));
+    margin:clamp(-54px,-5.5dvh,-22px) auto clamp(8px,1.5dvh,16px);
+    padding:clamp(10px,1.8dvh,16px) clamp(14px,2vw,20px)}
+  #scr-game .qStem{font-size:clamp(19px,min(3vw,3.7dvh),29px);
+    line-height:1.55;padding:clamp(2px,.8dvh,6px) 6px clamp(8px,1.6dvh,13px)}
+  #scr-game .qFigure{margin-bottom:clamp(7px,1.4dvh,14px)}
+  #scr-game .qFigSvg{width:auto;max-width:min(370px,88%);
+    max-height:24dvh}
+  #scr-game .optGrid{gap:clamp(8px,1.2vw,12px)}
+  #scr-game .optBtn{min-height:clamp(52px,8dvh,66px);
+    padding:clamp(9px,1.6dvh,13px) clamp(11px,1.4vw,15px);
+    font-size:clamp(15px,min(2vw,2.7dvh),20px);line-height:1.4}
+  #scr-game .optBtn .letter{width:clamp(29px,4.6dvh,36px);
+    height:clamp(29px,4.6dvh,36px);font-size:clamp(15px,2.4dvh,19px)}
+  #scr-game .skillDock{flex:none;margin-top:clamp(6px,1.2dvh,10px);
+    padding:clamp(8px,1.4dvh,12px) clamp(10px,1.6vw,14px)}
+  #scr-game .battleCardRow{margin-bottom:clamp(6px,1.2dvh,10px);
+    padding:clamp(6px,1.1dvh,9px) 11px;flex-wrap:nowrap;overflow-x:auto}
+  #scr-game .turnCardBanner{margin-bottom:clamp(6px,1.2dvh,10px);
+    padding:clamp(7px,1.3dvh,10px) 13px}
+  #scr-game .dockRow{gap:clamp(7px,1vw,10px)}
+  #scr-game .skillDock .audioPill{min-height:44px;padding:7px 11px}
+  #scr-game .skillDock .iconBtn{width:44px;height:44px}
+}
+/* 平板直向（768–900px）：選項雙欄、圖縮小，題目選項同屏 */
+@media (min-width:641px) and (max-width:900px){
+  #scr-game .optGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #scr-game .heroSprite .animeArt{width:min(34vw,300px,30dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(40vw,360px,35dvh)}
+  .homeChoice span{font-size:clamp(12.5px,1.7dvh,14px)}
+  .teacherGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 平板橫向／桌機矮高度（<=900px 高）：再壓縮垂直間距與圖高 */
+@media (min-width:641px) and (max-height:900px){
+  .gameTitle{font-size:clamp(30px,min(5.2vw,6.4dvh),50px)}
+  .homeChoice{min-height:clamp(112px,20dvh,158px)}
+  #scr-game .heroSprite .animeArt{width:min(24vw,300px,29dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(29vw,380px,34dvh)}
+  #scr-game .qStem{font-size:clamp(18px,min(2.7vw,3.3dvh),26px)}
+  #scr-game .optBtn{min-height:clamp(48px,7.2dvh,60px)}
+  #scr-game .skillDock .btn{min-height:clamp(42px,5.8dvh,50px)}
+  .teacherCard{font-size:14.5px}
+  .menuCard{min-height:clamp(88px,13dvh,116px)}
+  /* 大廳／登入／教師主要操作一屏：壓縮標題、卡片與表單間距 */
+  #scr-lobby .titleWrap.compact{padding:2px 6px 0}
+  #scr-lobby .gameTitle{font-size:clamp(28px,5.4dvh,40px)}
+  #scr-lobby .gameSub{display:none}
+  #scr-lobby .topRow .btn,#scr-lobby .topRow .audioPill{min-height:44px}
+  #scr-lobby .topRow .iconBtn{width:44px;height:44px}
+  .profileChip{padding:6px 14px 6px 6px}
+  .avatarBox{width:48px;height:58px}
+  .noticeBtn{min-height:46px;padding:9px 14px}
+  #lobbyRewardWrap{font-size:13.5px;line-height:1.55}
+  #btnOpenCreate{padding:12px!important;margin-top:10px!important}
+  .manualBtn{min-height:46px;margin-top:8px}
+  .authPanel{padding:clamp(10px,1.6dvh,14px)}
+  .studentAuthBox{padding:clamp(10px,1.6dvh,14px);line-height:1.55;
+    margin-top:10px}
+  label.f{margin:7px 0 4px}
+  .teacherCard label.f{margin:7px 0 4px}
+  .identityPick label{padding:8px 10px;flex:1 1 118px;
+    font-size:13px;line-height:1.42}
+  #scr-teacher .panel>p{font-size:14.5px;line-height:1.55!important}
+  .teacherCard .muted.small{line-height:1.5!important}
+  .rewardProgressBox{margin-top:9px;padding:10px 12px}
+  .cardLayers{margin-top:8px;gap:9px}
+  .cardLayer{padding:10px;line-height:1.45}
+  .cardLayer h3{font-size:15px;margin-bottom:3px}
+  .cardLayer .bigNum{font-size:24px}
+  .miniBar{height:9px;margin:6px 0}
+}
+@media (min-width:641px) and (max-height:700px){
+  #scr-game .vsBar{padding-top:7px}
+  #scr-game .hudAvatar{width:42px;height:42px}
+  #scr-game .heroSprite .animeArt{width:min(21vw,240px,24dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(26vw,300px,28dvh)}
+  #scr-game .qPanel{margin-top:-18px}
+  #scr-game .optBtn{min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -1651,7 +1835,7 @@ body.intro-lock{overflow:hidden}
 </div>
 
 <main id="app">
-  <!-- ============ HOME：學生／教師兩個登入選擇＋APP下載 ============ -->
+  <!-- ============ HOME：學生／教師／家長三個登入選擇＋APP下載 ============ -->
   <section class="screen active" id="scr-home">
     <div class="titleWrap">
       <div class="magicCircle"><div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div></div>
@@ -1667,6 +1851,10 @@ body.intro-lock{overflow:hidden}
         <button class="homeChoice teacher" id="btnHomeTeacher" type="button">
           <span class="ic">🧑‍🏫</span><b>教師登入</b>
           <span>已有帳號直接登入；首次啟用需管理者私下提供的初始密碼。</span>
+        </button>
+        <button class="homeChoice parent" id="btnHomeParent" type="button">
+          <span class="ic">👨‍👩‍👧</span><b>家長登入</b>
+          <span>查看自己孩子的學習狀況；第一次使用請先註冊並綁定孩子。</span>
         </button>
       </div>
       <div class="homeInstallBox">
@@ -1864,6 +2052,117 @@ body.intro-lock{overflow:hidden}
     </div>
   </section>
 
+
+  <!-- ============ PARENT LOGIN／家長專區 ============ -->
+  <section class="screen" id="scr-parent">
+    <div class="topRow">
+      <button class="btn ghost small" id="btnParentBack" type="button">← 回首頁</button>
+      <h2 style="font-size:25px;font-weight:900">👨‍👩‍👧 家長登入</h2>
+    </div>
+    <div class="panel loginPanel">
+      <p class="muted" style="line-height:1.8;margin:0">
+        家長登入後只能查看<b>自己孩子</b>的學習狀況（課堂模式與自主練習模式分開顯示）。
+        畫面只顯示座號與暱稱，不顯示學生真實姓名。
+      </p>
+      <div id="parentBackendNotice"></div>
+
+      <div id="parentAuthWrap">
+        <div class="authTabs" role="tablist" aria-label="家長登入方式">
+          <button class="authTab sel" id="tabParentExisting" type="button" role="tab" aria-selected="true">我已經有帳號</button>
+          <button class="authTab" id="tabParentRegister" type="button" role="tab" aria-selected="false">第一次使用，註冊綁定孩子</button>
+        </div>
+
+        <div class="authPanel" id="panelParentLogin">
+          <h3 style="font-weight:900;margin:0 0 4px">家長登入</h3>
+          <label class="f" for="inParentAccount">家長帳號</label>
+          <input type="text" id="inParentAccount" autocomplete="username" placeholder="註冊時自設的帳號">
+          <label class="f" for="inParentPassword">密碼</label>
+          <input type="password" id="inParentPassword" autocomplete="current-password" placeholder="首次密碼 parents">
+          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次登入請輸入首次密碼 <b>parents</b>，登入後會請你改成自己的密碼。</div>
+          <div class="err" id="errParentLogin" aria-live="polite"></div>
+          <button class="btn primary" id="btnParentLogin" type="button" style="width:100%;margin-top:12px">登入</button>
+        </div>
+
+        <div class="authPanel" id="panelParentRegister" style="display:none">
+          <h3 style="font-weight:900;margin:0 0 4px">家長註冊：綁定孩子</h3>
+          <p class="muted small" style="line-height:1.75;margin:0">
+            先自設家長帳號與密碼，再輸入孩子班級的<b>班級代碼</b>，從名單中選自己的孩子完成綁定。
+            名單只顯示座號與暱稱。
+          </p>
+          <div class="formGrid">
+            <div><label class="f" for="inParentRegAccount">自設家長帳號 *</label>
+              <input type="text" id="inParentRegAccount" autocomplete="username" placeholder="例如 parent.chen"></div>
+            <div><label class="f" for="inParentRegPassword">密碼 *</label>
+              <input type="password" id="inParentRegPassword" autocomplete="new-password" placeholder="首次密碼 parents"></div>
+          </div>
+          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次註冊可先用首次密碼 <b>parents</b>，第一次登入後會強制改成自己的密碼（至少 6 碼）。</div>
+          <label class="f" for="inParentClassCode">班級代碼 *</label>
+          <input type="text" id="inParentClassCode" class="studentCodeInput" maxlength="8" autocomplete="off"
+            placeholder="老師給的班級代碼">
+          <button class="btn" id="btnParentLoadStudents" type="button" style="width:100%;margin-top:12px">讀取該班學生名單</button>
+          <div class="small" id="parentRegClassInfo" style="line-height:1.7;margin-top:10px;font-weight:800" aria-live="polite"></div>
+          <label class="f" for="selParentRegStudent">選擇自己的孩子（座號＋暱稱）*</label>
+          <select id="selParentRegStudent" disabled>
+            <option value="">請先輸入班級代碼並讀取名單</option>
+          </select>
+          <div class="parentConfirmBox" id="parentRegConfirmBox" style="display:none" role="alert">
+            <div id="parentRegConfirmText">⚠️ 點選後不可更動，請確認是自己孩子。</div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn primary" id="btnParentRegConfirmChild" type="button" style="flex:1">確認是自己孩子</button>
+              <button class="btn ghost" id="btnParentRegReselect" type="button" style="flex:1">重新選擇</button>
+            </div>
+          </div>
+          <div class="err" id="errParentRegister" aria-live="polite"></div>
+          <button class="btn primary" id="btnParentRegister" type="button" style="width:100%;margin-top:12px">完成註冊並綁定孩子</button>
+        </div>
+      </div>
+
+      <div class="authPanel" id="panelParentSibling" style="display:none">
+        <h3 style="font-weight:900;margin:0 0 4px">👧👦 已一併綁定手足，請確認另一位孩子</h3>
+        <p class="muted small" style="line-height:1.75;margin:0">
+          系統偵測到孩子有手足（雙胞胎／兄弟姊妹），已將另一位孩子一併綁定到你的家長帳號。
+          請確認下方兩位孩子資料無誤；若有疑問，請聯絡任課教師或導師處理，不要重新註冊。
+        </p>
+        <div id="parentSiblingList"></div>
+        <button class="btn primary" id="btnParentSiblingOk" type="button" style="width:100%;margin-top:14px">確認無誤，前往家長登入</button>
+      </div>
+
+      <div class="authPanel" id="panelParentChange" style="display:none">
+        <h3 style="font-weight:900;margin:0 0 4px">🔐 請先改密碼</h3>
+        <p class="muted small" style="line-height:1.75;margin:0">
+          你目前使用首次密碼，為了保護孩子資料，請改成自己的密碼後才能查看學習狀況。
+          新密碼至少 <b>6 碼</b>，且不得為 <b>parents</b>。
+        </p>
+        <div class="formGrid">
+          <div><label class="f" for="inParentNewPassword">新密碼 *</label>
+            <input type="password" id="inParentNewPassword" autocomplete="new-password" placeholder="至少 6 碼，不得為 parents"></div>
+          <div><label class="f" for="inParentNewPassword2">再次輸入新密碼 *</label>
+            <input type="password" id="inParentNewPassword2" autocomplete="new-password" placeholder="再輸入一次"></div>
+        </div>
+        <div class="err" id="errParentChange" aria-live="polite"></div>
+        <button class="btn primary" id="btnParentChangePassword" type="button" style="width:100%;margin-top:12px">改密碼並查看孩子學習狀況</button>
+        <button class="btn ghost" id="btnParentChangeLogout" type="button" style="width:100%;margin-top:8px">取消並登出</button>
+      </div>
+
+      <div id="panelParentMain" style="display:none">
+        <h3 style="font-weight:900;margin:14px 0 4px">📈 孩子學習狀況</h3>
+        <div class="small muted" id="parentMainMeta" style="line-height:1.7"></div>
+        <div class="segRow" id="parentChildSwitcher" role="radiogroup" aria-label="切換孩子"></div>
+        <div class="segRow" role="radiogroup" aria-label="學習模式">
+          <button type="button" class="segBtn sel" id="btnParentModeClassroom" aria-pressed="true">🗓️ 課堂模式</button>
+          <button type="button" class="segBtn" id="btnParentModeAutonomous" aria-pressed="false">📘 自主練習模式</button>
+        </div>
+        <div id="parentStatsBody" style="margin-top:12px" aria-live="polite">
+          <p class="muted" style="line-height:1.8;margin:0">載入中…</p>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn ghost" id="btnParentRefreshStats" type="button" style="flex:1">重新讀取</button>
+          <button class="btn logoutBtn" id="btnParentLogout" type="button" style="flex:1">🚪 家長登出</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ CREATE ============ -->
   <section class="screen" id="scr-create">
     <div class="topRow"><button class="btn ghost small" data-back="lobby">← 回學生大廳</button>
@@ -1892,6 +2191,7 @@ body.intro-lock{overflow:hidden}
       <p class="muted small" style="line-height:1.7;margin:6px 0 0">可先不選，擊敗第一隻怪物後再招募。</p>
       <div class="partnerChoiceGrid" id="partnerChoiceGrid" role="radiogroup" aria-label="輔助夥伴"></div>
       <div id="stageWarn" style="margin-top:14px"></div>
+      <div id="pregenStatus" class="muted small" aria-live="polite" style="margin-top:10px;line-height:1.7;font-weight:700"></div>
       <button class="btn primary" id="btnStart" style="width:100%;margin-top:18px;font-size:19px;padding:15px">⚔️ 開始修煉</button>
     </div>
   </section>
@@ -2119,6 +2419,7 @@ body.intro-lock{overflow:hidden}
           <button type="button" class="tpNavBtn" data-tp-section="schedule" aria-pressed="false">🗓️ 課表鎖定</button>
           <button type="button" class="tpNavBtn" data-tp-section="grant" aria-pressed="false">🎁 發放獎勵</button>
           <button type="button" class="tpNavBtn" data-tp-section="teachers" aria-pressed="false">👥 導師</button>
+          <button type="button" class="tpNavBtn" data-tp-section="parents" aria-pressed="false">👨‍👩‍👧 家長與手足</button>
           <button type="button" class="tpNavBtn" data-tp-section="archive" aria-pressed="false">🗄️ 封存查詢</button>
           <button type="button" class="tpNavBtn" data-tp-section="more" aria-pressed="false">🧰 更多管理</button>
           <button type="button" class="tpNavBtn" id="btnTeacherManual">📖 教師使用手冊</button>
@@ -2427,6 +2728,39 @@ body.intro-lock{overflow:hidden}
             <div id="teacherClassInvites"></div>
           </div>
         </div>
+        <div class="tpSection" data-tp-section-panel="parents">
+          <div class="teacherCard" id="tpSiblingCard">
+            <h3>👧👦 手足綁定（任課班級管理者）</h3>
+            <p class="muted small" style="line-height:1.75;margin:0">
+              雙胞胎／兄弟姊妹在同一班時，先在這裡把兩位座號綁定為手足；
+              家長註冊綁定其中一位孩子時，另一位會一併綁定，家長登入後可切換查看兩位孩子。
+              綁錯時可用「解除綁定」取消。名單只顯示座號與暱稱。
+            </p>
+            <div class="formGrid">
+              <div><label class="f" for="tpSiblingSeatA">第一位學生座號</label>
+                <select id="tpSiblingSeatA"></select></div>
+              <div><label class="f" for="tpSiblingSeatB">第二位學生座號</label>
+                <select id="tpSiblingSeatB"></select></div>
+            </div>
+            <div class="err" id="tpSiblingErr" aria-live="polite"></div>
+            <div class="small" id="tpSiblingStatus" style="line-height:1.75;font-weight:800" aria-live="polite"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn primary" id="btnTpSiblingBind" type="button" style="flex:1">綁定為手足</button>
+              <button class="btn ghost" id="btnTpSiblingUnbind" type="button" style="flex:1">解除綁定</button>
+            </div>
+          </div>
+          <div class="teacherCard" id="tpParentActivityCard">
+            <h3>👨‍👩‍👧 家長活動（任課班級管理者／導師）</h3>
+            <p class="muted small" style="line-height:1.75;margin:0">
+              查看本班家長帳號綁定的孩子（座號＋暱稱）、登入次數、累計瀏覽時間與最後登入時間，
+              了解家長是否已開始關心孩子學習狀況。不顯示學生真實姓名。
+            </p>
+            <div id="tpParentActivityBody" style="margin-top:10px" aria-live="polite">
+              <p class="muted small" style="line-height:1.75;margin:0">尚未讀取。</p>
+            </div>
+            <button class="btn ghost" id="btnTpParentActivityRefresh" type="button" style="width:100%;margin-top:10px">重新讀取家長活動</button>
+          </div>
+        </div>
         <div class="tpSection" data-tp-section-panel="archive">
         <div class="teacherCard" style="margin-top:14px" id="tpArchiveCard">
           <h3>🗄️ 封存資料查詢</h3>
@@ -2497,12 +2831,6 @@ body.intro-lock{overflow:hidden}
                   <option value="1">下一學年預建（scheduled）</option>
                 </select>
                 <div class="small muted" style="line-height:1.6" id="tpClassAdmissionHint">預建班在新學年 rollover 時啟用，不能提前啟用。</div></div>
-              <div><label class="f" for="tpClassQuestionMode">出題模式</label>
-                <select id="tpClassQuestionMode">
-                  <option value="mixed">混合（AI 只出魔王題）</option>
-                  <option value="ai">後端 AI 優先</option>
-                  <option value="offline">純離線（不呼叫 AI）</option>
-                </select></div>
               <div><label class="f" for="tpClassTextbookVersion">教材版本</label>
                 <select id="tpClassTextbookVersion">
                   <option value="hanlin">翰林版</option>
@@ -2614,7 +2942,7 @@ body.intro-lock{overflow:hidden}
             <div class="rolePick" id="tpRolePick" role="radiogroup" aria-label="RPG 職業稱號"></div>
             <button class="btn" id="btnTpSaveProfile" type="button" style="width:100%;margin-top:10px">儲存 RPG 稱號與暱稱</button>
             <h4 style="margin:16px 0 2px;font-weight:900" data-homeroom-hide="1">我的教師設定（帳號同步）</h4>
-            <p class="muted small" style="line-height:1.75;margin:0" data-homeroom-hide="1">班級／座號、段考時段、指派小節與出題模式可存到你的教師帳號，換裝置登入後再套用到該裝置。</p>
+            <p class="muted small" style="line-height:1.75;margin:0" data-homeroom-hide="1">班級／座號、段考時段與指派小節可存到你的教師帳號，換裝置登入後再套用到該裝置。</p>
             <p class="small muted" id="tpAccountSettingsStatus" style="line-height:1.75" data-homeroom-hide="1"></p>
             <div style="display:flex;gap:8px;flex-wrap:wrap" data-homeroom-hide="1">
               <button class="btn ghost small" id="btnTpSettingsLoad" type="button" style="flex:1">從帳號讀取並套用</button>
@@ -2894,7 +3222,7 @@ body.intro-lock{overflow:hidden}
   <p class="muted small" style="line-height:1.7">三版本章序相同、題目共用，切換只改章名與節名顯示；七上第 2 章切分不同（翰林分數加減／乘除分開，南一、康軒分數四則合一節、指數律獨立一節），七下統計翰林分兩節、南一與康軒合為一節，畫面會對應標示。正式學生登入後以教師設定的班級版本為準；自主學習時可在這裡自行切換。</p>
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🤖 AI 出題與教練（後端代理）</h3>
-  <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，<b>所有小節</b>都可用後端 AI 出題（出題模式由教師模式設定：混合／後端 AI 優先／純離線，預設混合＝AI 只出魔王題），學生前端只收到題目與提示、看不到 Key。後端未設定 Key、逾時、超額、回傳錯誤或題目驗證不合格時，自動改用離線題組（每小節 200 題）與預設教練語錄，遊戲不中斷；純離線模式完全不呼叫 AI。</p>
+  <p class="muted small" style="line-height:1.7">學生<b>不需、也不用</b>在這裡輸入任何 API Key。老師把 OpenAI API Key 放在後端 Google Apps Script 的「指令碼屬性」<b>OPENAI_API_KEY</b> 後，AI 仍<b>預設關閉</b>：只有系統管理者開啟且後端確認後，魔王題才使用後端 AI 出題（一般題使用離線預生成題組），學生前端只收到題目與提示、看不到 Key。AI 未開啟、後端未設定 Key、逾時、超額、回傳錯誤或題目驗證不合格時，自動改用離線預生成題組（選定練習範圍後背景預生成基礎 500 題、魔王 50 題，逐題驗算）與預設教練語錄，遊戲不中斷。</p>
   <p class="small" id="aiBackendStatus" style="line-height:1.7;font-weight:800">後端 AI 狀態檢查中…</p>
   <p class="muted small" style="line-height:1.7">AI 出題會傳入年級、學期、章、小節、教材版本與模式（課本型／魔王高階）；所有題目以目前教材版本的課本、習作題型為優先、簡單降難度，只有魔王題或升難度時可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。回傳題目若未對應目前小節或驗證不合格，會自動改用離線題。二次項係數比例 a＝1 75%、a＞1 10%、a＝−1 10%、a＜−1 5% 只適用於八年級上學期第 4 章「一元二次方程式」三個小節，其他小節不套用。</p>
 
@@ -2904,7 +3232,7 @@ body.intro-lock{overflow:hidden}
   <button class="btn primary" id="btnOpenTeacherPortal2" type="button" style="width:100%">開啟教師登入</button>
   <hr style="border-color:rgba(150,140,255,.25);margin:24px 0">
   <h3 style="font-weight:900">🔐 共用教師管理模式（舊版單一密碼）</h3>
-  <p class="warnBanner small" style="margin-top:10px">教師密碼由後端驗證，<b>不寫在網頁或 GitHub</b>；從任何電腦都使用同一組密碼。登入後，班級與座號、段考時段、獎勵小節與出題模式會同步到後端，學生裝置重新開啟後讀取同一份設定。API Key 同樣只放在後端 Apps Script。</p>
+  <p class="warnBanner small" style="margin-top:10px">教師密碼由後端驗證，<b>不寫在網頁或 GitHub</b>；從任何電腦都使用同一組密碼。登入後，班級與座號、段考時段與獎勵小節會同步到後端，學生裝置重新開啟後讀取同一份設定。API Key 同樣只放在後端 Apps Script。</p>
   <div id="teacherLogin">
     <label class="f" for="teacherPass">教師密碼（後端驗證）</label>
     <input type="password" id="teacherPass" autocomplete="current-password">
@@ -3010,15 +3338,10 @@ body.intro-lock{overflow:hidden}
     <p class="small" id="rewardCheckCount" style="line-height:1.7;font-weight:800"></p>
     <div id="rewardStageChecks"></div>
     <p class="muted small" style="line-height:1.7">獎勵範圍以小節勾選調整（依年級／學期／章分組）：勾選或取消勾選都會自動同步到後端，不需再按儲存；學生裝置重新開啟後會讀取同一份獎勵範圍。手動指定段考時段會立即套用並同步，獎勵小節只包含該次考試範圍，先前的勾選覆蓋會解除；之後再勾選／取消小節即改為教師指定。未啟用覆蓋時，依學生年級與目前段考時段判定教師指派範圍。本遊戲結合教師指派任務與學生自主學習：教師勾選的指派小節完成主線題，每 10 題抽 1 張戰鬥卡、每 20 題抽 1 張實質獎勵卡，可跨小節、跨次修煉累積；學生也可自主選擇已學習小節、例題類型與題數，未指派小節與基礎特訓只給經驗值。答錯時，系統會建議回先備知識小節複習，並可一鍵前往練習。段考日期需按下方「儲存教師設定」套用。</p>
-    <h4 style="margin:18px 0 4px;font-weight:900">🧩 出題模式與離線題組</h4>
-    <label class="f" for="questionMode">出題模式（所有小節皆適用，變更即儲存）</label>
-    <select id="questionMode">
-      <option value="mixed">混合（預設）：一般題離線課本型／習作型，AI 只出魔王題</option>
-      <option value="ai">後端 AI 優先：每一道主線題先向後端 AI 請求</option>
-      <option value="offline">純離線：完全不呼叫 AI 出題與 AI 教練</option>
-    </select>
+    <h4 style="margin:18px 0 4px;font-weight:900">🧩 魔王題 AI 與離線題組</h4>
+    <p class="muted small" style="line-height:1.7">一般題固定使用離線預生成題組；魔王題是否使用 AI 出題，由<b>系統管理者</b>在教師入口的「系統管理者專區」全域開關控制（<b>預設關閉</b>，只有開啟且後端確認後才走 AI），一般授課教師不能調整出題來源。AI 未開啟、失敗、超額或回傳不合小節時，魔王題自動改用離線預生成題組，遊戲不中斷。</p>
     <p class="muted small" id="questionModeStatus" style="line-height:1.7"></p>
-    <p class="muted small" style="line-height:1.7">題型原則：所有小節離線與 AI 題皆以目前教材版本的課本例題、隨堂練習與習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。題目會標記來源型態（課本型／習作型／魔王高階）。每小節離線題組 <b>200 題</b>，由程式化產生器生成並以題目簽名去重；AI 失敗、超額或回傳不合小節時，自動離線補題，遊戲不中斷。基礎特訓固定離線課本型。</p>
+    <p class="muted small" style="line-height:1.7">題型原則：所有小節離線與 AI 題皆以目前教材版本的課本例題、隨堂練習與習作基礎題的計算形式為優先，簡單降難度、純計算四選一；只有魔王題（Lv.3）或連對升難度時，才可給高階綜合題型，且不超過教育部 108 課綱該年級學習內容。題目會標記來源型態（課本型／習作型／魔王高階）。學生選定練習範圍後，背景預生成基礎練習 <b>500 題</b>、魔王題 <b>50 題</b>（涵蓋選定範圍小節），由程式化產生器生成、逐題驗算、簽名去重，正解位置平均分散（500 題各約 125 題、50 題各約 12–13 題）；AI 預設關閉，未開啟或失敗、超額、不合小節時自動用預生成題組，遊戲不中斷。基礎特訓固定離線課本型。</p>
     <h4 style="margin:18px 0 4px;font-weight:900">Google Apps Script 同步</h4>
     <p class="muted small" style="line-height:1.7">已內建老師部署的預設 Web App URL，新裝置開啟遊戲即自動同步，不需逐台填寫；如需改用其他後端，可改填 URL 覆寫（老師改過的值優先，不會被預設蓋掉），清空並儲存則停用同步。逐題完整紀錄會自動上傳：登入、開局、每一題作答（題幹、選項順序、所選答案、正解、對錯、作答時間、連擊與 HP 變化）、基礎特訓、祝福、夥伴技能、結算與獎勵卡事件，並保留每次修煉結算摘要與全校排行榜。只會傳到目前生效的 URL；排行榜回傳資料仍不顯示真實姓名。停用同步或離線時，事件先進本機佇列（上限 2000 筆），恢復同步／連線後依序補送，不會阻斷遊戲。</p>
     <label class="f" for="setGasUrl">Apps Script Web App URL</label>
@@ -3048,15 +3371,15 @@ body.intro-lock{overflow:hidden}
 /* ================================================================
    數勇者の試煉：國中數學形成性評量（翰林／南一／康軒三版本）
    單頁 Roguelike 形成性評量遊戲
-   - 三版本共用國一至國三 61 個小節（章節名依教材版本顯示），每小節離線題組 200 題（程序化
+   - 三版本共用國一至國三 61 個小節（章節名依教材版本顯示），選定範圍預生成基礎 500 題＋魔王 50 題（程序化
      生成、簽名去重），課本型／習作型為主，魔王高階僅 Lv.3／升難度
    - 依裝置日期（上學期 10/15、12/02、1/20；下學期 3/31、5/15、
      6/30）、學生年級與段考時段開放小節；自由修煉不限題數，
      每解一題得下一回合回合卡；教師指派小節每完成 10 題抽戰鬥卡、每 20 題抽實質獎勵卡且可跨小節累積，未指派小節只給經驗值，
      每小節可依課本例題類型專練；角色五屬性（攻擊／防禦／爆擊率／追擊率／
      降低剋性）可由升級點數自由分配（後期升級較慢，每級點數較多）
-   - 所有小節可用後端 AI 出題；出題模式：混合（預設，AI 只出魔王
-     題）／後端 AI 優先／純離線（完全不呼叫 AI）
+   - AI 預設關閉：只有系統管理者開啟且後端確認（ping aiEnabled）
+     後魔王題才走後端 AI；否則基礎／魔王皆用離線預生成題組
    - Balanced Slot Allocation 選項位置配額
    - 屬性相剋 / 三選一祝福 / 四夥伴 / 雙層鷹架（教練+特訓）
    - 大廳 / 錯題翻牌 / 排行榜 / 成效 / 獎勵卡兌換 / 教師後台
@@ -4310,9 +4633,22 @@ function prerequisiteFor(stage,categoryId,categoryName,label){
 const OFFLINE_BANK_SIZE=200; // 每小節離線題組題數（程序化生成，簽名去重）
 const QUESTION_MODES={mixed:"混合（AI 只出魔王題）",ai:"後端 AI 優先",offline:"純離線（不呼叫 AI）"};
 const SOURCE_STYLE_LABEL={textbook:"課本型",workbook:"習作型",boss:"魔王高階"};
-const questionMode=()=>["mixed","ai","offline"].includes(settings.questionMode)
-  ?settings.questionMode:"mixed";
-/* 是否允許為這道題呼叫 AI 出題：純離線永遠不呼叫；混合只出魔王題 */
+/* 固定混合：一般題離線、AI 只出魔王題；魔王題 AI 開關由系統管理者
+   全域控制（admin_ai_toggle），教師與舊共用設定都不能再改出題來源。 */
+const questionMode=()=>"mixed";
+/* 系統管理者 AI 全域開關（前端預設關閉、fail-closed）：
+   backendAiEnabled 預設 false，只有後端 ping 明確回傳
+   aiEnabled===true（系統管理者已開啟且後端確認）才改為 true。
+   admin_ai_status 無回應、後端 v9.3（ping 無 aiEnabled 欄位）、
+   連線失敗或未設定後端時一律視為關閉，魔王題走離線預生成題組，
+   不呼叫任何 AI 出題／教練。 */
+let backendAiEnabled=false;
+function bossAiEnabled(){
+  return backendAiEnabled===true&&!!settings.gasUrl
+    &&backendAiConfigured!==false&&!backendCheckFailed;
+}
+/* 是否允許為這道題呼叫 AI 出題：純離線永遠不呼叫；混合只出魔王題；
+   實際呼叫前還必須通過 bossAiEnabled()（預設關閉） */
 function aiQuestionAllowed(mode,isBoss){
   if(mode==="offline")return false;
   if(mode==="ai")return true;
@@ -4648,8 +4984,8 @@ function curriculumSummaryHTML(grade,ctx){
     +"<br>📘 <b>學生自主學習</b>：已學習範圍 "+learned.length+" 個小節，連同教師指派共 <b>"
     +allPractice.length+" 個小節</b>可選；學生可自主決定小節、例題類型、題數與節奏，未指派小節與基礎特訓只給經驗值，不推進戰鬥卡／獎勵卡進度。"
     +"<br>🧩 每個小節都可再選<b>例題類型</b>專練，或選全部混合；答錯時會建議回先備知識小節複習。"
-    +"<br><span class=\"muted small\">出題模式："+esc(QUESTION_MODES[questionMode()])
-    +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題（課本型／習作型為主，魔王高階僅 Lv.3／升難度）</span>";
+    +"<br><span class=\"muted small\">魔王題 AI 由系統管理者全域開關控制（預設關閉）"
+    +"・選定範圍預生成基礎 "+PREGEN_BASIC_TARGET+" 題＋魔王 "+PREGEN_BOSS_TARGET+" 題（課本型／習作型為主，魔王高階僅 Lv.3／升難度）</span>";
 }
 
 const PARTNERS=[
@@ -6175,7 +6511,7 @@ function genQuadApplicationSection(stage,lvl,spread,plan){
       [x],{a:1,b:1,c:-prod,aCategory:"one",coefKey:coefKeyOf(1,1,-prod)});
   }
   if(variant==="square"&&a===1){
-    const x=rand(3,14),k=rand(1,6),area=(x+k)*(x+k);
+    const x=rand(3,14+Math.floor((spread||0)/5)),k=rand(1,6+Math.floor((spread||0)/15)),area=(x+k)*(x+k);
     return sectionQ(stage,"squareArea","應用問題・正方形面積",
       `正方形邊長增加 ${k} 公分後，面積變成 ${area} 平方公分。原邊長是多少公分？`,x,
       [x+k,x-k,Math.sqrt(area),area-k],
@@ -6184,7 +6520,7 @@ function genQuadApplicationSection(stage,lvl,spread,plan){
       [x,k],{a:1,b:2*k,c:k*k-area,aCategory:"one",coefKey:coefKeyOf(1,2*k,k*k-area)});
   }
   if(variant==="area"){
-    const x=rand(3,12),k=rand(1,8),area=x*(x+k);
+    const x=rand(3,12+Math.floor((spread||0)/5)),k=rand(1,8+Math.floor((spread||0)/15)),area=x*(x+k);
     const b=a*k,c=-a*area;
     return sectionQ(stage,"rectangleArea","應用問題・長方形面積",
       `長方形長比寬多 ${k} 公分，面積是 ${area} 平方公分。設寬為 x 公分，下列哪個方程式正確？`,
@@ -6232,7 +6568,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   if(stage.grade===8&&stage.semester==="fall"&&stage.chapter===4&&stage.section===3)
     return genQuadApplicationSection(stage,lvl,spread,plan);
 
-  const ex=Math.min(24,Math.floor((spread||0)/5));
+  const ex=Math.min(120,Math.floor((spread||0)/3)); // spread 擴大參數空間供預生成去重
   let key=stage.grade+(stage.semester==="fall"?"u":"d")+stage.chapter+"-"+stage.section;
   if(key==="7u2-4"&&textbookVersion()!=="hanlin")key="7u2-4law";
   const Q=(type,label,stem,correct,ds,explain,hint,sig)=>sectionQ(stage,type,label,stem,correct,ds,explain,hint,sig);
@@ -6282,7 +6618,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
     if(v==="negPower"){const e2=pick([2,2,3]),val=e2===2?a*a:-a*a*a;
       return Q(v,e2===2?"負數平方":"負數立方",`計算 <span class="math">(${MINUS}${a})<sup>${e2}</sup></span>。`,val,[-val,e2*a,-e2*a,val+a,val-a,val+1],
       `(${MINUS}${a})^${e2} 是 ${e2} 個 ${MINUS}${a} 相乘，結果 ${sNum(val)}。`,"括號內的負號也要一起乘，奇次方為負、偶次方為正。",[a,e2]);}
-    if(v==="tenPower"){const e3=rand(2,8+Math.floor(ex/3));
+    if(v==="tenPower"){const e3=rand(2,Math.min(14,8+Math.floor(ex/3)));
       return Q(v,"10 的次方",`計算 <span class="math">10<sup>${e3}</sup></span>。`,Math.pow(10,e3),
         [10*e3,Math.pow(10,e3-1),Math.pow(10,e3+1),e3*100],
         `10^${e3} 是 1 後面有 ${e3} 個 0，結果 ${Math.pow(10,e3)}。`,"10 的幾次方，1 後面就有幾個 0。",[e3]);}
@@ -6355,7 +6691,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `${prime} 只有 1 和自己兩個因數，是質數。`,"質數只有 1 和自己兩個因數，1 不是質數。",[prime,comp]);
   }
   case "7u2-2": {
-    const g=rand(2,9+Math.floor(ex/2)),pair=pick([[2,3],[3,4],[4,5],[3,5],[5,6],[2,5],[4,7]]);
+    const g=rand(2,9+ex),pair=pick([[2,3],[3,4],[4,5],[3,5],[5,6],[2,5],[4,7],[3,7],[5,7],[5,8],[7,8],[2,9],[4,9],[5,9],[7,9],[3,8]]);
     a=g*pair[0];b=g*pair[1];
     if(Math.random()<.5)return Q("gcd","最大公因數",`${a} 與 ${b} 的最大公因數是多少？`,g,[g*pair[0],g*pair[1],1,g+1],
       `${a}=${g}×${pair[0]}、${b}=${g}×${pair[1]}，最大公因數是 ${g}。`,"找兩數共同因數中最大的。",[a,b]);
@@ -6787,7 +7123,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `最高次項是 x^${deg}，所以是 ${deg} 次多項式。`,"看 x 的最高指數。",[a,b,c,deg]);
   }
   case "8u2-1": {
-    a=rand(2,15);
+    a=rand(2,15+ex);
     const v=pick(["sqrtSquare","roots","between","negSqrt"]);
     if(v==="sqrtSquare")return Q(v,"平方根的意義",`計算 ${sqrtHTML(a*a)}。`,a,[-a,a*a,2*a,a+1],
       `√${a*a}=${a}，根號表示非負的平方根。`,"√ 記號取非負值。",[a]);
@@ -6806,19 +7142,19 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "先算根號，再處理前面的負號。",[a]);
   }
   case "8u2-2": {
-    const m=pick([2,3,5,6,7,10]);k=rand(2,8);
+    const m=pick([2,3,5,6,7,10,11,13,14,15,17,19,21,22,23,26,29,30,31,33,34,35,37,38,39,41,42,43,46,47,51,53,55,57,58,59,61,62,65,66,67,69,70,71,73,74,77,78,79,82,83,85,86,87,89,91,93,94,95,97,101,102,103,105,106,107,109,110,111,113,114,115,118,119,122,123,127,129,130]);k=rand(2,8+Math.floor(ex/2));
     const v=pick(["simplify","mul","add","rationalize"]);
     if(v==="simplify")return Q(v,"根式化簡",`化簡 ${sqrtHTML(k*k*m)}。`,radicalHTML(k,m),
       [radicalHTML(k+1,m),radicalHTML(k,m+1),NHTML(k*m),sqrtHTML(k*m)],
       `√${k*k*m}=√(${k}²×${m})=${k}√${m}。`,"把完全平方因數提出根號。",[k,m]);
-    if(v==="mul"){const n2=pick([2,3,5,6,8,12]);
+    if(v==="mul"){const n2=pick([2,3,5,6,8,12,7,10,11,13,14,15,17,18,20,21,22,24,26,27,28,30]);
       const prod=m*n2,sq=sqrtSimplify(prod);
       return Q(v,"根式乘法",`計算 ${sqrtHTML(m)} × ${sqrtHTML(n2)}，化成最簡根式。`,
         radicalHTML(sq.k,sq.m),
         [sqrtHTML(m+n2===prod?m+n2+1:m+n2),radicalHTML(sq.k+1,sq.m),NHTML(prod),radicalHTML(sq.k,sq.m+1)],
         `√${m}×√${n2}=√${prod}=${radicalHTML(sq.k,sq.m).replace(/<[^>]+>/g,"")}。`,
         "根號相乘，根號內相乘後再化簡。",[m,n2]);}
-    if(v==="add"){const k2=rand(1,7);
+    if(v==="add"){const k2=rand(1,7+Math.floor(ex/2));
       return Q(v,"根式加減",`計算 <span class="math">${k}${sqrtHTML(m).replace(/<[^>]+>/g,"")} + ${k2}${sqrtHTML(m).replace(/<[^>]+>/g,"")}</span>。`,
         radicalHTML(k+k2,m),[radicalHTML(k*k2,m),sqrtHTML(2*m),radicalHTML(k+k2,2*m),NHTML(k+k2)],
         `同類根式係數相加：(${k}+${k2})√${m}=${k+k2}√${m}。`,
@@ -6984,7 +7320,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `前 ${n} 個奇數和＝${n}²=${n*n}。`,"首項 1、末項 "+(2*n-1)+"，套級數和公式。",[n]);
   }
   case "8d1-3": {
-    a=nzRand(8);const r=pick([-3,-2,2,3,4]);n=rand(3,6);
+    a=nzRand(8+Math.floor(ex/2));const r=pick([-5,-4,-3,-2,2,3,4,5]);n=rand(3,6+Math.floor(ex/15));
     const v=pick(["nth","ratio","next"]);
     if(v==="nth")return Q(v,"等比數列",`等比數列首項 ${sNum(a)}、公比 ${sNum(r)}，第 ${n} 項是多少？`,
       a*Math.pow(r,n-1),[a*Math.pow(r,n),a+(n-1)*r,a*Math.pow(Math.abs(r),n-1),a*Math.pow(r,n-1)+1],
@@ -7033,16 +7369,16 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "先用 180 減頂角，再除以 2。",[vertex]);
   }
   case "8d3-2": {
-    a=rand(4,60+ex);
+    a=rand(4,60+ex*2);
     const v=pick(["midpoint","bisector","radius","diameter","perpBisector","copyAngle"]);
     if(v==="midpoint")return Q(v,"尺規作圖・中點",`線段 AB 長 ${2*a}，用尺規作圖作出中點 M，AM 長是多少？`,
       a,[2*a,a/2,a+1,4*a],`中點把線段平分，AM=${2*a}÷2=${a}。`,
       "中點到兩端距離相等。",[a]);
-    if(v==="bisector"){const ang=2*rand(10,85);
+    if(v==="bisector"){const ang=2*rand(5,88);
       return Q(v,"尺規作圖・角平分線",`角平分線把 ${ang}° 的角平分，每一份是多少度？`,
         degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90-ang/2)],
         `${ang}°÷2=${ang/2}°。`,"角平分線把角分成兩個相等角。",[ang]);}
-    if(v==="copyAngle"){const ang=rand(15,165);
+    if(v==="copyAngle"){const ang=rand(5,175);
       return Q(v,"尺規作圖・複製角",`用尺規作圖複製一個 ${ang}° 的角，複製出的角是多少度？`,
         degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang/2),degHTML(ang+10)],
         `複製角與原角相等，是 ${ang}°。`,"尺規作圖複製角，大小不變。",[ang]);}
@@ -7128,7 +7464,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `外角=${ang1}+${ang2}=${ang1+ang2}°。`,"外角等於兩遠內角和。",[ang1,ang2]);
   }
   case "8d4-1": {
-    const ang=rand(25,155);
+    const ang=rand(5,175);
     const v=pick(["corresponding","alternate","supplementary","vertical"]);
     const labels={corresponding:"同位角",alternate:"內錯角",supplementary:"同側內角",vertical:"對頂角"};
     const ans=v==="supplementary"?180-ang:ang;
@@ -7180,7 +7516,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       `對角線＝√(${a}²+${a}²)=${a}√2。`,"正方形對角線是邊長的 √2 倍。",[a]);
   }
   case "9u1-1": {
-    const base=pick([[2,3,5],[1,2,3],[3,4,5],[2,5,7],[1,3,4]]),g=rand(2,9);
+    const base=pick([[2,3,5],[1,2,3],[3,4,5],[2,5,7],[1,3,4],[2,3,7],[3,5,8],[1,4,5],[2,5,9],[3,4,7],[1,2,5],[4,5,6]]),g=rand(2,9+ex);
     const parts=base.map(z=>z*g),total=parts.reduce((s,z)=>s+z,0);
     const v=pick(["simplify","part","value"]);
     if(v==="simplify")return Q(v,"連比化簡",`將連比 ${parts.join(" : ")} 化成最簡整數比，結果為何？`,
@@ -7227,13 +7563,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "比例式交叉相乘，不要倒置。",[b,...ratio]);
   }
   case "9u1-3": {
-    const scale=pick([2,3,4,5]),side=rand(3,15);
+    const scale=pick([2,3,4,5,6,7,8,9]),side=rand(3,15+ex);
     const v=pick(["side","perimeter","areaRatio","scale"]);
     if(v==="side")return Q(v,"相似多邊形",`兩相似多邊形邊長比 1 : ${scale}，小圖形一邊長 ${side}，大圖形對應邊長是多少？`,
       side*scale,[side+scale,side/scale,side*scale+1,scale],
       `對應邊乘上 ${scale} 倍：${side}×${scale}=${side*scale}。`,
       "相似比是對應邊的倍數。",[side,scale]);
-    if(v==="perimeter"){const per=rand(10,40);
+    if(v==="perimeter"){const per=rand(10,40+ex);
       return Q(v,"相似多邊形周長比",`兩相似多邊形邊長比 1 : ${scale}，小圖形周長 ${per}，大圖形周長是多少？`,
         per*scale,[per*scale*scale,per+scale,per/scale,per*scale+1],
         `周長比等於邊長比，所以大周長=${per}×${scale}=${per*scale}。`,
@@ -7252,12 +7588,14 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   case "9u1-4": {
     const v=pick(["shadow","sin","cos","tan","special"]);
     if(v==="shadow"){
-      const h=rand(2,8),shadow=rand(2,10),shadow2=shadow*rand(2,5);
+      const h=rand(2,8+Math.floor(ex/2)),shadow=rand(2,10+Math.floor(ex/2)),shadow2=shadow*rand(2,5+Math.floor(ex/10));
       return Q(v,"相似三角形應用",`同一時間，${h} 公尺高竹竿影長 ${shadow} 公尺；大樹影長 ${shadow2} 公尺。大樹高多少公尺？`,
         h*shadow2/shadow,[h+shadow2/shadow,h*shadow/shadow2,shadow2,h*shadow2/shadow+1],
         `高度與影長成比例：樹高=${h}×${shadow2}÷${shadow}=${h*shadow2/shadow} 公尺。`,
         "同一時間高度與影長成正比。",[h,shadow,shadow2]);}
-    const triple=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17]]);
+    const tripleBase=pick([[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[12,35,37]]);
+    const tripleScale=rand(1,1+Math.floor(ex/6));
+    const triple=tripleBase.map(z=>z*tripleScale);
     const opp=triple[0],adj=triple[1],hyp=triple[2];
     if(v==="sin")return Q(v,"三角比 sin",`直角三角形中，角 A 的對邊 ${opp}、斜邊 ${hyp}。sin A 是多少？`,
       FHTML(opp,hyp),[FHTML(adj,hyp),FHTML(opp,adj),FHTML(hyp,opp),FHTML(adj,opp)],
@@ -7311,18 +7649,18 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "切線垂直於通過切點的半徑，用畢氏定理。",[...triple,sc]);
   }
   case "9u2-2": {
-    const central=2*rand(10,85);
+    const central=2*rand(5,88);
     const v=pick(["inscribed","central","arc","cyclic","sameArc"]);
     if(v==="inscribed")return Q(v,"圓周角",`圓心角 ${central}°，同弧所對的圓周角是多少度？`,
       degHTML(central/2),[degHTML(central),degHTML(180-central/2),degHTML(central/2+10),degHTML(90)],
       `圓周角是同弧圓心角的一半：${central}÷2=${central/2}°。`,
       "同弧圓周角是圓心角一半。",[central]);
-    if(v==="central"){const insc=rand(10,85);
+    if(v==="central"){const insc=rand(5,88);
       return Q(v,"圓心角",`圓周角 ${insc}°，同弧所對的圓心角是多少度？`,
       degHTML(2*insc),[degHTML(insc),degHTML(180-insc),degHTML(2*insc+10),degHTML(90)],
       `圓心角是同弧圓周角的 2 倍：${insc}×2=${2*insc}°。`,
       "同弧圓心角是圓周角兩倍。",[insc]);}
-    if(v==="arc"){const r2=pick([6,9,12,18,36]),arcAng=pick([30,40,60,90,120,150,180]);
+    if(v==="arc"){const r2=pick([3,4,5,6,8,9,10,12,15,18,20,24,30,36,45,60]),arcAng=pick([15,20,30,36,40,45,60,72,90,108,120,135,144,150,180,216,240,270,300,315,330]);
       const arcLen=rat(arcAng*r2,180);
       const arcHTML=arcLen.d===1?piHTML(arcLen.n)
         :fracRaw(piHTML(arcLen.n).replace(/<[^>]+>/g,""),arcLen.d);
@@ -7331,12 +7669,12 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         [piHTML(2*r2),piHTML(r2),NHTML(arcAng),piHTML(arcLen.n+1)],
         `弧長＝圓周長×${arcAng}/360＝2π×${r2}×${arcAng}/360=${stripTags(arcHTML)}。`,
         "弧長是圓周長乘上圓心角占 360° 的比例。",[r2,arcAng]);}
-    if(v==="sameArc"){const ang=rand(15,165);
+    if(v==="sameArc"){const ang=rand(5,175);
       return Q(v,"同弧圓周角",`兩圓周角對同一弧，其中一個是 ${ang}°。另一個是多少度？`,
         degHTML(ang),[degHTML(180-ang),degHTML(90),degHTML(ang/2),degHTML(2*ang)],
         `同弧所對的圓周角相等，所以也是 ${ang}°。`,
         "同弧圓周角相等。",[ang]);}
-    const ang=rand(20,160);
+    const ang=rand(5,175);
     return Q(v,"圓內接四邊形",`圓內接四邊形一內角 ${ang}°，它的對角是多少度？`,
       degHTML(180-ang),[degHTML(ang),degHTML(90),degHTML(180-ang+10),degHTML(ang/2)],
       `圓內接四邊形對角互補，180−${ang}=${180-ang}°。`,
@@ -7365,7 +7703,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
   case "9u3-2": {
     const v=pick(["centroid","centroidPart","circumcenter","rightCircum","incenterAngle","incenterDist","incenterBIC"]);
     if(v==="centroid"||v==="centroidPart"){
-      const part=rand(2,30),median=3*part;
+      const part=rand(2,30+ex),median=3*part;
       if(v==="centroid")return Q(v,"重心",`三角形一中線長 ${median}，重心把中線分成 2 : 1。重心到頂點的距離是多少？`,
         2*part,[part,median,part*2+1,median/2],
         `中線分 3 份，每份 ${part}，靠頂點 2 份=${2*part}。`,
@@ -7374,7 +7712,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
         median,[2*part,part,median+part,4*part],
         `靠頂點 2 份是 ${2*part}，每份 ${part}，中線共 3 份=${median}。`,
         "重心到頂點是中線的 2/3。",[part]);}
-    a=rand(3,40+ex);
+    a=rand(3,40+ex*2);
     if(v==="circumcenter")return Q(v,"外心",`三角形外心 O 到一頂點距離 ${a}。O 到其他頂點的距離是多少？`,
       a,[2*a,a/2,a+1,0,a-1],`外心到三頂點等距，都是外接圓半徑 ${a}。`,
       "外心是外接圓圓心。",[a]);
@@ -7382,13 +7720,13 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       a,[2*a,4*a,a+1,a/2],`直角三角形外心在斜邊中點，半徑＝斜邊÷2＝${a}。`,
       "直角三角形斜邊是外接圓直徑。",[a]);
     if(v==="incenterAngle"){
-      const ang=2*rand(10,80);
+      const ang=2*rand(5,88);
       return Q(v,"內心",`三角形一內角 ${ang}°，內心在角平分線上。頂點與內心連線把此角分成每份多少度？`,
         degHTML(ang/2),[degHTML(ang),degHTML(180-ang),degHTML(ang/2+10),degHTML(90)],
         `內心在角平分線上，每份=${ang}÷2=${ang/2}°。`,
         "內心是三條角平分線交點。",[ang]);}
     if(v==="incenterBIC"){
-      const ang=2*rand(10,70);
+      const ang=2*rand(5,85);
       return Q(v,"內心",`△ABC 中 ∠A=${ang}°，I 是內心。∠BIC 是多少度？`,
         degHTML(90+ang/2),[degHTML(ang),degHTML(180-ang),degHTML(90),degHTML(90-ang/2),degHTML(100+ang/2)],
         `∠BIC=90°+∠A/2=90+${ang/2}=${90+ang/2}°。`,
@@ -7398,7 +7736,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "內心是內切圓圓心。",[a]);
   }
   case "9d1-1": {
-    a=nzRand(6);x=nzRand(8);
+    a=nzRand(6+Math.floor(ex/3));x=nzRand(8+Math.floor(ex/2));
     const v=pick(["evaluate","opening","vertex","axis"]);
     if(v==="evaluate")return Q(v,"二次函數求值",`函數 <span class="math">y = ${sNum(a)}x<sup>2</sup></span>，當 x=${sNum(x)} 時，y 是多少？`,
       a*x*x,[-a*x*x,a*x,a+x,a*x*x+1,a*x*x-1],
@@ -7438,7 +7776,7 @@ function genSectionQuestion(stage,lvl,spread,plan,typeOverride){
       "先算括號，再平方。",[a,h,kk,x]);
   }
   case "9d2-1": {
-    const start=rand(1,20),step=rand(2,6);
+    const start=rand(1,20+ex),step=rand(2,6+Math.floor(ex/8));
     const data=Array.from({length:9},(_,i)=>start+i*step);
     const v=pick(["median","q1","q3","iqr","range"]);
     const q1=(data[1]+data[2])/2,q3=(data[6]+data[7])/2;
@@ -7896,6 +8234,339 @@ function placeOptions(q,targetIdx){
 function newPosAvoiding(oldIdx){ // 答錯重排：新位置絕不等於舊位置
   const pool=[0,1,2,3].filter(i=>i!==oldIdx);return pick(pool);
 }
+/* ================================================================
+   預生成題組（離線程序生成，背景切片，不阻塞 UI）
+   學生選定練習範圍（小節／課堂鎖定小節＋例題類型）後，背景預生成
+   基礎練習 500 題、魔王題 50 題，涵蓋選定範圍小節（多小節輪替）：
+   - 分批生成：requestIdleCallback（無則 setTimeout）切片，每片
+     約 8ms，作答與捲動不被阻塞；範圍變更即取消舊題組重新生成。
+   - 每題生成時即檢查答案正確：沿用即時驗算防護 guardAccept
+     （獨立重算、第二正解／等值重複／空白／補位選項檢查），
+     不合格自動淘汰重出，不進題組。
+   - 正解位置平均分散：沿用 quota bag 配額機制擴充到預生成題組，
+     500 題 A/B/C/D 各 125 題、50 題各 12–13 題，生成時即預排
+     每題正解位置，不集中在某些選項。
+   - 簽名去重：題組內、與已作答紀錄（usedSigs／係數簽章）皆不重複；
+     取題時才記入已用紀錄，未用到的題不污染去重紀錄。
+   - 作答優先從預生成題組取題；題組某一類用完自動背景補生成
+     （新配額袋），範圍變更重新預生成；答錯重現仍用
+     newPosAvoiding 換正解位置（既有流程不變）。
+   魔王題預設用本題組離線程序生成；只有系統管理者開啟 AI 且
+   後端確認（bossAiEnabled）時才改走 AI，AI 失敗仍回本題組。
+   ================================================================ */
+const PREGEN_BASIC_TARGET=500,PREGEN_BOSS_TARGET=50;
+const PREGEN_SLICE_MS=8,PREGEN_MAX_ATTEMPTS=140000;
+let pregenPool=null,pregenGeneration=0,pregenDebounceTimer=null;
+/* 配額袋：n 題正解位置 A/B/C/D 平均分散（500→各125、50→12/13） */
+function buildQuotaBag(n){
+  const base=Math.floor(n/4),rem=n%4;
+  const letters=shuffle(["A","B","C","D"]);
+  const counts={A:base,B:base,C:base,D:base};
+  for(let i=0;i<rem;i++)counts[letters[i]]++;
+  const bag=[];
+  for(const k of ["A","B","C","D"])for(let i=0;i<counts[k];i++)bag.push(k);
+  return shuffle(bag);
+}
+/* 一元二次係數類別配額袋（15/2/2/1 比例擴充到 n 題，最大餘數法） */
+function buildACategoryBagFor(n){
+  const raw=A_CATEGORIES.map(c=>({c,v:A_CATEGORY_COUNTS[c]/20*n}));
+  const counts={};let used=0;
+  raw.forEach(r=>{counts[r.c]=Math.floor(r.v);used+=counts[r.c];});
+  raw.sort((a,b)=>(b.v-Math.floor(b.v))-(a.v-Math.floor(a.v)));
+  for(let i=0;used<n;i=(i+1)%raw.length){counts[raw[i].c]++;used++;}
+  const bag=[];
+  for(const c of A_CATEGORIES)for(let i=0;i<counts[c];i++)bag.push(c);
+  return shuffle(bag);
+}
+function pregenScopeKey(scope){
+  return (scope.stageIds||[]).join(",")+"|"+(scope.categoryId||"")
+    +"|"+textbookVersion();
+}
+function pregenLockScope(lock){
+  return{stageIds:lock.stageIds.slice(),
+    categoryId:lock.stageIds.length===1?(lock.categoryId||""):""};
+}
+function currentSelectionScope(){
+  try{
+    const lock=typeof currentClassScheduleLock==="function"
+      ?currentClassScheduleLock():null;
+    if(lock&&lock.stageIds&&lock.stageIds.length)return pregenLockScope(lock);
+  }catch(e){}
+  return{stageIds:typeof selStage!=="undefined"&&selStage?[selStage]:[],
+    categoryId:typeof selCategoryId!=="undefined"?(selCategoryId||""):""};
+}
+function currentRunScope(){
+  if(typeof G==="undefined"||!G)return currentSelectionScope();
+  try{
+    const lock=typeof currentClassScheduleLock==="function"
+      ?currentClassScheduleLock():null;
+    if(lock&&lock.stageIds&&lock.stageIds.includes(G.stageId))
+      return pregenLockScope(lock);
+  }catch(e){}
+  return{stageIds:[G.stageId],categoryId:G.categoryId||""};
+}
+function createPregenPool(scope){
+  const stages=(scope.stageIds||[]).map(id=>stageById(id)).filter(Boolean);
+  const pool={key:pregenScopeKey(scope),
+    stageIds:stages.map(st=>st.id),stages,
+    categoryId:scope.categoryId||"",
+    basic:[],boss:[],
+    basicQuota:buildQuotaBag(PREGEN_BASIC_TARGET),
+    bossQuota:buildQuotaBag(PREGEN_BOSS_TARGET),
+    basicACats:buildACategoryBagFor(PREGEN_BASIC_TARGET),
+    bossACats:buildACategoryBagFor(PREGEN_BOSS_TARGET),
+    sigs:new Set(),coefKeys:new Set(),
+    basicSlot:0,bossSlot:0,generating:false,done:false,
+    attempts:0,guardRejected:0,duplicateRejected:0,
+    categoryRejected:0,failedSlots:0,consecutiveFailed:0,
+    generatedBasic:0,generatedBoss:0,
+    generatedQuotaCounts:{basic:{A:0,B:0,C:0,D:0},boss:{A:0,B:0,C:0,D:0}},
+    genAccepted:{basic:0,boss:0},lastYield:{basic:null,boss:null},
+    kindFinishedAt:{basic:0,boss:0},
+    startedAt:0,finishedAt:0,elapsedMs:0,activeMs:0,
+    generation:++pregenGeneration,promise:null,resolveDone:null};
+  pool.promise=new Promise(r=>{pool.resolveDone=r;});
+  return pool;
+}
+function pregenLevelFor(stage,kind,slot){
+  if(kind==="boss")return stage.grade===7?2:3;
+  if(stage.grade===9)return 2;
+  return slot%2?2:1;
+}
+/* 生成一題並逐題驗算；不合格／重複／分類不符自動重出（同 plan 重試，
+   spread 階梯擴大），回傳題組 entry 或 null（參數空間不足）。 */
+function pregenCandidate(pool,kind,slot){
+  const stage=pool.stages[slot%pool.stages.length];
+  const lvl=pregenLevelFor(stage,kind,slot);
+  const type=pool.categoryId
+    ?questionTypeForCategory(stage,pool.categoryId)
+    :typePlanFor(stage.id)[slot%typePlanFor(stage.id).length];
+  let plan;
+  if(isQuadraticStage(stage)){
+    let aCategory=null;
+    if(pool.categoryId==="leading")
+      aCategory=slot%2?"neg_lt_neg1":"pos_gt1";
+    else if(pool.categoryId==="consecutive"
+      ||pool.categoryId==="squareArea")aCategory="one";
+    else{
+      const bag=kind==="boss"?pool.bossACats:pool.basicACats;
+      aCategory=bag.length?bag.shift():drawACategory();
+    }
+    plan=planForCategory(type,aCategory);
+  }else plan={stageId:stage.id,effectiveType:type};
+  const effType=plan.effectiveType||type;
+  for(let attempt=0;attempt<420;attempt++){
+    if(pool.attempts>=PREGEN_MAX_ATTEMPTS)return null;
+    pool.attempts++;
+    /* 依題組進度逐步擴大參數範圍（前段課本小數字、後段擴大去重空間）；
+       一元二次小節上限較低，避免係數過大。 */
+    const progressSpread=Math.floor(slot/(kind==="boss"
+      ?PREGEN_BOSS_TARGET:PREGEN_BASIC_TARGET)
+      *((isQuadraticStage(stage)||stage.legacy)?60:360));
+    const spread=progressSpread+(attempt<30?0:attempt<80?25
+      :attempt<160?70:attempt<280?180:450);
+    let cand;
+    if(stage.legacy&&GENERATORS[effType])
+      cand=attachStageMeta(GENERATORS[effType](lvl,spread,plan),stage);
+    else cand=genSectionQuestion(stage,lvl,spread,plan,effType);
+    if(!cand||!cand.sig)continue;
+    attachStageMeta(cand,stage);
+    annotateExampleCategory(cand,stage);
+    if(!planCompliant(cand,plan))continue;
+    if(!categoryMatches(cand,stage,pool.categoryId)){
+      pool.categoryRejected++;continue;}
+    const ck=cand.coefKey||coefKeyFromSig(cand.sig);
+    if(pool.sigs.has(cand.sig)||pool.coefKeys.has(ck)
+      ||usedSigSet.has(cand.sig)||usedCoefSet.has(ck)){
+      pool.duplicateRejected++;continue;}
+    cand.fig=figureForQuestion(cand);
+    if(!guardAccept(cand)){pool.guardRejected++;continue;}
+    if(isQuadraticStage(stage))cand.aCategory=categoryOfA(cand.a);
+    tagSourceStyle(cand,lvl,kind==="boss"?"boss":"textbook");
+    if(kind==="boss"){cand.sourceStyle="boss";
+      cand.sourceLabel=SOURCE_STYLE_LABEL.boss;}
+    else if(cand.sourceStyle==="boss"){cand.sourceStyle="textbook";
+      cand.sourceLabel=SOURCE_STYLE_LABEL.textbook;}
+    cand.pregenKind=kind;cand.pregenLvl=lvl;
+    pool.sigs.add(cand.sig);pool.coefKeys.add(ck);
+    const quota=(kind==="boss"?pool.bossQuota:pool.basicQuota)[slot];
+    pool.generatedQuotaCounts[kind][quota]++;
+    pool.genAccepted[kind]++;
+    if(kind==="boss")pool.generatedBoss++;else pool.generatedBasic++;
+    return{q:cand,correctIdx:"ABCD".indexOf(quota),stageId:stage.id,
+      categoryId:cand.exampleCategoryId||"",lvl,kind};
+  }
+  return null;
+}
+function paintPregenStatus(){
+  const el=document.getElementById("pregenStatus");
+  if(!el)return;
+  if(!pregenPool){
+    el.textContent="🧩 選定練習範圍後，背景預生成基礎 500 題、魔王 50 題（逐題驗算、正解位置平均分散）。";
+    return;
+  }
+  const pool=pregenPool;
+  el.textContent="🧩 預生成題組：基礎 "+pool.basic.length+"/"+PREGEN_BASIC_TARGET
+    +"・魔王 "+pool.boss.length+"/"+PREGEN_BOSS_TARGET
+    +(pool.generating?"（背景生成・逐題驗算中，不影響作答）"
+      :pool.done?"（已備好）":"")
+    +"・魔王題來源："+(bossAiEnabled()
+      ?"AI（系統管理者已開啟）":"離線預生成（AI 預設關閉）");
+}
+function pregenState(){
+  if(!pregenPool)return{exists:false,basic:0,boss:0,
+    basicTarget:PREGEN_BASIC_TARGET,bossTarget:PREGEN_BOSS_TARGET,
+    bossAiEnabled:bossAiEnabled(),backendAiEnabled:backendAiEnabled===true};
+  const pool=pregenPool;
+  const stageCounts={};
+  pool.basic.concat(pool.boss).forEach(e=>{
+    stageCounts[e.stageId]=(stageCounts[e.stageId]||0)+1;});
+  return{exists:true,key:pool.key,stageIds:pool.stageIds.slice(),
+    categoryId:pool.categoryId,
+    basic:pool.basic.length,boss:pool.boss.length,
+    basicTarget:PREGEN_BASIC_TARGET,bossTarget:PREGEN_BOSS_TARGET,
+    generatedBasic:pool.generatedBasic,generatedBoss:pool.generatedBoss,
+    generating:pool.generating,done:pool.done,
+    attempts:pool.attempts,guardRejected:pool.guardRejected,
+    duplicateRejected:pool.duplicateRejected,
+    categoryRejected:pool.categoryRejected,failedSlots:pool.failedSlots,
+    basicQuotaCounts:Object.assign({},pool.generatedQuotaCounts.basic),
+    bossQuotaCounts:Object.assign({},pool.generatedQuotaCounts.boss),
+    uniqueSigs:new Set(pool.basic.concat(pool.boss).map(e=>e.q.sig)).size,
+    remainingUniqueSigs:new Set(pool.basic.concat(pool.boss)
+      .map(e=>e.q.sig)).size,
+    stageCounts,
+    elapsedMs:pool.done?pool.elapsedMs
+      :(pool.startedAt?Date.now()-pool.startedAt:0),
+    activeMs:Math.round(pool.activeMs),
+    bossAiEnabled:bossAiEnabled(),backendAiEnabled:backendAiEnabled===true};
+}
+function finishPregenPool(pool){
+  pool.generating=false;pool.done=true;pool.finishedAt=Date.now();
+  pool.elapsedMs=pool.finishedAt-pool.startedAt;
+  pool.lastYield.basic=pool.genAccepted.basic;
+  pool.lastYield.boss=pool.genAccepted.boss;
+  pool.kindFinishedAt.basic=pool.finishedAt;
+  pool.kindFinishedAt.boss=pool.finishedAt;
+  paintPregenStatus();
+  if(pool.resolveDone)pool.resolveDone(pregenState());
+}
+function runPregenSlice(pool,deadline){
+  if(pool!==pregenPool||pool.generation!==pregenGeneration)return;
+  const sliceStart=Date.now();
+  while(pool.basicSlot<PREGEN_BASIC_TARGET
+    ||pool.bossSlot<PREGEN_BOSS_TARGET){
+    /* 基礎與魔王交錯生成（每 10 題基礎配 1 題魔王），兩類都及早可用 */
+    const kind=(pool.bossSlot<PREGEN_BOSS_TARGET
+      &&(pool.basicSlot>=PREGEN_BASIC_TARGET
+        ||pool.basicSlot>=(pool.bossSlot+1)*10))?"boss":"basic";
+    const slot=kind==="boss"?pool.bossSlot++:pool.basicSlot++;
+    const entry=pregenCandidate(pool,kind,slot);
+    if(entry){pool[kind].push(entry);pool.consecutiveFailed=0;}
+    else{pool.failedSlots++;pool.consecutiveFailed++;}
+    /* 窄例題類型參數空間不足時連續失敗早停，不在背景空轉；
+       已生成的題仍可用，不足部分作答時即時離線補題。 */
+    if(pool.consecutiveFailed>=40){
+      pool.basicSlot=PREGEN_BASIC_TARGET;pool.bossSlot=PREGEN_BOSS_TARGET;
+      break;
+    }
+    if(pool.attempts>=PREGEN_MAX_ATTEMPTS){
+      pool.basicSlot=PREGEN_BASIC_TARGET;pool.bossSlot=PREGEN_BOSS_TARGET;
+      break;
+    }
+    if(Date.now()-sliceStart>=PREGEN_SLICE_MS)break;
+    if(deadline&&typeof deadline.timeRemaining==="function"
+      &&deadline.timeRemaining()<2)break;
+  }
+  pool.activeMs+=Date.now()-sliceStart;
+  paintPregenStatus();
+  if(pool.basicSlot>=PREGEN_BASIC_TARGET
+    &&pool.bossSlot>=PREGEN_BOSS_TARGET){finishPregenPool(pool);return;}
+  schedulePregenSlice(pool);
+}
+function schedulePregenSlice(pool){
+  if(typeof requestIdleCallback==="function")
+    requestIdleCallback(d=>runPregenSlice(pool,d),{timeout:500});
+  else setTimeout(()=>runPregenSlice(pool,null),0);
+}
+function startPregeneration(scope,opts){
+  const options=opts||{};
+  if(!scope||!scope.stageIds||!scope.stageIds.length)return null;
+  const key=pregenScopeKey(scope);
+  if(pregenPool&&pregenPool.key===key&&!options.force)return pregenPool;
+  const pool=createPregenPool(scope);
+  if(!pool.stages.length)return null;
+  pregenPool=pool;
+  pool.generating=true;pool.startedAt=Date.now();
+  paintPregenStatus();
+  schedulePregenSlice(pool);
+  return pool;
+}
+/* 選定練習範圍後呼叫：短暫防抖（連續點選小節不反覆重生），
+   範圍變更才重新預生成；同範圍已生成／生成中不重複啟動。 */
+function schedulePregeneration(scope,opts){
+  const options=opts||{};
+  if(!scope||!scope.stageIds||!scope.stageIds.length)return null;
+  const key=pregenScopeKey(scope);
+  if(pregenPool&&pregenPool.key===key&&!options.force)return pregenPool;
+  if(options.immediate)return startPregeneration(scope,options);
+  if(pregenDebounceTimer)clearTimeout(pregenDebounceTimer);
+  pregenDebounceTimer=setTimeout(()=>{
+    pregenDebounceTimer=null;startPregeneration(scope,options);},60);
+  return pregenPool;
+}
+function ensurePregenerationForRun(){
+  if(typeof G==="undefined"||!G)return null;
+  const scope=currentRunScope();
+  if(!pregenPool||pregenPool.key!==pregenScopeKey(scope))
+    return schedulePregeneration(scope,{immediate:true});
+  return pregenPool;
+}
+/* 某一類用完後背景補生成該類（新配額袋）；上一輪零產出時冷卻
+   30 秒避免參數空間不足的小節反覆空轉，期間改用即時離線出題。 */
+function maybeRefillPregen(pool,kind){
+  if(!pool||pool.generating||!pool.done)return;
+  if(pool.lastYield[kind]===0
+    &&Date.now()-pool.kindFinishedAt[kind]<30000)return;
+  if(kind==="basic"){
+    pool.basicSlot=0;pool.basicQuota=buildQuotaBag(PREGEN_BASIC_TARGET);
+    pool.basicACats=buildACategoryBagFor(PREGEN_BASIC_TARGET);
+    pool.bossSlot=PREGEN_BOSS_TARGET;
+  }else{
+    pool.bossSlot=0;pool.bossQuota=buildQuotaBag(PREGEN_BOSS_TARGET);
+    pool.bossACats=buildACategoryBagFor(PREGEN_BOSS_TARGET);
+    pool.basicSlot=PREGEN_BASIC_TARGET;
+  }
+  pool.genAccepted={basic:0,boss:0};
+  pool.done=false;pool.generating=true;pool.startedAt=Date.now();
+  pool.promise=new Promise(r=>{pool.resolveDone=r;});
+  paintPregenStatus();
+  schedulePregenSlice(pool);
+}
+/* 作答優先取預生成題：符合目前小節／例題類型、簽名不重複，
+   優先同難度；取到才記入已用紀錄。正解位置用生成時預排的配額。 */
+function takePregeneratedQuestion(stage,categoryId,isBoss,lvl){
+  const pool=ensurePregenerationForRun();
+  if(!pool||pool.key!==pregenScopeKey(currentRunScope()))return null;
+  const kind=isBoss?"boss":"basic";
+  const list=pool[kind];
+  const usable=e=>e.stageId===stage.id
+    &&(!categoryId||e.categoryId===categoryId)
+    &&!usedSigSet.has(e.q.sig)
+    &&!(typeof G!=="undefined"&&G&&(G.runSigs||[]).includes(e.q.sig));
+  let idx=list.findIndex(e=>usable(e)&&e.lvl===lvl);
+  if(idx<0)idx=list.findIndex(usable);
+  if(idx<0){
+    if(pool.done&&!list.length)maybeRefillPregen(pool,kind);
+    return null;
+  }
+  const entry=list.splice(idx,1)[0];
+  rememberQuestion(entry.q);
+  paintPregenStatus();
+  if(pool.done&&!list.length)maybeRefillPregen(pool,kind);
+  return entry;
+}
+
 
 /* ================================================================
    即時驗算防護（Question Guard）＋ 幾何／統計圖形
@@ -11352,6 +12023,9 @@ function renderStageGrid(){
     ?(lock?"🔒 開始課堂訓練・":"⚔️ 開始修煉・")+stage.shortName
     :"目前沒有可選小節";
   renderCategoryGrid();
+  /* 選定練習範圍（小節／例題類型／課堂鎖定）後背景預生成題組 */
+  schedulePregeneration(currentSelectionScope());
+  paintPregenStatus();
 }
 $("inClass").addEventListener("change",()=>{
   classClearedByConfigChange=false;$("errClass").textContent="";
@@ -11487,13 +12161,14 @@ $("btnStart").addEventListener("click",async()=>{
   stats.lastPlayedAt=new Date().toISOString();
   if(!stats.saveCreatedAt)stats.saveCreatedAt=stats.lastPlayedAt;
   saveStats();
+  startPregeneration(currentRunScope()); // 背景預生成，不阻塞開始修煉
   /* 後端 AI 優先模式：第一題也先向後端 AI 請求課本型題（所有小節）；
      指定例題類型時，AI 必須回傳相同分類才採用。混合／純離線
      第一題用離線課本型／習作型。AI 失敗自動離線補題。 */
   const firstType=chooseQuestionType(startStage,G.categoryId);
   const plan1=adjustedCoeffPlan(firstType);
   let aiQ1=null;
-  if(questionMode()==="ai"){
+  if(questionMode()==="ai"&&bossAiEnabled()){
     $("btnStart").disabled=true;
     toast("🤖 AI 正在依「"+startStage.name+"・"+G.categoryName+"」出課本型題目…",2600);
     if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
@@ -11576,7 +12251,12 @@ function newQuestion(qOverride,planOverride){
     ?planOverride.requestedType:chooseQuestionType(stage,G.categoryId);
   const plan=planOverride||adjustedCoeffPlan(type);
   if(qOverride&&!guardAccept(qOverride))qOverride=null; // AI 題不合格改用離線題
-  G.currentQ=qOverride||generateUnique(plan.effectiveType||type,effectiveLvl(),
+  /* 作答優先從預生成題組取題（基礎／魔王依目前難度，簽名去重）；
+     題組尚未備好或用完時才即時離線出題補上，遊戲不等待。 */
+  const pregenEntry=qOverride?null:takePregeneratedQuestion(stage,
+    G.categoryId,G.difficulty>=3||effectiveLvl()>=3,effectiveLvl());
+  G.currentQ=qOverride||(pregenEntry&&pregenEntry.q)
+    ||generateUnique(plan.effectiveType||type,effectiveLvl(),
     {sigs:G.runSigs,coefKeys:G.runCoefSigs},plan,stage,G.categoryId);
   attachStageMeta(G.currentQ,stage);
   annotateExampleCategory(G.currentQ,stage);
@@ -11594,8 +12274,11 @@ function newQuestion(qOverride,planOverride){
       aCategory:G.currentQ.aCategory});
     G.coefHistory=G.coefHistory.slice(-60);
   }
-  if(!G.quotaQueue.length)G.quotaQueue=buildQuota();
-  G.correctIdx="ABCD".indexOf(G.quotaQueue.shift());
+  if(pregenEntry)G.correctIdx=pregenEntry.correctIdx; // 預生成配額袋預排位置
+  else{
+    if(!G.quotaQueue.length)G.quotaQueue=buildQuota();
+    G.correctIdx="ABCD".indexOf(G.quotaQueue.shift());
+  }
   G.options=placeOptions(G.currentQ,G.correctIdx);
   G.eliminated=[];G.qWrongCount=0;G.mechaHintShown=false;
   G.lastPrerequisite=null;
@@ -12329,13 +13012,13 @@ function predictedNextAi(){
   lv=Math.max(1,Math.min(3,lv));
   const isBoss=nextDiff>=3||lv>=3;
   if(!aiQuestionAllowed(questionMode(),isBoss))return null;
+  if(!bossAiEnabled())return null; // AI 預設關閉：不預抓，魔王題用離線預生成題組
   return{stage,isBoss,mode:isBoss?"boss":"textbook",lvl:lv};
 }
 /* 作答期間背景預抓下一道 AI 題（已備好／進行中／失敗冷卻中不重複請求） */
 function maybePrefetchAIQuestion(){
   try{
-    if(!G||G.finished||!settings.gasUrl
-      ||backendAiConfigured===false||backendCheckFailed)return;
+    if(!G||G.finished||!bossAiEnabled())return; // AI 未開啟不背景預抓
     const pred=predictedNextAi();if(!pred)return;
     const key=aiPrefetchKey(G.stageId,G.categoryId,pred.mode);
     if(aiPrefetch&&aiPrefetch.key===key&&!aiPrefetch.consumed
@@ -12412,7 +13095,7 @@ async function nextQuestionFlow(spawnNext){
   if(aiQuestionAllowed(mode,isBoss)){
     if(settings.gasUrl&&backendAiConfigured===null&&!backendCheckFailed)
       await checkBackendVersion();
-    const aiLikely=!!settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed;
+    const aiLikely=bossAiEnabled(); // 預設關閉／v9.3／無回應皆不走 AI
     if(aiLikely){
       /* 優先用背景預抓好的題目；未備好顯示「魔王蓄力中…」最多等
          8 秒，逾時立即改用離線程序題，不讓學生乾等 */
@@ -12661,6 +13344,7 @@ async function switchPracticeStage(stageId,categoryId,source,prerequisite){
   const category=categoryId?exampleCategoryById(stage,categoryId):null;
   G.stageId=stage.id;G.categoryId=category?category.id:"";
   G.categoryName=category?category.name:"全部混合";
+  schedulePregeneration(currentRunScope(),{immediate:true}); // 範圍變更重新預生成
   G.stageHistory=Array.from(new Set([].concat(G.stageHistory||[],[stage.id])));
   G.training.active=false;G.training.correct=0;G.wrongStreak=0;
   G.pendingTurnCard="";G.activeTurnCard="";G.activeBattleCard="";
@@ -12674,8 +13358,7 @@ async function switchPracticeStage(stageId,categoryId,source,prerequisite){
   const plan=adjustedCoeffPlan(type);
   let aiQ=null,usePlan=plan;
   const isBoss=G.difficulty>=3||effectiveLvl()>=3;
-  if(aiQuestionAllowed(questionMode(),isBoss)
-     &&settings.gasUrl&&backendAiConfigured!==false&&!backendCheckFailed){
+  if(aiQuestionAllowed(questionMode(),isBoss)&&bossAiEnabled()){
     const got=await takeAiQuestion(stage,G.categoryId,
       isBoss?"boss":"textbook",effectiveLvl(),plan);
     aiQ=got.q;usePlan=got.plan||plan;
@@ -13255,6 +13938,8 @@ async function backendGet(params,timeoutMs){
   }finally{clearTimeout(timer);}
 }
 function noteBackendAiResult(data){
+  if(data&&data.aiEnabled===false){backendAiEnabled=false;
+    renderAiBackendStatus();} // 後端明說 AI 關閉：立即停用 AI 路徑
   /* 後端明說未設定 Key 時記住，本次工作階段不再嘗試，避免每題等待 */
   if(data&&data.ok===false&&(data.aiConfigured===false
     ||/OPENAI_API_KEY|not configured|未設定/i.test(String(data.error||"")))){
@@ -13371,6 +14056,7 @@ function buildAiQuestionParams(type,lvl,plan,stage,mode,categoryId){
     nonce:uuid()};
 }
 async function fetchBackendAIQuestion(type,lvl,plan,stage,mode,categoryId,timeoutMs){
+  if(!bossAiEnabled())return null; // AI 預設關閉：後端未確認開啟前完全不呼叫
   if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
   const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
@@ -13385,6 +14071,7 @@ async function fetchBackendAIQuestion(type,lvl,plan,stage,mode,categoryId,timeou
   }catch(e){return null;} // 逾時/網路錯誤：靜默 fallback 離線題組
 }
 async function fetchBackendCoachHint(q,wrongHTML){
+  if(!bossAiEnabled())return null; // AI 預設關閉：教練提示也用離線語錄
   if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
   try{
@@ -14026,23 +14713,25 @@ function updateSyncStatus(msg){const el=$("syncStatus");if(el)el.textContent=msg
 function renderAiBackendStatus(){
   const el=$("aiBackendStatus");
   if(el){
-    const modeText="出題模式："+QUESTION_MODES[questionMode()]+"。";
+    const modeText="一般題使用離線預生成題組，魔王題 AI 由系統管理者全域開關控制（預設關閉）。";
     el.textContent=questionMode()==="offline"
-      ?"目前狀態："+modeText+"完全不呼叫 AI 出題與 AI 教練，所有小節使用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題）與預設教練語錄，遊戲照常完整遊玩。"
+      ?"目前狀態："+modeText+"所有小節使用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題）與預設教練語錄，遊戲照常完整遊玩。"
       :!settings.gasUrl
       ?"目前狀態："+modeText+"同步後端已停用，使用離線題組與預設教練語錄，遊戲照常完整遊玩。"
+      :backendAiEnabled===true&&backendAiConfigured===true
+      ?`目前狀態：${modeText}✅ 系統管理者已開啟 AI 且後端已確認${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key；魔王題使用後端 AI 出題（失敗自動離線補題）。`
       :backendAiConfigured===true
-      ?`目前狀態：${modeText}✅ 後端 AI 已設定${backendVersion!=null?`（後端 v${backendVersion}）`:""}，學生不需輸入 Key，所有小節依模式使用後端 AI 與 AI 教練。`
+      ?`目前狀態：${modeText}後端 AI 已設定，但系統管理者尚未開啟（預設關閉），魔王題使用離線預生成題組，不呼叫 AI。`
       :backendAiConfigured===false
       ?`目前狀態：${modeText}後端尚未設定 AI Key${backendVersion!=null&&backendVersion<3?`（後端仍為 v${backendVersion}，需更新 Code.gs v5）`:""}，自動使用離線題組；老師在 Apps Script 指令碼屬性加入 OPENAI_API_KEY 並部署新版後即啟用。`
       :backendCheckFailed
-      ?"目前狀態："+modeText+"後端連線檢查失敗，先使用離線題組，遊戲不受影響。"
-      :"目前狀態："+modeText+"後端 AI 狀態檢查中…";
+      ?"目前狀態："+modeText+"後端連線檢查失敗，AI 視為關閉，先使用離線預生成題組，遊戲不受影響。"
+      :"目前狀態："+modeText+"後端 AI 狀態檢查中，確認開啟前 AI 視為關閉、魔王題用離線題組…";
   }
 }
 async function checkBackendVersion(force){
   if(!settings.gasUrl){backendVersion=null;backendPatch=null;backendCheckedUrl="";
-    backendCheckFailed=false;backendAiConfigured=null;
+    backendCheckFailed=false;backendAiConfigured=null;backendAiEnabled=false;
     backendFeatures=[];backendRegistrationConfigured=null;
     backendPingAt=0;backendPingFailedAt=0;
     updateSyncQueueInfo();renderAiBackendStatus();return null;}
@@ -14093,6 +14782,9 @@ async function checkBackendVersion(force){
       backendAiConfigured=backendVersion==null?null
         :typeof data.aiConfigured==="boolean"?data.aiConfigured
         :backendVersion>=3?null:false;
+      /* AI 全域開關預設關閉：只有 ping 明確回 aiEnabled===true 才開啟；
+         v9.3 無此欄位／無回應／非 true 一律視為關閉（離線魔王題）。 */
+      backendAiEnabled=!!(data&&data.ok&&data.aiEnabled===true);
       backendTeacherPasswordConfigured=
         typeof data.teacherPasswordConfigured==="boolean"
           ?data.teacherPasswordConfigured:null;
@@ -14108,7 +14800,7 @@ async function checkBackendVersion(force){
       renderTeacherAuthStatus();
     }catch(e){
       if(settings.gasUrl===urlAtStart){
-        backendVersion=null;backendPatch=null;backendCheckFailed=true;backendAiConfigured=null;
+        backendVersion=null;backendPatch=null;backendCheckFailed=true;backendAiConfigured=null;backendAiEnabled=false;
         backendTeacherPasswordConfigured=null;backendFeatures=[];
         backendRegistrationConfigured=null;backendPingFailedAt=Date.now();
         renderTeacherAuthStatus();}
@@ -14445,12 +15137,9 @@ function openSettings(){
   }
 }
 function questionModeStatusText(){
-  const m=questionMode();
-  return m==="offline"
-    ?"目前：純離線 — 完全不呼叫 AI 出題與 AI 教練，所有小節只用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題，課本型／習作型為主，魔王高階僅 Lv.3／升難度）。"
-    :m==="ai"
-    ?"目前：後端 AI 優先 — 所有小節每一道主線題先向後端 AI 請求（一般題課本型、魔王題高階，不超過 108 課綱）；失敗、超額或不合小節自動離線補題。AI 教練提示可用。"
-    :"目前：混合（預設）— 一般題用離線課本型／習作型，魔王題（Lv.3／連對升難度）才呼叫後端 AI 出高階題，省額度且題型穩定；AI 失敗自動離線補題，AI 教練提示可用。";
+  return "目前：一般題用離線課本型／習作型（每小節 "+OFFLINE_BANK_SIZE
+    +" 題），魔王題（Lv.3／連對升難度）是否使用 AI 出題由系統管理者"
+    +"全域開關控制；AI 關閉、失敗或超額時自動用離線高階題補題。";
 }
 function updateQuestionModeStatus(){
   const sel=$("questionMode");if(sel)sel.value=questionMode();
@@ -14483,8 +15172,8 @@ function updateTeacherCurriculumStatus(){
     +"<br>八年級目前教師指派小節："
     +esc(rewardStagesForGrade(8,ctx).map(st=>st.name).join("、")||"無")
     +"<br>教材版本："+esc(textbookVersionLabel())
-    +"・出題模式："+esc(QUESTION_MODES[questionMode()])
-    +"・每小節離線題組 "+OFFLINE_BANK_SIZE+" 題";
+    +"・魔王題 AI 由系統管理者全域開關控制（預設關閉）"
+    +"・選定範圍預生成基礎 "+PREGEN_BASIC_TARGET+" 題＋魔王 "+PREGEN_BOSS_TARGET+" 題";
 }
 /* 勾選清單顯示目前真正生效的獎勵小節：覆蓋啟用時顯示教師勾選
    清單；未啟用時顯示目前段考時段的考試範圍，不殘留舊清單的
@@ -14848,15 +15537,8 @@ if($("teacherTextbookVersion"))
     toast("📚 教材版本已改為"+textbookVersionLabel(ver)
       +"（已儲存並同步後端；學生重新開啟後反映）",4200);
   });
-$("questionMode").addEventListener("change",()=>{
-  settings.questionMode=$("questionMode").value;
-  saveSettings();scheduleSharedTeacherSettingsSave();
-  updateQuestionModeStatus();renderAiBackendStatus();
-  renderLobby();
-  if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
-  sfx.click();
-  toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
-});
+/* 出題模式設定已移除：魔王題 AI 由系統管理者全域開關控制，
+   一般教師介面不再提供 AI優先／混合／純離線選項。 */
 $("btnSaveTeacher").addEventListener("click",async()=>{
   if(!applyClassConfigFromPanel(false)){
     const err=$("classConfigErr").textContent;
@@ -14877,7 +15559,7 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
   cutoffInputs.forEach(input=>{
     settings.examCutoffs[input.dataset.cutoff]=input.value.trim();});
   settings.examCutoffsV2Migrated=true;
-  settings.questionMode=$("questionMode").value;
+  settings.questionMode="mixed"; /* 固定混合：AI 只出魔王題，全域開關在系統管理者專區 */
   if($("teacherTextbookVersion")
      &&normalizeTextbookVersion($("teacherTextbookVersion").value)
      &&normalizeTextbookVersion($("teacherTextbookVersion").value)
@@ -14907,7 +15589,7 @@ $("btnSaveTeacher").addEventListener("click",async()=>{
   }
 
   sfx.blessing();
-  backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;
+  backendVersion=null;backendCheckedUrl="";backendCheckFailed=false;backendAiConfigured=null;backendAiEnabled=false;
   renderAiBackendStatus();renderTeacherAuthStatus();
   renderLobby();
   if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
@@ -18141,6 +18823,101 @@ function tpApplyLocalRpgTitle(session){
   if(local)session.heroRole=local;
   return session;
 }
+
+/* 系統管理者全域 AI 開關：控制魔王題 AI 出題來源（全班級共用）。
+   admin_ai_status {token} -> {enabled}
+   admin_ai_toggle {token,enabled} -> {enabled}
+   v9.3 後端無此端點時顯示待後端更新提示、開關停用，不報錯。
+   一般授課教師／導師介面不建立此 DOM，也沒有出題模式設定。 */
+/* 前端預設 enabled=false：admin_ai_status 無回應／v9.3 無端點時
+   一律視為關閉，魔王題走離線預生成題組；loaded 表示已取得後端確認。 */
+let adminAiState={enabled:false,loaded:false,loadedFor:"",loading:false,
+  missing:false,error:""};
+function adminAiEnabledFrom(data){
+  if(!data||typeof data!=="object")return null;
+  for(const k of ["enabled","aiEnabled","bossAiEnabled","aiOn"]){
+    if(typeof data[k]==="boolean")return data[k];
+  }
+  return null;
+}
+function adminAiStatusText(){
+  if(adminAiState.missing)
+    return "🤖 AI 開關待後端更新後啟用，目前視為關閉，魔王題使用離線預生成題組。";
+  if(adminAiState.loading)return "讀取 AI 開關狀態中…";
+  if(adminAiState.error)return adminAiState.error;
+  if(adminAiState.enabled===true)
+    return "目前：開啟 — 魔王題使用 AI 出題（失敗自動離線補題）。";
+  if(adminAiState.enabled===false&&adminAiState.loaded)
+    return "目前：關閉 — 魔王題改用離線預生成題組，不呼叫 AI 出題。";
+  return "尚未取得後端確認，目前視為關閉（預設）— 魔王題使用離線預生成題組。";
+}
+function adminAiPaint(){
+  const box=$("tpAdminAiToggle"),st=$("tpAdminAiStatus");
+  if(st)st.textContent=adminAiStatusText();
+  if(box){
+    box.checked=adminAiState.enabled===true;
+    box.disabled=adminAiState.loading||adminAiState.missing
+      ||!adminAiState.loaded
+      ||!(tpSession&&tpSession.token);
+  }
+}
+async function adminAiLoadStatus(force){
+  if(!tpIsSystemAdmin()||!tpSession||!tpSession.token)return;
+  const token=tpSession.token;
+  if(adminAiState.loading)return;
+  if(!force&&adminAiState.loadedFor===token
+      &&(adminAiState.loaded||adminAiState.missing)){
+    adminAiPaint();return;}
+  adminAiState.loading=true;adminAiState.error="";adminAiPaint();
+  try{
+    const data=await postToGas({action:"admin_ai_status",token});
+    const confirmed=adminAiEnabledFrom(data);
+    adminAiState.enabled=confirmed===true; // 無回傳值視為關閉（預設）
+    adminAiState.loaded=confirmed!==null;
+    adminAiState.missing=false;
+    adminAiState.loadedFor=token;
+    backendAiEnabled=adminAiState.enabled===true&&adminAiState.loaded;
+    if(confirmed===null)
+      adminAiState.error="後端未回傳 AI 開關狀態，目前視為關閉，請稍後重新讀取。";
+  }catch(err){
+    adminAiState.loadedFor=token;
+    adminAiState.enabled=false;adminAiState.loaded=false;backendAiEnabled=false;
+    if(typeof isParentBackendMissing==="function"
+        &&isParentBackendMissing(err)){
+      adminAiState.missing=true;
+    }else{
+      adminAiState.error="讀取 AI 開關狀態失敗，目前視為關閉，請稍後重新讀取。";
+    }
+  }finally{adminAiState.loading=false;adminAiPaint();renderAiBackendStatus();}
+}
+async function adminAiToggle(enabled){
+  if(!tpIsSystemAdmin()||!tpSession||!tpSession.token)return;
+  const prev=adminAiState.enabled;
+  adminAiState.loading=true;adminAiState.error="";adminAiPaint();
+  try{
+    const data=await postToGas({action:"admin_ai_toggle",
+      token:tpSession.token,enabled:!!enabled});
+    const now=adminAiEnabledFrom(data);
+    /* 只有後端確認開啟才走 AI；後端未回傳確認值時視為關閉。 */
+    adminAiState.enabled=now===true;
+    adminAiState.loaded=now!==null;
+    backendAiEnabled=adminAiState.enabled===true;
+    adminAiState.missing=false;
+    adminAiState.loadedFor=tpSession.token;
+    toast(adminAiState.enabled
+      ?"🤖 魔王題 AI 出題已全域開啟":"🤖 魔王題 AI 出題已全域關閉，改用離線高階題",
+      4600);
+  }catch(err){
+    /* 切換無回應：前端視為關閉（fail-closed），不走 AI。 */
+    adminAiState.enabled=false;adminAiState.loaded=false;backendAiEnabled=false;
+    if(typeof isParentBackendMissing==="function"
+        &&isParentBackendMissing(err)){
+      adminAiState.missing=true;
+    }else{
+      adminAiState.error="AI 開關切換沒有完成，目前視為關閉，請稍後再試。";
+    }
+  }finally{adminAiState.loading=false;adminAiPaint();renderAiBackendStatus();}
+}
 /* 全域管理區：只有系統管理者本人看得到；其他人身分下不建立 DOM 節點。 */
 function tpRenderSystemAdminArea(){
   const existing=$("tpSystemAdminArea");
@@ -18162,9 +18939,26 @@ function tpRenderSystemAdminArea(){
     ・教師註冊${backendRegistrationConfigured===true?"已設定初始啟用密碼"
       :backendRegistrationConfigured===false?"尚未設定初始啟用密碼":"設定狀態未確認"}
     ・你目前可見班級 ${classCount} 個。
-    全域操作（教師帳號、初始啟用密碼、後端設定）仍在後端試算表／Code.gs 處理，
-    前端不假裝提供未接通的全域按鈕。</p>`;
+    教師帳號與初始啟用密碼仍在後端試算表／Code.gs 處理。</p>
+    <h4 style="margin:16px 0 2px;font-weight:900">🤖 魔王題 AI 出題（全域開關）</h4>
+    <p class="muted small" style="line-height:1.8;margin:0">
+    全域開／關魔王題的 AI 出題來源，所有班級共用；一般題固定使用離線題組。
+    關閉時魔王題改用離線高階題。一般授課教師與導師介面沒有出題模式設定，不能管理出題來源。</p>
+    <label class="checkRow" for="tpAdminAiToggle" style="margin-top:8px">
+      <input type="checkbox" id="tpAdminAiToggle" disabled>
+      啟用魔王題 AI 出題</label>
+    <p class="small" id="tpAdminAiStatus" style="line-height:1.75;font-weight:800"
+      aria-live="polite">讀取 AI 開關狀態中…</p>
+    <button class="btn ghost small" id="btnTpAdminAiRefresh" type="button">重新讀取 AI 開關狀態</button>`;
   if(!existing)anchor.after(el);
+  const aiBox=$("tpAdminAiToggle");
+  if(aiBox)aiBox.addEventListener("change",
+    ()=>adminAiToggle(aiBox.checked));
+  const aiRefresh=$("btnTpAdminAiRefresh");
+  if(aiRefresh)aiRefresh.addEventListener("click",
+    ()=>adminAiLoadStatus(true));
+  adminAiPaint();
+  adminAiLoadStatus(false);
   return el;
 }
 function tpIsHomeroomClass(cls){
@@ -18208,7 +19002,7 @@ function tpApplyHomeroomUI(){
   }
   TP_SECTIONS.forEach(sec=>{
     const hide=(home&&TP_HOMEROOM_HIDDEN_SECTIONS.includes(sec))
-      ||(exp&&["teachers","archive","schedule"].includes(sec));
+      ||(exp&&["teachers","parents","archive","schedule"].includes(sec));
     const btn=document.querySelector(`[data-tp-section="${sec}"]`);
     if(btn)btn.style.display=hide?"none":"";
     const panel=document.querySelector(
@@ -18231,6 +19025,10 @@ function tpApplyHomeroomUI(){
     tpSetSection("overview");
   if(!home&&tpCurrentSection==="homeroom")tpSetSection("overview");
   if(typeof tpRenderHomeroomPanel==="function")tpRenderHomeroomPanel();
+  if(typeof tpRenderParentTeacherArea==="function")
+    tpRenderParentTeacherArea(false);
+  if(typeof tpRenderSystemAdminArea==="function")
+    tpRenderSystemAdminArea();
 }
 
 /* ---------- 導師操作：刪減實質獎勵卡／補血扣經驗 ----------
@@ -18693,7 +19491,7 @@ let tpClassExistsNotice="";
 let tpLocalRoleSel="barrierMentor",tpRegRoleSel="barrierMentor",tpRoleSel="barrierMentor";
 let tpCurrentSection="overview";
 const TP_SECTIONS=["overview","addSeat","passwords","stats","student",
-  "homeroom","assign","schedule","grant","teachers","archive","more"];
+  "homeroom","assign","schedule","grant","teachers","parents","archive","more"];
 const TP_HOMEROOM_HIDDEN_SECTIONS=["addSeat","passwords","assign",
   "schedule","grant","teachers"];
 function tpSetSection(name){
@@ -18704,7 +19502,7 @@ function tpSetSection(name){
   if(tpCurrentSection==="homeroom"&&!tpSelectedIsHomeroom())
     tpCurrentSection="overview";
   if(tpIsExperience()
-      &&["teachers","archive","schedule"].includes(tpCurrentSection))
+      &&["teachers","parents","archive","schedule"].includes(tpCurrentSection))
     tpCurrentSection="overview";
   document.querySelectorAll("[data-tp-section]").forEach(b=>{
     const sel=b.dataset.tpSection===tpCurrentSection;
@@ -18715,6 +19513,9 @@ function tpSetSection(name){
       el.dataset.tpSectionPanel===tpCurrentSection);});
   if(tpCurrentSection==="schedule")tpRenderSchedule();
   if(tpCurrentSection==="stats")tpRenderSessionStatsPicker(true);
+  if(tpCurrentSection==="parents"
+     &&typeof tpRenderParentTeacherArea==="function")
+    tpRenderParentTeacherArea(true);
   if(tpCurrentSection==="homeroom"
      &&typeof tpRenderHomeroomPanel==="function"){
     tpRenderHomeroomPanel();
@@ -18757,6 +19558,9 @@ function tpRenderClassCodeHero(){
 }
 function tpRenderOverview(){
   const el=$("tpOverview");if(!el)return;
+  if(tpCurrentSection==="parents"
+     &&typeof tpRenderParentTeacherArea==="function")
+    tpRenderParentTeacherArea(false);
   tpRenderClassCodeHero();tpRenderUpgradeBanner();
   const cls=tpSelectedClass();
   if(!cls){
@@ -20041,7 +20845,7 @@ async function tpCreateClass(){
     {schoolClass:$("tpClassCode").value,displayName:$("tpClassName").value,
      seatStart:$("tpSeatStart").value,seatEnd:$("tpSeatEnd").value,
      assignedStages:tpCollectStages("tpCreateStages"),
-     questionMode:$("tpClassQuestionMode").value,
+     questionMode:"mixed", /* 魔王題 AI 由系統管理者全域開關控制，教師不設定出題來源 */
      textbookVersion:$("tpClassTextbookVersion")
        ?$("tpClassTextbookVersion").value:textbookVersion(),
      schoolYear:Number($("tpClassSchoolYearOffset").value)===1
@@ -20129,10 +20933,6 @@ function tpRenderClassEdit(){
     <div class="formGrid">
       <div><label class="f" for="tpEditName">班級顯示名稱</label>
         <input type="text" id="tpEditName" maxlength="24" value="${esc(cls.displayName)}" ${!owner?"disabled":""}></div>
-      <div><label class="f" for="tpEditQuestionMode">出題模式</label>
-        <select id="tpEditQuestionMode" ${settingsDisabled?"disabled":""}>
-          ${["mixed","ai","offline"].map(m=>`<option value="${m}" ${cls.questionMode===m?"selected":""}>${esc(QUESTION_MODES[m])}</option>`).join("")}
-        </select></div>
       <div><label class="f" for="tpEditTextbookVersion">教材版本</label>
         <select id="tpEditTextbookVersion" ${settingsDisabled?"disabled":""}>
           ${textbookVersionOptionsHTML(cls.textbookVersion)}
@@ -20201,7 +21001,7 @@ async function tpUpdateClass(){
       ||annMode!==prevAnn.displayMode;
     patch={displayName:$("tpEditName").value.trim()||cls.displayName,
       seatStart,seatEnd,assignedStages:tpCollectStages("tpEditStages"),
-      questionMode:$("tpEditQuestionMode").value,
+      questionMode:"mixed", /* 同上：教師不能管理魔王題出題來源 */
       textbookVersion:normalizeTextbookVersion(
         $("tpEditTextbookVersion")&&$("tpEditTextbookVersion").value)
         ||cls.textbookVersion,
@@ -28070,11 +28870,12 @@ async function runV8MockSelfTest(){
         &&$("app").textContent.includes("guester")
         &&$("app").textContent.includes("testent"),
       homeTwoChoices:document.querySelectorAll(
-          "#scr-home .homeChoice").length===2
+          "#scr-home .homeChoice").length===3
         &&!!document.querySelector("#scr-home #btnInstall")
         &&!document.querySelector("#scr-home input")
         &&$("btnHomeStudent").textContent.includes("學生登入")
-        &&$("btnHomeTeacher").textContent.includes("教師登入"),
+        &&$("btnHomeTeacher").textContent.includes("教師登入")
+        &&$("btnHomeParent").textContent.includes("家長登入"),
       teacherInitialPasswordHidden:!$("tpRegInitial").value
         &&!$("tpRegInitial").getAttribute("placeholder")
         &&document.body.textContent.includes("初始啟用密碼（由管理者私下提供）"),
@@ -28593,7 +29394,7 @@ teacher:`
     <li>登入教師面板後，在「我的班級」選「建立新班級」。</li>
     <li>班級填三碼：首碼是年級 7、8 或 9，後兩碼是班號。例如八年 10 班填 810。</li>
     <li>填班級顯示名稱、座號起訖與學年度；下一學年班級可先預建，但不能提前啟用學生。</li>
-    <li>選出題模式與教師指派小節，再按「建立班級並產生 5 位班級代號」。</li>
+    <li>選教材版本與教師指派小節，再按「建立班級並產生 5 位班級代號」。魔王題 AI 出題由系統管理者全域開關控制，教師不需設定出題來源。</li>
   </ol>
   <div class="manualCallout"><b>同一班不要重複建。</b>同一學年、同一班級只能建立一次。
   若系統提示班級已存在，代表已有教師建立；請改用教師邀請碼或加入申請，不要換名稱再建一個。</div>
@@ -29169,6 +29970,681 @@ if(MANUAL_ROUTE){
 }
 
 
+
+/* ============================================================
+   家長登入／註冊綁定／孩子學習狀況／瀏覽時間／教師家長區
+   後端端點（v9.4 約定，沿用 postToGas 的 action payload 格式）：
+   parent_class_students {classCode}
+     -> {className,students:[{seat,nickname}]}
+   parent_register {username,password,classCode,seat}
+     -> {children:[{seat,nickname,className}]}（手足時兩位）
+   parent_login {username,password}
+     -> {token,mustChangePassword,
+         children:[{childKey,seat,nickname,className}]}
+   parent_change_password {token,newPassword}
+   parent_child_stats {token,childKey} -> {child,classroom,autonomous}
+   parent_session_ping {token,seconds}
+   teacher_sibling_bind/unbind {token,classId,seatA,seatB}
+   teacher_parent_activity {token,classId}
+     -> {parents:[{username,children,loginCount,totalSeconds,
+                    lastLoginAt}]}
+   現行 v9.3 後端無這些端點（unknown_action 等）時，平靜提示
+   「家長功能待後端更新後啟用」，不報錯、不白屏。
+   家長畫面與家長活動只顯示座號＋暱稱，永不顯示學生真實姓名：
+   即使後端多回真名字段，前端一律不讀、不呈現。
+   ============================================================ */
+const PARENT_PENDING_TEXT="家長功能待後端更新後啟用";
+let parentSession=null; /* {token,username,mustChangePassword,children} */
+let parentChildKey="",parentMode="classroom"; /* classroom|autonomous */
+let parentStatsCache={}; /* childKey -> parent_child_stats 回傳 */
+let parentRegStudents=[],parentRegClassName="";
+let parentRegConfirmedSeat=null;
+let parentPingTimer=null,parentPingLastAt=0;
+let tpParentActivityCache={classId:"",data:null,error:"",loading:false};
+
+function isParentBackendMissing(err){
+  const code=String(err&&(err.code||err.message)||"");
+  return ["unknown_action","backend_not_upgraded","unsupported_action",
+    "action_not_supported","not_implemented","backend_not_configured"]
+    .includes(code)||/unknown action/i.test(code);
+}
+function parentFriendlyError(err,fallback){
+  if(isParentBackendMissing(err))
+    return PARENT_PENDING_TEXT+"，目前還不能使用，請稍後再試。";
+  const code=String(err&&(err.code||err.message)||"");
+  const map={
+    invalid_credentials:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents。",
+    parent_login_failed:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents。",
+    parent_not_found:"找不到這個家長帳號，請確認帳號，或先註冊綁定孩子。",
+    username_taken:"這個家長帳號已被使用，請換一個帳號再註冊。",
+    account_exists:"這個家長帳號已被使用，請換一個帳號再註冊。",
+    parent_exists:"這個家長帳號已被使用，請換一個帳號再註冊。",
+    class_not_found:"找不到這個班級代碼，請向孩子或老師確認後再輸入。",
+    invalid_class_code:"班級代碼不正確，請向孩子或老師確認後再輸入。",
+    seat_not_found:"名單中找不到這個座號，請重新讀取名單後再選一次。",
+    already_bound:"這位孩子已被綁定；若不是你綁定的，請聯絡任課教師或導師處理。",
+    child_already_bound:"這位孩子已被綁定；若不是你綁定的，請聯絡任課教師或導師處理。",
+    weak_password:"密碼太簡單，請至少 6 碼，且不得為 parents。",
+    invalid_password:"密碼不符合規則，請至少 6 碼，且不得為 parents。",
+    parent_unauthorized:"家長登入已失效，請重新登入。",
+    unauthorized:"登入已失效，請重新登入。",
+    forbidden:"目前身分不能執行這個操作，請確認登入身分與班級。",
+    sibling_already_bound:"這兩位座號已經綁定為手足了。",
+    sibling_not_bound:"這兩位座號目前沒有手足綁定，不需要解除。",
+    invalid_seat:"座號不正確，請重新選擇兩位不同的座號。",
+    same_seat:"請選擇兩位不同的座號。"};
+  if(map[code])return map[code];
+  const msg=err&&err.data&&typeof err.data.message==="string"
+    ?err.data.message.trim():"";
+  if(msg&&/[一-鿿]/.test(msg))return msg;
+  return fallback||"操作沒有完成，請稍後再試一次；若持續發生，請聯絡任課教師或導師。";
+}
+async function parentApi(payload){
+  return postToGas(payload); /* {action,...}＋clientInfo，同步教師/學生 */
+}
+function parentShowPendingNotice(){
+  const el=$("parentBackendNotice");if(!el)return;
+  el.innerHTML=`<div class="parentNotice">👨‍👩‍👧 ${PARENT_PENDING_TEXT}。`
+    +`老師更新後端後，家長即可註冊綁定孩子並查看學習狀況；`
+    +`學生與教師功能不受影響。</div>`;
+}
+function parentClearPendingNotice(){
+  const el=$("parentBackendNotice");if(el)el.innerHTML="";
+}
+function parentChildLabel(c){
+  if(!c)return"孩子";
+  const nick=String(c.nickname||"").trim();
+  return (c.className?c.className+"・":"")
+    +(c.seat!=null?c.seat+" 號":"")+(nick?"・"+nick:"");
+}
+function parentNormalizeChildren(list){
+  return (Array.isArray(list)?list:[]).map(c=>({
+    childKey:String(c.childKey||c.key||"")
+      ||((c.className||"")+"|"+(c.seat==null?"":c.seat)),
+    seat:c.seat==null?null:Number(c.seat),
+    nickname:String(c.nickname||""),
+    className:String(c.className||"")}));
+}
+function parentShowPanel(name){
+  const show=(id,on)=>{const el=$(id);if(el)el.style.display=on?"":"none";};
+  show("parentAuthWrap",name==="auth");
+  show("panelParentSibling",name==="sibling");
+  show("panelParentChange",name==="change");
+  show("panelParentMain",name==="main");
+}
+function parentSetAuthTab(register){
+  const a=$("tabParentExisting"),b=$("tabParentRegister");
+  if(a){a.classList.toggle("sel",!register);
+    a.setAttribute("aria-selected",register?"false":"true");}
+  if(b){b.classList.toggle("sel",!!register);
+    b.setAttribute("aria-selected",register?"true":"false");}
+  const l=$("panelParentLogin"),r=$("panelParentRegister");
+  if(l)l.style.display=register?"none":"";
+  if(r)r.style.display=register?"":"none";
+}
+function parentSaveSession(){
+  try{
+    if(parentSession&&parentSession.token)
+      sessionStorage.setItem("mq_parentSession",JSON.stringify({
+        token:parentSession.token,username:parentSession.username,
+        mustChangePassword:!!parentSession.mustChangePassword,
+        children:parentSession.children,gasUrl:settings.gasUrl}));
+    else sessionStorage.removeItem("mq_parentSession");
+  }catch(e){}
+}
+function parentRestoreSession(){
+  if(parentSession)return parentSession;
+  try{
+    const raw=sessionStorage.getItem("mq_parentSession");
+    if(!raw)return null;
+    const d=JSON.parse(raw);
+    if(!d||!d.token||d.gasUrl!==settings.gasUrl)return null;
+    parentSession={token:d.token,username:String(d.username||""),
+      mustChangePassword:!!d.mustChangePassword,
+      children:parentNormalizeChildren(d.children)};
+    parentChildKey=parentSession.children.length
+      ?parentSession.children[0].childKey:"";
+  }catch(e){parentSession=null;}
+  return parentSession;
+}
+function openParentLogin(){
+  showScreen("parent");
+  parentRestoreSession();
+  if(parentSession&&parentSession.token){
+    parentStartPing();
+    if(parentSession.mustChangePassword)parentShowPanel("change");
+    else{parentShowPanel("main");parentRenderMain();parentLoadStats(false);}
+  }else{
+    parentShowPanel("auth");parentSetAuthTab(false);
+  }
+}
+/* ---------- 瀏覽時間：每 60 秒 ping，登出/關閉前補送剩餘秒數 ---------- */
+function parentPingSend(seconds,useBeacon){
+  if(!parentSession||!parentSession.token||!(seconds>0))return null;
+  const payload={action:"parent_session_ping",
+    token:parentSession.token,seconds:Math.floor(seconds)};
+  if(useBeacon&&navigator.sendBeacon&&settings.gasUrl){
+    try{
+      const body=JSON.stringify(Object.assign({},payload,clientInfo()));
+      if(navigator.sendBeacon(settings.gasUrl,
+        new Blob([body],{type:"text/plain;charset=utf-8"})))
+        return Promise.resolve();
+    }catch(e){/* 落回一般呼叫 */}
+  }
+  return parentApi(payload).catch(err=>{
+    if(isParentBackendMissing(err))parentStopPing(); /* v9.3 不重複打 */
+  });
+}
+function parentFlushPing(useBeacon){
+  if(!parentSession||!parentSession.token||!parentPingLastAt)
+    return Promise.resolve();
+  const seconds=Math.floor((Date.now()-parentPingLastAt)/1000);
+  parentPingLastAt=Date.now();
+  if(seconds<=0)return Promise.resolve();
+  return parentPingSend(seconds,useBeacon)||Promise.resolve();
+}
+function parentStartPing(){
+  if(parentPingTimer||!parentSession||!parentSession.token)return;
+  parentPingLastAt=Date.now();
+  parentPingTimer=setInterval(()=>{
+    parentPingLastAt=Date.now();
+    parentPingSend(60,false);
+  },60000);
+}
+function parentStopPing(){
+  if(parentPingTimer){clearInterval(parentPingTimer);parentPingTimer=null;}
+  parentPingLastAt=0;
+}
+window.addEventListener("pagehide",()=>{parentFlushPing(true);});
+window.addEventListener("beforeunload",()=>{parentFlushPing(true);});
+async function parentLogout(){
+  await parentFlushPing(false); /* 登出前補送剩餘瀏覽秒數 */
+  parentStopPing();
+  parentSession=null;parentChildKey="";parentStatsCache={};
+  parentSaveSession();
+  parentShowPanel("auth");parentSetAuthTab(false);
+  toast("已登出家長帳號");
+}
+/* ---------- 註冊：班級代碼 -> 座號＋暱稱名單 -> 確認孩子 -> 綁定 ---------- */
+async function parentLoadClassStudents(){
+  const errEl=$("errParentRegister"),info=$("parentRegClassInfo");
+  const sel=$("selParentRegStudent"),btn=$("btnParentLoadStudents");
+  const classCode=$("inParentClassCode").value.trim();
+  errEl.textContent="";
+  if(!classCode){errEl.textContent="請先輸入班級代碼。";return;}
+  btn.disabled=true;info.textContent="讀取學生名單中…";
+  try{
+    const data=await parentApi(
+      {action:"parent_class_students",classCode});
+    parentClearPendingNotice();
+    parentRegClassName=String(data.className||"");
+    parentRegStudents=(Array.isArray(data.students)?data.students:[])
+      .map(st=>({seat:Number(st.seat),
+        nickname:String(st.nickname||"")}))
+      .filter(st=>Number.isFinite(st.seat))
+      .sort((a,b)=>a.seat-b.seat);
+    parentRegConfirmedSeat=null;
+    $("parentRegConfirmBox").style.display="none";
+    sel.innerHTML=`<option value="">請選擇自己的孩子</option>`
+      +parentRegStudents.map(st=>`<option value="${st.seat}">`
+        +`${st.seat} 號${st.nickname?"・"+esc(st.nickname):"・（未設定暱稱）"}`
+        +`</option>`).join("");
+    sel.disabled=!parentRegStudents.length;
+    info.textContent=parentRegStudents.length
+      ?`已讀取${parentRegClassName?"「"+parentRegClassName+"」":"該班"}名單`
+        +`（${parentRegStudents.length} 位，只顯示座號與暱稱），請選擇自己的孩子。`
+      :"這個班級目前沒有可選的學生座號，請向老師確認班級代碼。";
+  }catch(err){
+    sel.disabled=true;info.textContent="";
+    if(isParentBackendMissing(err))parentShowPendingNotice();
+    errEl.textContent=parentFriendlyError(err,
+      "讀取學生名單失敗，請確認班級代碼後再試一次。");
+  }finally{btn.disabled=false;}
+}
+function parentRegSelectedStudent(){
+  const v=$("selParentRegStudent").value;
+  if(!v)return null;
+  return parentRegStudents.find(st=>String(st.seat)===String(v))||null;
+}
+function parentRegAskConfirmChild(){
+  const st=parentRegSelectedStudent();
+  const box=$("parentRegConfirmBox");
+  if(!st){box.style.display="none";parentRegConfirmedSeat=null;return;}
+  parentRegConfirmedSeat=null;
+  $("parentRegConfirmText").innerHTML=
+    `⚠️ <b>點選後不可更動，請確認是自己孩子</b>：`
+    +`${parentRegClassName?esc(parentRegClassName)+"・":""}${st.seat} 號`
+    +`${st.nickname?"・"+esc(st.nickname):""}。`
+    +`確認後才能完成註冊綁定，綁錯需請老師協助處理。`;
+  box.style.display="";
+}
+async function parentRegister(){
+  const errEl=$("errParentRegister"),btn=$("btnParentRegister");
+  const username=$("inParentRegAccount").value.trim();
+  const password=$("inParentRegPassword").value;
+  const classCode=$("inParentClassCode").value.trim();
+  const st=parentRegSelectedStudent();
+  errEl.textContent="";
+  if(!username){errEl.textContent="請自設家長帳號。";return;}
+  if(!password){
+    errEl.textContent="請輸入密碼（第一次註冊可用首次密碼 parents）。";return;}
+  if(!classCode){errEl.textContent="請輸入班級代碼。";return;}
+  if(!st){
+    errEl.textContent="請先讀取名單並選擇自己的孩子。";return;}
+  if(parentRegConfirmedSeat!==st.seat){
+    parentRegAskConfirmChild();
+    errEl.textContent="請先確認「是自己孩子」後，再完成註冊綁定。";
+    return;
+  }
+  btn.disabled=true;
+  try{
+    const data=await parentApi({action:"parent_register",
+      username,password,classCode,seat:st.seat});
+    parentClearPendingNotice();
+    const children=parentNormalizeChildren(data.children);
+    $("inParentAccount").value=username;
+    $("inParentPassword").value="";
+    if(children.length>=2){
+      /* 雙胞胎／手足：一併綁定，顯示另一位孩子確認畫面 */
+      $("parentSiblingList").innerHTML=children.map((c,i)=>
+        `<div class="parentChildCard">${i===0?"🧑 孩子":"👧👦 另一位孩子（手足）"}：`
+        +`<b>${esc(parentChildLabel(c))}</b></div>`).join("");
+      parentShowPanel("sibling");
+      toast("註冊完成，已一併綁定手足，請確認另一位孩子資料",5200);
+    }else{
+      parentShowPanel("auth");parentSetAuthTab(false);
+      toast("註冊完成，請用家長帳號登入；首次密碼 parents 登入後會請你改密碼",5600);
+    }
+  }catch(err){
+    if(isParentBackendMissing(err))parentShowPendingNotice();
+    errEl.textContent=parentFriendlyError(err,
+      "註冊沒有完成，請確認資料後再試一次。");
+  }finally{btn.disabled=false;}
+}
+/* ---------- 登入／強制改密碼 ---------- */
+async function parentLogin(){
+  const errEl=$("errParentLogin"),btn=$("btnParentLogin");
+  const username=$("inParentAccount").value.trim();
+  const password=$("inParentPassword").value;
+  errEl.textContent="";
+  if(!username){errEl.textContent="請輸入家長帳號。";return;}
+  if(!password){
+    errEl.textContent="請輸入密碼（第一次登入密碼是 parents）。";return;}
+  btn.disabled=true;
+  try{
+    const data=await parentApi(
+      {action:"parent_login",username,password});
+    parentClearPendingNotice();
+    parentSession={token:String(data.token||""),username,
+      mustChangePassword:!!data.mustChangePassword,
+      children:parentNormalizeChildren(data.children)};
+    parentChildKey=parentSession.children.length
+      ?parentSession.children[0].childKey:"";
+    parentStatsCache={};
+    parentSaveSession();
+    $("inParentPassword").value="";
+    parentStartPing();
+    if(parentSession.mustChangePassword){
+      parentShowPanel("change");
+      toast("第一次登入請先改密碼",4200);
+    }else{
+      parentShowPanel("main");parentRenderMain();
+      await parentLoadStats(true);
+    }
+  }catch(err){
+    if(isParentBackendMissing(err))parentShowPendingNotice();
+    errEl.textContent=parentFriendlyError(err,
+      "登入沒有完成，請確認帳號與密碼後再試一次。");
+  }finally{btn.disabled=false;}
+}
+async function parentChangePassword(){
+  const errEl=$("errParentChange"),btn=$("btnParentChangePassword");
+  const p1=$("inParentNewPassword").value;
+  const p2=$("inParentNewPassword2").value;
+  errEl.textContent="";
+  if(!parentSession||!parentSession.token){
+    errEl.textContent="家長登入已失效，請重新登入。";
+    parentShowPanel("auth");parentSetAuthTab(false);return;}
+  if(p1.length<6){errEl.textContent="新密碼至少 6 碼。";return;}
+  if(p1.toLowerCase()==="parents"){
+    errEl.textContent="新密碼不得為 parents，請改成自己的密碼。";return;}
+  if(p1!==p2){errEl.textContent="兩次輸入的新密碼不一致。";return;}
+  btn.disabled=true;
+  try{
+    await parentApi({action:"parent_change_password",
+      token:parentSession.token,newPassword:p1});
+    parentClearPendingNotice();
+    parentSession.mustChangePassword=false;parentSaveSession();
+    $("inParentNewPassword").value="";$("inParentNewPassword2").value="";
+    toast("密碼已更新");
+    parentShowPanel("main");parentRenderMain();
+    await parentLoadStats(true);
+  }catch(err){
+    if(isParentBackendMissing(err))parentShowPendingNotice();
+    errEl.textContent=parentFriendlyError(err,
+      "改密碼沒有完成，請稍後再試一次。");
+  }finally{btn.disabled=false;}
+}
+/* ---------- 孩子學習狀況：課堂／自主切換、雙胞胎切換 ---------- */
+function parentNormalizeStats(raw){
+  const d=raw&&typeof raw==="object"?raw:{};
+  const num=(...keys)=>{for(const k of keys){
+    const v=Number(d[k]);if(d[k]!=null&&Number.isFinite(v))return v;}
+    return null;};
+  const attempts=num("attempts","totalAttempts","answered","total",
+    "count","questions","answerCount");
+  const correct=num("correct","correctCount","correctAttempts",
+    "right","rightCount");
+  let accuracy=num("accuracy","correctRate","rate","acc");
+  if(accuracy==null&&attempts>0&&correct!=null)
+    accuracy=correct/attempts;
+  if(accuracy!=null&&accuracy<=1)accuracy*=100;
+  let weak=d.weakSections||d.weaknesses||d.weak||d.weakPoints
+    ||d.weakAreas||null;
+  if(!Array.isArray(weak)&&Array.isArray(d.sections)){
+    weak=d.sections.slice().sort((a,b)=>
+      (Number(a.accuracy==null?1:a.accuracy))
+      -(Number(b.accuracy==null?1:b.accuracy))).slice(0,5);
+  }
+  const weakList=(Array.isArray(weak)?weak:[]).map(w=>{
+    if(typeof w==="string")return{name:w,accuracy:null,attempts:null};
+    const o=w&&typeof w==="object"?w:{};
+    let a=Number(o.accuracy==null?o.correctRate:o.accuracy);
+    if(!Number.isFinite(a))a=null;else if(a<=1)a*=100;
+    return{name:String(o.sectionName||o.name||o.title||o.label
+        ||((o.code?o.code+" ":"")+(o.section||""))||"小節"),
+      accuracy:a,
+      attempts:o.attempts==null?null:Number(o.attempts)};
+  }).filter(w=>w.name);
+  return{attempts,correct,accuracy,weakList};
+}
+function parentRenderMain(){
+  const meta=$("parentMainMeta"),sw=$("parentChildSwitcher");
+  if(!parentSession)return;
+  const kids=parentSession.children;
+  meta.textContent=`家長帳號：${parentSession.username}`
+    +(kids.length>1?`・已綁定 ${kids.length} 位孩子，可切換查看`
+      :kids.length===1?"・已綁定 1 位孩子":"・尚未綁定孩子");
+  sw.innerHTML=kids.length>1?kids.map(c=>
+    `<button type="button" class="segBtn${c.childKey===parentChildKey?" sel":""}"
+      data-parent-child="${esc(c.childKey)}"
+      aria-pressed="${c.childKey===parentChildKey?"true":"false"}">
+      ${esc(parentChildLabel(c))}</button>`).join(""):"";
+  sw.querySelectorAll("[data-parent-child]").forEach(b=>
+    b.addEventListener("click",()=>{
+      if(b.dataset.parentChild===parentChildKey)return;
+      parentChildKey=b.dataset.parentChild; /* 只限已綁定孩子 */
+      parentRenderMain();parentLoadStats(false);
+    }));
+  const bc=$("btnParentModeClassroom"),ba=$("btnParentModeAutonomous");
+  bc.classList.toggle("sel",parentMode==="classroom");
+  bc.setAttribute("aria-pressed",
+    parentMode==="classroom"?"true":"false");
+  ba.classList.toggle("sel",parentMode==="autonomous");
+  ba.setAttribute("aria-pressed",
+    parentMode==="autonomous"?"true":"false");
+}
+function parentRenderStats(){
+  const body=$("parentStatsBody");if(!body||!parentSession)return;
+  const child=parentSession.children.find(
+    c=>c.childKey===parentChildKey)||parentSession.children[0];
+  if(!child){
+    body.innerHTML=`<p class="muted" style="line-height:1.8;margin:0">
+      這個家長帳號尚未綁定孩子，請聯絡任課教師或導師協助。</p>`;
+    return;
+  }
+  const data=parentStatsCache[child.childKey];
+  const modeText=parentMode==="classroom"?"🗓️ 課堂模式":"📘 自主練習模式";
+  if(!data){
+    body.innerHTML=`<p class="muted" style="line-height:1.8;margin:0">
+      載入 ${esc(parentChildLabel(child))} 的${modeText}紀錄中…</p>`;
+    return;
+  }
+  const st=parentNormalizeStats(
+    parentMode==="classroom"?data.classroom:data.autonomous);
+  const fmt=v=>v==null?"—":String(Math.round(v));
+  body.innerHTML=
+    `<div class="parentChildCard"><b>${esc(parentChildLabel(child))}</b>`
+    +`・${modeText}</div>`
+    +`<div class="tpOverviewGrid">
+      <div class="tpOverviewStat"><b>${fmt(st.attempts)}</b>作答數</div>
+      <div class="tpOverviewStat"><b>${fmt(st.correct)}</b>答對</div>
+      <div class="tpOverviewStat"><b>${
+        st.accuracy==null?"—":Math.round(st.accuracy)+"%"}</b>正確率</div>
+    </div>`
+    +`<h4 style="margin:16px 0 2px;font-weight:900">📌 弱點小節</h4>`
+    +(st.weakList.length
+      ?`<ul class="parentWeakList">`+st.weakList.map(w=>
+        `<li>${esc(w.name)}`
+        +(w.accuracy!=null?`（正確率 ${Math.round(w.accuracy)}%`
+          +(w.attempts!=null?`・作答 ${Math.round(w.attempts)} 次`:"")
+          +"）":"")
+        +`</li>`).join("")+`</ul>
+        <p class="muted small" style="line-height:1.75">
+        建議先陪孩子複習這些小節的課本例題，再回遊戲自主練習。</p>`
+      :`<p class="muted" style="line-height:1.8;margin:0">
+        目前沒有明顯弱點小節，或此模式尚無足夠作答紀錄。</p>`);
+}
+async function parentLoadStats(force){
+  const body=$("parentStatsBody");
+  if(!parentSession||!parentSession.token)return;
+  const child=parentSession.children.find(
+    c=>c.childKey===parentChildKey)||parentSession.children[0];
+  if(!child){parentRenderStats();return;}
+  parentChildKey=child.childKey;
+  if(!force&&parentStatsCache[child.childKey]){
+    parentRenderStats();return;}
+  parentRenderStats();
+  try{
+    const data=await parentApi({action:"parent_child_stats",
+      token:parentSession.token,childKey:child.childKey});
+    parentClearPendingNotice();
+    parentStatsCache[child.childKey]=data;
+    parentRenderStats();
+  }catch(err){
+    if(isParentBackendMissing(err)){
+      parentShowPendingNotice();
+      if(body)body.innerHTML=`<div class="parentNotice">👨‍👩‍👧 `
+        +`${PARENT_PENDING_TEXT}，目前還看不到孩子學習狀況；`
+        +`老師更新後端後重新登入即可查看。</div>`;
+      return;
+    }
+    if(body)body.innerHTML=`<p class="muted" style="line-height:1.8;margin:0">`
+      +`${esc(parentFriendlyError(err,
+        "讀取孩子學習狀況失敗，請稍後按「重新讀取」。"))}</p>`;
+  }
+}
+/* ---------- 教師面板：手足綁定（管理者）／家長活動（管理者＋導師） ---------- */
+function tpParentTeacherToken(){
+  return tpSession&&tpSession.mode==="backend"&&tpSession.token
+    ?tpSession.token:"";
+}
+function tpRenderSiblingSeatOptions(){
+  const members=(Array.isArray(tpMembers)?tpMembers:[])
+    .filter(m=>m&&m.seat!=null&&m.isCurrentEnrollment!==false
+      &&!(typeof tpMemberArchived==="function"&&tpMemberArchived(m)))
+    .slice().sort((a,b)=>Number(a.seat)-Number(b.seat));
+  ["tpSiblingSeatA","tpSiblingSeatB"].forEach(id=>{
+    const sel=$(id);if(!sel)return;
+    const keep=sel.value;
+    sel.innerHTML=members.length
+      ?`<option value="">請選擇座號</option>`+members.map(m=>
+        `<option value="${Number(m.seat)}">${Number(m.seat)} 號`
+        +`${m.nickname?"・"+esc(m.nickname):"・（未設定暱稱）"}</option>`
+        ).join("")
+      :`<option value="">尚無名冊，請先選班級並讀取資料</option>`;
+    if(keep&&members.some(m=>String(m.seat)===String(keep)))
+      sel.value=keep;
+  });
+  return members;
+}
+function tpParentActivityHTML(parents){
+  if(!parents.length)
+    return `<p class="muted small" style="line-height:1.75;margin:0">
+      本班目前還沒有家長註冊綁定。家長可從首頁「家長登入」註冊，
+      用班級代碼綁定孩子。</p>`;
+  const fmtDur=sec=>{
+    sec=Math.max(0,Math.floor(Number(sec)||0));
+    const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
+    return h?`${h} 小時 ${m} 分`:`${m} 分 ${sec%60} 秒`;};
+  const fmtAt=t=>t?new Date(t).toLocaleString("zh-TW",
+    {hour12:false}):"尚未登入";
+  return parents.map(p=>{
+    const kids=Array.isArray(p.children)?p.children:[];
+    const kidText=kids.length?kids.map(c=>
+      typeof c==="object"?parentChildLabel(c):String(c)).join("、")
+      :"—";
+    return `<div class="parentActivityRow">
+      <b>${esc(p.username||"家長帳號")}</b>・孩子：${esc(kidText)}<br>
+      <span class="muted small">登入 ${Number(p.loginCount)||0} 次・
+      瀏覽時間 ${fmtDur(p.totalSeconds)}・
+      最後登入 ${esc(fmtAt(p.lastLoginAt))}</span></div>`;
+  }).join("");
+}
+async function tpLoadParentActivity(force){
+  const body=$("tpParentActivityBody");if(!body)return;
+  const cls=typeof tpSelectedClass==="function"?tpSelectedClass():null;
+  if(!cls){
+    body.innerHTML=`<p class="muted small" style="line-height:1.75;margin:0">
+      先建立或點選一個班級。</p>`;return;}
+  if(tpParentActivityCache.loading)return;
+  if(!force&&tpParentActivityCache.classId===cls.classId
+      &&tpParentActivityCache.data){
+    body.innerHTML=tpParentActivityHTML(
+      tpParentActivityCache.data);return;}
+  const token=tpParentTeacherToken();
+  if(!token){
+    body.innerHTML=`<div class="parentNotice">👨‍👩‍👧 ${PARENT_PENDING_TEXT}，`
+      +`需以正式教師帳號登入並更新後端後查看。</div>`;return;}
+  tpParentActivityCache={classId:cls.classId,data:null,error:"",
+    loading:true};
+  body.innerHTML=`<p class="muted small" style="line-height:1.75;margin:0">
+    讀取家長活動中…</p>`;
+  try{
+    const data=await parentApi({action:"teacher_parent_activity",
+      token,classId:cls.classId});
+    const parents=Array.isArray(data.parents)?data.parents:[];
+    tpParentActivityCache={classId:cls.classId,data:parents,
+      error:"",loading:false};
+    if(tpSelectedClass()&&tpSelectedClass().classId===cls.classId)
+      body.innerHTML=tpParentActivityHTML(parents);
+  }catch(err){
+    tpParentActivityCache={classId:cls.classId,data:null,
+      error:String(err&&err.code||""),loading:false};
+    if(!(tpSelectedClass()
+        &&tpSelectedClass().classId===cls.classId))return;
+    body.innerHTML=isParentBackendMissing(err)
+      ?`<div class="parentNotice">👨‍👩‍👧 ${PARENT_PENDING_TEXT}，`
+        +`老師更新後端後即可查看家長登入與瀏覽時間。</div>`
+      :`<p class="muted small" style="line-height:1.75;margin:0">`
+        +`${esc(parentFriendlyError(err,
+          "讀取家長活動失敗，請稍後再試一次。"))}</p>`;
+  }
+}
+function tpRenderParentTeacherArea(loadActivity){
+  const sib=$("tpSiblingCard"),act=$("tpParentActivityCard");
+  if(!sib&&!act)return;
+  const cls=typeof tpSelectedClass==="function"?tpSelectedClass():null;
+  const owner=!!(cls&&typeof tpIsClassOwner==="function"
+    &&tpIsClassOwner(cls));
+  const homeroom=!!(cls&&typeof tpIsHomeroomClass==="function"
+    &&tpIsHomeroomClass(cls));
+  if(sib)sib.style.display=owner?"":"none"; /* 手足綁定：管理者專屬 */
+  if(act)act.style.display=(owner||homeroom)?"":"none";
+  if(owner)tpRenderSiblingSeatOptions();
+  if(loadActivity&&(owner||homeroom)
+      &&typeof tpCurrentSection!=="undefined"
+      &&tpCurrentSection==="parents")
+    tpLoadParentActivity(false);
+}
+async function tpSiblingBindAction(unbind){
+  const errEl=$("tpSiblingErr"),status=$("tpSiblingStatus");
+  const cls=tpSelectedClass();
+  errEl.textContent="";status.textContent="";
+  if(!cls){errEl.textContent="請先建立或點選班級。";return;}
+  if(!tpIsClassOwner(cls)){
+    errEl.textContent="只有任課班級管理者可以綁定或解除手足。";return;}
+  const seatA=Number($("tpSiblingSeatA").value);
+  const seatB=Number($("tpSiblingSeatB").value);
+  if(!seatA||!seatB){errEl.textContent="請選擇兩位學生座號。";return;}
+  if(seatA===seatB){errEl.textContent="請選擇兩位不同的座號。";return;}
+  const token=tpParentTeacherToken();
+  if(!token){
+    status.innerHTML=`👨‍👩‍👧 ${PARENT_PENDING_TEXT}，`
+      +`需以正式教師帳號登入並更新後端後使用。`;return;}
+  askConfirm(unbind?"解除手足綁定":"綁定為手足",
+    unbind?`確定解除 ${seatA} 號與 ${seatB} 號的手足綁定嗎？`
+      +`已綁定的家長帳號不會自動移除另一位孩子，如需調整請再確認。`
+      :`確定將 ${seatA} 號與 ${seatB} 號綁定為手足嗎？`
+      +`家長註冊綁定其中一位時，另一位會一併綁定。`,
+    unbind?"確認解除":"確認綁定",async()=>{
+      const btn=$(unbind?"btnTpSiblingUnbind":"btnTpSiblingBind");
+      if(btn)btn.disabled=true;
+      try{
+        await parentApi({
+          action:unbind?"teacher_sibling_unbind":"teacher_sibling_bind",
+          token,classId:cls.classId,seatA,seatB});
+        status.textContent=unbind
+          ?`✅ 已解除 ${seatA} 號與 ${seatB} 號的手足綁定。`
+          :`✅ 已綁定 ${seatA} 號與 ${seatB} 號為手足，家長註冊時會一併綁定兩位孩子。`;
+        toast(status.textContent,4600);
+        tpParentActivityCache.data=null; /* 家長活動可能改變 */
+      }catch(err){
+        if(isParentBackendMissing(err))
+          status.innerHTML=`👨‍👩‍👧 ${PARENT_PENDING_TEXT}，`
+            +`老師更新後端後即可綁定手足。`;
+        else errEl.textContent=parentFriendlyError(err,
+          "手足綁定操作沒有完成，請稍後再試一次。");
+      }finally{if(btn)btn.disabled=false;}
+    });
+}
+/* ---------- 家長區事件綁定 ---------- */
+(function bindParentUI(){
+  const on=(id,ev,fn)=>{const el=$(id);
+    if(el)el.addEventListener(ev,fn);};
+  on("btnHomeParent","click",()=>{sfx.click();openParentLogin();});
+  on("btnParentBack","click",()=>{sfx.click();showScreen("home");});
+  on("tabParentExisting","click",()=>{sfx.click();parentSetAuthTab(false);});
+  on("tabParentRegister","click",()=>{sfx.click();parentSetAuthTab(true);});
+  on("btnParentLoadStudents","click",parentLoadClassStudents);
+  on("selParentRegStudent","change",parentRegAskConfirmChild);
+  on("btnParentRegConfirmChild","click",()=>{
+    const st=parentRegSelectedStudent();if(!st)return;
+    parentRegConfirmedSeat=st.seat;
+    $("parentRegConfirmText").innerHTML=
+      `✅ 已確認是自己孩子：${st.seat} 號`
+      +`${st.nickname?"・"+esc(st.nickname):""}。`
+      +`點選後不可更動，請完成註冊綁定。`;
+    $("errParentRegister").textContent="";
+  });
+  on("btnParentRegReselect","click",()=>{
+    $("selParentRegStudent").value="";
+    parentRegConfirmedSeat=null;
+    $("parentRegConfirmBox").style.display="none";
+  });
+  on("btnParentRegister","click",parentRegister);
+  on("btnParentSiblingOk","click",()=>{
+    parentShowPanel("auth");parentSetAuthTab(false);});
+  on("btnParentLogin","click",parentLogin);
+  on("btnParentChangePassword","click",parentChangePassword);
+  on("btnParentChangeLogout","click",parentLogout);
+  on("btnParentLogout","click",parentLogout);
+  on("btnParentModeClassroom","click",()=>{
+    parentMode="classroom";parentRenderMain();parentRenderStats();});
+  on("btnParentModeAutonomous","click",()=>{
+    parentMode="autonomous";parentRenderMain();parentRenderStats();});
+  on("btnParentRefreshStats","click",()=>parentLoadStats(true));
+  on("btnTpSiblingBind","click",()=>tpSiblingBindAction(false));
+  on("btnTpSiblingUnbind","click",()=>tpSiblingBindAction(true));
+  on("btnTpParentActivityRefresh","click",
+    ()=>tpLoadParentActivity(true));
+  on("inParentPassword","keydown",e=>{
+    if(e.key==="Enter")parentLogin();});
+  on("inParentClassCode","keydown",e=>{
+    if(e.key==="Enter")parentLoadClassStudents();});
+})();
+
+
 /* ---------- 初始化 ---------- */
 initPWA();
 if(profile&&profile.classJoined&&!studentAuthenticated()){
@@ -29249,10 +30725,25 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   textbookVersion:()=>textbookVersion(),textbookVersionLabel,
   setTextbookVersion,applyTextbookVersion,withTextbookVersion,
   OFFLINE_BANK_SIZE,buildOfflineBank,DEFAULT_EXAM_CUTOFFS,
+  PREGEN_BASIC_TARGET,PREGEN_BOSS_TARGET,buildQuotaBag,bossAiEnabled,
+  backendAiEnabled:()=>backendAiEnabled===true,
+  guardStats:()=>({checked:guardStats.checked,rejected:guardStats.rejected,
+    byReason:Object.assign({},guardStats.byReason)}),
+  pregen:{start:(stageIds,categoryId)=>{
+      const pool=startPregeneration(
+        {stageIds:Array.isArray(stageIds)?stageIds:[stageIds],
+         categoryId:categoryId||""},{force:true});
+      return pool?pool.promise:null;},
+    schedule:(stageIds,categoryId)=>schedulePregeneration(
+      {stageIds:Array.isArray(stageIds)?stageIds:[stageIds],
+       categoryId:categoryId||""},{immediate:true,force:true}),
+    state:pregenState,take:takePregeneratedQuestion,
+    selectionScope:currentSelectionScope,runScope:currentRunScope},
   examCutoffs:()=>Object.assign({},settings.examCutoffs),
   rewardOverride:()=>({enabled:!!settings.rewardOverrideEnabled,
     stages:settings.rewardStages.slice()}),
   backendAiState:()=>({version:backendVersion,aiConfigured:backendAiConfigured,
+    aiEnabled:backendAiEnabled===true,bossAiEnabled:bossAiEnabled(),
     checkFailed:backendCheckFailed,
     teacherPasswordConfigured:backendTeacherPasswordConfigured}),
   teacherState:()=>({loggedIn:teacherLoggedIn,
@@ -29335,6 +30826,16 @@ window.MQ={buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
     promotionActionText,transferStatusText,
     studentDataArchived,studentAccountArchived,
     homeChoiceCount:()=>document.querySelectorAll("#scr-home .homeChoice").length,
+    adminAi:{state:()=>({enabled:adminAiState.enabled,
+      loaded:adminAiState.loaded,
+      missing:adminAiState.missing,loading:adminAiState.loading})},
+    parent:{openParentLogin,parentNormalizeStats,parentFriendlyError,
+      isParentBackendMissing,tpRenderParentTeacherArea,
+      state:()=>({loggedIn:!!(parentSession&&parentSession.token),
+        children:parentSession?parentSession.children.length:0,
+        childKey:parentChildKey,mode:parentMode,
+        mustChangePassword:!!(parentSession
+          &&parentSession.mustChangePassword)})},
     manualRoute:()=>MANUAL_ROUTE,
     manualState:()=>manualState?{kind:manualState.kind,mode:manualState.mode,
       readDone:!!manualState.readDone}:null,
@@ -29531,6 +31032,15 @@ window.MQ.v7=window.MQ.v9;
   console.assert(q.length===10&&Object.values(counts).every(v=>v>=2),
     "Balanced Slot Allocation 配額檢查失敗",q,counts);
   for(let i=0;i<4;i++)console.assert(newPosAvoiding(i)!==i,"重排位置檢查失敗");
+  /* 預生成配額袋：500 題各 125、50 題各 12–13；AI 前端預設關閉 */
+  const bag500=buildQuotaBag(PREGEN_BASIC_TARGET),bag50=buildQuotaBag(PREGEN_BOSS_TARGET);
+  const countBag=b=>["A","B","C","D"].map(k=>b.filter(x=>x===k).length);
+  console.assert(bag500.length===500&&countBag(bag500).every(v=>v===125)
+    &&bag50.length===50&&countBag(bag50).every(v=>v===12||v===13),
+    "預生成題組正解位置配額檢查失敗",countBag(bag500),countBag(bag50));
+  console.assert(typeof backendAiEnabled==="boolean"
+    &&typeof adminAiState.enabled==="boolean",
+    "AI 開關預設狀態檢查失敗");
   const cp=buildCoeffPlan(["completeStep","completeSolve","discriminant","formula","leading","radical","perfect","completeSolve","discriminant","formula"]);
   console.assert(cp.filter(x=>x.bSign>0).length===5&&cp.filter(x=>x.cSign>0).length===5,
     "b/c 符號配額檢查失敗",cp);
@@ -29929,10 +31439,10 @@ window.MQ.v7=window.MQ.v9;
       "v9 紀錄歸屬／冒用座號／自主學習檢查失敗");
   })();
   /* v9：首頁雙選擇、後端閘門、adapter payload 與錯誤文案 */
-  console.assert(document.querySelectorAll("#scr-home .homeChoice").length===2
+  console.assert(document.querySelectorAll("#scr-home .homeChoice").length===3
     &&!document.querySelector("#scr-home input")
-    &&$("btnHomeStudent")&&$("btnHomeTeacher"),
-    "v9 首頁應只有學生／教師兩個登入選擇");
+    &&$("btnHomeStudent")&&$("btnHomeTeacher")&&$("btnHomeParent"),
+    "首頁應有學生／教師／家長三個登入選擇");
   console.assert(!!document.querySelector("#scr-home #btnInstall")
     &&($("btnInstall").textContent.includes("APP下載")
       ||$("btnInstall").textContent.includes("已安裝 APP")),
