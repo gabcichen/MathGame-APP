@@ -30643,7 +30643,9 @@ function tpParentActivityHTML(parents){
       瀏覽時間 ${fmtDur(p.totalSeconds)}・
       最後登入 ${esc(fmtAt(p.lastLoginAt))}</span><br>
       <span style="display:inline-flex;gap:8px;flex-wrap:wrap">
-      ${unbindBtn}${disableBtn}</span></div>`;
+      ${unbindBtn}${disableBtn}<button class="btn ghost small" type="button"
+        data-parent-reset-username="${esc(p.username||"")}" ${btnAttrs}
+        style="margin-top:8px">重設密碼</button></span></div>`;
   }).join("");
 }
 async function tpParentUnbindAction(seat,username,btn,parentName){
@@ -30735,6 +30737,28 @@ async function tpParentDisableAction(seat,username,btn,parentName){
           toast(parentFriendlyError(err,
             "停用家長帳號沒有完成，請稍後再試一次。"),6200);
         }
+      }finally{if(btn)btn.disabled=false;}
+    });
+}
+async function tpParentResetPasswordAction(username,btn,parentName){
+  const cls=typeof tpSelectedClass==="function"?tpSelectedClass():null;
+  const status=$("tpParentActivityStatus");
+  if(!cls){toast("請先建立或點選班級。",4600);return;}
+  const token=tpParentTeacherToken();
+  if(!token){toast("需以正式教師帳號登入並更新後端後使用。",5200);return;}
+  const schoolClass=String(cls.schoolClass||"");
+  askConfirm("重設家長密碼",
+    `確定把家長「${parentName||username}」（帳號：${username}）的密碼重設為預設 parents${schoolClass} 嗎？家長下次登入須立即改密碼，請把預設密碼口頭告知家長本人。`,
+    "確認重設",async()=>{
+      if(btn)btn.disabled=true;
+      try{
+        const data=await parentApi({action:"teacher_parent_password_reset",
+          token,classId:cls.classId,username});
+        toast(`✅ 已重設，預設密碼 ${data.defaultPassword||("parents"+schoolClass)}，家長登入後須改密碼。`,6200);
+      }catch(err){
+        toast(isParentBackendMissing(err)
+          ?"👨‍👩‍👧 "+PARENT_PENDING_TEXT+"，老師更新後端後即可重設家長密碼。"
+          :parentFriendlyError(err,"重設家長密碼沒有完成，請稍後再試一次。"),6200);
       }finally{if(btn)btn.disabled=false;}
     });
 }
@@ -30875,6 +30899,11 @@ async function tpSiblingBindAction(unbind){
         unbindBtn.dataset.parentName||"");
       return;
     }
+    const resetBtn=e.target&&e.target.closest
+      ?e.target.closest("[data-parent-reset-username]"):null;
+    if(resetBtn&&!resetBtn.disabled){
+      tpParentResetPasswordAction(resetBtn.dataset.parentResetUsername||"",
+        resetBtn,resetBtn.dataset.parentName||"");return;}
     const disableBtn=e.target&&e.target.closest
       ?e.target.closest("[data-parent-disable-seat]"):null;
     if(disableBtn&&!disableBtn.disabled)
