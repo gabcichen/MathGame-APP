@@ -3483,6 +3483,7 @@ function restoreStudentSession(){
         admissionMatchesClass:typeof data.admissionMatchesClass==="boolean"
           ?data.admissionMatchesClass:null,
         accountSaveId:String(data.accountSaveId||""),
+        experience:!!(data.experience||data.isDemo||data.demo),
         transferStatus:String(data.transferStatus||"")};
       return studentSession;
     }
@@ -3499,6 +3500,13 @@ function saveStudentSession(data,identity){
   const clsObj=(data&&data.class)||{};
   const admissionMeta=admissionMetaFrom(
     [data,enrollment,student],clsObj);
+  const sessionCls=String(enrollment.schoolClass||enrollment.cls
+    ||student.cls||clsObj.schoolClass||identity.cls||"");
+  const sessionSeat=Number(enrollment.seat||student.seat
+    ||identity.seat)||0;
+  const prevExperience=!!(studentSession&&studentSession.experience
+    &&String(studentSession.cls)===sessionCls
+    &&Number(studentSession.seat)===sessionSeat);
   studentSession={
     classCode:String(identity.classCode||clsObj.joinCode||clsObj.classCode
       ||enrollment.classCode||"").trim().toUpperCase(),
@@ -3524,6 +3532,10 @@ function saveStudentSession(data,identity){
     grade:data.grade||enrollment.grade||clsObj.grade||"",
     accountSaveId:String(data.accountSaveId||student.accountSaveId
       ||enrollment.accountSaveId||(identity&&identity.accountSaveId)||""),
+    /* 測試身分（testent／測試班級）跟著 session 保存，重整後仍零 AI */
+    experience:!!(data.experience||data.isDemo||data.demo
+      ||(identity&&String(identity.account||"").toLowerCase()==="testent")
+      ||isTestClassObject(clsObj)||prevExperience),
     transferStatus:String(data.transferStatus||enrollment.transferStatus||"")};
   try{sessionStorage.setItem("mq_studentSession",JSON.stringify(studentSession));}
   catch(e){}
@@ -4530,12 +4542,48 @@ function prerequisiteFor(stage,categoryId,categoryName,label){
    - ai 後端 AI 優先：每一道主線題先向後端 AI 請求（所有小節），
      失敗／超額／不合小節自動離線補題。
    - offline 純離線：完全不呼叫 AI 出題與 AI 教練，只用離線題組。
-   基礎特訓固定離線課本型，確保降難度鷹架不被 AI 題干擾。 */
+   基礎特訓固定離線課本型，確保降難度鷹架不被 AI 題干擾。
+   測試用帳號一律不使用 AI：guester 體驗遊玩、testent 體驗學生、
+   以及測試班級的學生，有效出題模式強制 offline，魔王題離線生成、
+   ai_question／ai_coach 零呼叫，即使系統管理者 AI 開關開啟也不
+   例外；儲存的設定值不被改動，其他帳號仍依 AI 開關／出題模式。
+   測試身分呼叫後端時一律帶 demo 標記（見 clientInfo）。 */
 const OFFLINE_BANK_SIZE=200; // 每小節離線題組題數（程序化生成，簽名去重）
 const QUESTION_MODES={mixed:"混合（AI 只出魔王題）",ai:"後端 AI 優先",offline:"純離線（不呼叫 AI）"};
 const SOURCE_STYLE_LABEL={textbook:"課本型",workbook:"習作型",boss:"魔王高階"};
-const questionMode=()=>["mixed","ai","offline"].includes(settings.questionMode)
-  ?settings.questionMode:"mixed";
+/* 測試班級判定：後端 demo 旗標、cls-demo 或班級名稱明示測試／體驗 */
+function isTestClassObject(c){
+  if(!c||typeof c!=="object")return false;
+  if(c.isDemo||c.experience||c.demo||c.guest)return true;
+  if(String(c.classId||c.id||"")==="cls-demo")return true;
+  return /測試用班級|測試班級/.test(
+    String(c.displayName||c.name||""));
+}
+/* 目前測試身分："guester" 教師體驗遊玩／"testent" 學生體驗／
+   "test-class" 測試班級學生；非測試身分回 ""。tpSession 宣告在
+   後段，早期呼叫時以 try 擋 TDZ。 */
+function testIdentityKind(){
+  try{
+    if(tpSession&&(tpSession.experience
+      ||String(tpSession.username||"").toLowerCase()==="guester"))
+      return "guester";
+  }catch(e){}
+  if(profile&&(profile.experience||profile.isDemo||profile.demo))
+    return "testent";
+  if(studentSession&&(studentSession.experience
+    ||studentSession.isDemo||studentSession.demo))return "testent";
+  if(profile&&isTestClassObject(profile.joinedClass))
+    return "test-class";
+  return "";
+}
+function isTestIdentity(){return !!testIdentityKind();}
+/* 儲存的出題模式（系統管理者 AI 開關／教師設定）：只代表其他帳號
+   的設定值，測試身分不讀它、也不改它。 */
+const configuredQuestionMode=()=>
+  ["mixed","ai","offline"].includes(settings.questionMode)
+    ?settings.questionMode:"mixed";
+/* 有效出題模式：測試身分強制 offline（零 AI 呼叫），其餘依設定 */
+const questionMode=()=>isTestIdentity()?"offline":configuredQuestionMode();
 /* 是否允許為這道題呼叫 AI 出題：純離線永遠不呼叫；混合只出魔王題 */
 function aiQuestionAllowed(mode,isBoss){
   if(mode==="offline")return false;
@@ -12691,6 +12739,7 @@ function predictedNextAi(){
 /* 作答期間背景預抓下一道 AI 題（已備好／進行中／失敗冷卻中不重複請求） */
 function maybePrefetchAIQuestion(){
   try{
+    if(isTestIdentity())return; // 測試帳號零 AI 呼叫：不背景預抓
     if(!G||G.finished||!settings.gasUrl
       ||backendAiConfigured===false||backendCheckFailed)return;
     const pred=predictedNextAi();if(!pred)return;
@@ -12722,6 +12771,8 @@ function prefetchDuplicate(q){
    8 秒，逾時回 q=null 改用離線題，預抓到貨後留給下一道同小節魔王題。
    沒有預抓時即時請求，同樣 8 秒逾時。等待期間顯示蓄力動畫。 */
 async function takeAiQuestion(stage,categoryId,mode,lvl,fallbackPlan){
+  /* 測試身分：丟棄任何先前預抓的 AI 題，魔王題一律離線生成 */
+  if(isTestIdentity()){aiPrefetch=null;return{q:null,plan:fallbackPlan};}
   const key=aiPrefetchKey(stage.id,categoryId,mode);
   const entry=(aiPrefetch&&aiPrefetch.key===key&&!aiPrefetch.consumed)
     ?aiPrefetch:null;
@@ -13596,15 +13647,29 @@ const TYPE_LABEL={completeStep:"配方法步驟判斷",completeSolve:"配方法�
   equation:"應用問題取正根"};
 
 const BACKEND_APP_ID="suyuusha-no-shiren";
-function clientInfo(){
-  return{appId:BACKEND_APP_ID,
+/* 所有後端呼叫（GET／POST／ping）共用：測試身分（guester／
+   testent／測試班級）一律帶 demo 標記，後端可據此擋 AI 與區隔
+   測試資料；登入當下身分尚未建立時，依 payload 的測試帳號判定。 */
+function clientInfo(payload){
+  const info={appId:BACKEND_APP_ID,
     clientOrigin:location.origin&&location.origin!=="null"?location.origin:"",
     clientPath:location.pathname||"/"};
+  let kind=testIdentityKind();
+  if(!kind&&payload&&typeof payload==="object"){
+    const acct=String(payload.username||payload.account||"")
+      .trim().toLowerCase();
+    if(acct==="guester")kind="guester";
+    else if(acct==="testent")kind="testent";
+    else if(String(payload.classId||"")==="cls-demo"
+      ||payload.demo)kind="test-class";
+  }
+  if(kind){info.demo=1;info.demoIdentity=kind;}
+  return info;
 }
 async function backendGet(params,timeoutMs){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),timeoutMs||20000);
   try{
-    const qs=new URLSearchParams(Object.assign({},params,clientInfo())).toString();
+    const qs=new URLSearchParams(Object.assign({},params,clientInfo(params))).toString();
     const res=await fetch(settings.gasUrl
       +(settings.gasUrl.includes("?")?"&":"?")+qs,{signal:ctrl.signal});
     if(!res.ok)throw new Error("HTTP "+res.status);
@@ -13728,6 +13793,7 @@ function buildAiQuestionParams(type,lvl,plan,stage,mode,categoryId){
     nonce:uuid()};
 }
 async function fetchBackendAIQuestion(type,lvl,plan,stage,mode,categoryId,timeoutMs){
+  if(isTestIdentity())return null; // 測試帳號：ai_question 零呼叫
   if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
   const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
@@ -13742,6 +13808,7 @@ async function fetchBackendAIQuestion(type,lvl,plan,stage,mode,categoryId,timeou
   }catch(e){return null;} // 逾時/網路錯誤：靜默 fallback 離線題組
 }
 async function fetchBackendCoachHint(q,wrongHTML){
+  if(isTestIdentity())return null; // 測試帳號：ai_coach 零呼叫
   if(questionMode()==="offline")return null; // 純離線：完全不呼叫 AI
   if(!settings.gasUrl||backendAiConfigured===false||backendCheckFailed)return null;
   try{
@@ -13765,6 +13832,7 @@ async function fetchBackendCoachHint(q,wrongHTML){
 }
 
 async function fetchCoachHint(q,wrongHTML){
+  if(isTestIdentity())return null; // 測試帳號：保留離線教練語錄
   if(questionMode()==="offline")return null; // 純離線：保留離線教練語錄
   /* 後端代理 AI 教練；失敗保留已顯示的離線教練語錄，不覆蓋 */
   const hint=await fetchBackendCoachHint(q,wrongHTML);
@@ -13775,7 +13843,8 @@ async function fetchAIQuestion(type,lvl,plan,stage,mode,categoryId,timeoutMs){
   /* 所有小節：只走後端代理（學生免 Key），失敗回 null 改用離線
      題組補題。八上第 4 章共用 aCategory 計畫並驗證係數；其他小節
      傳小節脈絡，後端回傳未明確對應小節時驗證失敗。純離線模式
-     完全不呼叫 AI，直接回 null 用離線題組。 */
+     完全不呼叫 AI，直接回 null 用離線題組。測試帳號同樣零呼叫。 */
+  if(isTestIdentity())return null;
   if(questionMode()==="offline")return null;
   const runStage=stage||(G?stageById(G.stageId):stageById("g8uc4s2"));
   const qMode=mode==="boss"?"boss":"textbook";
@@ -14120,6 +14189,11 @@ function emitEvent(eventType,topExtra,detail,opts){
    "scheduleStartTime","scheduleEndTime","scheduleTitle"].forEach(k=>{
      if(modeFields[k]!=null)payload[k]=modeFields[k];});
   payload.detail=Object.assign({},modeFields,detail||{});
+  /* 測試身分紀錄帶 demo 標記寫入佇列：之後補送時後端仍可區隔 */
+  if(isTestIdentity()){
+    payload.demo=1;payload.demoIdentity=testIdentityKind();
+    payload.detail.demo=1;payload.detail.demoIdentity=payload.demoIdentity;
+  }
   enqueuePayload(payload);
   return payload;
 }
@@ -14322,6 +14396,8 @@ function syncPayload(result){
     errorTypes:stats.errorTypes,level:levelFromXp(stats.xp),xp:stats.xp};
   stripQueueSecrets(payload);
   Object.assign(payload,recordAttributionFields());
+  if(isTestIdentity()){
+    payload.demo=1;payload.demoIdentity=testIdentityKind();}
   return payload;
 }
 async function backendPost(payload,timeoutMs){
@@ -14330,7 +14406,7 @@ async function backendPost(payload,timeoutMs){
   try{
     const res=await fetch(settings.gasUrl,{method:"POST",signal:ctrl.signal,
       headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify(Object.assign({},payload,clientInfo()))});
+      body:JSON.stringify(Object.assign({},payload,clientInfo(payload)))});
     if(!res.ok)throw new Error("HTTP "+res.status);
     return await res.json();
   }finally{clearTimeout(timer);}
@@ -14385,7 +14461,9 @@ function renderAiBackendStatus(){
   if(el){
     const modeText="出題模式："+QUESTION_MODES[questionMode()]+"。";
     el.textContent=questionMode()==="offline"
-      ?"目前狀態："+modeText+"完全不呼叫 AI 出題與 AI 教練，所有小節使用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題）與預設教練語錄，遊戲照常完整遊玩。"
+      ?"目前狀態："+modeText+(isTestIdentity()
+        ?"測試帳號一律不使用 AI（即使 AI 開關開啟也不例外）：":"")
+        +"完全不呼叫 AI 出題與 AI 教練，所有小節使用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題）與預設教練語錄，遊戲照常完整遊玩。"
       :!settings.gasUrl
       ?"目前狀態："+modeText+"同步後端已停用，使用離線題組與預設教練語錄，遊戲照常完整遊玩。"
       :backendAiConfigured===true
@@ -14579,7 +14657,9 @@ function sharedTeacherSettings(){
     classConfig:JSON.parse(JSON.stringify(settings.classConfig)),
     manualPeriod:settings.manualPeriod||"",
     examCutoffs:Object.assign({},settings.examCutoffs),
-    questionMode:questionMode(),
+    /* 共用設定存的是其他帳號的出題模式：測試身分強制 offline
+       只是本機有效模式，絕不把 offline 同步成全體設定 */
+    questionMode:configuredQuestionMode(),
     textbookVersion:textbookVersion(),
     rewardOverrideEnabled:!!settings.rewardOverrideEnabled,
     rewardStages:settings.rewardStages.slice()
@@ -14803,6 +14883,10 @@ function openSettings(){
 }
 function questionModeStatusText(){
   const m=questionMode();
+  if(isTestIdentity())
+    return "目前：測試身分（guester／testent／測試班級）一律純離線"
+      +" — 魔王題離線生成，完全不呼叫 AI 出題與 AI 教練，即使系統"
+      +"管理者 AI 開關開啟也不例外。上方出題模式設定只對其他帳號生效。";
   return m==="offline"
     ?"目前：純離線 — 完全不呼叫 AI 出題與 AI 教練，所有小節只用離線題組（每小節 "+OFFLINE_BANK_SIZE+" 題，課本型／習作型為主，魔王高階僅 Lv.3／升難度）。"
     :m==="ai"
@@ -14810,7 +14894,8 @@ function questionModeStatusText(){
     :"目前：混合（預設）— 一般題用離線課本型／習作型，魔王題（Lv.3／連對升難度）才呼叫後端 AI 出高階題，省額度且題型穩定；AI 失敗自動離線補題，AI 教練提示可用。";
 }
 function updateQuestionModeStatus(){
-  const sel=$("questionMode");if(sel)sel.value=questionMode();
+  /* 下拉顯示儲存的設定值（其他帳號用）；測試身分有效模式另見狀態文字 */
+  const sel=$("questionMode");if(sel)sel.value=configuredQuestionMode();
   const el=$("questionModeStatus");if(el)el.textContent=questionModeStatusText();
 }
 function updateRewardCheckCount(){
@@ -15212,7 +15297,9 @@ $("questionMode").addEventListener("change",()=>{
   renderLobby();
   if($("scr-create").classList.contains("active")){renderModeGrid();renderStageGrid();}
   sfx.click();
-  toast("🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
+  toast(isTestIdentity()
+    ?"🧩 出題模式設定已儲存（只對其他帳號生效）；測試帳號一律純離線、不呼叫 AI"
+    :"🧩 出題模式已改為："+QUESTION_MODES[questionMode()]+"（已儲存）",3600);
 });
 $("btnSaveTeacher").addEventListener("click",async()=>{
   if(!applyClassConfigFromPanel(false)){
@@ -19581,6 +19668,10 @@ function tpNormalizeClass(c){
     joinCode:String(c.joinCode||""),
     schoolClass:String(c.schoolClass||c.classCode||""),
     displayName:String(c.displayName||c.name||""),
+    /* 測試班級旗標保留：測試身分判定與零 AI 呼叫靠它 */
+    isDemo:!!(c.isDemo||c.experience||c.demo||c.guest),
+    experience:!!(c.experience||c.isDemo||c.demo||c.guest),
+    demo:!!(c.demo||c.isDemo||c.experience||c.guest),
     grade:Number(c.grade)||gradeFromClass(c.schoolClass||c.classCode),
     seatStart:Number(c.seatStart)||1,seatEnd:Number(c.seatEnd)||40,
     assignedStages:Array.isArray(c.assignedStages)
@@ -23867,12 +23958,19 @@ function applyStudentAuthSuccess(data,identity){
       nickname:String(t.nickname||t.teacherNickname||""),
       heroRole:String(t.heroRole||t.teacherHeroRole||""),
       role:String(t.role||"")})).filter(t=>t.nickname):[];
+  /* 測試身分（testent／測試班級）寫入 profile：session check 重建
+     profile 時不遺失，零 AI 呼叫判定才不會失效 */
+  const experience=!!(session.experience
+    ||(data&&(data.experience||data.isDemo||data.demo))
+    ||isTestClassObject(cls)
+    ||(sameLocal&&profile.experience&&!cls));
   const nick=enr.nick||(sameLocal?profile.nick:"")||"數勇者";
   const real=enr.realName||(sameLocal?profile.real:"")||"";
   profile={cls:enr.cls,seat:enr.seat,nick,real,
     classCode:session.classCode||enr.classCode||"",
     classJoinCode:session.classCode||enr.classCode||"",
     classJoined:true,formalAccount:true,
+    experience,demoSeat:experience?enr.seat:undefined,
     accountStatus:enr.accountStatus,enrollmentStatus:enr.enrollmentStatus,
     schoolYear:enr.schoolYear,grade:enr.grade,
     admissionSchoolYear:enr.admissionSchoolYear
@@ -23928,7 +24026,8 @@ function applyStudentAuthSuccess(data,identity){
     &&(previousCls!==String(profile.cls||"")
       ||previousSeat!==Number(profile.seat)));
   renderGameSaveSyncStatus();
-  if(cls&&["mixed","ai","offline"].includes(cls.questionMode)
+  if(cls&&!experience&&!isTestClassObject(cls)
+     &&["mixed","ai","offline"].includes(cls.questionMode)
      &&settings.questionMode!==cls.questionMode){
     settings.questionMode=cls.questionMode;saveSettings();
     if(typeof updateQuestionModeStatus==="function")
@@ -24066,7 +24165,7 @@ async function studentDemoLogin(){
       const enr=data.enrollment||{},stu=data.student||{},cls=data.class||{};
       const seat=Number(data.seat||data.demoSeat||data.testSeat
         ||enr.seat||stu.seat)||0;
-      const identity={nick,seat,
+      const identity={nick,seat,account:"testent",
         cls:String(data.schoolClass||enr.schoolClass||cls.schoolClass||""),
         classCode:String(data.classCode||cls.joinCode||cls.classCode||"")};
       if(applyStudentAuthSuccess(data,identity)){
@@ -28645,7 +28744,9 @@ window.MQ={UPDATE_RELEASES,renderUpdateBanner,updateAudience,isParentEntryCode,p
   makeACategoryBag,drawACategory,categoryOfA,aCategoryQueueState,planForCategory,
   fetchAIQuestion,fetchBackendAIQuestion,fetchCoachHint,fetchBackendCoachHint,
   buildBackendQuestion,buildAiQuestionParams,aiQuestionAllowed,
-  questionMode:()=>questionMode(),QUESTION_MODES,SOURCE_STYLE_LABEL,
+  questionMode:()=>questionMode(),configuredQuestionMode:()=>configuredQuestionMode(),
+  isTestIdentity,testIdentityKind,isTestClassObject,clientInfo,
+  QUESTION_MODES,SOURCE_STYLE_LABEL,
   TEXTBOOK_VERSIONS,normalizeTextbookVersion,
   textbookVersion:()=>textbookVersion(),textbookVersionLabel,
   setTextbookVersion,applyTextbookVersion,withTextbookVersion,
@@ -29452,6 +29553,44 @@ window.MQ.v7=window.MQ.v9;
     &&aiQuestionAllowed("mixed",true)===true
     &&aiQuestionAllowed("ai",false)===true
     &&aiQuestionAllowed("ai",true)===true,"出題模式檢查失敗");
+  /* 測試帳號一律不使用 AI：guester／testent／測試班級即使設定
+     ai（AI 開關開啟）有效模式仍強制 offline，儲存值不被改動，
+     後端呼叫帶 demo 標記；還原後其他帳號依設定值。 */
+  (function(){
+    const saved={profile,studentSession,tpSession,
+      mode:settings.questionMode};
+    settings.questionMode="ai";
+    profile=null;studentSession=null;
+    tpSession={username:"guester",experience:true};
+    const guesterOk=isTestIdentity()&&testIdentityKind()==="guester"
+      &&questionMode()==="offline"&&configuredQuestionMode()==="ai"
+      &&clientInfo().demo===1&&clientInfo().demoIdentity==="guester";
+    tpSession=null;
+    profile={cls:"800",seat:1,experience:true,
+      joinedClass:{classId:"cls-demo",displayName:"測試用班級"}};
+    const testentOk=isTestIdentity()&&testIdentityKind()==="testent"
+      &&questionMode()==="offline"
+      &&clientInfo({action:"event"}).demo===1;
+    profile={cls:"800",seat:2,
+      joinedClass:tpNormalizeClass({classId:"cls-demo",
+        schoolClass:"800",displayName:"測試用班級",isDemo:true,
+        questionMode:"ai"})};
+    const testClassOk=isTestIdentity()
+      &&testIdentityKind()==="test-class"
+      &&questionMode()==="offline"
+      &&profile.joinedClass.isDemo===true;
+    profile={cls:"810",seat:1,
+      joinedClass:{classId:"cls-real",displayName:"810 班"}};
+    const realOk=!isTestIdentity()&&questionMode()==="ai"
+      &&clientInfo().demo===undefined
+      &&clientInfo({username:"guester"}).demo===1
+      &&clientInfo({account:"testent"}).demoIdentity==="testent";
+    profile=saved.profile;studentSession=saved.studentSession;
+    tpSession=saved.tpSession;settings.questionMode=saved.mode;
+    console.assert(guesterOk&&testentOk&&testClassOk&&realOk,
+      "測試帳號零 AI 呼叫檢查失敗",
+      {guesterOk,testentOk,testClassOk,realOk});
+  })();
   /* AI 參數：所有小節帶 grade/semester/chapter/section/mode，
      八上第 4 章另帶 aCategory，其他小節不帶 */
   const pQuad=buildAiQuestionParams("formula",3,
