@@ -2077,8 +2077,8 @@ body.intro-lock{overflow:hidden}
           <label class="f" for="inParentAccount">家長帳號</label>
           <input type="text" id="inParentAccount" autocomplete="username" placeholder="註冊時自設的帳號">
           <label class="f" for="inParentPassword">密碼</label>
-          <input type="password" id="inParentPassword" autocomplete="current-password" placeholder="首次密碼 parents">
-          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次登入請輸入首次密碼 <b>parents</b>，登入後會請你改成自己的密碼。</div>
+          <input type="password" id="inParentPassword" autocomplete="current-password" placeholder="首次密碼 parents+年級班級，如 parents811">
+          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次登入請輸入首次密碼 <b>parents+年級班級</b>（如八年11班 <b>parents811</b>），登入後會請你改成自己的密碼。</div>
           <div class="err" id="errParentLogin" aria-live="polite"></div>
           <button class="btn primary" id="btnParentLogin" type="button" style="width:100%;margin-top:12px">登入</button>
         </div>
@@ -2097,9 +2097,9 @@ body.intro-lock{overflow:hidden}
             <div><label class="f" for="inParentRegAccount">自設家長帳號 *</label>
               <input type="text" id="inParentRegAccount" autocomplete="username" placeholder="例如 parent.chen"></div>
             <div><label class="f" for="inParentRegPassword">密碼 *</label>
-              <input type="password" id="inParentRegPassword" autocomplete="new-password" placeholder="首次密碼 parents"></div>
+              <input type="password" id="inParentRegPassword" autocomplete="new-password" placeholder="首次密碼 parents+年級班級，如 parents811"></div>
           </div>
-          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次註冊可先用首次密碼 <b>parents</b>，第一次登入後會強制改成自己的密碼（至少 6 碼）。</div>
+          <div class="small muted" style="margin-top:5px;line-height:1.65">第一次註冊請用首次密碼 <b>parents+年級班級</b>（如八年11班 <b>parents811</b>），第一次登入後會強制改成自己的密碼（至少 6 碼）。</div>
           <label class="f" for="inParentClassCode">班級代碼 *</label>
           <input type="text" id="inParentClassCode" class="studentCodeInput" maxlength="8" autocomplete="off"
             placeholder="老師給的班級代碼">
@@ -2135,11 +2135,11 @@ body.intro-lock{overflow:hidden}
         <h3 style="font-weight:900;margin:0 0 4px">🔐 請先改密碼</h3>
         <p class="muted small" style="line-height:1.75;margin:0">
           你目前使用首次密碼，為了保護孩子資料，請改成自己的密碼後才能查看學習狀況。
-          新密碼至少 <b>6 碼</b>，且不得為 <b>parents</b>。
+          新密碼至少 <b>6 碼</b>，且不得為預設密碼 <b>parents+年級班級</b>。
         </p>
         <div class="formGrid">
           <div><label class="f" for="inParentNewPassword">新密碼 *</label>
-            <input type="password" id="inParentNewPassword" autocomplete="new-password" placeholder="至少 6 碼，不得為 parents"></div>
+            <input type="password" id="inParentNewPassword" autocomplete="new-password" placeholder="至少 6 碼，不得為預設密碼"></div>
           <div><label class="f" for="inParentNewPassword2">再次輸入新密碼 *</label>
             <input type="password" id="inParentNewPassword2" autocomplete="new-password" placeholder="再輸入一次"></div>
         </div>
@@ -30035,8 +30035,8 @@ function parentFriendlyError(err,fallback){
     return PARENT_PENDING_TEXT+"，目前還不能使用，請稍後再試。";
   const code=String(err&&(err.code||err.message)||"");
   const map={
-    invalid_credentials:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents。",
-    parent_login_failed:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents。",
+    invalid_credentials:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents+年級班級，如 parents811。",
+    parent_login_failed:"帳號或密碼不正確，請再確認一次；第一次登入密碼是 parents+年級班級，如 parents811。",
     parent_not_found:"找不到這個家長帳號，請確認帳號，或先註冊綁定孩子。",
     username_taken:"這個家長帳號已被使用，請換一個帳號再註冊。",
     account_exists:"這個家長帳號已被使用，請換一個帳號再註冊。",
@@ -30046,8 +30046,8 @@ function parentFriendlyError(err,fallback){
     seat_not_found:"名單中找不到這個座號，請重新讀取名單後再選一次。",
     already_bound:"這位孩子已被綁定；若不是你綁定的，請聯絡任課教師或導師處理。",
     child_already_bound:"這位孩子已被綁定；若不是你綁定的，請聯絡任課教師或導師處理。",
-    weak_password:"密碼太簡單，請至少 6 碼，且不得為 parents。",
-    invalid_password:"密碼不符合規則，請至少 6 碼，且不得為 parents。",
+    weak_password:"密碼太簡單，請至少 6 碼，且不得為預設密碼。",
+    invalid_password:"密碼不符合規則，請至少 6 碼，且不得為預設密碼。",
     parent_unauthorized:"家長登入已失效，請重新登入。",
     unauthorized:"登入已失效，請重新登入。",
     forbidden:"目前身分不能執行這個操作，請確認登入身分與班級。",
@@ -30312,7 +30312,7 @@ async function parentRegister(){
     errEl.textContent="請填寫家長姓名（供老師核對綁定身分）。";return;}
   if(!username){errEl.textContent="請自設家長帳號。";return;}
   if(!password){
-    errEl.textContent="請輸入密碼（第一次註冊可用首次密碼 parents）。";return;}
+    errEl.textContent="請輸入密碼（第一次註冊請用首次密碼 parents+年級班級，如 parents811）。";return;}
   if(!classCode){errEl.textContent="請輸入班級代碼。";return;}
   if(!st){
     errEl.textContent="請先讀取名單並選擇自己的孩子。";return;}
@@ -30331,7 +30331,7 @@ async function parentRegister(){
     $("inParentPassword").value="";
     /* 綁定後直接進學習紀錄：後端有給 token 直接用；
        沒給就以剛註冊的帳密自動登入，不讓家長再登入一次。 */
-    const forceChange=password.toLowerCase()==="parents";
+    const forceChange=/^parents\d+$/.test(password.toLowerCase());
     let entered=false;
     if(data.token){
       entered=await parentEnterAfterAuth(
@@ -30382,7 +30382,7 @@ async function parentLogin(){
   errEl.textContent="";
   if(!username){errEl.textContent="請輸入家長帳號。";return;}
   if(!password){
-    errEl.textContent="請輸入密碼（第一次登入密碼是 parents）。";return;}
+    errEl.textContent="請輸入密碼（第一次登入密碼是 parents+年級班級，如 parents811）。";return;}
   btn.disabled=true;
   try{
     const data=await parentApi(
@@ -30407,8 +30407,8 @@ async function parentChangePassword(){
     errEl.textContent="家長登入已失效，請重新登入。";
     parentShowPanel("auth");parentSetAuthTab(false);return;}
   if(p1.length<6){errEl.textContent="新密碼至少 6 碼。";return;}
-  if(p1.toLowerCase()==="parents"){
-    errEl.textContent="新密碼不得為 parents，請改成自己的密碼。";return;}
+  if(/^parents\d+$/.test(p1.toLowerCase())||p1.toLowerCase()==="parents"){
+    errEl.textContent="新密碼不得為預設密碼，請改成自己的密碼。";return;}
   if(p1!==p2){errEl.textContent="兩次輸入的新密碼不一致。";return;}
   btn.disabled=true;
   try{
