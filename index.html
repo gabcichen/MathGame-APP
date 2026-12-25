@@ -1762,7 +1762,7 @@ body.intro-lock{overflow:hidden}
         </button>
         <button class="homeChoice parent" id="btnHomeParent" type="button">
           <span class="ic">👨‍👩‍👧</span><b>家長登入</b>
-          <span>查看孩子的課堂與自主練習狀況；首次登入須改密碼，預設密碼請依家長登入畫面說明。</span>
+          <span>查看孩子的課堂與自主練習狀況；首次註冊輸入導師給的家長進入代碼綁定班級，首次登入須改密碼。</span>
         </button>
       </div>
       <div class="homeInstallBox">
@@ -2111,12 +2111,20 @@ body.intro-lock{overflow:hidden}
     </div>
     <div class="panel loginPanel">
       <p class="muted" style="line-height:1.8;margin:0">
-        家長自設帳號並填寫<b>真實姓名</b>（供導師核對）。<b>首次登入預設密碼＝parents＋年級＋班級</b>，
-        例如八年11班是 <b>parents811</b>（不是單純 parents）；首次登入後<b>強制改成自己的密碼</b>，
-        改完才能查看孩子的學習狀況。忘記密碼時請找導師重設，重設後同樣回到
-        parents＋年級＋班級，登入後再強制改密碼。
+        家長自設帳號並填寫<b>真實姓名</b>（供導師核對）。首次註冊請輸入導師給的
+        <b>家長進入代碼（英文＋數字共 5 碼，如 AB3K9）</b>，系統會自動綁定孩子班級；
+        <b>首次登入預設密碼＝parents＋年級＋班級</b>，例如八年11班是 <b>parents811</b>
+        （不是單純 parents）；首次登入後<b>強制改成自己的密碼</b>，改完才能查看孩子的學習狀況。
+        沒有家長進入代碼時，也可並行用舊方式：自己選孩子年級／班級（或填舊班級代碼 5 位數字）登入。
+        忘記密碼時請找導師重設，重設後同樣回到 parents＋年級＋班級，登入後再強制改密碼。
       </p>
       <div id="parentLoginForm">
+        <label class="f" for="inParentEntryCode">家長進入代碼（首次註冊填寫；英文＋數字共 5 碼）</label>
+        <input type="text" id="inParentEntryCode" maxlength="5" autocomplete="one-time-code"
+          autocapitalize="characters" spellcheck="false" placeholder="向導師索取，如 AB3K9；已有帳號登入可留空"
+          style="text-transform:uppercase;letter-spacing:.18em;font-weight:900">
+        <p class="small" id="parentEntryHint" style="line-height:1.75;font-weight:800;color:var(--cyan)" aria-live="polite">
+          輸入家長進入代碼即綁定該班；舊班級代碼是 5 位數字、教師邀請碼是 5 個英文字母，請勿混用。</p>
         <div class="formGrid">
           <div><label class="f" for="inParentName">家長真實姓名 *</label>
             <input type="text" id="inParentName" maxlength="20" autocomplete="name" placeholder="例如 陳小明"></div>
@@ -2264,6 +2272,7 @@ body.intro-lock{overflow:hidden}
           <button type="button" class="tpNavBtn" data-tp-section="schedule" aria-pressed="false">🗓️ 課表鎖定</button>
           <button type="button" class="tpNavBtn" data-tp-section="grant" aria-pressed="false">🎁 發放獎勵</button>
           <button type="button" class="tpNavBtn" data-tp-section="teachers" aria-pressed="false">👥 共同教師</button>
+          <button type="button" class="tpNavBtn" data-tp-section="parents" aria-pressed="false">👨‍👩‍👧 家長與手足</button>
           <button type="button" class="tpNavBtn" data-tp-section="archive" aria-pressed="false">🗄️ 封存查詢</button>
           <button type="button" class="tpNavBtn" data-tp-section="more" aria-pressed="false">🧰 更多管理</button>
           <button type="button" class="tpNavBtn" id="btnTeacherManual">📖 教師使用手冊</button>
@@ -2531,6 +2540,19 @@ body.intro-lock{overflow:hidden}
             <h3>👥 班級教師成員與邀請</h3>
             <div id="teacherClassTeachers"><p class="muted small" style="line-height:1.75;margin:0">尚未選擇班級。</p></div>
             <div id="teacherClassInvites"></div>
+          </div>
+        </div>
+        <div class="tpSection" data-tp-section-panel="parents">
+          <div class="teacherCard" id="tpParentsCard">
+            <h3>👨‍👩‍👧 家長與手足（導師模式）</h3>
+            <p class="muted small" style="line-height:1.8;margin:0">
+              把下方「家長進入代碼」私下給本班家長：家長首次註冊輸入代碼即綁定本班，
+              不必再自己選年級／班級。代碼為<b>英文＋數字共 5 碼</b>（如 AB3K9），
+              與學生用的班級代號（5 位數字）、教師邀請碼（5 個英文字母）刻意區隔，避免混用。
+              手足／雙胞胎綁定由導師核對後處理，家長不能自行更動已綁定的孩子班級。</p>
+            <div id="tpParentEntryWrap" style="margin-top:12px">
+              <p class="muted small" style="line-height:1.75;margin:0">先建立或點選一個班級。</p>
+            </div>
           </div>
         </div>
         <div class="tpSection" data-tp-section-panel="archive">
@@ -3198,91 +3220,107 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
           del(k){try{localStorage.removeItem(k);}catch(e){}}};
 let profile=LS.get("mq_profile",null);              // {cls,seat,nick,real,heroId,classCode,...}
 /* ================================================================
-   更新公告橫幅（前端推送，後端不需改）
-   規則：只有重大更新才顯示橫幅——小更新或後端更新不要提，
+   更新公告橫幅（前端推送，後端不需改）— 分層顯示
+   規則：只有重大更新才顯示——小更新或後端更新不要提，
    major 設 false（或不加這一筆）就不會顯示。
    之後每次重大更新：在 UPDATE_RELEASES 最前面加一筆，
    version 用日期版號（如 "2026.12.25"，同一天第二次用
    "2026.12.25.2"），major:true，items 每項標 aud 對象：
-   student 學生／teacher 任課班級管理者／mentor 導師／
-   parent 家長／admin 系統管理者／home 首頁（未登入公開訊息，
-   只放不涉及內部設定的項目）。
-   橫幅只出現在對象畫面最上方；關閉即記已讀（本機
-   mq_update_seen_v1，依版號＋對象＋帳號），同版不重複跳；
-   新版號自動再跳。只顯示最新一筆未讀重大更新。
+   all 所有人（只放首頁登入畫面最上方）／student 學生／
+   teacher 任課班級管理者／mentor 導師（家長與手足頁）／
+   parent 家長（家長登入頁）／admin 系統管理者（更多管理頁）。
+   角色訊息只出現在該角色畫面最上方，不出現在首頁，
+   也不混進其他角色畫面；同一項目要給多個角色就列多個 aud，
+   會在各角色畫面分別顯示、分別記已讀。
+   關閉即記已讀（本機 mq_update_seen_v1，依版號＋對象＋帳號），
+   同版同對象不重複跳；新版號自動再跳。
+   每個對象只顯示其最新一筆未讀重大更新。
    ================================================================ */
 const UPDATE_RELEASES=[
+  {version:"2026.12.25.2",date:"2026-12-25",major:true,title:"📣 重大更新公告",items:[
+    {aud:["all"],
+     text:"更新公告改為分層顯示：所有人都要知道的訊息放在首頁最上方，學生／任課／導師／家長／系統管理者的訊息只出現在各自畫面，關閉後同一版不再重複跳出。"},
+    {aud:["parent"],
+     text:"家長註冊改用「家長進入代碼」（英文＋數字共 5 碼，如 AB3K9）：輸入導師給的代碼即自動綁定孩子班級，不必再自己選年級／班級；沒有代碼時仍可並行用舊方式（選年級／班級或填舊班級代碼 5 位數字）。"},
+    {aud:["mentor"],
+     text:"導師模式新增「家長與手足」頁：可查看與重新產生本班家長進入代碼（英文＋數字共 5 碼），私下給家長即可綁定本班；與班級代號 5 位數字、教師邀請碼 5 個英文字母區隔。後端 v9.3 尚待同步，跨裝置認碼需後端更新後才生效，畫面會標示待同步狀態。"},
+    {aud:["teacher"],
+     text:"家長進入代碼由導師在「家長與手足」頁管理（英文＋數字共 5 碼），與學生班級代號（5 位數字）、教師邀請碼（5 個英文字母）分開，任課教師不用處理家長註冊。"}
+  ]},
   {version:"2026.12.25",date:"2026-12-25",major:true,title:"📣 重大更新公告",items:[
-    {aud:["home","parent","teacher","mentor","admin"],
+    {aud:["parent"],
      text:"家長登入上線：家長可自設帳號、填真實姓名，首次登入後改成自己的密碼，即可查看孩子課堂與自主練習狀況（預設密碼請依家長登入畫面說明或向導師確認）。"},
-    {aud:["mentor","teacher","admin"],
+    {aud:["mentor"],
      text:"導師功能上線：導師可看全班／個別學習紀錄、體驗遊玩、核銷／刪減實質獎勵卡、幫學生補血（扣經驗值，不足先欠著）、設定雙胞胎綁定，並管理家長帳號（核對真實姓名、解除／剔除、忘記密碼重設）。"},
     {aud:["admin"],key:"ai-switch",
      text:"AI 開關改放系統管理者介面，預設關閉：魔王題出題來源由系統管理者統一管理，一般授課教師不用再處理。"},
-    {aud:["teacher","mentor"],key:"ai-switch",
+    {aud:["teacher"],key:"ai-switch",
      text:"魔王題 AI 出題改由系統管理者統一開關（預設關閉），授課教師不用再管理出題來源。"},
-    {aud:["student","teacher","mentor","admin"],
+    {aud:["student","teacher"],
      text:"預生成題組：選定練習範圍後預先生成基礎練習 500 題＋魔王題 50 題，逐題驗算、正解位置平均分散，練習更順暢。"},
-    {aud:["student","teacher","mentor","admin"],
+    {aud:["student","teacher"],
      text:"全身格鬥戰鬥畫面：英雄與怪物改為全身大圖左右對峙，答對衝刺攻擊、怪物受擊擊退，答錯怪物衝刺反擊；題目與選項維持同屏。"},
-    {aud:["home","student","teacher","mentor","parent","admin"],
+    {aud:["all"],
      text:"平板一屏：畫面會隨視窗大小自適應，平板上戰鬥畫面一屏看完，不用一直上下拉。"}
   ]}
 ];
-const UPDATE_AUD_LABEL={home:"首頁",student:"學生",teacher:"任課班級管理者",
-  mentor:"導師",parent:"家長",admin:"系統管理者"};
+const UPDATE_AUD_LABEL={all:"所有人",home:"所有人",student:"學生",
+  teacher:"任課班級管理者",mentor:"導師",parent:"家長",
+  admin:"系統管理者"};
+/* 目前畫面對應的公告對象（單一）：首頁=all；學生畫面=student；
+   家長登入頁=parent；教師入口依分頁分層——家長與手足頁=mentor、
+   更多管理頁（系統管理者帳號）=admin、其餘（含未登入）=teacher。
+   戰鬥／結算等畫面回 "" 不打擾。 */
 function updateAudience(){
   const scr=document.querySelector(".screen.active");
   const id=scr?scr.id.replace(/^scr-/,""):"home";
-  if(id==="home")return["home"];
-  if(id==="student-login"||id==="lobby"||id==="create")return["student"];
-  if(id==="parent-login")return["parent"];
+  if(id==="home")return"all";
+  if(id==="student-login"||id==="lobby"||id==="create")return"student";
+  if(id==="parent-login")return"parent";
   if(id==="teacher"){
-    let tpS=null,tpC=[];
-    try{tpS=tpSession;tpC=tpClasses;}catch(e){}
-    if(!tpS)return["teacher"];
-    const aud=[];
-    if(tpS.isAdmin||tpS.systemAdmin||tpS.role==="admin"
-       ||tpS.scope==="admin")aud.push("admin");
-    const roles=(tpC||[])
-      .map(c=>String(c.myRole||""));
-    if(roles.includes("owner")||!roles.length)aud.push("teacher");
-    if(roles.includes("co_teacher")||roles.includes("mentor"))aud.push("mentor");
-    return aud.length?aud:["teacher"];
+    let tpS=null,sec="";
+    try{tpS=tpSession;sec=tpCurrentSection;}catch(e){}
+    if(tpS&&sec==="parents")return"mentor";
+    if(tpS&&sec==="more"&&(tpS.isAdmin||tpS.systemAdmin
+       ||tpS.role==="admin"||tpS.scope==="admin"))return"admin";
+    return"teacher";
   }
-  return[]; /* 戰鬥／結算等畫面不打擾 */
+  return"";
 }
 function updateWho(aud){
   try{
-    if(aud.includes("student")&&profile)
+    if(aud==="student"&&profile)
       return "s:"+String(profile.cls||"")+"-"+String(profile.seat||"");
-    if(aud.includes("teacher")||aud.includes("mentor")||aud.includes("admin")){
+    if(aud==="teacher"||aud==="mentor"||aud==="admin"){
       let u="";try{u=tpSession&&tpSession.username;}catch(e){}
       if(u)return "t:"+u;}
     let ps=null;try{ps=parentSession;}catch(e){}
-    if(aud.includes("parent")&&ps)
-      return "p:"+ps;
+    if(aud==="parent"&&ps)return "p:"+ps;
   }catch(e){}
   return "guest";
+}
+function updateItemForAud(item,aud){
+  return (item.aud||[]).some(a=>a===aud||(aud==="all"&&a==="home"));
 }
 function renderUpdateBanner(){
   const box=$("updateBanner");if(!box)return;
   if(document.body.classList.contains("manual-standalone")){
     box.className="";box.innerHTML="";return;}
   const aud=updateAudience();
-  if(!aud.length){box.className="";box.innerHTML="";return;}
+  if(!aud){box.className="";box.innerHTML="";return;}
   const seen=LS.get("mq_update_seen_v1",{});
+  const who=updateWho(aud);
   const rel=UPDATE_RELEASES.find(r=>r.major===true
-    &&r.items.some(it=>it.aud.some(a=>aud.includes(a)))
-    &&!seen[r.version+"|"+aud.slice().sort().join(",")+"|"+updateWho(aud)]);
+    &&r.items.some(it=>updateItemForAud(it,aud))
+    &&!seen[r.version+"|"+aud+"|"+who]);
   if(!rel){box.className="";box.innerHTML="";return;}
   const seenKey=new Set();
-  const items=rel.items.filter(it=>it.aud.some(a=>aud.includes(a)))
+  const items=rel.items.filter(it=>updateItemForAud(it,aud))
     .filter(it=>!it.key||(seenKey.has(it.key)?false:(seenKey.add(it.key),true)));
-  const audLabel=aud.map(a=>UPDATE_AUD_LABEL[a]||a).join("／");
+  box.dataset.aud=aud;
   box.innerHTML=`<div class="ubHead"><span class="ubTitle">${esc(rel.title)}</span>`
     +`<span class="ubVer">v${esc(rel.version)}</span>`
-    +`<span class="ubAud">${esc(audLabel)}</span>`
+    +`<span class="ubAud">${esc(UPDATE_AUD_LABEL[aud]||aud)}</span>`
     +`<button class="ubClose" type="button" data-update-close aria-label="關閉更新公告">✕</button></div>`
     +`<ul>${items.map(it=>`<li>${esc(it.text)}</li>`).join("")}</ul>`
     +`<div class="ubFoot"><button class="btn primary small" type="button" data-update-close>知道了，不再顯示</button></div>`;
@@ -3290,9 +3328,9 @@ function renderUpdateBanner(){
   box.querySelectorAll("[data-update-close]").forEach(b=>
     b.addEventListener("click",()=>{
       const seenNow=LS.get("mq_update_seen_v1",{});
-      seenNow[rel.version+"|"+aud.slice().sort().join(",")+"|"+updateWho(aud)]=Date.now();
+      seenNow[rel.version+"|"+aud+"|"+who]=Date.now();
       const keys=Object.keys(seenNow);
-      if(keys.length>60)keys.slice(0,keys.length-60).forEach(k=>delete seenNow[k]);
+      if(keys.length>80)keys.slice(0,keys.length-80).forEach(k=>delete seenNow[k]);
       LS.set("mq_update_seen_v1",seenNow);
       if(typeof sfx!=="undefined"&&sfx.click)sfx.click();
       renderUpdateBanner();
@@ -11133,6 +11171,130 @@ $("menuBoard").addEventListener("click",()=>{sfx.click();openModal("modalBoard")
 $("menuProfile").addEventListener("click",()=>{sfx.click();renderProfile();openModal("modalProfile");});
 $("menuCards").addEventListener("click",()=>{sfx.click();renderCards();openModal("modalCards");});
 $("menuTitles").addEventListener("click",()=>{sfx.click();renderTitleWall();openModal("modalTitles");});
+/* ---------- 家長進入代碼（導師發給家長，註冊即綁定班級） ----------
+   格式：英文＋數字共 5 碼（如 AB3K9），必須同時含英文字母與數字，
+   與學生班級代號（5 位數字）、教師邀請碼（5 個英文字母）區隔，
+   三種代碼光看格式就能分辨，不會混用。
+   後端契約（待同步）：現行後端 v9.3 尚無此功能，前端先在本機
+   登記（mq_parent_entry_codes_v1）並標示「待同步」；後端更新後
+   teacher_parent_entry_code_regenerate（token,classId,
+   parentEntryCode）保存代碼、parent_entry_code_resolve
+   （parentEntryCode）回傳班級，跨裝置家長註冊即可認碼。
+   同裝置（導師產生、家長在同一瀏覽器註冊）現在就能綁定；
+   跨裝置在後端同步前，家長可並行用舊方式（年級／班級或
+   舊班級代碼 5 位數字）登入，畫面會提示。 */
+const PARENT_ENTRY_RE=/^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{5}$/;
+function normalizeParentEntryCode(v){
+  return String(v||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function isParentEntryCode(v){return PARENT_ENTRY_RE.test(normalizeParentEntryCode(v));}
+function parentEntryCodeKind(v){
+  const code=normalizeParentEntryCode(v);
+  if(!code)return"empty";
+  if(PARENT_ENTRY_RE.test(code))return"parent";
+  if(/^\d{5}$/.test(code))return"class";       /* 舊班級代碼 */
+  if(/^[A-Z]{5}$/.test(code))return"invite";    /* 教師邀請碼 */
+  return"invalid";
+}
+function generateParentEntryCode(exclude){
+  const letters="ABCDEFGHJKLMNPQRSTUVWXYZ"; /* 去掉易混淆 I、O */
+  const digits="23456789";                  /* 去掉易混淆 0、1 */
+  const taken=new Set((exclude||[]).map(normalizeParentEntryCode));
+  const rnd=n=>{
+    try{
+      if(window.crypto&&crypto.getRandomValues){
+        const buf=new Uint32Array(1);crypto.getRandomValues(buf);
+        return buf[0]%n;}
+    }catch(e){}
+    return Math.floor(Math.random()*n);};
+  for(let attempt=0;attempt<200;attempt++){
+    const chars=[letters[rnd(letters.length)],digits[rnd(digits.length)]];
+    const pool=letters+digits;
+    while(chars.length<5)chars.push(pool[rnd(pool.length)]);
+    for(let i=chars.length-1;i>0;i--){
+      const j=rnd(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
+    const code=chars.join("");
+    if(PARENT_ENTRY_RE.test(code)&&!taken.has(code))return code;
+  }
+  return "";
+}
+function parentEntryRegistry(){
+  const reg=LS.get("mq_parent_entry_codes_v1",null);
+  return reg&&typeof reg==="object"&&reg.byClass&&typeof reg.byClass==="object"
+    ?reg:{byClass:{}};
+}
+function parentEntryClassKey(cls){
+  if(!cls)return"";
+  return String(cls.classId||"")
+    ||(String(cls.schoolClass||"")+"|"+String(cls.schoolYear||""));
+}
+function parentEntrySave(cls,code,source){
+  const clean=normalizeParentEntryCode(code);
+  if(!cls||!PARENT_ENTRY_RE.test(clean))return null;
+  const reg=parentEntryRegistry();
+  const rec={code:clean,classId:String(cls.classId||""),
+    schoolClass:String(cls.schoolClass||""),
+    grade:Number(cls.grade)||gradeFromClass(cls.schoolClass),
+    classNumber:Number(cls.classNumber)
+      ||Number(String(cls.schoolClass||"").slice(1))||0,
+    displayName:String(cls.displayName||""),
+    joinCode:String(cls.joinCode||""),
+    schoolYear:cls.schoolYear||"",source:source||"local",
+    updatedAt:Date.now()};
+  reg.byClass[parentEntryClassKey(cls)]=rec;
+  LS.set("mq_parent_entry_codes_v1",reg);
+  return rec;
+}
+function parentEntryForClass(cls){
+  if(!cls)return null;
+  if(isParentEntryCode(cls.parentEntryCode))
+    return parentEntrySave(cls,cls.parentEntryCode,"backend")
+      ||{code:normalizeParentEntryCode(cls.parentEntryCode),source:"backend"};
+  const reg=parentEntryRegistry();
+  return reg.byClass[parentEntryClassKey(cls)]||null;
+}
+function parentEntryLookup(code){
+  const clean=normalizeParentEntryCode(code);
+  if(!PARENT_ENTRY_RE.test(clean))return null;
+  const reg=parentEntryRegistry();
+  return Object.values(reg.byClass).find(r=>r&&r.code===clean)||null;
+}
+function parentEntryLookupJoinCode(joinCode){
+  const code=String(joinCode||"").trim();
+  if(!/^\d{5}$/.test(code))return null;
+  const reg=parentEntryRegistry();
+  return Object.values(reg.byClass).find(r=>r&&r.joinCode===code)||null;
+}
+/* 後端同步後跨裝置認碼；v9.3 未支援時回 null，前端提示待同步
+   與舊方式並行，不假裝綁定成功。 */
+async function parentEntryResolveBackend(code){
+  if(!settings.gasUrl||!isParentEntryCode(code))return null;
+  try{
+    const data=await backendPost(
+      {action:"parent_entry_code_resolve",
+       parentEntryCode:normalizeParentEntryCode(code)},8000);
+    if(!data||data.ok!==true)return null;
+    const c=data.class||data;
+    const grade=Number(c.grade)||gradeFromClass(c.schoolClass||c.classCode);
+    const classNumber=Number(c.classNumber)
+      ||Number(String(c.schoolClass||c.classCode||"").slice(1))||0;
+    if(!(grade>=7&&grade<=9&&classNumber>=1))return null;
+    const rec={code:normalizeParentEntryCode(code),
+      classId:String(c.classId||c.id||""),
+      schoolClass:String(c.schoolClass||c.classCode||grade+String(classNumber).padStart(2,"0")),
+      grade,classNumber,displayName:String(c.displayName||""),
+      joinCode:String(c.joinCode||""),schoolYear:c.schoolYear||"",
+      source:"backend",updatedAt:Date.now()};
+    const reg=parentEntryRegistry();
+    reg.byClass[rec.classId||(rec.schoolClass+"|"+rec.schoolYear)]=rec;
+    LS.set("mq_parent_entry_codes_v1",reg);
+    return rec;
+  }catch(e){return null;}
+}
+function parentEntryBoundText(rec){
+  return rec.grade+"年"+rec.classNumber+"班"
+    +(rec.displayName?"（"+rec.displayName+"）":"");
+}
+
 /* ---------- 家長登入：預設密碼 parents＋年級＋班級，首次強制改密碼 ---------- */
 function parentDefaultPassword(grade,cls){return "parents"+String(grade)+String(cls);}
 function parentPassHash(s){let h=5381;const t="mq-parent:"+String(s);
@@ -11145,11 +11307,36 @@ function updateParentDefaultHint(){
     ?"首次登入預設密碼："+parentDefaultPassword(g,c)+"（parents＋"+g+"年級＋"+c+"班）；登入後強制改密碼。"
     :"首次登入預設密碼：parents＋年級＋班級（例如八年11班 parents811）；登入後強制改密碼。";
 }
+function updateParentEntryHint(){
+  const input=$("inParentEntryCode"),hint=$("parentEntryHint");
+  if(!input||!hint)return;
+  const kind=parentEntryCodeKind(input.value);
+  if(kind==="empty"){
+    hint.textContent="輸入家長進入代碼即綁定該班；舊班級代碼是 5 位數字、教師邀請碼是 5 個英文字母，請勿混用。";
+    return;}
+  if(kind==="invite"){
+    hint.textContent="⚠️ 這看起來是教師邀請碼（5 個英文字母），家長請向導師索取家長進入代碼（英文＋數字共 5 碼，如 AB3K9）。";
+    return;}
+  if(kind==="class"){
+    const rec=parentEntryLookupJoinCode(input.value);
+    hint.textContent=rec
+      ?"✅ 舊班級代碼對應 "+parentEntryBoundText(rec)+"，登入時會綁定該班（並行相容舊代碼）。"
+      :"這是舊班級代碼（5 位數字）：請再確認下方孩子年級／班級，登入時一併綁定（並行相容舊代碼）；新家長建議改用導師給的家長進入代碼。";
+    return;}
+  if(kind==="invalid"){
+    hint.textContent="⚠️ 家長進入代碼是英文＋數字共 5 碼（如 AB3K9），請檢查後再輸入。";
+    return;}
+  const rec=parentEntryLookup(input.value);
+  hint.textContent=rec
+    ?"✅ 家長進入代碼對應 "+parentEntryBoundText(rec)+"，註冊登入即綁定該班。"
+    :"家長進入代碼格式正確；登入時會確認綁定班級（後端 v9.3 尚待同步，跨裝置認碼需後端更新後才生效）。";
+}
 function openParentLogin(){
   $("parentLoginForm").style.display="";
   $("parentMustChange").style.display="none";
   $("parentDone").style.display="none";
   $("errParentLogin").textContent="";updateParentDefaultHint();
+  updateParentEntryHint();
   showScreen("parent-login");
 }
 function showParentMustChange(def){
@@ -11164,7 +11351,8 @@ function showParentDone(rec){
   $("parentMustChange").style.display="none";
   $("parentDone").style.display="";
   $("parentDoneSummary").textContent="✅ "+rec.name+"（"+rec.account+"）已登入，孩子班級："
-    +rec.grade+"年"+rec.cls+"班。";
+    +rec.grade+"年"+rec.cls+"班"
+    +(rec.parentEntryCode?"（已用家長進入代碼綁定）":"")+"。";
   if(typeof renderUpdateBanner==="function")renderUpdateBanner();
 }
 $("btnHomeParent").addEventListener("click",()=>{sfx.click();openParentLogin();});
@@ -11172,11 +11360,45 @@ $("btnParentLoginBack").addEventListener("click",()=>{sfx.click();showScreen("ho
 ["inParentGrade","inParentClass"].forEach(id=>{
   $(id).addEventListener("input",updateParentDefaultHint);
   $(id).addEventListener("change",updateParentDefaultHint);});
-$("btnParentLogin").addEventListener("click",()=>{
+$("inParentEntryCode").addEventListener("input",()=>{
+  const el=$("inParentEntryCode");
+  el.value=normalizeParentEntryCode(el.value);
+  updateParentEntryHint();});
+$("btnParentLogin").addEventListener("click",async()=>{
   const name=$("inParentName").value.trim(),account=$("inParentAccount").value.trim();
-  const grade=$("inParentGrade").value,cls=parseInt($("inParentClass").value,10);
+  let grade=$("inParentGrade").value,cls=parseInt($("inParentClass").value,10);
   const pass=$("inParentPassword").value,err=$("errParentLogin");
-  if(!name||!account||!(cls>=1)||!pass){err.textContent="請填家長姓名、帳號、孩子年級班級與密碼。";return;}
+  const codeRaw=$("inParentEntryCode").value;
+  const kind=parentEntryCodeKind(codeRaw);
+  err.textContent="";
+  if(!name||!account||!pass){err.textContent="請填家長姓名、帳號與密碼。";return;}
+  let bound=null,legacyJoinCode="";
+  if(kind==="invite"){
+    err.textContent="這是教師邀請碼（5 個英文字母），不是家長進入代碼；請向導師索取英文＋數字共 5 碼的家長進入代碼（如 AB3K9）。";
+    return;}
+  if(kind==="invalid"){
+    err.textContent="家長進入代碼是英文＋數字共 5 碼（如 AB3K9）；舊班級代碼則是 5 位數字，請檢查後再輸入。";
+    return;}
+  if(kind==="parent"){
+    bound=parentEntryLookup(codeRaw)
+      ||await parentEntryResolveBackend(codeRaw);
+    if(!bound){
+      err.textContent="這組家長進入代碼目前無法確認綁定班級（後端 v9.3 尚待同步，跨裝置認碼需後端更新後才生效）。"
+        +"請向導師確認代碼，或先清空代碼欄位，改用舊方式選孩子年級／班級登入（並行相容）。";
+      return;}
+  }else if(kind==="class"){
+    legacyJoinCode=normalizeParentEntryCode(codeRaw);
+    bound=parentEntryLookupJoinCode(legacyJoinCode);
+    if(!bound&&!(cls>=1)){
+      err.textContent="這是舊班級代碼（5 位數字），請再選孩子年級／班級後登入（並行相容舊代碼）。";
+      return;}
+  }
+  if(bound){
+    grade=String(bound.grade);cls=bound.classNumber;
+    $("inParentGrade").value=grade;$("inParentClass").value=cls;
+    updateParentDefaultHint();updateParentEntryHint();
+  }
+  if(!(cls>=1)){err.textContent="請填孩子年級班級，或輸入家長進入代碼自動綁定。";return;}
   const def=parentDefaultPassword(grade,cls);
   const accounts=LS.get("mq_parent_accounts_v1",{});
   let rec=accounts[account];
@@ -11184,11 +11406,23 @@ $("btnParentLogin").addEventListener("click",()=>{
     if(pass!==def){err.textContent="首次登入請用預設密碼 "+def
       +"（parents＋年級＋班級），不是單純 parents。";return;}
     rec={name,account,grade,cls,passHash:parentPassHash(def),mustChange:true,
+      parentEntryCode:bound?bound.code:"",
+      classId:bound?bound.classId:"",
+      schoolClass:bound?bound.schoolClass:"",
+      joinCode:legacyJoinCode||(bound?bound.joinCode:""),
       createdAt:Date.now(),lastLoginAt:Date.now(),loginCount:1};
     accounts[account]=rec;LS.set("mq_parent_accounts_v1",accounts);
   }else{
     if(rec.passHash!==parentPassHash(pass)){err.textContent="帳號或密碼不正確；忘記密碼請找導師重設為 "+def+"。";return;}
+    if(bound&&(String(rec.grade)!==String(grade)||Number(rec.cls)!==cls)){
+      err.textContent="此家長帳號已綁定 "+rec.grade+"年"+rec.cls
+        +"班，與代碼對應的 "+grade+"年"+cls+"班不同；如需修正請找導師處理。";
+      return;}
     rec.name=name;rec.grade=grade;rec.cls=cls;
+    if(bound&&!rec.parentEntryCode){
+      rec.parentEntryCode=bound.code;rec.classId=bound.classId;
+      rec.schoolClass=bound.schoolClass;}
+    if(legacyJoinCode&&!rec.joinCode)rec.joinCode=legacyJoinCode;
     rec.lastLoginAt=Date.now();rec.loginCount=(rec.loginCount||0)+1;
     accounts[account]=rec;LS.set("mq_parent_accounts_v1",accounts);
   }
@@ -18166,13 +18400,13 @@ function tpApplyExperienceUI(){
       建立真實班級、邀請真實教師、轉班、封存查詢等超出測試班級的功能已停用。</div>`:"";
   document.querySelectorAll("[data-exp-hide]").forEach(el=>{
     el.style.display=exp?"none":"";});
-  ["teachers","archive","schedule"].forEach(sec=>{
+  ["teachers","parents","archive","schedule"].forEach(sec=>{
     const btn=document.querySelector(`[data-tp-section="${sec}"]`);
     if(btn)btn.style.display=exp?"none":"";
     const panel=document.querySelector(`[data-tp-section-panel="${sec}"]`);
     if(panel&&exp)panel.classList.remove("sel");
   });
-  if(exp&&["teachers","archive","schedule"].includes(tpCurrentSection))
+  if(exp&&["teachers","parents","archive","schedule"].includes(tpCurrentSection))
     tpSetSection("overview");
   ["btnTpSaveProfile","btnTpSettingsLoad","btnTpSettingsSave",
    "btnTpChangePass"].forEach(id=>{
@@ -18200,7 +18434,7 @@ let tpClassExistsNotice="";
 let tpLocalRoleSel="barrierMentor",tpRegRoleSel="barrierMentor",tpRoleSel="barrierMentor";
 let tpCurrentSection="overview";
 const TP_SECTIONS=["overview","addSeat","passwords","stats","student",
-  "assign","schedule","grant","teachers","archive","more"];
+  "assign","schedule","grant","teachers","parents","archive","more"];
 function tpSetSection(name){
   tpCurrentSection=TP_SECTIONS.includes(name)?name:"overview";
   document.querySelectorAll("[data-tp-section]").forEach(b=>{
@@ -18212,6 +18446,9 @@ function tpSetSection(name){
       el.dataset.tpSectionPanel===tpCurrentSection);});
   if(tpCurrentSection==="schedule")tpRenderSchedule();
   if(tpCurrentSection==="stats")tpRenderSessionStatsPicker(true);
+  if(tpCurrentSection==="parents")tpRenderParentEntry();
+  /* 公告分層：切換分頁即切換對象（導師／任課／系統管理者） */
+  if(typeof renderUpdateBanner==="function")renderUpdateBanner();
 }
 function tpRenderUpgradeBanner(){
   const el=$("tpUpgradeBanner");if(!el)return;
@@ -18245,6 +18482,101 @@ function tpRenderClassCodeHero(){
   </div>`;
   const btn=$("btnTpRegenCodeHero");
   if(btn)btn.addEventListener("click",tpRegenerateCode);
+}
+/* ---------- 導師模式：家長與手足（家長進入代碼） ---------- */
+function tpRenderParentEntry(){
+  const el=$("tpParentEntryWrap");if(!el)return;
+  const cls=tpSelectedClass();
+  if(!cls){
+    el.innerHTML=`<p class="muted small" style="line-height:1.75;margin:0">
+      尚未建立或點選班級。先在上方授課班級點選本班，再產生家長進入代碼。</p>`;
+    return;}
+  const rec=parentEntryForClass(cls);
+  const synced=!!(rec&&rec.source==="backend");
+  const backendMode=!!(tpSession&&tpSession.mode==="backend"
+    &&!tpIsExperience());
+  el.innerHTML=`<div class="tpClassCodeHero">
+    <div class="small muted" style="font-weight:900">${esc(cls.displayName||cls.schoolClass)}
+      （${esc(cls.schoolClass)} 班）家長進入代碼・私下給本班家長，首次註冊輸入即綁定本班</div>
+    <div class="tpClassCodeBig">${esc(rec?rec.code:"—")}</div>
+    ${rec?"":`<div class="small" style="font-weight:800">
+      本班尚未產生家長進入代碼，按下方按鈕產生一組英文＋數字共 5 碼。</div>`}
+    <div class="small muted" style="line-height:1.75">
+      格式區隔：家長進入代碼＝英文＋數字（如 AB3K9）；學生班級代號＝5 位數字
+      （目前 ${esc(cls.joinCode||"—")}）；教師邀請碼＝5 個英文字母。
+      重新產生後舊代碼立即失效，必須通知尚未註冊的家長改用新代碼；
+      已綁定家長帳號不受影響。</div>
+    <div class="small" style="line-height:1.75;font-weight:800;margin-top:6px">
+      ${synced?"✅ 已同步後端：家長在任何裝置輸入代碼都能綁定本班。"
+        :backendMode
+          ?"⚠️ 後端 v9.3 相容提示：家長進入代碼尚待後端同步，目前先登記在本機；同裝置註冊可綁定，跨裝置認碼需後端更新後才生效。同步前家長也可並行用舊方式（年級／班級或舊班級代碼）登入。"
+          :"🧪 本機示範登記（未同步）：家長在同一瀏覽器註冊可綁定本班；正式使用需後端同步後跨裝置認碼。"}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+      <button type="button" class="btn ${rec?"ghost":"primary"} small"
+        id="btnTpRegenParentEntry">${rec?"重新產生家長進入代碼":"產生家長進入代碼"}</button>
+      ${rec?`<button type="button" class="btn ghost small"
+        id="btnTpCopyParentEntry">複製家長進入代碼</button>`:""}
+    </div>
+  </div>
+  <p class="muted small" style="line-height:1.8;margin:12px 0 0">
+    👨‍👩‍👧‍👦 手足／雙胞胎：家長帳號綁定班級後，孩子與手足的對應由導師核對真實姓名後處理，
+    家長不能自行更動；每位學生最多兩位家長登入。</p>`;
+  const regen=$("btnTpRegenParentEntry");
+  if(regen)regen.addEventListener("click",tpRegenerateParentEntry);
+  const copy=$("btnTpCopyParentEntry");
+  if(copy&&rec)copy.addEventListener("click",async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(rec.code);ok=true;}catch(e){}
+    toast(ok?"家長進入代碼已複製；請私下給本班家長。"
+      :"無法自動複製，請手動抄下代碼私下給家長。",4600);});
+}
+async function tpRegenerateParentEntry(){
+  const cls=tpSelectedClass();if(!cls)return;
+  if(tpIsExperience()){
+    toast("體驗模式不能產生正式家長進入代碼。",4600);return;}
+  const existing=parentEntryForClass(cls);
+  const doRegen=async()=>{
+    const reg=parentEntryRegistry();
+    const taken=Object.values(reg.byClass).map(r=>r&&r.code)
+      .concat(tpClasses.map(c=>c.joinCode));
+    const code=generateParentEntryCode(taken);
+    if(!code){toast("產生家長進入代碼失敗，請再按一次。",4600);return;}
+    let source="local",synced=false;
+    if(tpSession&&tpSession.mode==="backend"){
+      try{
+        const data=await v9Post({
+          action:"teacher_parent_entry_code_regenerate",
+          token:tpSession.token,classId:cls.classId,
+          parentEntryCode:code});
+        if(data&&data.ok===true){
+          const serverCode=normalizeParentEntryCode(
+            data.parentEntryCode||data.code
+            ||(data.class&&(data.class.parentEntryCode||data.class.parentCode)));
+          if(isParentEntryCode(serverCode)){
+            parentEntrySave(cls,serverCode,"backend");
+            cls.parentEntryCode=serverCode;synced=true;
+          }else{
+            parentEntrySave(cls,code,"backend");
+            cls.parentEntryCode=code;synced=true;
+          }
+          source="backend";
+        }
+      }catch(e){/* v9.3 未支援：保留本機登記並標示待同步 */}
+    }
+    if(!synced)parentEntrySave(cls,code,source);
+    tpRenderParentEntry();
+    toast(synced
+      ?"🔑 家長進入代碼："+parentEntryForClass(cls).code
+        +"（已同步後端）。舊代碼已失效，請私下通知尚未註冊的家長。"
+      :"🔑 家長進入代碼："+code
+        +"（本機登記，後端 v9.3 待同步）。舊代碼已失效，請私下通知尚未註冊的家長。",
+      6800);
+  };
+  if(existing)askConfirm("重新產生家長進入代碼",
+    "舊家長進入代碼將立即失效，尚未註冊的家長必須改用新代碼；"
+    +"已綁定的家長帳號不受影響。確定重新產生嗎？",
+    "重新產生代碼",doRegen);
+  else doRegen();
 }
 function tpRenderOverview(){
   const el=$("tpOverview");if(!el)return;
@@ -18610,6 +18942,9 @@ function tpSessionFromAuth(data,fallbackUsername){
     username:String(account.username||fallbackUsername||""),
     nickname:String(account.nickname||account.username||fallbackUsername||""),
     heroRole:String(account.heroRole||"barrierMentor"),
+    isAdmin:!!(data.isAdmin||account.isAdmin),
+    systemAdmin:!!(data.systemAdmin||account.systemAdmin),
+    role:String(data.role||account.role||""),
     token:data&&data.token?String(data.token):"",
     scope,mustChangePassword:scope==="password_change_only"
       ||!!account.mustChangePassword||!!(data&&data.mustChangePassword),
@@ -18627,6 +18962,8 @@ function tpSaveSession(){
       expiresAt:tpSession.expiresAt||"",
       mustChangePassword:!!tpSession.mustChangePassword,
       experience:!!tpSession.experience,
+      isAdmin:!!tpSession.isAdmin,systemAdmin:!!tpSession.systemAdmin,
+      role:tpSession.role||"",scope:tpSession.scope||"",
       settingsRevision:tpSession.settingsRevision,
       gasUrl:settings.gasUrl||""}));
     else sessionStorage.removeItem("mq_teacherPortalSession");
@@ -19274,6 +19611,10 @@ function tpNormalizeClass(c){
     expectedGraduationSchoolYear:normalizeSchoolYearValue(
       c.expectedGraduationSchoolYear),
     myRole:String(c.role||c.myRole||c.classRole||c.teacherRole||""),
+    parentEntryCode:isParentEntryCode(
+      c.parentEntryCode||c.parentCode||c.parent_entry_code)
+      ?normalizeParentEntryCode(
+        c.parentEntryCode||c.parentCode||c.parent_entry_code):"",
     teacherCount:typeof c.teacherCount==="number"?c.teacherCount:null,
     nextRolloverAt:c.nextRolloverAt||c.rolloverAt||"",
     createdAt:c.createdAt||"",updatedAt:c.updatedAt||""};
@@ -19462,7 +19803,11 @@ function tpRenderClassList(){
       ${esc(c.displayName||c.schoolClass)}（${esc(c.schoolClass)} 班）・${esc(classStatusText(c.status))}
       <small>${c.schoolYear?esc(c.schoolYear)+" 學年度・":""}${c.classAdmissionSchoolYear?"班級入學 "+esc(c.classAdmissionSchoolYear)+"・":""}${c.expectedGraduationSchoolYear?"預期畢業 "+esc(c.expectedGraduationSchoolYear)+"・":""}${c.admissionSchoolYearSource?"來源："+esc(admissionSourceText(c.admissionSchoolYearSource))+"・":""}${c.grade} 年級・班級代號 ${esc(c.joinCode||"—")}・座號 ${c.seatStart}～${c.seatEnd}・${esc(textbookVersionLabel(c.textbookVersion))}・指派 ${c.assignedStages.length} 小節${c.studentCount!=null?"・"+c.studentCount+" 位學生":""}${c.teacherCount!=null?"・"+c.teacherCount+" 位教師":""}${c.myRole?"・"+esc(classTeacherRoleText(c.myRole)):""}</small>
     </button>`).join("")}</div>`;
+  tpClasses.forEach(c=>{if(c.parentEntryCode)
+    parentEntrySave(c,c.parentEntryCode,"backend");});
   tpRenderOverview();
+  if(tpCurrentSection==="parents")tpRenderParentEntry();
+  if(typeof renderUpdateBanner==="function")renderUpdateBanner();
   wrap.querySelectorAll("[data-tp-class]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.tpClass!==tpSelectedClassId
        &&typeof clearActivationCodes==="function")clearActivationCodes();
@@ -27130,8 +27475,23 @@ async function runV8MockSelfTest(){
         &&$("btnHomeStudent").textContent.includes("學生登入")
         &&$("btnHomeTeacher").textContent.includes("教師登入")
         &&$("btnHomeParent").textContent.includes("家長登入")
-        &&$("btnHomeParent").textContent.includes("parents811")
-        &&parentDefaultPassword(8,11)==="parents811",
+        &&$("btnHomeParent").textContent.includes("家長進入代碼")
+        &&parentDefaultPassword(8,11)==="parents811"
+        &&isParentEntryCode("AB3K9")&&!isParentEntryCode("12345")
+        &&!isParentEntryCode("ABCDE")
+        &&parentEntryCodeKind("12345")==="class"
+        &&parentEntryCodeKind("ABCDE")==="invite"
+        &&parentEntryCodeKind("AB3K9")==="parent"
+        &&isParentEntryCode(generateParentEntryCode([]))
+        &&!!$("inParentEntryCode")
+        &&!!document.querySelector('[data-tp-section="parents"]')
+        &&!!document.querySelector('[data-tp-section-panel="parents"]')
+        &&UPDATE_RELEASES[0].major===true
+        &&UPDATE_RELEASES[0].items.some(it=>it.aud.includes("all"))
+        &&UPDATE_RELEASES[0].items.some(it=>it.aud.includes("parent"))
+        &&UPDATE_RELEASES[0].items.some(it=>it.aud.includes("mentor"))
+        &&!UPDATE_RELEASES.some(r=>r.items.some(it=>
+          it.aud.includes("home")&&it.aud.length>1)),
       teacherInitialPasswordHidden:!$("tpRegInitial").value
         &&!$("tpRegInitial").getAttribute("placeholder")
         &&document.body.textContent.includes("初始啟用密碼（由管理者私下提供）"),
@@ -27210,8 +27570,8 @@ async function runV8MockSelfTest(){
         &&promotedLogin.enrollment.schoolYear===116
         &&sessionCheck.ok&&pinChanged.studentToken===renewedToken
         &&loggedOut.ok
-        &&document.querySelectorAll("[data-tp-section]").length===10
-        &&document.querySelectorAll("[data-tp-section-panel]").length===10
+        &&document.querySelectorAll("[data-tp-section]").length===12
+        &&document.querySelectorAll("[data-tp-section-panel]").length===12
         &&$("tabStudentExisting").textContent.includes("我已經有密碼")
         &&$("tabStudentActivate").textContent.includes("第一次登入，設定我的密碼")
         &&!$("inActivationCode"),
@@ -28261,7 +28621,7 @@ if(settings.gasUrl&&!MANUAL_ROUTE){
 }
 
 /* 供檢查的測試掛鉤：配額分布、重排不重複、參數化出題、後端 AI */
-window.MQ={UPDATE_RELEASES,renderUpdateBanner,updateAudience,buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
+window.MQ={UPDATE_RELEASES,renderUpdateBanner,updateAudience,isParentEntryCode,parentEntryCodeKind,generateParentEntryCode,parentEntryLookup,parentEntryForClass,tpRenderParentEntry,buildQuota,placeOptions,newPosAvoiding,generateUnique,genTraining,
   CURRICULUM,STAGES,stageById,isQuadraticStage,curriculumContext,stageAccess,
   accessList,defaultStageForGrade,rewardStagesForGrade,examRewardStageIds,genSectionQuestion,
   genSectionTraining,
