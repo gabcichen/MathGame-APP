@@ -2734,7 +2734,7 @@ body.intro-lock{overflow:hidden}
         </div>
         <div class="tpSection" data-tp-section-panel="parents">
           <div class="teacherCard" id="tpSiblingCard">
-            <h3>👧👦 手足綁定（任課班級管理者）</h3>
+            <h3>👧👦 手足綁定（任課班級管理者／導師）</h3>
             <p class="muted small" style="line-height:1.75;margin:0">
               雙胞胎／兄弟姊妹在同一班時，先在這裡把兩位座號綁定為手足；
               家長註冊綁定其中一位孩子時，另一位會一併綁定，家長登入後可切換查看兩位孩子。
@@ -2746,6 +2746,7 @@ body.intro-lock{overflow:hidden}
               <div><label class="f" for="tpSiblingSeatB">第二位學生座號</label>
                 <select id="tpSiblingSeatB"></select></div>
             </div>
+            <div class="small" id="tpSiblingBoundList" style="line-height:1.75;margin-top:8px" aria-live="polite"></div>
             <div class="err" id="tpSiblingErr" aria-live="polite"></div>
             <div class="small" id="tpSiblingStatus" style="line-height:1.75;font-weight:800" aria-live="polite"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
@@ -30559,7 +30560,8 @@ async function parentLoadStats(force){
         "讀取孩子學習狀況失敗，請稍後按「重新讀取」。"))}</p>`;
   }
 }
-/* ---------- 教師面板：手足綁定（管理者）／家長活動（管理者＋導師） ---------- */
+/* ---------- 教師面板：手足綁定（管理者＋導師）／家長活動 ---------- */
+let tpSiblingPairs=[];
 function tpParentTeacherToken(){
   return tpSession&&tpSession.mode==="backend"&&tpSession.token
     ?tpSession.token:"";
@@ -30573,14 +30575,20 @@ function tpRenderSiblingSeatOptions(){
     const sel=$(id);if(!sel)return;
     const keep=sel.value;
     sel.innerHTML=members.length
-      ?`<option value="">請選擇座號</option>`+members.map(m=>
-        `<option value="${Number(m.seat)}">${Number(m.seat)} 號`
-        +`${m.nickname?"・"+esc(m.nickname):"・（未設定暱稱）"}</option>`
-        ).join("")
+      ?`<option value="">請選擇座號</option>`+members.map(m=>{
+        const pair=tpSiblingPairs.find(pr=>Number(pr.seatA)===Number(m.seat)||Number(pr.seatB)===Number(m.seat));
+        const other=pair?(Number(pair.seatA)===Number(m.seat)?pair.seatB:pair.seatA):null;
+        return `<option value="${Number(m.seat)}">${Number(m.seat)} 號`
+        +`${m.nickname?"・"+esc(m.nickname):"・（未設定暱稱）"}`
+        +`${other?`・👧👦 已綁定手足（${other} 號）`:""}</option>`;}).join("")
       :`<option value="">尚無名冊，請先選班級並讀取資料</option>`;
     if(keep&&members.some(m=>String(m.seat)===String(keep)))
       sel.value=keep;
   });
+  const bl=$("tpSiblingBoundList");
+  if(bl)bl.innerHTML=tpSiblingPairs.length
+    ?"👧👦 已綁定手足："+tpSiblingPairs.map(pr=>`${pr.seatA} 號 ↔ ${pr.seatB} 號`).join("、")
+    :"目前尚無手足綁定。";
   return members;
 }
 function tpParentActivityHTML(parents){
@@ -30753,6 +30761,8 @@ async function tpLoadParentActivity(force){
     const data=await parentApi({action:"teacher_parent_activity",
       token,classId:cls.classId});
     const parents=Array.isArray(data.parents)?data.parents:[];
+    tpSiblingPairs=Array.isArray(data.siblings)?data.siblings:[];
+    tpRenderSiblingSeatOptions();
     tpParentActivityCache={classId:cls.classId,data:parents,
       error:"",loading:false};
     if(tpSelectedClass()&&tpSelectedClass().classId===cls.classId)
@@ -30778,9 +30788,9 @@ function tpRenderParentTeacherArea(loadActivity){
     &&tpIsClassOwner(cls));
   const homeroom=!!(cls&&typeof tpIsHomeroomClass==="function"
     &&tpIsHomeroomClass(cls));
-  if(sib)sib.style.display=owner?"":"none"; /* 手足綁定：管理者專屬 */
+  if(sib)sib.style.display=(owner||homeroom)?"":"none"; /* 手足綁定：管理者＋導師 */
   if(act)act.style.display=(owner||homeroom)?"":"none";
-  if(owner)tpRenderSiblingSeatOptions();
+  if(owner||homeroom)tpRenderSiblingSeatOptions();
   if(loadActivity&&(owner||homeroom)
       &&typeof tpCurrentSection!=="undefined"
       &&tpCurrentSection==="parents")
@@ -30791,8 +30801,8 @@ async function tpSiblingBindAction(unbind){
   const cls=tpSelectedClass();
   errEl.textContent="";status.textContent="";
   if(!cls){errEl.textContent="請先建立或點選班級。";return;}
-  if(!tpIsClassOwner(cls)){
-    errEl.textContent="只有任課班級管理者可以綁定或解除手足。";return;}
+  if(!tpIsClassOwner(cls)&&!(typeof tpIsHomeroomClass==="function"&&tpIsHomeroomClass(cls))){
+    errEl.textContent="只有任課班級管理者或導師可以綁定或解除手足。";return;}
   const seatA=Number($("tpSiblingSeatA").value);
   const seatB=Number($("tpSiblingSeatB").value);
   if(!seatA||!seatB){errEl.textContent="請選擇兩位學生座號。";return;}
@@ -30818,6 +30828,9 @@ async function tpSiblingBindAction(unbind){
           :`✅ 已綁定 ${seatA} 號與 ${seatB} 號為手足，家長註冊時會一併綁定兩位孩子。`;
         toast(status.textContent,4600);
         tpParentActivityCache.data=null; /* 家長活動可能改變 */
+        if(unbind)tpSiblingPairs=tpSiblingPairs.filter(pr=>!(Math.min(pr.seatA,pr.seatB)===Math.min(seatA,seatB)&&Math.max(pr.seatA,pr.seatB)===Math.max(seatA,seatB)));
+        else if(!tpSiblingPairs.some(pr=>Math.min(pr.seatA,pr.seatB)===Math.min(seatA,seatB)&&Math.max(pr.seatA,pr.seatB)===Math.max(seatA,seatB)))tpSiblingPairs.push({seatA:Math.min(seatA,seatB),seatB:Math.max(seatA,seatB)});
+        tpRenderSiblingSeatOptions();
       }catch(err){
         if(isParentBackendMissing(err))
           status.innerHTML=`👨‍👩‍👧 ${PARENT_PENDING_TEXT}，`
