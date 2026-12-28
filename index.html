@@ -2659,7 +2659,7 @@ body.intro-lock{overflow:hidden}
                   <option value="0">目前學年</option>
                   <option value="1">下一學年預建（scheduled）</option>
                 </select>
-                <div class="small muted" style="line-height:1.6" id="tpClassAdmissionHint">預建班在新學年 rollover 時啟用，不能提前啟用。</div></div>
+                <div class="small muted" style="line-height:1.6" id="tpClassAdmissionHint">下一學年預建班在升年級時啟用，不能提前啟用。</div></div>
               <div><label class="f" for="tpClassQuestionMode">出題模式</label>
                 <select id="tpClassQuestionMode">
                   <option value="mixed">混合（AI 只出魔王題）</option>
@@ -14246,7 +14246,7 @@ function updateSyncQueueInfo(){
         :backendVersion>=9
           ?"（版本已達 v9 但正式帳號／班級功能清單不完整，需完成 Code.gs v9 setup）"
           :backendVersion===8
-            ?"（v8 尚無全域學生帳號／多教師班級／學年 rollover，正式帳號與班級功能需更新 Code.gs v9 並執行 setup；目前只保留本機示範）"
+            ?"（v8 尚無全域學生帳號／多教師班級／學年升年級，正式帳號與班級功能需更新 Code.gs v9 並執行 setup；目前只保留本機示範）"
             :"（正式帳號與班級功能需更新 Code.gs v9 並執行 setup；目前只保留本機示範）"));
   else if(settings.gasUrl&&backendCheckFailed)
     parts.push("後端版本檢查失敗（URL 可能未部署或非新版）");
@@ -19421,7 +19421,7 @@ function tpRenderRolePicks(){
 function tpBackendStatusText(){
   if(!settings.gasUrl)return "後端狀態：同步已停用（Apps Script URL 已清空）。";
   if(backendV92Ready())
-    return "後端狀態：Code.gs v9.2 已啟用（5 位班級代號、教師新增座號、學生自設密碼、全域學生帳號、多教師班級、學年 rollover 與封存查詢）。";
+    return "後端狀態：Code.gs v9.2 已啟用（5 位班級代號、教師新增座號、學生自設密碼、全域學生帳號、多教師班級、學年升年級與封存查詢）。";
   if(tpBackendReady())
     return "後端狀態：Code.gs v9 功能已啟用，但尚未升級 v9.2；新增座號與學生自設密碼需更新後端 v9.2。";
   if(backendVersion!=null&&backendVersion>=9)
@@ -19429,7 +19429,7 @@ function tpBackendStatusText(){
       +tpMissingFeatures().join("、")
       +"）；需更新 Code.gs v9 並執行 setup，正式功能停用，目前只保留本機示範。";
   if(backendVersion===8)
-    return "後端狀態：目前為 v8，尚無全域學生帳號、單一 active 班級、多教師班級與學年 rollover；正式帳號／班級功能需更新 Code.gs v9 並執行 setup，目前只保留本機示範。";
+    return "後端狀態：目前為 v8，尚無全域學生帳號、單一 active 班級、多教師班級與學年升年級；正式帳號／班級功能需更新 Code.gs v9 並執行 setup，目前只保留本機示範。";
   if(backendVersion!=null&&backendVersion<8)
     return "後端狀態：目前為 v"+backendVersion+"，正式帳號／班級功能需更新 Code.gs v9 並執行 setup，目前只保留本機示範。";
   if(backendVersion!=null)
@@ -19463,12 +19463,12 @@ function tpModeBannerHTML(){
     return `<div class="modeBanner warn">⚠️ 同步後端已停用：正式教師帳號需先在設定填入 Apps Script URL 並更新 Code.gs v9；
       目前只能使用本機示範模式預覽，學生本機遊戲與舊版教師設定不受影響。</div>`;
   if(tpBackendReady()){
-    return `<div class="modeBanner backend">✅ 後端已支援全域學生帳號、單一 active 班級、多教師班級、學年 rollover、入學學年度與封存資料查詢（Code.gs v9）：請以教師帳號登入，或用由管理者私下提供的初始啟用密碼首次啟用。</div>`
+    return `<div class="modeBanner backend">✅ 後端已支援全域學生帳號、單一 active 班級、多教師班級、學年升年級、入學學年度與封存資料查詢（Code.gs v9）：請以教師帳號登入，或用由管理者私下提供的初始啟用密碼首次啟用。</div>`
       +(backendRegistrationConfigured===false
         ?`<div class="modeBanner warn">⚠️ 教師帳號註冊尚未設定：請擁有者先在試算表選單設定初始啟用密碼，教師才能建立新帳號。</div>`:"");
   }
   return `<div class="modeBanner warn">⚠️ 需更新後端到 v9：目前後端${backendVersion!=null?"為 v"+backendVersion:"版本未確認"}，
-    尚未完整支援全域學生帳號、單一 active 班級、多教師班級、學年 rollover、入學學年度與封存資料查詢。部署 Code.gs v9 並執行 setup 後，正式教師帳號、新增座號與學生自設密碼、
+    尚未完整支援全域學生帳號、單一 active 班級、多教師班級、學年升年級、入學學年度與封存資料查詢。部署 Code.gs v9 並執行 setup 後，正式教師帳號、新增座號與學生自設密碼、
     班級隔離與跨裝置學生資料才會生效；在此之前正式教師班級功能停用，只能使用本機示範模式預覽，
     不會把樣本資料冒充真實資料，也不會用班級代碼＋座號冒充學生登入。學生自主學習照常進行。</div>`;
 }
@@ -19992,7 +19992,7 @@ function tpRenderCreateStages(){
         ?Number($("tpClassSchoolYearOffset").value)||0:0;
       const year=(tpCurrentSchoolYear||curriculumContext().schoolYear)+offset;
       const admission=deriveAdmissionSchoolYear(year,grade);
-      hint.textContent=(offset?"下一學年預建班在 rollover 時啟用，不能提前啟用。":"")
+      hint.textContent=(offset?"下一學年預建班在升年級時啟用，不能提前啟用。":"")
         +"此班 "+year+" 學年度・"+grade+" 年級，班級入學學年度為 "
         +(admission||"—")+"，用來區分不同屆同班號。";
     }
@@ -20121,12 +20121,13 @@ function tpRenderClassList(){
     目前學年度：<b>${esc(yearText)}</b>；你任教 ${tpClasses.length} 個班級`
     +(scheduledCount?`，含 ${scheduledCount} 個下一學年預建班`:"")
     +(graduatedCount?`，含 ${graduatedCount} 個畢業／封存唯讀班`:"")
-    +`。升年級只更新年級與學習範圍，學生存檔與歷史保留；教師指派小節於 rollover 後清空，需重新指派。</p>`
+    +`。升年級只更新年級與學習範圍，學生存檔與歷史保留；升年級後指派小節清空，需重新指派。</p>`
     +`<div class="classChips">${tpClasses.map(c=>`
     <button type="button" class="classChip ${c.classId===tpSelectedClassId?"sel":""}"
       data-tp-class="${esc(c.classId)}">
       ${esc(c.displayName||c.schoolClass)}（${esc(c.schoolClass)} 班）・${esc(classStatusText(c.status))}
       <small>${c.schoolYear?esc(c.schoolYear)+" 學年度・":""}${c.classAdmissionSchoolYear?"班級入學 "+esc(c.classAdmissionSchoolYear)+"・":""}${c.expectedGraduationSchoolYear?"預期畢業 "+esc(c.expectedGraduationSchoolYear)+"・":""}${c.admissionSchoolYearSource?"來源："+esc(admissionSourceText(c.admissionSchoolYearSource))+"・":""}${c.grade} 年級・班級代號 ${esc(c.joinCode||"—")}・座號 ${c.seatStart}～${c.seatEnd}・${esc(textbookVersionLabel(c.textbookVersion))}・指派 ${c.assignedStages.length} 小節${c.studentCount!=null?"・"+c.studentCount+" 位學生":""}${c.teacherCount!=null?"・"+c.teacherCount+" 位教師":""}${c.myRole?"・"+esc(classTeacherRoleText(c.myRole)):""}</small>
+      ${c.status==="active"?`<small>✅ 座號${c.seatStart}~${c.seatEnd}已開放自動註冊，學生首次登入直接建帳號</small>`:""}
     </button>`).join("")}</div>`;
   tpClasses.forEach(c=>{if(c.parentEntryCode)
     parentEntrySave(c,c.parentEntryCode,"backend");});
@@ -20224,7 +20225,7 @@ function tpRenderClassEdit(){
     （${cls.schoolYear?esc(cls.schoolYear)+" 學年度・":""}${cls.classAdmissionSchoolYear?"班級入學學年度 "+esc(cls.classAdmissionSchoolYear)+"・":""}${cls.expectedGraduationSchoolYear?"預期畢業學年度 "+esc(cls.expectedGraduationSchoolYear)+"・":""}${cls.admissionSchoolYearSource?"來源："+esc(admissionSourceText(cls.admissionSchoolYearSource))+"・":""}${cls.grade} 年級・${esc(cls.schoolClass)} 班・班級代號 <b class="gold">${esc(cls.joinCode||"—")}</b>
     ・${esc(classStatusText(cls.status))}${cls.myRole?"・你的角色："+esc(classTeacherRoleText(cls.myRole)):""}）</p>
     ${graduated?`<div class="conflictBox">🎓 此班級為畢業／封存唯讀歷史：可查看成員與分析，除班級顯示名稱外不能修改；學生帳號復原請在成員清單由班級管理教師處理。</div>`:""}
-    ${scheduled?`<div class="modeBanner warn">🗓️ 下一學年預建班：rollover 時啟用，不能提前啟用；目前不可新增座號或發放。</div>`:""}
+    ${scheduled?`<div class="modeBanner warn">🗓️ 下一學年預建班在升年級時啟用，不能提前啟用；目前不可新增座號或發放。</div>`:""}
     ${!owner?`<p class="muted small" style="line-height:1.75">共同教師可查看班級／成員／分析、指派小節、新增座號、管理與重設密碼、發放與轉班；不可改班級名稱、座號、出題模式、教材版本，不可換學生班級代碼、封存班級或管理教師。</p>`:""}
     <div class="formGrid">
       <div><label class="f" for="tpEditName">班級顯示名稱</label>
@@ -20728,7 +20729,7 @@ function tpRenderMembers(){
       尚無座號。${cls.status==="active"
         ?`請確認班級座號範圍，再告訴全班 5 位班級代號 ${esc(cls.joinCode||"")}；座號在範圍內的學生第一次登入會自動建立帳號、設定英數密碼與 Email，再選英雄。`
         :cls.status==="scheduled"
-          ?"下一學年預建班於 rollover 時啟用，目前不能提前新增座號。"
+          ?"下一學年預建班在升年級時啟用，目前不能提前新增座號。"
           :"此班級為畢業／封存唯讀歷史；勾選包含歷史 enrollment 可查看歷史成員。"}</p>`;
     return;
   }
@@ -22082,14 +22083,14 @@ function tpRenderRollover(){
   wrap.innerHTML=
     (tpLoadErrors.rollover?tpErrorHTML("rollover",tpLoadErrors.rollover):"")
     +`<p style="line-height:1.8;margin:0">目前 <b>${esc(r.currentSchoolYear)} 學年度</b>；`
-    +`rollover 狀態：<b class="gold">${r.rolloverDue===true?"已到期，可執行"
+    +`學年切換狀態：<b class="gold">${r.rolloverDue===true?"已到期，可執行"
       :r.rolloverDue===false?"尚未到期":"以後端狀態為準"}</b>；`
     +`下一次學年切換：<b class="gold">${esc(nextDate)}</b>。</p>`
     +`<p class="muted small" style="line-height:1.8">新學年自動：七升八、八升九、九年級畢業封存。`
     +`班級編號、座號與教師成員預設保留；學生全域帳號、PIN、勇者等級、經驗、屬性分配、稱號、三層卡片、待抽進度、錯題與所有紀錄保留，`
     +`只有年級與學習範圍更新，入學學年度不變，舊年級小節可總複習。舊 studentToken 失效，教師指派小節清空，須依新年級重新指派；`
     +`待領教師發放跟隨 enrollment 更新，畢業生待領發放過期。畢業封存只封存登入使用，存檔與歷史保留，復原後同一存檔繼續。</p>`
-    +(demo?`<p class="muted small" style="line-height:1.75">🧪 示範 rollover 預覽（樣本，未執行正式切換）。</p>`:"")
+    +(demo?`<p class="muted small" style="line-height:1.75">🧪 示範學年切換預覽（樣本，未執行正式切換）。</p>`:"")
     +(r.message?`<p class="small" style="line-height:1.75;font-weight:800">${esc(r.message)}</p>`:"")
     +(r.alreadyUpToDate?`<div class="conflictBox">ℹ️ 後端回報 alreadyUpToDate：目前尚未到期或已完成本學年切換，未重複執行。</div>`:"")
     +`<div class="rolloverStats">
@@ -22109,14 +22110,14 @@ function tpRenderRollover(){
       :`<p class="muted small" style="line-height:1.75">後端未回傳各班 preview，未顯示推測人數。</p>`)
     +(scheduled.length?`<h4 style="margin:14px 0 2px;font-weight:900">下一學年預建班</h4>`
       +scheduled.map(c=>`<div class="v9Row"><div class="v9Main"><b>${esc(c.schoolYear||"")} 學年度・${esc(c.schoolClass)} 班</b>
-        <span class="muted small" style="display:block">${c.admissionSchoolYear?"入學學年度 "+esc(c.admissionSchoolYear)+"・":""}scheduled：rollover 時啟用；若與升年級班級衝突會維持 scheduled 並列入衝突，不會覆寫既有班級。</span></div></div>`).join(""):"")
+        <span class="muted small" style="display:block">${c.admissionSchoolYear?"入學學年度 "+esc(c.admissionSchoolYear)+"・":""}預建班在升年級時啟用；若與升年級班級衝突會維持預建狀態並列入衝突，不會覆寫既有班級。</span></div></div>`).join(""):"")
     +(graduated.length?`<h4 style="margin:14px 0 2px;font-weight:900">畢業／封存唯讀班</h4>`
       +graduated.map(c=>`<div class="v9Row"><div class="v9Main"><b>${esc(c.schoolYear||"")} 學年度・${esc(c.schoolClass)} 班</b>
         <span class="muted small" style="display:block">${classAdmissionSchoolYear(c)?"入學學年度 "+esc(classAdmissionSchoolYear(c))+"・":""}${esc(classStatusText(c.status))}：可查看成員與分析歷史；學生不可登入遊玩，存檔保留，班級管理教師可在下方復原。</span></div></div>`).join(""):"")
     +(conflicts.length?`<div class="conflictBox"><b>⚠️ 有 ${conflicts.length} 筆開放衝突，學年切換不可假裝全部完成。</b><br>`
       +conflicts.map(c=>esc(c.message)).join("<br>")
       +`<br>下一步：確認目標班級／座位、調整 promotionAction，或在下方以復原流程把學生放回可用座位；處理後重新讀取狀態與衝突清單。</div>`:"")
-    +(r.lastRollover?`<p class="muted small" style="line-height:1.75">上次 rollover：`
+    +(r.lastRollover?`<p class="muted small" style="line-height:1.75">上次學年切換：`
       +esc([r.lastRollover.schoolYear?r.lastRollover.schoolYear+" 學年度":"",
         r.lastRollover.targetSchoolYear?"→ "+r.lastRollover.targetSchoolYear+" 學年度":"",
         r.lastRollover.status,
@@ -22131,7 +22132,7 @@ function tpRenderRollover(){
       <button class="btn" id="btnTpRolloverPreview" type="button">預覽學年切換</button>
       <button class="btn primary" id="btnTpRolloverRun" type="button" ${!demo&&(!ownsClass||r.rolloverDue===false)?"disabled":""}>執行學年切換</button>
     </div>`
-    +(!demo&&!ownsClass?`<p class="muted small" style="line-height:1.75">執行 rollover 須至少管理一個班級（owner）；共同教師可查看預覽與衝突。</p>`:"")
+    +(!demo&&!ownsClass?`<p class="muted small" style="line-height:1.75">執行學年切換須至少管理一個班級（班級管理教師）；共同教師可查看預覽與衝突。</p>`:"")
     +(!demo&&r.rolloverDue===false?`<p class="muted small" style="line-height:1.75">尚未到期，執行按鈕停用；後端若被呼叫也只會回 alreadyUpToDate。</p>`:"")
     +`<p class="muted small" style="line-height:1.75">個別學生例外請在學生名冊設定：正常升年級、留級／重讀、畢業（只限九年級）、封存、轉班待處理。預覽不寫入資料（mutated:false）。</p>`;
   const statusBtn=$("btnTpRolloverStatus");
@@ -22148,15 +22149,15 @@ async function tpRolloverAction(action){
   if(tpSession.mode==="local"){
     tpRollover=tpDemoRollover();
     if(action==="teacher_rollover_run")
-      tpRollover.message="🧪 示範模式未執行正式學年切換；部署 Code.gs v9 並執行 setup 後才可正式 rollover。";
+      tpRollover.message="🧪 示範模式未執行正式學年切換；部署 Code.gs v9 並執行 setup 後才可正式執行學年切換。";
     tpRenderRollover();
     toast(action==="teacher_rollover_run"
-      ?"🧪 示範模式未執行正式學年切換":"🧪 示範 rollover 預覽已更新",5600);
+      ?"🧪 示範模式未執行正式學年切換":"🧪 示範學年切換預覽已更新",5600);
     return;
   }
   await checkBackendVersion(true);
   if(!tpBackendReady()){
-    toast("需更新後端 Code.gs v9 並執行 setup，學年 rollover 才會生效。",6200);
+    toast("需更新後端 Code.gs v9 並執行 setup，學年切換才會生效。",6200);
     renderTeacherPortal();return;
   }
   try{
@@ -22181,16 +22182,16 @@ async function tpRolloverAction(action){
           await tpLoadClasses();
         }
       }else toast(action==="teacher_rollover_preview"
-        ?"🎓 Rollover 預覽已更新（未寫入資料）":"🎓 學年狀態已更新",5200);
+        ?"🎓 學年切換預覽已更新（未寫入資料）":"🎓 學年狀態已更新",5200);
     }else{
-      const msg=v8ErrorText(data,"學年 rollover 操作失敗，未假裝完成。");
+      const msg=v8ErrorText(data,"學年切換操作失敗，未假裝完成。");
       tpRollover=tpNormalizeRollover(Object.assign({},data||{},{
         currentSchoolYear:tpCurrentSchoolYear,message:msg}));
       tpConflicts=tpRollover.conflicts;
       tpRenderRollover();toast(msg,6800);
     }
   }catch(e){
-    toast("無法連上後端執行學年 rollover，未假裝完成。",6200);
+    toast("無法連上後端執行學年切換，未假裝完成。",6200);
   }
 }
 async function tpUpdatePromotionAction(seat,action){
