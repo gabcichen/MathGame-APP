@@ -5458,7 +5458,11 @@ function useBattleCard(cardId){
   emitEvent("battle_card_used",{},cardEventDetail("battle",card,-1,
     {cardKind:card.kind,questionIndex:G.qIndex,hp:G.hp,shield:G.shield||0,
      remaining:battleCards[card.id]}));
-  saveGame();renderBattle();renderBattleCardRow();renderTurnCardBanner();
+  saveGame();
+  /* 本機操作只局部重繪：HUD＋卡片列；只有刪選項／提示卡
+     需要重畫題目，不整頁重繪戰鬥畫面、不等後端同步。 */
+  renderBattleHudOnly();
+  if(card.id==="magicFifty"||card.id==="magicHint")renderQuestion();
   toast(card.icon+" 已啟用"+card.kindName+"「"+card.name+"」："+card.desc,4200);
   checkTitles("battle_card");
 }
@@ -12270,8 +12274,17 @@ function renderBattle(){
   renderRewardProgress();
   $("hudLevel").textContent=`${G.difficulty} 級 ${["","基礎","進階","魔王"][G.difficulty]}`;
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
-  if($("heroAvatar"))$("heroAvatar").innerHTML=heroArt(hero);
-  $("heroSprite").innerHTML=heroArt(hero,true)+(G.shield>0?`<div class="shieldRing"></div>`:"");
+  /* 立繪沒變就不重建 DOM，避免每次重繪都重置動畫與版面 */
+  const heroArtKey=hero.id+"|"+(G.shield>0?1:0);
+  if($("heroAvatar")&&$("heroAvatar").dataset.artKey!==hero.id){
+    $("heroAvatar").dataset.artKey=hero.id;
+    $("heroAvatar").innerHTML=heroArt(hero);
+  }
+  if($("heroSprite").dataset.artKey!==heroArtKey){
+    $("heroSprite").dataset.artKey=heroArtKey;
+    $("heroSprite").innerHTML=heroArt(hero,true)
+      +(G.shield>0?`<div class="shieldRing"></div>`:"");
+  }
   $("heroName").textContent=hero.name;
   $("heroElement").outerHTML=elBadge(G.playerEl).replace('class="badge','id="heroElement" class="badge');
   $("shieldBadge").style.display=G.shield>0?"":"none";
@@ -12289,10 +12302,17 @@ function renderBattle(){
     G.ignoreNext?Math.max(1,info.mult):info.mult,runHeroStats(),null)+" 擊";
   $("enemyHpBar").style.width=Math.max(0,Math.round(G.enemyHp/G.enemyMaxHp*100))+"%";
   $("enemyHpText").textContent=`HP ${Math.max(0,G.enemyHp)} / ${G.enemyMaxHp}`;
-  $("monsterSprite").innerHTML=bossArt(G.enemyEl,true);
+  if($("monsterSprite").dataset.artKey!==G.enemyEl){
+    $("monsterSprite").dataset.artKey=G.enemyEl;
+    $("monsterSprite").innerHTML=bossArt(G.enemyEl,true);
+  }
   const p=partnerById(G.partnerId);
   $("partnerBox").style.display=p?"":"none";
-  if(p)$("partnerBox").innerHTML=partnerSVG(p)+`<div class="pn">${p.icon} ${p.name}</div>`;
+  if(p&&$("partnerBox").dataset.artKey!==p.id){
+    $("partnerBox").dataset.artKey=p.id;
+    $("partnerBox").innerHTML=partnerSVG(p)
+      +`<div class="pn">${p.icon} ${p.name}</div>`;
+  }
   $("trainingAlert").classList.toggle("show",G.training.active);
   $("trainingCount").textContent=`${G.training.correct} / 2`;
   renderQuestion();renderSkillButtons();renderBattleCardRow();renderTurnCardBanner();
@@ -12742,6 +12762,18 @@ function renderBattleHudOnly(){
   $("hudStreak").textContent=`連擊 ×${G.streak}`;
   $("shieldBadge").style.display=G.shield>0?"":"none";
   $("shieldBadge").textContent=`護盾 ×${G.shield}`;
+  const sprite=$("heroSprite");
+  if(sprite){
+    const ring=sprite.querySelector(".shieldRing");
+    if(G.shield>0&&!ring){
+      const div=document.createElement("div");
+      div.className="shieldRing";sprite.appendChild(div);
+      sprite.dataset.artKey=(sprite.dataset.artKey||"").replace(/\|0$/,"|1");
+    }else if(G.shield<=0&&ring){
+      ring.remove();
+      sprite.dataset.artKey=(sprite.dataset.artKey||"").replace(/\|1$/,"|0");
+    }
+  }
   renderBattleCardRow();renderTurnCardBanner();
 }
 /* ---------- 基礎特訓（第二層鷹架） ---------- */
@@ -13419,8 +13451,18 @@ function voucherListHTML(){
     <p class="muted small" style="line-height:1.7;margin:2px 0">未核銷憑證請當場出示給數學老師，老師按下「兌換」即核銷並給你實體卡；核銷前可取消退回 3 張，核銷後不可取消、不可重用。</p>
     <div class="voucherList">${pending.map(row).join("")}${done.map(row).join("")}</div>`;
 }
+let renderCardsKey="";
 function renderCards(){
 renderRewardProgress();
+/* 卡冊內容沒變就跳過整本重建（切換畫面回來不重畫） */
+const cardsKey=JSON.stringify([cards,battleCards,
+  G&&!G.finished?G.pendingTurnCard||G.activeTurnCard||"":"",
+  customRewardCards.map(c=>c.id+":"+(cards[c.id]||0)),
+  (typeof voucherHistory==="function"?voucherHistory():[])
+    .map(v=>v.serial+":"+(v.status||""))]);
+if(cardsKey===renderCardsKey&&$("battleCardBook")
+   &&$("battleCardBook").innerHTML)return;
+renderCardsKey=cardsKey;
 const book=$("battleCardBook");
 if(book){
   const turn=G&&!G.finished?turnCardBannerHTML():"";
@@ -14264,8 +14306,18 @@ function enqueuePayload(payload){
     syncQueue.splice(idx,1);syncDropped++;LS.set("mq_syncDropped",syncDropped);
   }
   saveSyncQueue();updateSyncQueueInfo();
-  flushSyncQueue(); // 作答當下即嘗試送出；失敗保留佇列
+  /* 同步背景化：事件先入佇列（已寫入本機），600ms 內合併
+     一次送出流程，不讓每張卡／每題都立刻搶後端連線；
+     切到背景或關頁時會立即補送（見 visibilitychange）。 */
+  scheduleSyncFlush();
   return true;
+}
+let syncFlushTimer=null;
+function scheduleSyncFlush(){
+  if(syncFlushTimer)return;
+  syncFlushTimer=setTimeout(()=>{
+    syncFlushTimer=null;flushSyncQueue();
+  },600);
 }
 function flushSyncQueue(){
   if(syncFlushPromise)return syncFlushPromise;
@@ -18943,15 +18995,41 @@ function tpRawPost(payload,timeoutMs){
    去重，短期不變資料短 TTL 快取（寫入操作完成即清除快取），明確授權
    失效才登出；網路錯誤絕不清除登入狀態。寫入 action 不重試、不快取。 */
 const TP_READ_TTL={
-  teacher_class_list:30000,teacher_class_members:20000,
-  teacher_class_analysis:20000,teacher_student_analysis:20000,
-  teacher_student_state:20000,teacher_profile_get:60000,
-  teacher_account_settings_get:60000,teacher_custom_card_list:60000,
-  teacher_grant_list:20000,teacher_class_teachers_list:30000,
-  teacher_class_invite_list:30000,teacher_student_transfer_list:30000,
-  teacher_class_join_request_list:30000,teacher_rollover_status:60000,
-  teacher_conflict_list:30000,teacher_archive_search:0,
+  teacher_class_list:120000,teacher_class_members:60000,
+  teacher_class_analysis:60000,teacher_student_analysis:60000,
+  teacher_student_state:60000,teacher_profile_get:300000,
+  teacher_account_settings_get:300000,teacher_custom_card_list:300000,
+  teacher_grant_list:60000,teacher_class_teachers_list:120000,
+  teacher_class_invite_list:120000,teacher_student_transfer_list:120000,
+  teacher_class_join_request_list:120000,teacher_rollover_status:300000,
+  teacher_conflict_list:120000,teacher_archive_search:0,
+  teacher_class_bundle:60000,teacher_portal_load:0,
   teacher_account_session_check:0};
+/* v9.5 後端合併讀取（登入一次往返、切換班級一次往返）；
+   舊後端沒有此功能時自動走原本的兩請求路徑。 */
+function tpFastReadReady(){
+  return typeof backendFeatures!=="undefined"
+    &&backendFeatures.includes("teacher_fast_read");
+}
+/* 每班快照（僅記憶體，不寫入裝置儲存）：切回看過的班級先畫
+   快照、背景更新，不再等後端才顯示。寫入操作與登出即清除。 */
+let tpClassSnapshots=new Map(),tpPendingBundle=null;
+function tpSnapshotKey(classId){
+  return classId+"|"
+    +(typeof tpAnalysisDays==="function"?tpAnalysisDays():90)+"|"
+    +(typeof tpPracticeMode!=="undefined"?tpPracticeMode:"all")+"|"
+    +(typeof tpAnalysisOffset!=="undefined"?tpAnalysisOffset:0)+"|"
+    +(($("tpIncludeHistory")&&$("tpIncludeHistory").checked)?1:0);
+}
+function tpSaveClassSnapshot(classId){
+  if(!classId)return;
+  tpClassSnapshots.set(tpSnapshotKey(classId),{at:Date.now(),
+    members:tpMembers,analysis:tpClassAnalysis,
+    analysisStudents:tpAnalysisStudents,
+    pagination:tpAnalysisPagination,
+    practiceMode:typeof tpAnalysisPracticeMode!=="undefined"
+      ?tpAnalysisPracticeMode:null});
+}
 const TP_AUTH_ERROR_CODES=new Set(["teacher_unauthorized","unauthorized",
   "invalid_token","token_expired","session_expired",
   "teacher_session_expired","invalid_teacher_token",
@@ -18987,7 +19065,11 @@ function tpIsTransientThrown(e){
   return true; /* fetch TypeError 等連線錯誤 */
 }
 const tpSleep=ms=>new Promise(r=>setTimeout(r,ms));
-function tpClearReadCache(){tpReadCache.clear();}
+function tpClearReadCache(){
+  tpReadCache.clear();
+  if(typeof tpClassSnapshots!=="undefined")tpClassSnapshots.clear();
+  if(typeof tpPendingBundle!=="undefined")tpPendingBundle=null;
+}
 function tpHandleTeacherAuthExpired(token){
   /* 只有後端明確回報授權失效才登出；舊請求（token 已換）不影響新登入。 */
   if(!tpSession||tpSession.mode!=="backend")return;
@@ -19114,10 +19196,12 @@ document.addEventListener("click",async e=>{
    切換班級時舊的延後工作自動取消，不會蓋掉新班級資料。 */
 function tpDeferSecondary(gen,fn){
   clearTimeout(tpSecondaryTimer);
+  /* 次要區塊（發放／教師成員／邀請／轉班等）延後 1.2 秒，
+     不與名冊＋分析搶後端併發；切換班級時舊排程自動取消。 */
   tpSecondaryTimer=setTimeout(()=>{
     if(gen!==tpClassDataGen)return;
     fn();
-  },250);
+  },1200);
 }
 const v8Post=v9Post;
 const v7Post=v9Post;
@@ -20035,7 +20119,21 @@ async function tpLoadClasses(opts){
   const wrap=$("teacherClassList");
   if(wrap&&!tpClasses.length&&!options.background)
     wrap.innerHTML=tpLoadingHTML("讀取班級清單中…");
-  const data=await v9Post({action:"teacher_class_list",token:tpSession.token},
+  /* v9.5：首次載入用合併讀取，班級清單＋第一班名冊分析
+     一次往返；bundle 先存起來，tpRefreshClassData 直接套用。 */
+  const usePortal=tpFastReadReady()&&!tpClasses.length
+    &&!options.background;
+  const data=await v9Post(usePortal
+    ?{action:"teacher_portal_load",token:tpSession.token,
+      classId:tpSelectedClassId||undefined,
+      days:typeof tpAnalysisDays==="function"?tpAnalysisDays():90,
+      practiceMode:typeof tpPracticeMode!=="undefined"
+        ?tpPracticeMode:"all",
+      offset:0,limit:typeof TP_ANALYSIS_LIMIT!=="undefined"
+        ?TP_ANALYSIS_LIMIT:50,
+      includeHistory:!!($("tpIncludeHistory")
+        &&$("tpIncludeHistory").checked)}
+    :{action:"teacher_class_list",token:tpSession.token},
     null,{force:!!options.force,
       onStaleUpdate:fresh=>{
         if(!tpSession||tpSession.mode!=="backend")return;
@@ -20047,6 +20145,8 @@ async function tpLoadClasses(opts){
       }});
   if(!tpSession||tpSession.mode!=="backend")return;
   if(data&&data.ok===true){
+    if(data.bundle&&data.bundle.ok===true)
+      tpPendingBundle=data.bundle;
     /* 背景更新且班級沒變時不重讀成員/分析，避免無謂請求 */
     if(options.background&&tpClasses.length){
       const before=JSON.stringify(tpClasses.map(c=>c.classId));
@@ -20057,6 +20157,7 @@ async function tpLoadClasses(opts){
       if(before===after){tpRenderClassList();return;}
     }
     tpApplyClassList(data,options);
+    tpPendingBundle=null; /* 未被選中班級的 bundle 不留待之後誤用 */
   }else if(tpIsAuthError(data)){
     /* 讀取層已處理登出，這裡不顯示錯誤區塊 */
     return;
@@ -23360,12 +23461,12 @@ async function tpRefreshClassData(opts){
   const gen=++tpClassDataGen;
   const sameClass=!!cls&&tpClassDataForClassId===cls.classId;
   if(!options.background||!sameClass){
-    tpClassAnalysis=null;tpStudentAnalysis=null;
+    tpStudentAnalysis=null;
     tpSelectedSeat=null;tpSelectedStudentIdentity=null;
   }
   if(!cls){
     tpClassDataForClassId="";
-    tpMembers=[];tpAnalysisStudents=[];
+    tpMembers=[];tpAnalysisStudents=[];tpClassAnalysis=null;
     $("teacherClassAnalysis").innerHTML=
       `<p class="muted" style="line-height:1.8">尚未選擇班級：建立班級後，這裡會顯示班級整體狀況與補強建議。</p>`;
     $("teacherStudentList").innerHTML=
@@ -23391,84 +23492,154 @@ async function tpRefreshClassData(opts){
     tpLoadV9ClassData(cls);
     return;
   }
-  if(!sameClass||!tpClassAnalysis)
+  let snapshot=null;
+  /* 套用名冊（先到先畫，不等分析） */
+  const applyMembers=(membersData,fromSnapshot)=>{
+    if(membersData&&membersData.ok===true){
+      tpSetLoadError("members","");
+      tpMembers=(Array.isArray(membersData.members)?membersData.members:[])
+        .map(m=>tpNormalizeMember(m,cls)).filter(Boolean)
+        .sort((a,b)=>a.seat-b.seat
+          ||(a.admissionSchoolYear||0)-(b.admissionSchoolYear||0));
+    }else if(tpIsAuthError(membersData)){
+      return false;
+    }else if(!fromSnapshot){
+      if(!sameClass&&!snapshot)tpMembers=[];
+      tpSetLoadError("members",v8ErrorText(membersData,
+        "班級名冊讀取失敗（連線問題）。"));
+    }
+    tpRenderMembers();tpRenderStudentList();
+    tpRenderGrantOptions();tpRenderCustomList();
+    return true;
+  };
+  const applyAnalysis=(analysisData,fromSnapshot)=>{
+    if(analysisData&&analysisData.ok===true&&analysisData.analysis){
+      tpSetLoadError("analysis","");
+      tpClassAnalysis=analysisData.analysis;
+      tpAnalysisPracticeMode=analysisData.practiceMode||null;
+      tpAnalysisStudents=Array.isArray(analysisData.students)
+        ?analysisData.students:[];
+      tpAnalysisPagination=analysisData.pagination||null;
+      if(typeof tpRenderPracticeModeNote==="function")
+        tpRenderPracticeModeNote(tpClassAnalysis);
+      $("teacherClassAnalysis").innerHTML=tpAnalysisHTML(cls,tpClassAnalysis,
+        {sourceNote:"依教師與班級區分資料",
+         cacheHit:!!analysisData.cacheHit});
+      const pg=tpAnalysisPagination||{};
+      const total=pg.total!=null?pg.total
+        :pg.totalStudents!=null?pg.totalStudents:null;
+      $("tpAnalysisPageInfo").textContent="學生第 "
+        +(tpAnalysisOffset+1)+"～"+(tpAnalysisOffset+tpAnalysisStudents.length)
+        +" 位"+(total!=null?"／共 "+total+" 位":"");
+      tpRenderStudentList();
+    }else if(tpIsAuthError(analysisData)){
+      return false;
+    }else if(!fromSnapshot){
+      const msg=v8ErrorText(analysisData,"分析讀取失敗（連線問題）。");
+      tpSetLoadError("analysis",msg);
+      if(!(tpClassAnalysis&&tpClassDataForClassId===cls.classId)){
+        tpAnalysisStudents=[];tpAnalysisPagination=null;
+        $("tpAnalysisPageInfo").textContent="";
+      }
+      $("teacherClassAnalysis").innerHTML=tpErrorHTML("analysis",msg)
+        +(tpClassAnalysis&&tpClassDataForClassId===cls.classId
+          ?`<p class="muted small" style="line-height:1.75">下方仍顯示上次讀到的分析。</p>`
+            +tpAnalysisHTML(cls,tpClassAnalysis,
+              {sourceNote:"依教師與班級區分資料"})
+          :"");
+    }
+    return true;
+  };
+  const finishLoad=()=>{
+    tpClassDataForClassId=cls.classId;
+    tpSaveClassSnapshot(cls.classId);
+    tpDeferSecondary(gen,()=>{
+      tpLoadGrants();tpLoadV9ClassData(cls);
+    });
+  };
+  /* 登入合併讀取已帶回本班資料：直接套用，不再送請求 */
+  if(tpPendingBundle&&tpPendingBundle.classId===cls.classId
+     &&!options.force){
+    const bundle=tpPendingBundle;tpPendingBundle=null;
+    if(applyMembers(bundle.members,true)
+       &&applyAnalysis(bundle.analysis,true)){finishLoad();return;}
+  }
+  /* 切回看過的班級：先畫快照，60 秒內不重抓、超過背景更新 */
+  snapshot=!options.force
+    ?tpClassSnapshots.get(tpSnapshotKey(cls.classId)):null;
+  let snapshotFresh=false;
+  if(snapshot&&!sameClass){
+    tpMembers=snapshot.members;tpClassAnalysis=snapshot.analysis;
+    tpAnalysisStudents=snapshot.analysisStudents;
+    tpAnalysisPagination=snapshot.pagination;
+    tpAnalysisPracticeMode=snapshot.practiceMode;
+    tpClassDataForClassId=cls.classId;
+    tpRenderMembers();tpRenderStudentList();
+    tpRenderGrantOptions();tpRenderCustomList();
+    if(tpClassAnalysis){
+      if(typeof tpRenderPracticeModeNote==="function")
+        tpRenderPracticeModeNote(tpClassAnalysis);
+      $("teacherClassAnalysis").innerHTML=
+        tpAnalysisHTML(cls,tpClassAnalysis,
+          {sourceNote:"依教師與班級區分資料"});
+    }
+    snapshotFresh=Date.now()-snapshot.at<60000;
+    if(snapshotFresh){
+      tpDeferSecondary(gen,()=>{tpLoadGrants();tpLoadV9ClassData(cls);});
+      return;
+    }
+  }
+  if(!snapshot&&(!sameClass||!tpClassAnalysis))
     $("teacherClassAnalysis").innerHTML=
       tpLoadingHTML("讀取班級成員與分析中…");
-  if(!sameClass){
+  if(!snapshot&&!sameClass){
     const membersWrap=$("teacherMembers");
     if(membersWrap)membersWrap.innerHTML=
       tpLoadingHTML("讀取班級名冊中…");
   }
-  /* 成員與分析互相獨立：並行送出，各自失敗各自顯示再次讀取，
-     不因其中一個失敗就把另一個已讀到的資料丟掉。 */
   const readOpts={force:!!options.force};
-  const [membersData,analysisData]=await Promise.all([
-    v9Post({action:"teacher_class_members",token:tpSession.token,
-      classId:cls.classId,
-      includeHistory:!!($("tpIncludeHistory")&&$("tpIncludeHistory").checked)},
-      null,readOpts),
-    v9Post({action:"teacher_class_analysis",token:tpSession.token,
-      classId:cls.classId,days:tpAnalysisDays(),
-      practiceMode:typeof tpPracticeMode!=="undefined"?tpPracticeMode:"all",
-      offset:tpAnalysisOffset,limit:TP_ANALYSIS_LIMIT},45000,readOpts)
-  ]);
-  if(gen!==tpClassDataGen||!tpSession)return; /* 已切換班級，丟棄舊回應 */
-  tpClassDataForClassId=cls.classId;
-  if(membersData&&membersData.ok===true){
-    tpSetLoadError("members","");
-    tpMembers=(Array.isArray(membersData.members)?membersData.members:[])
-      .map(m=>tpNormalizeMember(m,cls)).filter(Boolean)
-      .sort((a,b)=>a.seat-b.seat
-        ||(a.admissionSchoolYear||0)-(b.admissionSchoolYear||0));
-  }else if(tpIsAuthError(membersData)){
-    return;
-  }else{
-    if(!sameClass)tpMembers=[];
-    tpSetLoadError("members",v8ErrorText(membersData,
-      "班級名冊讀取失敗（連線問題）。"));
-  }
-  if(analysisData&&analysisData.ok===true&&analysisData.analysis){
-    tpSetLoadError("analysis","");
-    tpClassAnalysis=analysisData.analysis;
-    tpAnalysisPracticeMode=analysisData.practiceMode||null;
-    tpAnalysisStudents=Array.isArray(analysisData.students)
-      ?analysisData.students:[];
-    tpAnalysisPagination=analysisData.pagination||null;
-    if(typeof tpRenderPracticeModeNote==="function")
-      tpRenderPracticeModeNote(tpClassAnalysis);
-    $("teacherClassAnalysis").innerHTML=tpAnalysisHTML(cls,tpClassAnalysis,
-      {sourceNote:"依教師與班級區分資料",
-       cacheHit:!!analysisData.cacheHit});
-    const pg=tpAnalysisPagination||{};
-    const total=pg.total!=null?pg.total
-      :pg.totalStudents!=null?pg.totalStudents:null;
-    $("tpAnalysisPageInfo").textContent="學生第 "
-      +(tpAnalysisOffset+1)+"～"+(tpAnalysisOffset+tpAnalysisStudents.length)
-      +" 位"+(total!=null?"／共 "+total+" 位":"");
-  }else if(tpIsAuthError(analysisData)){
-    return;
-  }else{
-    const msg=v8ErrorText(analysisData,
-      "分析讀取失敗（連線問題）。");
-    tpSetLoadError("analysis",msg);
-    if(!(sameClass&&tpClassAnalysis)){
-      tpAnalysisStudents=[];tpAnalysisPagination=null;
-      $("tpAnalysisPageInfo").textContent="";
+  const includeHistory=!!($("tpIncludeHistory")
+    &&$("tpIncludeHistory").checked);
+  if(tpFastReadReady()){
+    /* v9.5 合併讀取：一次往返回名冊＋分析 */
+    const bundle=await v9Post({action:"teacher_class_bundle",
+      token:tpSession.token,classId:cls.classId,
+      includeHistory,days:tpAnalysisDays(),
+      practiceMode:typeof tpPracticeMode!=="undefined"
+        ?tpPracticeMode:"all",
+      offset:tpAnalysisOffset,limit:TP_ANALYSIS_LIMIT,
+      forceFresh:!!options.force},45000,readOpts);
+    if(gen!==tpClassDataGen||!tpSession)return;
+    if(bundle&&bundle.ok===true){
+      if(applyMembers(bundle.members,!!snapshot)
+         &&applyAnalysis(bundle.analysis,!!snapshot))finishLoad();
+      return;
     }
-    $("teacherClassAnalysis").innerHTML=tpErrorHTML("analysis",msg)
-      +(sameClass&&tpClassAnalysis
-        ?`<p class="muted small" style="line-height:1.75">下方仍顯示上次讀到的分析。</p>`
-          +tpAnalysisHTML(cls,tpClassAnalysis,
-            {sourceNote:"依教師與班級區分資料"})
-        :"");
+    if(tpIsAuthError(bundle))return;
+    /* 合併讀取失敗且已有快照：保留快照畫面，不清掉 */
+    if(snapshot){finishLoad();return;}
+    applyMembers(bundle,false);applyAnalysis(bundle,false);
+    finishLoad();return;
   }
-  tpRenderMembers();tpRenderStudentList();
-  tpRenderGrantOptions();tpRenderCustomList();
-  /* 發放紀錄與教師成員/轉班/rollover 等次要區塊延後載入，
-     不與主要班級資料搶後端併發額度。 */
-  tpDeferSecondary(gen,()=>{
-    tpLoadGrants();tpLoadV9ClassData(cls);
-  });
+  /* 舊後端：名冊與分析並行，各自到達各自畫，不等較慢的那個 */
+  const membersPromise=v9Post({action:"teacher_class_members",
+    token:tpSession.token,classId:cls.classId,includeHistory},
+    null,readOpts).then(data=>{
+      if(gen!==tpClassDataGen||!tpSession)return;
+      applyMembers(data,!!snapshot);
+    });
+  const analysisPromise=v9Post({action:"teacher_class_analysis",
+    token:tpSession.token,classId:cls.classId,days:tpAnalysisDays(),
+    practiceMode:typeof tpPracticeMode!=="undefined"
+      ?tpPracticeMode:"all",
+    offset:tpAnalysisOffset,limit:TP_ANALYSIS_LIMIT},
+    45000,readOpts).then(data=>{
+      if(gen!==tpClassDataGen||!tpSession)return;
+      applyAnalysis(data,!!snapshot);
+    });
+  await Promise.all([membersPromise,analysisPromise]);
+  if(gen!==tpClassDataGen||!tpSession)return;
+  finishLoad();
 }
 function tpStudentSummaryForMember(member){
   if(!member)return null;
@@ -26669,6 +26840,7 @@ async function studentAfterLogin(){
 }
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){
+    if(typeof flushSyncQueue==="function")flushSyncQueue();
     if(gameSaveState.accountSaveId)persistLocalGameSave(
       gameSaveState.pending||gameSaveDirty);
     if(studentAuthenticated()&&(gameSaveState.pending||gameSaveDirty))
@@ -26676,6 +26848,7 @@ document.addEventListener("visibilitychange",()=>{
   }
 });
 window.addEventListener("pagehide",()=>{
+  if(typeof flushSyncQueue==="function")flushSyncQueue();
   if(gameSaveState.accountSaveId)persistLocalGameSave(
     gameSaveState.pending||gameSaveDirty);
 });
