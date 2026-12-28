@@ -1754,7 +1754,7 @@ body.intro-lock{overflow:hidden}
       <div class="homeChoiceGrid" role="navigation" aria-label="登入身分選擇">
         <button class="homeChoice student" id="btnHomeStudent" type="button">
           <span class="ic">🧑‍🎓</span><b>學生登入</b>
-          <span>帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼。</span>
+          <span>帳號：年級＋班級＋座號，第一次要輸入班級代碼（一般 5 個數字，舊班級 8 碼也可）及設定自己的密碼。</span>
         </button>
         <button class="homeChoice teacher" id="btnHomeTeacher" type="button">
           <span class="ic">🧑‍🏫</span><b>教師登入</b>
@@ -1847,7 +1847,8 @@ body.intro-lock{overflow:hidden}
     <div class="panel loginPanel">
       <p class="muted" style="line-height:1.8;margin:0">
         <b>帳號：年級＋班級＋座號</b>（八年十班 5 號＝81005）。
-        第一次登入輸入<b>班級代碼（5 個數字）</b>並<b>設定自己的密碼</b>；之後用帳號＋密碼登入。
+        第一次登入輸入<b>班級代碼（一般 5 個數字；舊班級 8 碼也可）</b>並<b>設定自己的密碼</b>；之後用帳號＋密碼登入。
+        關閉分頁或瀏覽器就算登出，下次開啟要重新登入。
       </p>
       <div id="currentStudentAccount"></div>
       <div id="studentBackendNotice"></div>
@@ -1858,9 +1859,10 @@ body.intro-lock{overflow:hidden}
       </div>
 
       <div class="formGrid" id="studentCodeSeatFields">
-        <div id="studentClassCodeField"><label class="f" for="inJoinCode">班級代號（5 位數字）*</label>
-          <input type="text" id="inJoinCode" class="studentCodeInput" maxlength="5" inputmode="numeric"
-            pattern="[0-9]*" placeholder="老師給的 5 位數字" autocomplete="off">
+        <div id="studentClassCodeField"><label class="f" for="inJoinCode">班級代號 *</label>
+          <input type="text" id="inJoinCode" class="studentCodeInput" maxlength="8"
+            placeholder="老師給的班級代號" autocomplete="off" autocapitalize="characters">
+          <div class="small muted" style="margin-top:5px;line-height:1.6">一般是 5 位數字；舊班級的 8 碼代號也可直接輸入。</div>
           
           <div class="err" id="errJoinCode"></div></div>
         <div><label class="f" for="inSeat">座號 *</label>
@@ -1950,7 +1952,7 @@ body.intro-lock{overflow:hidden}
             <button class="btn primary" id="btnEnterStudentLobby" type="button">進入學生大廳</button>
             <button class="btn ghost" id="btnStudentSessionCheck" type="button">確認登入狀態</button>
             <button class="btn" id="btnStudentPinChange" type="button">修改密碼</button>
-            <button class="btn ghost" id="btnStudentLogout" type="button">登出學生帳號</button>
+            <button class="btn ghost" id="btnStudentLogout" type="button">登出／切換帳號</button>
           </div>
         </div>
         <div class="pinActions">
@@ -3455,8 +3457,56 @@ if(profile&&typeof profile==="object"){
   if(code){profile.classCode=code;profile.classJoinCode=code;}
 }
 /* 學生登入通行證只放 sessionStorage（關閉分頁即失效），
-   PIN 與一次性啟用碼永不保存。 */
+   PIN 與一次性啟用碼永不保存。平板瀏覽器／PWA 還原分頁時
+   可能連 sessionStorage 一起還原，所以還原 session 還要通過
+   「同分頁存活證明」：只有同分頁重整（navigation type=reload）
+   且分頁心跳未過期才恢復登入；新開頁面、複製分頁、瀏覽器
+   還原（navigate）一律視為已登出，要重新登入。 */
 let studentSession=null;
+function isExperienceStudentProfile(p){
+  return !!(p&&(p.experience||p.isDemo||p.demo
+    ||String(p.cls||"")==="800"));
+}
+function isExperienceStudentSession(sess){
+  return !!(sess&&(sess.experience||sess.isDemo||sess.demo
+    ||String(sess.cls||"")==="800"));
+}
+function isValidStudentClassCode(code){
+  const v=String(code||"").trim().toUpperCase();
+  return /^\d{5}$/.test(v)||/^[A-Z0-9][A-Z0-9-]{7}$/.test(v);
+}
+function clearExperienceProfileBinding(){
+  /* 手冊新分頁（?manual=…）只顯示手冊，不動主分頁的帳號綁定 */
+  try{if(/[?&]manual=/.test(location.search))return false;}catch(e){}
+  if(!isExperienceStudentProfile(profile))return false;
+  /* 只解除 800 體驗綁定：學習紀錄、存檔佇列、卡片都不刪 */
+  profile=null;LS.del("mq_profile");return true;
+}
+function studentTabReloadAlive(){
+  try{
+    const nav=(performance.getEntriesByType
+      &&performance.getEntriesByType("navigation")[0])||null;
+    const type=nav&&nav.type?nav.type
+      :(performance.navigation
+        ?({0:"navigate",1:"reload",2:"back_forward"})[
+            performance.navigation.type]||"":"");
+    if(type!=="reload"&&type!=="back_forward")return false;
+    const aliveAt=Number(LS.get("mq_studentTabAliveAt",0))||0;
+    /* 心跳只在登入期間更新；舊版 session 無心跳時以 navigation
+       type 為準，心跳過期（分頁曾關閉／被回收）就不恢復 */
+    if(aliveAt&&Date.now()-aliveAt>90000)return false;
+    return true;
+  }catch(e){return false;}
+}
+let studentTabHeartbeatTimer=null;
+function touchStudentTabAlive(){
+  if(!studentSession)return;
+  LS.set("mq_studentTabAliveAt",Date.now());
+  if(!studentTabHeartbeatTimer)
+    studentTabHeartbeatTimer=setInterval(()=>{
+      if(studentSession)LS.set("mq_studentTabAliveAt",Date.now());
+    },5000);
+}
 function studentSessionExpired(session){
   return !session||!session.studentToken
     ||(session.expiresAt&&Date.parse(session.expiresAt)<=Date.now());
@@ -3465,7 +3515,7 @@ function restoreStudentSession(){
   try{
     const data=JSON.parse(sessionStorage.getItem("mq_studentSession")||"null");
     if(data&&data.studentToken&&data.cls&&data.seat
-       &&!studentSessionExpired(data)){
+       &&!studentSessionExpired(data)&&studentTabReloadAlive()){
       studentSession={classCode:String(data.classCode||"").trim().toUpperCase(),
         cls:String(data.cls),seat:Number(data.seat),
         studentToken:String(data.studentToken),
@@ -3485,11 +3535,16 @@ function restoreStudentSession(){
         accountSaveId:String(data.accountSaveId||""),
         experience:!!(data.experience||data.isDemo||data.demo),
         transferStatus:String(data.transferStatus||"")};
+      touchStudentTabAlive();
       return studentSession;
     }
     sessionStorage.removeItem("mq_studentSession");
   }catch(e){}
-  studentSession=null;return null;
+  studentSession=null;
+  /* 未登入的 800 體驗 profile 不得綁住裝置：解除綁定，
+     正式學生開啟就能直接登入（紀錄與存檔佇列保留） */
+  clearExperienceProfileBinding();
+  return null;
 }
 restoreStudentSession();
 function saveStudentSession(data,identity){
@@ -3539,6 +3594,7 @@ function saveStudentSession(data,identity){
     transferStatus:String(data.transferStatus||enrollment.transferStatus||"")};
   try{sessionStorage.setItem("mq_studentSession",JSON.stringify(studentSession));}
   catch(e){}
+  touchStudentTabAlive();
   return studentSession;
 }
 function clearStudentSession(){
@@ -3570,6 +3626,8 @@ function studentAuthIdentity(){
     seat:Number(profile.seat)};
 }
 function studentAccountArchived(){
+  if(isExperienceStudentProfile(profile)
+     ||isExperienceStudentSession(studentSession))return false;
   const values=profile?[profile.accountStatus,profile.enrollmentStatus]:[];
   if(studentSession)values.push(studentSession.accountStatus,
     studentSession.enrollmentStatus);
@@ -11041,7 +11099,25 @@ function populateLoginForm(){
   renderClassSeatOptions();
   const clsSel=$("inClass");
   let classMismatch=false,seatMismatch=false;
-  if(profile){
+  /* 800 體驗資料不預填到正式登入表單，避免正式學生被體驗
+     座號／暱稱／真名綁住或誤送；未登入的正式帳號也不預填
+     真名暱稱（共用裝置換人時不會串到下一位學生） */
+  const expProfile=isExperienceStudentProfile(profile);
+  if(expProfile||!profile){
+    $("inSeat").value="";$("inNick").value="";$("inReal").value="";
+    if($("inJoinCode"))$("inJoinCode").value="";
+    if($("inStudentAccount")
+       &&$("inStudentAccount").value.trim().toLowerCase()==="testent"
+       &&!studentAuthenticated()){
+      $("inStudentAccount").value="";
+      if($("inDemoNick"))$("inDemoNick").value="";
+      const nf=$("studentDemoNickField");
+      if(nf)nf.style.display="none";
+      const cs=$("studentCodeSeatFields");
+      if(cs)cs.style.display="";
+    }
+    renderSeatOptions();
+  }else if(profile){
     if(classOptions().includes(String(profile.cls)))
       clsSel.value=String(profile.cls);
     else if(settings.classConfig.mode!=="single"){
@@ -11050,9 +11126,12 @@ function populateLoginForm(){
     renderSeatOptions();
     if(Number(profile.seat)>=1&&Number(profile.seat)<=60)
       $("inSeat").value=String(profile.seat);
-    $("inNick").value=profile.nick;$("inReal").value=profile.real;
+    const showNames=studentAuthenticated()||!profile.formalAccount;
+    $("inNick").value=showNames?(profile.nick||""):"";
+    $("inReal").value=showNames?(profile.real||""):"";
     if($("inJoinCode"))$("inJoinCode").value=
-      /^\d{5}$/.test(studentClassCode())?studentClassCode():"";
+      isValidStudentClassCode(studentClassCode())
+        ?studentClassCode():"";
     selHero=profile.heroId;
   }
   $("errClass").textContent=classMismatch
@@ -11112,7 +11191,8 @@ function renderLobby(){
 function validateLogin(mode){
   const cls=$("inClass").value,seat=Number($("inSeat").value),
         nick=$("inNick").value.trim(),real=$("inReal").value.trim();
-  const classCode=($("inJoinCode")?$("inJoinCode").value:"").trim();
+  const classCode=($("inJoinCode")?$("inJoinCode").value:"")
+    .trim().toUpperCase();
   let ok=true;
   const setErr=(id,msg)=>{const el=$(id);if(el)el.textContent=msg;if(msg)ok=false;};
   if(mode==="autonomous"){
@@ -11127,26 +11207,35 @@ function validateLogin(mode){
     setErr("errJoinCode","");
     return ok?{cls,seat,nick,real,classCode:"",classJoinCode:""}:null;
   }
-  /* 正式登入／第一次設定密碼：5 位班級代號＋座號，姓名暱稱選填 */
-  setErr("errJoinCode",/^\d{5}$/.test(classCode)?""
-    :"請填老師給的 5 位數字班級代號");
+  /* 正式登入／第一次設定密碼：班級代號＋座號，姓名暱稱選填。
+     新班級 5 位數字；既有班級保留舊 8 碼代號，一樣可登入，
+     不要求老師重新產生代號。 */
+  setErr("errJoinCode",isValidStudentClassCode(classCode)?""
+    :"請填老師給的班級代號（一般 5 位數字；舊班級 8 碼也可）");
   setErr("errSeat",!$("inSeat").value?"請填座號"
     :(Number.isInteger(seat)&&seat>=1&&seat<=60?"":"座號需為 1～60"));
   setErr("errClass","");setErr("errNick","");setErr("errReal","");
-  return ok?{cls:profile&&Number(profile.seat)===seat
+  return ok?{cls:profile&&!isExperienceStudentProfile(profile)
+        &&Number(profile.seat)===seat
       ?String(profile.cls||""):"",seat,nick,real,
     classCode,classJoinCode:classCode}:null;
 }
 $("btnLogin").addEventListener("click",()=>{
-  if(studentAuthenticated()){
+  if(studentAuthenticated()
+     &&(isExperienceStudentProfile(profile)
+        ||isExperienceStudentSession(studentSession))){
+    /* 體驗帳號不鎖裝置：先登出體驗、解除 800 綁定，再自主學習 */
+    clearStudentSession();clearExperienceProfileBinding();
+  }else if(studentAuthenticated()){
     sfx.hurt();
-    toast("你已登入正式學生帳號，目前只有一個 active 班級，不能再建立自主學習身分或加入第二班。",6200);
+    toast("你已登入正式學生帳號，目前只有一個 active 班級，不能再建立自主學習身分或加入第二班；要換帳號請按上方「登出／切換帳號」。",6200);
     renderStudentAuth();return;
   }
   if(studentAccountArchived()){
     sfx.hurt();toast("此學生帳號已畢業封存，不能進入遊戲，請聯絡教師。",6200);return;
   }
-  if(profile&&profile.formalAccount){
+  if(profile&&profile.formalAccount
+     &&!isExperienceStudentProfile(profile)){
     const cls=$("inClass").value,seat=Number($("inSeat").value);
     if(String(profile.cls)!==String(cls)||Number(profile.seat)!==seat){
       sfx.hurt();
@@ -11176,7 +11265,8 @@ $("btnLogin").addEventListener("click",()=>{
     teacherHeroRole:sameClassCode?prevProfile.teacherHeroRole||"":"",
     identityNotice:sameClassCode?prevProfile.identityNotice||"":"",
     attributionStatus:sameClassCode?prevProfile.attributionStatus||"":"",
-    formalAccount:!!(prevProfile&&prevProfile.formalAccount&&!isNewProfile),
+    formalAccount:!!(prevProfile&&prevProfile.formalAccount
+      &&!isExperienceStudentProfile(prevProfile)&&!isNewProfile),
     accountStatus:prevProfile&&!isNewProfile?prevProfile.accountStatus||"":"",
     enrollmentStatus:prevProfile&&!isNewProfile?prevProfile.enrollmentStatus||"":"",
     schoolYear:prevProfile&&!isNewProfile?prevProfile.schoolYear||"":"",
@@ -11822,7 +11912,8 @@ function randomEnemy(){const el=pick(Object.keys(ELEMENTS));
   return{el,name:pick(MONSTERS[el]),seed:rand(0,2)};}
 $("btnStart").addEventListener("click",async()=>{
   if(!profile){sfx.hurt();toast("請先完成學生登入");showScreen("student-login");return;}
-  if(profile.formalAccount&&gameSaveState.identityUnverified){
+  if(profile.formalAccount&&!isExperienceStudentProfile(profile)
+     &&gameSaveState.identityUnverified){
     sfx.hurt();
     toast("⚠️ 尚未確認目前帳號存檔，為避免不同學生串檔，請先在大廳按「立即重試同步」完成存檔讀取。",6200);
     renderGameSaveSyncStatus();return;
@@ -23743,14 +23834,11 @@ function setStudentAuthMode(mode){
   renderStudentAuth();
 }
 function openStudentLogin(forceAccount){
+  /* 登入畫面永遠可達：已登入（含 800 體驗）也先顯示目前帳號
+     與「進入學生大廳／登出・切換帳號」，不直接跳大廳把人鎖在
+     試用帳號裡；表單不被停用，體驗帳號可直接改登正式帳號。 */
   populateLoginForm();
   renderStudentAuth();renderJoinCodeStatus();
-  if(studentAuthenticated()&&!forceAccount&&!studentAccountArchived()){
-    renderLobby();showScreen("lobby");
-    toast("你已登入正式學生帳號，目前唯一 active 班級："
-      +profile.cls+" 班 "+profile.seat+" 號。",5200);
-    return;
-  }
   showScreen("student-login");
 }
 function studentEnrollmentFromData(data,identity){
@@ -23817,7 +23905,38 @@ function handleStudentArchived(data,identity){
 function renderStudentAccountSummary(){
   const html=studentAccountSummaryHTML();
   ["studentAccountSummary","currentStudentAccount"].forEach(id=>{
-    const el=$(id);if(el)el.innerHTML=html;});
+    const el=$(id);if(!el)return;el.innerHTML=html;
+    el.querySelectorAll(".jsStudentSwitch").forEach(b=>
+      b.addEventListener("click",()=>{sfx.click();
+        switchStudentAccount();}));
+    el.querySelectorAll(".jsEnterStudentLobby").forEach(b=>
+      b.addEventListener("click",()=>{sfx.click();
+        enterStudentLobby();}));
+  });
+}
+function studentSwitchButtonsHTML(enterLobby){
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">`
+    +(enterLobby
+      ?`<button type="button" class="btn primary jsEnterStudentLobby">進入學生大廳</button>`:"")
+    +`<button type="button" class="btn ghost jsStudentSwitch">🚪 登出／切換帳號</button></div>`;
+}
+async function switchStudentAccount(){
+  /* 切換帳號：清 session；體驗帳號再解除 800 profile 綁定。
+     學習紀錄、存檔佇列、卡片都保留，不刪。切換後停在學生
+     登入畫面，表單清空可直接登入另一個帳號。 */
+  if(studentSession||studentAuthenticated()){
+    await studentLogout({stayOnStudentLogin:true,switching:true});
+    return;
+  }
+  clearStudentSession();
+  if(profile){profile=null;LS.del("mq_profile");}
+  ["inJoinCode","inSeat","inNick","inReal","inStudentAccount",
+   "inDemoNick","inStudentPin","inActivatePin","inActivatePin2"]
+   .forEach(id=>{const el=$(id);if(el)el.value="";});
+  populateLoginForm();setStudentAuthMode("existing");
+  renderStudentAuth();renderJoinCodeStatus();renderLobby();
+  showScreen("student-login");
+  toast("已清除這台裝置的學生帳號綁定，請輸入班級代號與座號登入；學習紀錄保留在裝置上。",6200);
 }
 function studentAccountSummaryHTML(){
   if(studentAccountArchived()&&profile)
@@ -23826,10 +23945,14 @@ function studentAccountSummaryHTML(){
       +(profile.schoolYear?"・"+esc(profile.schoolYear)+" 學年度":"")
       +(admissionMetaText(profile)?"・"+esc(admissionMetaText(profile)):"")
       +`）。歷史紀錄、稱號與卡片仍保留，但不能登入遊玩；如需復原請聯絡教師。</div>`;
-  if(studentAuthenticated()&&profile&&profile.experience){
+  if(studentAuthenticated()
+     &&(isExperienceStudentProfile(profile)
+        ||isExperienceStudentSession(studentSession))){
     return `<div class="accountSummary">🎮 <b>體驗模式</b>（公開體驗帳號 testent）・`
-      +`測試用班級・測試座號 <b>${esc(profile.seat)} 號</b>・暱稱 ${esc(profile.nick)}。`
-      +`體驗紀錄只在測試班級，不會混入真實班級。</div>`;
+      +`測試用班級 800・測試座號 <b>${esc(profile.seat)} 號</b>・暱稱 ${esc(profile.nick)}。`
+      +`體驗紀錄只在測試班級，不會混入真實班級。正式學生可直接在下方輸入班級代號、座號與密碼登入，`
+      +`或按「登出／切換帳號」解除體驗綁定；關閉分頁或瀏覽器也會自動登出。`
+      +studentSwitchButtonsHTML(true)+`</div>`;
   }
   if(studentAuthenticated()&&profile){
     const grade=profile.grade||gradeFromClass(profile.cls);
@@ -23848,12 +23971,19 @@ function studentAccountSummaryHTML(){
         ?"任課教師："+esc(profile.teachers.map(t=>t.nickname
           +(t.role?"（"+classTeacherRoleText(t.role)+"）":"")).join("、"))+"。"
         :"")
-      +`</div>`;
+      +`關閉分頁或瀏覽器就算登出；共用裝置換人請按「登出／切換帳號」。`
+      +studentSwitchButtonsHTML(true)+`</div>`;
   }
+  if(isExperienceStudentProfile(profile))
+    return `<div class="accountSummary pending">🎮 此裝置留有 800 體驗帳號資料，目前尚未登入。`
+      +`正式學生可直接在下方輸入班級代號、座號與密碼登入，不會被體驗帳號擋住；`
+      +`也可按「登出／切換帳號」清除體驗綁定。`
+      +studentSwitchButtonsHTML(false)+`</div>`;
   if(profile&&profile.formalAccount)
     return `<div class="accountSummary pending">🔐 此裝置曾登入正式學生帳號`
       +`（${esc(profile.cls)} 班 ${esc(profile.seat)} 號），目前尚未登入。`
-      +`請以帳號（年級＋班級＋座號）與密碼登入；不要重新設定第二個帳號或加入第二班。</div>`;
+      +`請以帳號（年級＋班級＋座號）與密碼登入；不是你的帳號（共用裝置換人）請按「登出／切換帳號」清除綁定後再登入。`
+      +studentSwitchButtonsHTML(false)+`</div>`;
   if(profile)
     return `<div class="accountSummary pending">📘 目前是未加入教師班級的自主學習資料`
       +`（${esc(profile.cls)} 班 ${esc(profile.seat)} 號），尚未建立正式學生帳號，紀錄不歸屬教師班級。</div>`;
@@ -23969,7 +24099,7 @@ function applyStudentAuthSuccess(data,identity){
   profile={cls:enr.cls,seat:enr.seat,nick,real,
     classCode:session.classCode||enr.classCode||"",
     classJoinCode:session.classCode||enr.classCode||"",
-    classJoined:true,formalAccount:true,
+    classJoined:true,formalAccount:!experience,
     experience,demoSeat:experience?enr.seat:undefined,
     accountStatus:enr.accountStatus,enrollmentStatus:enr.enrollmentStatus,
     schoolYear:enr.schoolYear,grade:enr.grade,
@@ -24049,25 +24179,25 @@ function prepareStudentForm(mode){
   const err=$("errStudentAuth");if(err)err.textContent="";
   const data=validateLogin(mode);
   if(!data){
-    toast("請先填好 5 位班級代號與座號");
+    toast("請先填好班級代號（一般 5 位數字；舊班級 8 碼也可）與座號");
     return null;
   }
-  if(studentAuthenticated()){
+  if(studentAuthenticated()
+     &&(isExperienceStudentProfile(profile)
+        ||isExperienceStudentSession(studentSession))){
+    /* 800 體驗不冒充正式帳號：正式登入／第一次設定密碼前
+       先清體驗 session 與綁定（紀錄與存檔佇列保留），直接放行 */
+    clearStudentSession();clearExperienceProfileBinding();
+  }else if(studentAuthenticated()){
     const msg="你已登入正式學生帳號，目前唯一 active 班級是 "
       +profile.cls+" 班 "+profile.seat+" 號，不能再登入或加入第二班。"
-      +"如需轉班，請聯絡教師處理。";
+      +"要換帳號請按上方「登出／切換帳號」；轉班請聯絡教師處理。";
     if(err)err.textContent=msg;toast(msg,6200);
     renderStudentAuth();return null;
   }
-  if(mode==="activate"&&profile&&profile.formalAccount
-     &&(Number(profile.seat)!==data.seat
-        ||(/^\d{5}$/.test(studentClassCode())
-          &&studentClassCode()!==data.classCode))){
-    const msg="此裝置已有正式學生帳號紀錄（"+profile.cls+" 班 "
-      +profile.seat+" 號），不能第一次設定另一個座號的密碼；"
-      +"請以帳號（年級＋班級＋座號）與密碼登入，或聯絡教師處理轉班。";
-    if(err)err.textContent=msg;toast(msg,6200);return null;
-  }
+  /* 未登入時本機舊 profile（體驗或上一位正式學生）不擋登入／
+     座號認領：共用平板換人、學生第一次設定密碼都以班級代號
+     ＋座號送後端判定，座號已認領／尚未建立由後端錯誤訊息說明。 */
   return{classCode:data.classCode,cls:data.cls||"",
     seat:data.seat,real:data.real,nick:data.nick};
 }
@@ -24104,24 +24234,46 @@ function renderStudentAuth(){
   if(release)release.style.display=held>0?"":"none";
   if(release&&held>0)
     release.textContent="將 "+held+" 筆等待歸屬的紀錄改以自主學習送出（送出後不能補歸屬）";
-  const disableFormal=studentAuthenticated()||studentAccountArchived();
+  /* 登入表單永遠可操作：已登入體驗帳號可直接改登正式帳號，
+     已登入正式帳號按登入會提示先切換，不把按鈕停用鎖死。
+     只有畢業封存才停用。 */
+  const disableFormal=studentAccountArchived();
   ["btnStudentLogin","btnStudentActivate","btnLogin"].forEach(id=>{
     const b=$(id);if(b)b.disabled=disableFormal;});
-  if(forms)forms.style.display="none";
+  const expAuth=studentAuthenticated()
+    &&(isExperienceStudentProfile(profile)
+       ||isExperienceStudentSession(studentSession));
+  const pinGrid=logged?logged.querySelector(".pinGrid"):null;
+  if(pinGrid)pinGrid.style.display=expAuth?"none":"";
+  const pinChangeBtn=$("btnStudentPinChange");
+  if(pinChangeBtn)pinChangeBtn.style.display=expAuth?"none":"";
+  /* studentAuthForms 是舊空容器；真正的登入表單是上方
+     authPanel（我已經有密碼／第一次設定／自主學習），
+     已登入（含體驗）也保持顯示可操作，不隱藏不鎖死 */
+  if(forms)forms.style.display="";
+  [["existing","panelStudentExisting"],
+   ["activate","panelStudentActivate"],
+   ["autonomous","panelStudentAutonomous"]].forEach(([m,id])=>{
+     const panel=$(id);
+     if(panel)panel.style.display=m===studentAuthMode?"":"none";});
   if(studentAccountArchived()){
     status.textContent="🎓 此學生帳號已畢業封存，不能登入遊玩；歷史紀錄仍保留，如需復原請聯絡教師。";
     if(logged)logged.style.display="none";
     return;
   }
   if(studentAuthenticated()){
-    status.textContent="✅ 已登入正式學生帳號，目前唯一 active 班級："
-      +profile.cls+" 班 "+profile.seat+" 號"
-      +(profile.schoolYear?"・"+profile.schoolYear+" 學年度":"")
-      +(profile.transferStatus&&profile.transferStatus!=="none"
-        ?"・轉班狀態："+transferStatusText(profile.transferStatus):"")
-      +(studentSession.expiresAt
-        ?"・登入有效至 "+formatDateTimeText(studentSession.expiresAt):"")
-      +"。紀錄會帶 studentToken，依後端目前 enrollment 歸屬。";
+    status.textContent=expAuth
+      ?"🎮 已登入體驗帳號 testent（測試用班級 800・座號 "
+        +profile.seat+" 號）。正式學生可直接在上方輸入班級代號、座號與密碼登入，"
+        +"或按「登出／切換帳號」解除體驗綁定；關閉分頁或瀏覽器自動登出。"
+      :"✅ 已登入正式學生帳號，目前唯一 active 班級："
+        +profile.cls+" 班 "+profile.seat+" 號"
+        +(profile.schoolYear?"・"+profile.schoolYear+" 學年度":"")
+        +(profile.transferStatus&&profile.transferStatus!=="none"
+          ?"・轉班狀態："+transferStatusText(profile.transferStatus):"")
+        +(studentSession.expiresAt
+          ?"・登入有效至 "+formatDateTimeText(studentSession.expiresAt):"")
+        +"。關閉分頁或瀏覽器就算登出；換帳號請按「登出／切換帳號」。";
     if(logged)logged.style.display="";
     return;
   }
@@ -24129,9 +24281,12 @@ function renderStudentAuth(){
   if(backendVersion!=null&&!backendV92Ready()){
     status.textContent="⚠️ "+backendV92Hint()
       +"現在可先自主學習；不會用班級代號＋座號冒充登入，也不會建立重複本機帳號。";
+  }else if(isExperienceStudentProfile(profile)){
+    status.textContent="🎮 尚未登入（裝置留有 800 體驗資料）。正式學生請直接輸入班級代號、座號與密碼登入；"
+      +"第一次登入請選「第一次登入，設定我的密碼」。";
   }else if(profile&&profile.formalAccount){
     status.textContent="🔐 尚未登入。請選「我已經有密碼」，以帳號（年級＋班級＋座號）與密碼登入；"
-      +"不要重新設定另一個座號的密碼或加入第二班。";
+      +"不是你的帳號請按上方「登出／切換帳號」清除綁定。";
   }else{
     status.textContent="尚未登入正式學生帳號：已經有密碼請直接登入；"
       +"第一次登入請選「第一次登入，設定我的密碼」（老師要先新增你的座號）；也可先自主學習。";
@@ -24296,7 +24451,10 @@ async function studentSessionCheck(manual){
     return false;
   }
 }
-async function studentLogout(){
+async function studentLogout(options){
+  const opts=options||{};
+  const wasExperience=isExperienceStudentProfile(profile)
+    ||isExperienceStudentSession(studentSession);
   const identity=studentAuthIdentity();
   const token=studentSession?studentSession.studentToken:"";
   const btns=["btnLobbyLogout","btnLobbyLogout2","btnStudentLogout"]
@@ -24315,13 +24473,30 @@ async function studentLogout(){
   clearStudentSession(); /* 清除 session token */
   if(typeof scheduleServerLock!=="undefined"){
     scheduleServerLock=null;scheduleServerCheckedAt=0;}
-  if(profile){profile.classJoined=false;LS.set("mq_profile",profile);}
+  if(wasExperience){
+    /* 體驗登出即解除 800 綁定，不再綁住這台裝置；
+       學習紀錄、存檔佇列、卡片保留不刪 */
+    clearExperienceProfileBinding();
+    if(profile){profile=null;LS.del("mq_profile");}
+  }else if(profile){profile.classJoined=false;
+    LS.set("mq_profile",profile);}
+  ["inStudentPin","inActivatePin","inActivatePin2",
+   "inStudentCurrentPin","inStudentNewPin"]
+   .forEach(id=>{const el=$(id);if(el)el.value="";});
+  if(opts.stayOnStudentLogin){
+    ["inJoinCode","inSeat","inNick","inReal","inStudentAccount",
+     "inDemoNick"].forEach(id=>{const el=$(id);if(el)el.value="";});
+    populateLoginForm();setStudentAuthMode("existing");
+  }
   renderStudentAuth();renderJoinCodeStatus();renderLobby();
   renderGameSaveSyncStatus();
   btns.forEach(b=>{b.disabled=false;
     if(b.dataset.label)b.textContent=b.dataset.label;});
-  showScreen("home"); /* 回到首頁登入選擇 */
-  toast(token
+  if(opts.stayOnStudentLogin)showScreen("student-login");
+  else showScreen("home"); /* 回到首頁登入選擇 */
+  toast(wasExperience
+    ?"已登出體驗帳號並解除 800 綁定；正式學生請輸入班級代號、座號與密碼登入。"
+    :token
     ?(gameSaveState.pending
       ?"已登出正式學生帳號；紀錄待同步已保留在這台裝置，重新登入後會補送。"
       :"已登出正式學生帳號；之後以帳號（年級＋班級＋座號）與密碼重新登入即可。")
@@ -24397,6 +24572,13 @@ function renderJoinCodeStatus(extra){
     el.textContent="🎓 此學生帳號已畢業封存，不能登入遊玩；歷史紀錄仍保留，請聯絡教師。";
     return;
   }
+  if(studentAuthenticated()
+     &&(isExperienceStudentProfile(profile)
+        ||isExperienceStudentSession(studentSession))){
+    el.textContent="🎮 已登入體驗帳號 testent（測試用班級 800・座號 "
+      +profile.seat+" 號）；正式學生可直接登入，或按「登出／切換帳號」。";
+    return;
+  }
   if(studentAuthenticated()){
     el.textContent="✅ 已登入正式學生帳號，目前唯一 active 班級："
       +profile.cls+" 班 "+profile.seat+" 號"
@@ -24411,8 +24593,12 @@ function renderJoinCodeStatus(extra){
       +"現在可先自主學習，不會用班級代號＋座號冒充登入。";
     return;
   }
+  if(isExperienceStudentProfile(profile)){
+    el.textContent="🎮 尚未登入（裝置留有 800 體驗資料）；正式學生可直接輸入班級代號、座號與密碼登入。";
+    return;
+  }
   if(profile&&profile.formalAccount){
-    el.textContent="🔐 尚未登入正式學生帳號；請以帳號（年級＋班級＋座號）與密碼登入，不要重新設定另一個座號。";
+    el.textContent="🔐 尚未登入正式學生帳號；請以帳號（年級＋班級＋座號）與密碼登入，不是你的帳號請按「登出／切換帳號」。";
     return;
   }
   el.textContent="尚未登入正式學生帳號：已經有密碼請直接登入；第一次登入請設定自己的密碼（老師要先新增座號）；也可先自主學習。";
@@ -26161,7 +26347,9 @@ $("inActivatePin").addEventListener("keydown",e=>{
 if($("inActivatePin2"))$("inActivatePin2").addEventListener("keydown",e=>{
   if(e.key==="Enter")studentActivate();});
 if($("inJoinCode"))$("inJoinCode").addEventListener("input",e=>{
-  e.target.value=e.target.value.replace(/\D/g,"").slice(0,5);});
+  /* 新代號 5 位數字、舊代號 8 碼英數都可輸入 */
+  e.target.value=e.target.value.replace(/[^A-Za-z0-9-]/g,"")
+    .toUpperCase().slice(0,8);});
 $("btnStudentSessionCheck").addEventListener("click",
   ()=>studentSessionCheck(true));
 $("btnStudentPinChange").addEventListener("click",studentPinChange);
@@ -28408,10 +28596,10 @@ student:`
 </section>
 <section id="ms-activate">
   <h3><span class="no">2</span>第一次登入：設定我的密碼</h3>
-  <p>帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼。老師會先幫你的座號建好，並告訴全班班級代碼；老師看不到你的密碼，也不用向老師拿任何碼。</p>
+  <p>帳號：年級＋班級＋座號，第一次要輸入班級代碼（一般 5 個數字，舊班級 8 碼也可）及設定自己的密碼。老師會先幫你的座號建好，並告訴全班班級代碼；老師看不到你的密碼，也不用向老師拿任何碼。</p>
   <ol>
     <li>在學生登入頁點「第一次登入，設定我的密碼」。</li>
-    <li>帳號：年級＋班級＋座號，第一次要輸入班級代碼：5個數字及設定自己的密碼。</li>
+    <li>帳號：年級＋班級＋座號，第一次要輸入班級代碼（一般 5 個數字，舊班級 8 碼也可）及設定自己的密碼。</li>
     <li>姓名與暱稱老師已填就不用再填；沒填就自己補上（排行榜顯示暱稱）。</li>
     <li>自己設定一組 6–10 位數字密碼，再輸入一次確認，按「設定密碼並登入」。</li>
   </ol>
@@ -28746,6 +28934,11 @@ window.MQ={UPDATE_RELEASES,renderUpdateBanner,updateAudience,isParentEntryCode,p
   buildBackendQuestion,buildAiQuestionParams,aiQuestionAllowed,
   questionMode:()=>questionMode(),configuredQuestionMode:()=>configuredQuestionMode(),
   isTestIdentity,testIdentityKind,isTestClassObject,clientInfo,
+  isExperienceStudentProfile,isExperienceStudentSession,
+  isValidStudentClassCode,studentTabReloadAlive,
+  clearExperienceProfileBinding,switchStudentAccount,
+  openStudentLogin,populateLoginForm,prepareStudentForm,
+  renderStudentAuth,studentLogout,
   QUESTION_MODES,SOURCE_STYLE_LABEL,
   TEXTBOOK_VERSIONS,normalizeTextbookVersion,
   textbookVersion:()=>textbookVersion(),textbookVersionLabel,
