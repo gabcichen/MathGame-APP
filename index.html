@@ -1652,6 +1652,54 @@ body.intro-lock{overflow:hidden}
   #scr-game .fighter .sprite,#scr-game .lungeAnim,#scr-game .monsterLunge,
   #scr-game .hitAnim,#scr-game .heroHurt{animation:none!important}
 }
+/* ===== 戰鬥橫式一屏：HUD／立繪／題目選項／技能列同屏，不上下拉 ===== */
+@media (orientation:landscape){
+  #app:has(#scr-game.active){max-width:none;padding:6px 8px}
+  #scr-game.active{height:calc(100dvh - 12px);overflow:hidden}
+  #scr-game .fightStage{height:100%;min-height:0;width:100%;padding:0;
+    display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+  #scr-game .arena{min-height:0;overflow:hidden}
+  #scr-game .vsBar{flex:none;padding:8px 14px 0;gap:10px}
+  #scr-game .hudAvatar{width:44px;height:44px}
+  #scr-game .vsPlate{padding:6px 12px}
+  #scr-game .vsPlate .bar{height:13px;margin-top:3px}
+  #scr-game .bar.mp{height:7px;margin-top:3px}
+  #scr-game .vsRow{margin-top:2px}
+  #scr-game .roundPill{padding:4px 18px}
+  #scr-game .arenaGrid{flex:1 1 auto;min-height:0;padding:0 4%}
+  #scr-game .fighter{display:flex;align-items:flex-end;justify-content:center;min-height:0;height:100%}
+  #scr-game .sprite{max-height:100%;display:flex;align-items:flex-end}
+  #scr-game .heroSprite .animeArt{width:min(26vw,34dvh,400px)}
+  #scr-game .monsterSprite .animeArt{width:min(30vw,38dvh,460px)}
+  #scr-game .qPanel{flex:none;width:min(980px,calc(100% - 24px));
+    margin:-8px auto 8px;padding:8px 16px 10px;max-height:48dvh;overflow-y:auto}
+  #scr-game .qStem{font-size:clamp(18px,3.2dvh,27px);padding:2px 4px 8px;line-height:1.45}
+  #scr-game .qFigure svg,#scr-game .qFigure img{max-height:17dvh;width:auto;max-width:100%}
+  #scr-game .optGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  #scr-game .optBtn{min-height:clamp(44px,7dvh,58px);padding:8px 10px;font-size:clamp(15px,2.4dvh,20px)}
+  #scr-game .skillDock{flex:none;margin-top:0;padding:7px 12px}
+  #scr-game .battleCardRow{margin-bottom:6px;padding:5px 9px}
+  #scr-game .dockRow{gap:7px;flex-wrap:nowrap;overflow:hidden}
+  #scr-game .dockRow .btn.small,#scr-game .audioPill{min-height:40px;padding:6px 11px}
+  #scr-game #bubble{top:92px;max-width:min(320px,38%)}
+  #scr-game .trainingAlert{margin-top:6px;padding:6px 12px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  #scr-game .heroStatsLine,#scr-game .mpTag,#scr-game #partnerSkillText{display:none}
+  #scr-game .hudAvatar{width:34px;height:34px}
+  #scr-game .vsPlate .nm{font-size:13px}
+  #scr-game .vsPlate .hpText{font-size:12px}
+  #scr-game #hudStreak{display:none}
+  #scr-game .heroSprite .animeArt{width:min(20vw,21dvh)}
+  #scr-game .monsterSprite .animeArt{width:min(23vw,24dvh)}
+  #scr-game .qPanel{max-height:52dvh;padding:6px 12px 8px}
+  #scr-game .qStem{font-size:clamp(16px,4.2dvh,20px);padding-bottom:6px}
+  #scr-game .optBtn{min-height:42px;font-size:15px;padding:6px 8px}
+  #scr-game .skillDock{padding:5px 9px}
+  #scr-game .battleCardBtn{padding:5px 9px;min-height:38px}
+  #scr-game .dockReward{font-size:12px;white-space:nowrap}
+  #scr-game #bubble{top:74px;font-size:13px}
+}
 </style>
 </head>
 <body>
