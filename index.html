@@ -2302,6 +2302,7 @@ body.intro-lock{overflow:hidden}
           <button type="button" class="tpNavBtn" data-tp-section="addSeat" aria-pressed="false">➕ 新增學生座號</button>
           <button type="button" class="tpNavBtn" data-tp-section="passwords" aria-pressed="false">🔐 管理與重設密碼</button>
           <button type="button" class="tpNavBtn" data-tp-section="stats" aria-pressed="false">📊 班級學習統計</button>
+          <button type="button" class="tpNavBtn" data-tp-section="board" aria-pressed="false">🏆 排行榜</button>
           <button type="button" class="tpNavBtn" data-tp-section="student" aria-pressed="false">🧑‍🎓 學生個人學習紀錄</button>
           <button type="button" class="tpNavBtn" data-tp-section="assign" aria-pressed="false">🎯 指派任務</button>
           <button type="button" class="tpNavBtn" data-tp-section="schedule" aria-pressed="false">🗓️ 課表鎖定</button>
@@ -2402,6 +2403,21 @@ body.intro-lock{overflow:hidden}
           <button class="btn primary" id="btnTpSessionQuery" type="button" style="width:100%;margin-top:8px">查看這堂課統計</button>
           <div id="tpSessionResult" style="margin-top:12px"></div>
         </div>
+        </div>
+        <div class="tpSection" data-tp-section-panel="board">
+          <div class="teacherCard">
+            <h3>🏆 排行榜</h3>
+            <p class="muted small" style="line-height:1.75;margin:0">只顯示班級、暱稱、稱號、角色屬性、累計完成題數與等級，不顯示真實姓名與座號。</p>
+            <div class="tabs" role="tablist" aria-label="排行榜範圍">
+              <button type="button" class="tabBtn sel" data-tp-board-scope="mine">我教的班級</button>
+              <button type="button" class="tabBtn" data-tp-board-scope="class">各班</button>
+              <button type="button" class="tabBtn" data-tp-board-scope="all">跨班總榜</button>
+              <button type="button" class="btn ghost small" id="btnTpBoardRefresh">重新拉取</button>
+            </div>
+            <div id="tpBoardClassPick" style="margin:10px 0"></div>
+            <div class="err" id="tpBoardErr" aria-live="polite"></div>
+            <div id="tpBoardWrap" style="overflow-x:auto" aria-live="polite"><p class="muted" style="padding:16px 0">尚未讀取排行榜。</p></div>
+          </div>
         </div>
         <div class="tpSection" data-tp-section-panel="student">
         <div class="teacherCard" style="margin-top:14px">
@@ -13734,6 +13750,59 @@ $("boardWrap").innerHTML=rows.length?`<table><thead><tr>
 <td>${r.completedQuestions||0}</td><td>Lv.${r.level}</td></tr>`).join("")}</tbody></table>`
 :`<p class="muted" style="padding:20px 0">本班尚無排名資料，先創建角色並完成幾題吧！</p>`;
 }
+
+/* 教師排行榜：沿用 leaderboard，一次讀取快取，切換不重複請求 */
+let tpBoardScope="mine",tpBoardRows=null,tpBoardLoading=null,tpBoardClass="";
+function tpBoardFilter(rows,scope,myClasses,cls){
+  const mine=new Set((myClasses||[]).map(String));
+  let out=(rows||[]).slice();
+  if(scope==="mine")out=out.filter(r=>mine.has(String(r.cls)));
+  else if(scope==="class")out=out.filter(r=>String(r.cls)===String(cls||""));
+  return out.sort((a,b)=>(b.completedQuestions||0)-(a.completedQuestions||0)||b.level-a.level);
+}
+function tpRenderBoard(){
+  document.querySelectorAll("[data-tp-board-scope]").forEach(b=>{
+    const sel=b.dataset.tpBoardScope===tpBoardScope;
+    b.classList.toggle("sel",sel);b.setAttribute("aria-pressed",sel?"true":"false");});
+  const pick=$("tpBoardClassPick"),wrap=$("tpBoardWrap");if(!wrap)return;
+  const my=[...new Set((typeof tpClasses!=="undefined"?tpClasses:[]).map(c=>String(c.schoolClass||"")).filter(Boolean))];
+  const allCls=[...new Set((tpBoardRows||[]).map(r=>String(r.cls)))].sort();
+  if(tpBoardScope==="class"){
+    if(!allCls.includes(tpBoardClass))tpBoardClass=allCls[0]||"";
+    pick.innerHTML=allCls.length?`<label class="f" for="tpBoardClassSel">選擇班級</label><select id="tpBoardClassSel">${allCls.map(c=>`<option value="${esc(c)}" ${c===tpBoardClass?"selected":""}>${esc(c)} 班</option>`).join("")}</select>`:"";
+    const sel=$("tpBoardClassSel");if(sel)sel.addEventListener("change",()=>{tpBoardClass=sel.value;tpRenderBoard();});
+  }else pick.innerHTML="";
+  if(!tpBoardRows){wrap.innerHTML=`<p class="muted" style="padding:16px 0">⏳ 正在讀取排行榜…</p>`;return;}
+  const rows=tpBoardFilter(tpBoardRows,tpBoardScope,my,tpBoardClass);
+  const empty=tpBoardScope==="mine"?"你教的班級目前尚無排行榜資料，學生完成題目後會顯示在這裡。"
+    :tpBoardScope==="class"?"這個班級目前尚無排行榜資料。":"目前尚無排行榜資料。";
+  wrap.innerHTML=rows.length?`<table><thead><tr><th>名次</th><th>班級</th><th>暱稱・稱號</th><th>角色屬性</th><th>累計完成題數</th><th>角色等級</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||(i+1)}</td><td>${esc(r.cls)}</td><td>${esc(r.nick)}${r.title?`<br><span class="badge el-light">${esc(r.title)}</span>`:""}</td><td><span class="badge el-${r.el}">${ELEMENTS[r.el].icon} ${ELEMENTS[r.el].name}</span></td><td>${r.completedQuestions||0}</td><td>Lv.${r.level}</td></tr>`).join("")}</tbody></table>`
+    :`<p class="muted" style="padding:20px 0">${empty}</p>`;
+}
+async function tpLoadBoard(force){
+  const err=$("tpBoardErr");if(err)err.textContent="";
+  if(tpBoardRows&&!force){tpRenderBoard();return;}
+  if(tpBoardLoading)return tpBoardLoading;
+  tpRenderBoard();
+  tpBoardLoading=(async()=>{
+    try{
+      if(!settings.gasUrl)throw new Error("同步已停用，無法讀取排行榜。");
+      const data=await backendGet({action:"leaderboard"},10000);
+      if(!data||data.ok===false)throw new Error("排行榜讀取失敗，請稍後再試。");
+      const arr=Array.isArray(data)?data:(data.data||data.rows||[]);
+      tpBoardRows=sanitizeLeaderboardRows(arr);
+    }catch(e){
+      tpBoardRows=null;
+      if(err)err.textContent="⚠️ "+(e&&e.message?e.message:"排行榜讀取失敗，請稍後再試。");
+      const wrap=$("tpBoardWrap");if(wrap)wrap.innerHTML=`<p class="muted" style="padding:20px 0">排行榜讀取失敗，請按「重新拉取」再試一次。</p>`;
+      return;
+    }finally{tpBoardLoading=null;}
+    tpRenderBoard();
+  })();
+  return tpBoardLoading;
+}
+document.querySelectorAll("[data-tp-board-scope]").forEach(b=>b.addEventListener("click",()=>{tpBoardScope=b.dataset.tpBoardScope;sfx.click();tpRenderBoard();}));
+if($("btnTpBoardRefresh"))$("btnTpBoardRefresh").addEventListener("click",()=>{sfx.click();tpBoardRows=null;tpLoadBoard(true);});
 $("tabClass").addEventListener("click",()=>{boardTab="class";sfx.click();renderBoard();});
 $("tabAll").addEventListener("click",()=>{boardTab="all";sfx.click();renderBoard();});
 $("btnRefreshBoard").addEventListener("click",()=>{sfx.click();loadBoard();});
@@ -18783,7 +18852,7 @@ let tpTeacherInviteOnce=null; /* 只放記憶體，離開/切換/登出即清除
 let tpClassExistsNotice="";
 let tpLocalRoleSel="barrierMentor",tpRegRoleSel="barrierMentor",tpRoleSel="barrierMentor";
 let tpCurrentSection="overview";
-const TP_SECTIONS=["overview","addSeat","passwords","stats","student",
+const TP_SECTIONS=["overview","addSeat","passwords","stats","board","student",
   "assign","schedule","grant","teachers","parents","archive","more"];
 function tpSetSection(name){
   tpCurrentSection=TP_SECTIONS.includes(name)?name:"overview";
@@ -18796,6 +18865,7 @@ function tpSetSection(name){
       el.dataset.tpSectionPanel===tpCurrentSection);});
   if(tpCurrentSection==="schedule")tpRenderSchedule();
   if(tpCurrentSection==="stats")tpRenderSessionStatsPicker(true);
+  if(tpCurrentSection==="board")tpLoadBoard();
   if(tpCurrentSection==="parents")tpRenderParentEntry();
   /* 公告分層：切換分頁即切換對象（導師／任課／系統管理者） */
   if(typeof renderUpdateBanner==="function")renderUpdateBanner();
@@ -28429,8 +28499,8 @@ async function runV8MockSelfTest(){
         &&promotedLogin.enrollment.schoolYear===116
         &&sessionCheck.ok&&pinChanged.studentToken===renewedToken
         &&loggedOut.ok
-        &&document.querySelectorAll("[data-tp-section]").length===12
-        &&document.querySelectorAll("[data-tp-section-panel]").length===12
+        &&document.querySelectorAll("[data-tp-section]").length===13
+        &&document.querySelectorAll("[data-tp-section-panel]").length===13
         &&$("tabStudentExisting").textContent.includes("我已經有密碼")
         &&$("tabStudentActivate").textContent.includes("第一次登入，設定我的密碼")
         &&!$("inActivationCode"),
