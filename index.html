@@ -983,14 +983,24 @@ img,svg,canvas{max-width:100%}
 .v9Actions .btn{flex:1 1 112px}
 .v9Actions select{width:auto;min-width:138px;flex:1 1 138px}
 /* ===== v9.2：授課班級版面／5 位班級代號／學生自設密碼 ===== */
-.tpNavGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:10px;margin-top:14px}
-.tpNavBtn{border:1.5px solid var(--line);border-radius:15px;padding:14px 12px;min-height:58px;
+.tpLayout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.tpSide{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;min-width:0;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.tpSide .teacherCard{padding:13px}
+.tpSide .classChips{display:flex;flex-direction:column;gap:8px}
+.tpSide .classChip{width:100%;text-align:left}
+.tpMain{min-width:0}
+.tpNavGrid{display:flex;flex-direction:column;gap:8px}
+.tpNavGroup{margin:8px 2px 0;font-size:13px;font-weight:900;letter-spacing:.08em;color:#ffd9a0}
+.tpNavGroup:first-child{margin-top:0}
+.tpNavBtn{border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;min-height:48px;width:100%;
   background:linear-gradient(165deg,rgba(40,36,104,.88),rgba(14,12,44,.94));color:var(--ink);
-  font-weight:900;font-size:16px;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+  font-weight:900;font-size:15.5px;line-height:1.4;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .tpNavBtn:hover{border-color:var(--cyan)}
 .tpNavBtn.sel{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1200;border-color:var(--gold);
   box-shadow:0 8px 24px rgba(255,157,46,.35)}
-.tpSection{display:none;margin-top:14px}
+.tpNavBtn.tpNavHighlight{border-color:rgba(255,211,77,.85);background:linear-gradient(120deg,rgba(255,157,46,.28),rgba(139,92,255,.3))}
+.tpNavBtn.tpNavHighlight.sel{background:linear-gradient(180deg,var(--gold),var(--gold2))}
+.tpSection{display:none}
 .tpSection.sel{display:block}
 .tpSection>.teacherCard{margin-top:14px}
 .tpSection>.teacherCard:first-child{margin-top:0}
@@ -1045,9 +1055,15 @@ img,svg,canvas{max-width:100%}
 .pwBadge.set{border-color:rgba(61,255,142,.7);color:#b9ffd6;background:rgba(61,255,142,.12)}
 .pwBadge.disabled{border-color:rgba(255,59,87,.7);color:#ffc2cd;background:rgba(255,59,87,.12)}
 .studentCodeInput{font-size:26px!important;font-weight:900;letter-spacing:.3em;text-align:center}
-@media (max-width:640px){
+@media (max-width:860px){
+  .tpLayout{grid-template-columns:minmax(0,1fr)}
+  .tpSide{position:static;max-height:none;overflow:visible;padding-right:0}
+  .tpNavGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tpNavGroup{grid-column:1/-1;margin-top:6px}
+  .tpNavBtn{font-size:14px;padding:10px 8px;text-align:center;min-height:52px}
+}
+@media (max-width:480px){
   .tpNavGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tpNavBtn{font-size:15px;padding:12px 8px}
 }
 .inviteOnce{margin-top:12px;border:2px solid var(--gold);border-radius:15px;padding:13px;
   background:rgba(255,211,77,.1);line-height:1.75;overflow-wrap:anywhere}
@@ -2292,31 +2308,40 @@ body.intro-lock{overflow:hidden}
         <div id="teacherIdentity"></div>
         <div id="tpUpgradeBanner"></div>
         <div id="tpExperienceBanner"></div>
+        <div class="tpLayout">
+        <aside class="tpSide" aria-label="教師功能選單">
           <div class="teacherCard">
             <h3>🏫 授課班級</h3>
             <div id="teacherClassList"></div>
-            <div id="tpClassCodeHero"></div>
           </div>
         <nav class="tpNavGrid" aria-label="教師管理功能">
+          <div class="tpNavGroup">班級</div>
           <button type="button" class="tpNavBtn sel" data-tp-section="overview" aria-pressed="true">🏠 班級總覽</button>
           <button type="button" class="tpNavBtn" data-tp-section="addSeat" aria-pressed="false">➕ 新增學生座號</button>
           <button type="button" class="tpNavBtn" data-tp-section="passwords" aria-pressed="false">🔐 管理與重設密碼</button>
-          <button type="button" class="tpNavBtn" data-tp-section="stats" aria-pressed="false">📊 班級學習統計</button>
-          <button type="button" class="tpNavBtn" data-tp-section="board" aria-pressed="false">🏆 排行榜</button>
-          <button type="button" class="tpNavBtn" data-tp-section="student" aria-pressed="false">🧑‍🎓 學生個人學習紀錄</button>
+          <div class="tpNavGroup">教學</div>
           <button type="button" class="tpNavBtn" data-tp-section="assign" aria-pressed="false">🎯 指派任務</button>
-          <button type="button" class="tpNavBtn" data-tp-section="schedule" aria-pressed="false">🗓️ 課表鎖定</button>
+          <button type="button" class="tpNavBtn" data-tp-section="schedule" aria-pressed="false">🗓️ 課表與課堂派題</button>
+          <button type="button" class="tpNavBtn" data-tp-section="stats" aria-pressed="false">📊 班級學習統計</button>
+          <button type="button" class="tpNavBtn" data-tp-section="student" aria-pressed="false">🧑‍🎓 學生個人紀錄</button>
+          <button type="button" class="tpNavBtn" data-tp-section="board" aria-pressed="false">🏆 排行榜</button>
+          <div class="tpNavGroup">獎勵</div>
+          <button type="button" class="tpNavBtn tpNavHighlight" data-tp-section="cards" aria-pressed="false">✨ 教師創卡（實質獎勵卡）</button>
           <button type="button" class="tpNavBtn" data-tp-section="grant" aria-pressed="false">🎁 發放獎勵</button>
+          <div class="tpNavGroup">管理</div>
           <button type="button" class="tpNavBtn" data-tp-section="teachers" aria-pressed="false">👥 共同教師</button>
           <button type="button" class="tpNavBtn" data-tp-section="parents" aria-pressed="false">👨‍👩‍👧 家長與手足</button>
           <button type="button" class="tpNavBtn" data-tp-section="archive" aria-pressed="false">🗄️ 封存查詢</button>
           <button type="button" class="tpNavBtn" data-tp-section="more" aria-pressed="false">🧰 更多管理</button>
           <button type="button" class="tpNavBtn" id="btnTeacherManual">📖 教師使用手冊</button>
         </nav>
+        </aside>
+        <div class="tpMain">
         <div class="tpSection" data-tp-section-panel="overview">
           <div class="teacherCard">
             <h3>🏠 班級總覽</h3>
             <div id="tpOverview"><p class="muted" style="line-height:1.75;margin:0">先建立或點選一個班級。</p></div>
+            <div id="tpClassCodeHero"></div>
           </div>
         </div>
         <div class="tpSection" data-tp-section-panel="addSeat">
@@ -2416,7 +2441,7 @@ body.intro-lock{overflow:hidden}
             </div>
             <div id="tpBoardClassPick" style="margin:10px 0"></div>
             <div class="err" id="tpBoardErr" aria-live="polite"></div>
-            <div id="tpBoardWrap" style="overflow-x:auto" aria-live="polite"><p class="muted" style="padding:16px 0">尚未讀取排行榜。</p></div>
+            <div id="tpBoardWrap" style="overflow-wrap:anywhere" aria-live="polite"><p class="muted" style="padding:16px 0">尚未讀取排行榜。</p></div>
           </div>
         </div>
         <div class="tpSection" data-tp-section-panel="student">
@@ -2569,10 +2594,13 @@ body.intro-lock{overflow:hidden}
             <button class="btn primary" id="btnTpGrant" type="button" style="width:100%;margin-top:8px">發放獎勵</button>
             <button class="btn ghost" id="btnTpGrantRefresh" type="button" style="width:100%;margin-top:8px">重新整理發放紀錄</button>
             <div id="teacherGrantLog" class="small muted" style="line-height:1.8;margin-top:10px"></div>
+            <button class="btn ghost" type="button" data-tp-goto="cards" style="width:100%;margin-top:12px">✨ 還沒有自訂卡？到「教師創卡」新增實質獎勵卡</button>
           </div>
+        </div>
+        <div class="tpSection" data-tp-section-panel="cards">
           <div class="teacherCard">
-            <h3>✨ 自訂獎勵卡</h3>
-            <p class="muted small" style="line-height:1.75;margin:0">自己增設可兌現的獎勵卡；學生集滿 3 張同款後生成兌換憑證，當場出示給你，你在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。停用後不能再發放，已發出的卡不受影響。</p>
+            <h3>✨ 教師創卡（自訂實質獎勵卡）</h3>
+            <p class="muted small" style="line-height:1.75;margin:0">在這裡自己增設可兌現的實質獎勵卡（教師自訂卡不進學生抽卡池，建好後到「發放獎勵」發給學生）；學生集滿 3 張同款後生成兌換憑證，當場出示給你，你在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。停用後不能再發放，已發出的卡不受影響。</p>
             <div class="formGrid">
               <div><label class="f" for="tpCustomIcon">圖示（本機顯示）</label>
                 <input type="text" id="tpCustomIcon" maxlength="4" placeholder="例如 🌟"></div>
@@ -2582,8 +2610,10 @@ body.intro-lock{overflow:hidden}
             <label class="f" for="tpCustomDesc">兌換內容</label>
             <input type="text" id="tpCustomDesc" maxlength="80" placeholder="例如 可向老師換一份小點心一次">
             <div class="err" id="tpCustomErr"></div>
-            <button class="btn" id="btnTpCreateCustom" type="button" style="width:100%;margin-top:8px">新增自訂獎勵卡</button>
-            <div id="teacherCustomList" class="small muted" style="line-height:1.8;margin-top:10px"></div>
+            <button class="btn" id="btnTpCreateCustom" type="button" style="width:100%;margin-top:8px">✨ 建立這張實質獎勵卡</button>
+            <h4 style="margin:16px 0 4px;font-weight:900">我建立的卡</h4>
+            <div id="teacherCustomList" class="small muted" style="line-height:1.8;margin-top:6px" aria-live="polite">尚未建立自訂獎勵卡，在上方填卡名與兌換內容即可建立。</div>
+            <button class="btn ghost" type="button" data-tp-goto="grant" style="width:100%;margin-top:12px">🎁 建好後到「發放獎勵」發給學生</button>
           </div>
         </div>
         <div class="tpSection" data-tp-section-panel="teachers">
@@ -2806,6 +2836,8 @@ body.intro-lock{overflow:hidden}
             <p class="muted small" style="line-height:1.75">帳號停用或重設初始密碼，需由管理者處理。</p>
             <button class="btn ghost" id="btnTpLogout" type="button" style="width:100%;margin-top:8px">登出教師入口</button>
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </div>
@@ -18853,10 +18885,12 @@ let tpClassExistsNotice="";
 let tpLocalRoleSel="barrierMentor",tpRegRoleSel="barrierMentor",tpRoleSel="barrierMentor";
 let tpCurrentSection="overview";
 const TP_SECTIONS=["overview","addSeat","passwords","stats","board","student",
-  "assign","schedule","grant","teachers","parents","archive","more"];
+  "assign","schedule","grant","cards","teachers","parents","archive","more"];
 function tpSetSection(name){
   tpCurrentSection=TP_SECTIONS.includes(name)?name:"overview";
-  document.querySelectorAll("[data-tp-section]").forEach(b=>{
+  document.querySelectorAll("[data-tp-goto]").forEach(b=>
+  b.addEventListener("click",()=>{sfx.click();tpSetSection(b.dataset.tpGoto);}));
+document.querySelectorAll("[data-tp-section]").forEach(b=>{
     const sel=b.dataset.tpSection===tpCurrentSection;
     b.classList.toggle("sel",sel);
     b.setAttribute("aria-pressed",sel?"true":"false");});
@@ -18867,6 +18901,8 @@ function tpSetSection(name){
   if(tpCurrentSection==="stats")tpRenderSessionStatsPicker(true);
   if(tpCurrentSection==="board")tpLoadBoard();
   if(tpCurrentSection==="parents")tpRenderParentEntry();
+  if(tpCurrentSection==="cards")tpRenderCustomList();
+  if(tpCurrentSection==="grant")tpRenderGrantOptions();
   /* 公告分層：切換分頁即切換對象（導師／任課／系統管理者） */
   if(typeof renderUpdateBanner==="function")renderUpdateBanner();
 }
@@ -28499,8 +28535,8 @@ async function runV8MockSelfTest(){
         &&promotedLogin.enrollment.schoolYear===116
         &&sessionCheck.ok&&pinChanged.studentToken===renewedToken
         &&loggedOut.ok
-        &&document.querySelectorAll("[data-tp-section]").length===13
-        &&document.querySelectorAll("[data-tp-section-panel]").length===13
+        &&document.querySelectorAll("[data-tp-section]").length===14
+        &&document.querySelectorAll("[data-tp-section-panel]").length===14
         &&$("tabStudentExisting").textContent.includes("我已經有密碼")
         &&$("tabStudentActivate").textContent.includes("第一次登入，設定我的密碼")
         &&!$("inActivationCode"),
