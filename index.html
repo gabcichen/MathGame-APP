@@ -818,6 +818,17 @@ img,svg,canvas{max-width:100%}
 .drawChoice .ic{font-size:50px;display:block}
 .drawChoice b{font-size:19px;display:block;margin:5px 0}
 .drawChoice span{color:#e6e2ff;font-size:14px}
+.flipGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin-top:14px}
+.flipGrid.single{grid-template-columns:minmax(min(220px,100%),300px);justify-content:center}
+.flipCard{perspective:900px;min-height:210px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
+.flipInner{position:relative;width:100%;height:100%;min-height:210px;transition:transform .7s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flipCard.flipped .flipInner{transform:rotateY(180deg)}
+.flipFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:19px;padding:16px 12px;text-align:center;border:2px solid var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.55;overflow:auto}
+.flipBack{background:repeating-linear-gradient(45deg,#3b2a7d 0 14px,#171243 14px 28px);font-size:44px}
+.flipFront{transform:rotateY(180deg);background:linear-gradient(170deg,#3b2a7d,#171243 65%)}
+.flipFront .ic{font-size:42px}.gradeBadge{font-weight:900;color:#ffd34d;border:1.5px solid #ffd34d;border-radius:999px;padding:1px 10px}
+.rateGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:10px}
+@media (max-height:500px) and (orientation:landscape){.flipCard,.flipInner{min-height:150px}.flipFront .ic{font-size:28px}}
 .rewardGroupTitle{grid-column:1/-1;margin:8px 0 -2px;color:var(--gold);font-weight:900;font-size:17px}
 .switchInfo{margin-top:12px}
 .prereqAdvice{margin-top:13px;border:1.5px solid rgba(57,213,255,.62);border-radius:15px;
@@ -2648,17 +2659,26 @@ body.intro-lock{overflow:hidden}
         <div class="tpSection" data-tp-section-panel="cards">
           <div class="teacherCard">
             <h3>✨ 教師創卡（自訂實質獎勵卡）</h3>
-            <p class="muted small" style="line-height:1.75;margin:0">在這裡自己增設可兌現的實質獎勵卡（教師自訂卡不進學生抽卡池，建好後到「發放獎勵」發給學生）；學生集滿 3 張同款後生成兌換憑證，當場出示給你，你在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。停用後不能再發放，已發出的卡不受影響。</p>
+            <p class="muted small" style="line-height:1.75;margin:0">在這裡自己增設可兌現的實質獎勵卡（教師自訂卡會進學生抽卡池（依下方等級機率），也可到「發放獎勵」直接發給學生）；學生集滿 3 張同款後生成兌換憑證，當場出示給你，你在憑證畫面按下「兌換」即核銷，並同時給學生實體卡。停用後不能再發放，已發出的卡不受影響。</p>
             <div class="formGrid">
               <div><label class="f" for="tpCustomIcon">圖示（本機顯示）</label>
                 <input type="text" id="tpCustomIcon" maxlength="4" placeholder="例如 🌟"></div>
               <div><label class="f" for="tpCustomName">卡名</label>
                 <input type="text" id="tpCustomName" maxlength="20" placeholder="例如 午休點心卡"></div>
             </div>
+            <label class="f" for="tpCustomGrade">等級</label>
+            <select id="tpCustomGrade"><option>SSS</option><option>SS</option><option>S</option><option>SR</option><option selected>R</option></select>
             <label class="f" for="tpCustomDesc">兌換內容</label>
             <input type="text" id="tpCustomDesc" maxlength="80" placeholder="例如 可向老師換一份小點心一次">
             <div class="err" id="tpCustomErr"></div>
             <button class="btn" id="btnTpCreateCustom" type="button" style="width:100%;margin-top:8px">✨ 建立這張實質獎勵卡</button>
+            <h4 style="margin:16px 0 4px;font-weight:900">等級總機率（%）</h4>
+            <p class="muted small" style="line-height:1.7">五等級合計須 100。同等級卡越多，該等級總機率平均分配，單張機率越低。十連抽保底 1 張 SS 以上。</p>
+            <div class="rateGrid" id="tpRateGrid"></div>
+            <div class="err" id="tpRateErr" aria-live="polite"></div>
+            <button class="btn primary" id="btnTpSaveRates" type="button" style="width:100%;margin-top:8px">儲存等級機率與卡片等級</button>
+            <h4 style="margin:16px 0 4px;font-weight:900">抽卡池與每張實際機率</h4>
+            <div id="tpRewardPoolList" class="small muted" style="line-height:1.8"></div>
             <h4 style="margin:16px 0 4px;font-weight:900">我建立的卡</h4>
             <div id="teacherCustomList" class="small muted" style="line-height:1.8;margin-top:6px" aria-live="polite">尚未建立自訂獎勵卡，在上方填卡名與兌換內容即可建立。</div>
             <button class="btn ghost" type="button" data-tp-goto="grant" style="width:100%;margin-top:12px">🎁 建好後到「發放獎勵」發給學生</button>
@@ -5200,15 +5220,15 @@ BATTLE_CARDS.forEach(c=>{
 const saveBattleCards=()=>{LS.set("mq_battleCards",battleCards);
   markGameSaveDirty("battle_cards");};
 const REWARD_CARDS=[
- {id:"late",name:"數學作業寬限卡",icon:"🕊️",group:"學習支援",
+ {id:"late",grade:"SS",name:"數學作業寬限卡",icon:"🕊️",group:"學習支援",
   desc:"數學作業可延後 1 天繳交一次（需在原期限前先告知老師）"},
- {id:"correctionHelp",name:"訂正救援卡",icon:"🛟",group:"學習支援",
+ {id:"correctionHelp",grade:"R",name:"訂正救援卡",icon:"🛟",group:"學習支援",
   desc:"數學訂正卡關時，可換老師一次關鍵提示或範例講解"},
- {id:"callout",name:"課堂求救卡",icon:"🆘",group:"課堂支援",
+ {id:"callout",grade:"SR",name:"課堂求救卡",icon:"🆘",group:"課堂支援",
   desc:"數學課被點名回答時，可求救或請一位同學支援一次"},
- {id:"classSkip",name:"數學課課堂免答卡",icon:"🙋",group:"課堂支援",
+ {id:"classSkip",grade:"SSS",name:"數學課課堂免答卡",icon:"🙋",group:"課堂支援",
   desc:"數學課被點名時，可出示實體卡免答一次"},
- {id:"songChoice",name:"下課點歌卡",icon:"🎵",group:"榮譽體驗",
+ {id:"songChoice",grade:"S",name:"下課點歌卡",icon:"🎵",group:"榮譽體驗",
   desc:"數學課前或下課可點一首適合播放的歌（老師審核）"}
 ];
 /* 已移除的實質獎勵卡（數學作業減量、數學課選座位、選夥伴、複習主題指定，
@@ -5238,14 +5258,90 @@ function voucherStatusOf(v){
   return v&&v.redeemedAt?"redeemed":"pending";
 }
 const VOUCHER_STATUS_TEXT={pending:"未核銷",redeemed:"已核銷",cancelled:"已取消"};
+const REWARD_GRADES=["SSS","SS","S","SR","R"];
 /* 教師自訂獎勵卡（本機示範／後端發放後存於本機卡冊定義） */
 let customRewardCards=LS.get("mq_customRewardCards",[]);
 if(!Array.isArray(customRewardCards))customRewardCards=[];
 customRewardCards=customRewardCards.filter(c=>c&&c.id&&c.name)
   .map(c=>({id:String(c.id),name:String(c.name),icon:String(c.icon||"🌟"),
-    group:"教師自訂",desc:String(c.desc||"向發卡老師兌換"),custom:true}));
+    group:"教師自訂",desc:String(c.desc||"向發卡老師兌換"),custom:true,
+    grade:REWARD_GRADES.includes(c.grade)?c.grade:"R"}));
 const allRewardCards=()=>REWARD_CARDS.concat(customRewardCards);
 const rewardCardById=id=>allRewardCards().find(c=>c.id===id);
+/* 實質獎勵卡等級機率：教師設定存 settings.rewardCardConfig，
+   透過共用教師設定同步到學生裝置；舊存檔無設定用預設。 */
+const DEFAULT_REWARD_RATES={SSS:2,SS:5,S:13,SR:30,R:50};
+function normalizeRewardCardConfig(raw){
+  const src=raw&&typeof raw==="object"?raw:{};
+  const rates={};let sum=0;
+  REWARD_GRADES.forEach(g=>{const v=Number(src.rates&&src.rates[g]);
+    rates[g]=isFinite(v)&&v>=0?Math.min(100,v):DEFAULT_REWARD_RATES[g];sum+=rates[g];});
+  if(Math.abs(sum-100)>0.001)Object.assign(rates,DEFAULT_REWARD_RATES);
+  const levels={};
+  if(src.levels&&typeof src.levels==="object")
+    Object.keys(src.levels).slice(0,200).forEach(id=>{
+      if(REWARD_GRADES.includes(src.levels[id]))levels[String(id).slice(0,80)]=src.levels[id];});
+  const customCards=(Array.isArray(src.customCards)?src.customCards:[])
+    .filter(c=>c&&c.id&&c.name).slice(0,100)
+    .map(c=>({id:String(c.id),name:String(c.name).slice(0,40),
+      icon:String(c.icon||"🌟").slice(0,8),desc:String(c.desc||"向發卡老師兌換").slice(0,120),
+      grade:REWARD_GRADES.includes(c.grade)?c.grade:"R"}));
+  return{rates,levels,customCards};
+}
+function rewardCardConfig(){
+  if(!settings.rewardCardConfig)
+    settings.rewardCardConfig=normalizeRewardCardConfig(null);
+  return settings.rewardCardConfig;
+}
+function rewardGradeOf(card){
+  const cfg=rewardCardConfig();
+  return cfg.levels[card.id]
+    ||(REWARD_GRADES.includes(card.grade)?card.grade:"R");
+}
+/* 卡池：內建5種＋教師自訂（設定同步的定義＋本機已知的自訂卡） */
+function rewardPool(){
+  const cfg=rewardCardConfig();const seen=new Set();const pool=[];
+  REWARD_CARDS.concat(cfg.customCards,customRewardCards).forEach(c=>{
+    if(!c||!c.id||seen.has(c.id))return;seen.add(c.id);
+    pool.push(Object.assign({},c,{grade:rewardGradeOf(c),
+      group:c.group||"教師自訂",custom:!!c.custom||!REWARD_CARDS.some(r=>r.id===c.id)}));});
+  return pool;
+}
+function rewardCardOdds(pool){
+  const cfg=rewardCardConfig();const list=pool||rewardPool();
+  const counts={};list.forEach(c=>counts[c.grade]=(counts[c.grade]||0)+1);
+  /* 無卡的等級機率按比例 redistributed 到有卡等級，總和維持100 */
+  const avail=REWARD_GRADES.filter(g=>counts[g]&&cfg.rates[g]>0);
+  const total=avail.reduce((a,g)=>a+cfg.rates[g],0);
+  return list.map(c=>({card:c,grade:c.grade,
+    pct:total>0&&cfg.rates[c.grade]>0
+      ?cfg.rates[c.grade]/total*100/counts[c.grade]:0}));
+}
+function drawRewardCard(rng,guaranteeSS){
+  const rand=typeof rng==="function"?rng:Math.random;
+  let odds=rewardCardOdds();
+  if(guaranteeSS){
+    const hi=odds.filter(o=>o.grade==="SSS"||o.grade==="SS");
+    const hiPct=hi.reduce((a,o)=>a+o.pct,0);
+    if(hi.length&&hiPct>0)odds=hi.map(o=>({card:o.card,grade:o.grade,pct:o.pct/hiPct*100}));
+    else{ /* SSS/SS皆0或無卡：保底改最高可用等級 */
+      const best=REWARD_GRADES.find(g=>odds.some(o=>o.grade===g&&o.pct>0))
+        ||REWARD_GRADES.find(g=>odds.some(o=>o.grade===g));
+      odds=odds.filter(o=>o.grade===best);
+      const t=odds.reduce((a,o)=>a+o.pct,0)||odds.length;
+      odds=odds.map(o=>({card:o.card,grade:o.grade,
+        pct:(o.pct||1)/t*100,fallbackGuarantee:true}));
+    }
+  }
+  let r=rand()*100;
+  for(const o of odds){r-=o.pct;if(r<0)return o;}
+  return odds[odds.length-1];
+}
+function drawRewardTen(rng){
+  const out=[];for(let i=0;i<9;i++)out.push(drawRewardCard(rng,false));
+  out.push(drawRewardCard(rng,true));
+  return shuffle(out);
+}
 function saveCustomRewardCards(){LS.set("mq_customRewardCards",customRewardCards);
   markGameSaveDirty("custom_cards");}
 /* 舊卡遷移：已移除卡（及更早的導師型卡）等量轉換為訂正救援卡，張數不消失；
@@ -5408,20 +5504,7 @@ function openDrawModal(kind){
   }else{
     if((stats.pendingDraws||0)<=0){
       toast("目前沒有實質獎勵卡待抽次數，完成教師指派小節主線題累積進度吧！");return;}
-    const options=ensureDrawOptions();
-    $("drawTitle").textContent="🎴 實質獎勵卡三選一";
-    $("drawSub").innerHTML="你有 <b class=\"gold\">"+stats.pendingDraws
-      +" 次</b>實質獎勵卡抽卡機會。從下面 3 張選 1 張加入卡冊；集滿 3 張同款可生成憑證，向數學老師兌換實體卡。"
-      +"關閉視窗稍後再選，候選卡會保留、不會重抽。";
-    $("drawGrid").innerHTML=options.map(id=>{
-      const c=rewardCardById(id);
-      return `<button type="button" class="drawChoice" data-draw-card="${c.id}">
-        <span class="ic">${c.icon}</span><span class="badge el-light">${esc(c.group)}</span>
-        <b>${esc(c.name)}</b><span>${esc(c.desc)}</span>
-        <span style="display:block;margin-top:9px" class="gold">目前持有 ${cards[c.id]||0} 張</span>
-      </button>`;}).join("");
-    document.querySelectorAll("[data-draw-card]").forEach(btn=>{
-      btn.addEventListener("click",()=>chooseRewardCard(btn.dataset.drawCard));});
+    renderRewardDrawHome();
   }
   openModal("modalDraw");
 }
@@ -5448,30 +5531,85 @@ function chooseBattleCard(cardId){
   if((stats.pendingBattleDraws||0)>0)openDrawModal("battle");
   else closeModal("modalDraw");
 }
-function chooseRewardCard(cardId){
-  const card=rewardCardById(cardId);
-  if(!card||(stats.pendingDraws||0)<=0)return;
-  if(!ensureDrawOptions().includes(cardId))return;
-  stats.pendingDraws--;
-  stats.pendingDrawOptions=[];
-  stats.cardsDrawn=(stats.cardsDrawn||0)+1;
-  cards[card.id]=(cards[card.id]||0)+1;
+let rewardReveal=[];
+function renderRewardDrawHome(){
+  const pending=stats.pendingDraws||0;
+  $("drawTitle").textContent="🎴 實質獎勵卡抽卡";
+  const odds=rewardCardOdds();
+  const gradeText=REWARD_GRADES.map(g=>{
+    const pct=odds.filter(o=>o.grade===g).reduce((a,o)=>a+o.pct,0);
+    return g+" "+pct.toFixed(pct%1?1:0)+"%";}).join("・");
+  $("drawSub").innerHTML="你有 <b class=\"gold\">"+pending
+    +" 次</b>抽卡機會（每 20 題指派題 1 次）。單抽 1 張、十連抽用 10 次且保底 1 張 SS 以上。"
+    +"<br>目前等級機率："+gradeText+"。集滿 3 張同款可生成憑證向老師兌換實體卡。";
+  $("drawGrid").className="drawChoiceGrid";
+  $("drawGrid").innerHTML=
+    `<button type="button" class="drawChoice" id="btnRewardSingle" ${pending<1?"disabled":""}>
+      <span class="ic">🎴</span><b>單抽 1 張</b><span>消耗 1 次，點背面翻牌</span></button>
+     <button type="button" class="drawChoice" id="btnRewardTen" ${pending<10?"disabled":""}>
+      <span class="ic">✨</span><b>十連抽</b><span>${pending<10?"還差 "+(10-pending)+" 次":"消耗 10 次，保底 SS 以上 1 張"}</span></button>`;
+  const b1=$("btnRewardSingle"),b10=$("btnRewardTen");
+  if(b1)b1.addEventListener("click",()=>startRewardDraw(1));
+  if(b10)b10.addEventListener("click",()=>startRewardDraw(10));
+}
+function startRewardDraw(n){
+  if((stats.pendingDraws||0)<n){toast("抽卡次數不足");return;}
+  const results=n===10?drawRewardTen():[drawRewardCard()];
+  stats.pendingDraws-=n;stats.pendingDrawOptions=[];
+  stats.cardsDrawn=(stats.cardsDrawn||0)+n;
+  rewardReveal=results.map(o=>{
+    const c=o.card;cards[c.id]=(cards[c.id]||0)+1;
+    if(!rewardCardById(c.id)&&c.custom){customRewardCards.push(c);saveCustomRewardCards();}
+    emitEvent("reward_card_earned",{},cardEventDetail("reward",c,1,
+      {cardGroup:c.group,cardGrade:o.grade,cardCount:cards[c.id],
+       pendingDraws:stats.pendingDraws,rewardProgress:stats.rewardProgress,
+       rewardQuestionsTotal:stats.rewardQuestionsTotal}),
+      {runId:G?G.runId||"":"",stage:G?G.stageId:""});
+    return{card:c,grade:o.grade,flipped:false,
+      fallback:!!o.fallbackGuarantee};});
   saveStats();LS.set("mq_cards",cards);
   if(typeof upsertRoster==="function")upsertRoster(false);
-  emitEvent("reward_card_earned",{},cardEventDetail("reward",card,1,
-    {cardGroup:card.group,cardCount:cards[card.id],
-     pendingDraws:stats.pendingDraws,rewardProgress:stats.rewardProgress,
-     rewardQuestionsTotal:stats.rewardQuestionsTotal}),
-    {runId:G?G.runId||"":"",stage:G?G.stageId:""});
-  sfx.victory();
-  toast("🎴 獲得「"+card.name+"」！目前持有 "+cards[card.id]+" 張"
-    +(cards[card.id]>=3?"，已可生成憑證向老師兌換實體卡！":""),4200);
   renderRewardProgress();
   if(G&&!G.finished&&typeof renderBattleHudOnly==="function")renderBattleHudOnly();
   if($("modalCards").classList.contains("open"))renderCards();
   checkTitles("reward_card");
-  if((stats.pendingDraws||0)>0)openDrawModal("reward");
-  else closeModal("modalDraw");
+  $("drawTitle").textContent=n===10?"✨ 十連抽 — 點背面翻牌":"🎴 點背面翻牌";
+  $("drawSub").innerHTML="點任一張背面旋轉翻開"
+    +(n===10?'，或按「一鍵全翻」。其中 1 張保底 SS 以上'
+      +(rewardReveal.some(r=>r.fallback)
+        ?"（目前 SSS／SS 機率為 0，保底改為最高可用等級，請老師調整設定）":""):"")
+    +"。卡已加入卡冊，關閉視窗也不會消失。";
+  const grid=$("drawGrid");
+  grid.className="flipGrid"+(n===1?" single":"");
+  grid.innerHTML=rewardReveal.map((r,i)=>`
+    <button type="button" class="flipCard" data-flip="${i}" aria-label="翻開第 ${i+1} 張卡">
+      <span class="flipInner">
+        <span class="flipFace flipBack">🎴<small style="font-size:14px">點我翻牌</small></span>
+        <span class="flipFace flipFront"><span class="gradeBadge">${r.grade}</span>
+          <span class="ic">${r.card.icon}</span><b>${esc(r.card.name)}</b>
+          <span>${esc(r.card.desc||"")}</span>
+          <span class="gold">目前持有 ${cards[r.card.id]||0} 張${(cards[r.card.id]||0)>=3?"・可生成憑證":""}</span>
+        </span>
+      </span></button>`).join("")
+    +(n===10?`<button type="button" class="btn primary" id="btnFlipAll" style="grid-column:1/-1">一鍵全翻</button>`:"")
+    +`<button type="button" class="btn ghost" id="btnDrawAgain" style="grid-column:1/-1" disabled>翻完後繼續抽（剩 ${stats.pendingDraws} 次）</button>`;
+  const flip=i=>{const el=grid.querySelector('[data-flip="'+i+'"]');
+    if(!el||rewardReveal[i].flipped)return;
+    rewardReveal[i].flipped=true;el.classList.add("flipped");sfx.click();
+    if(rewardReveal.every(r=>r.flipped)){
+      sfx.victory();
+      const names=rewardReveal.map(r=>r.grade+"「"+r.card.name+"」").join("、");
+      toast("🎴 獲得 "+names,5200);
+      const again=$("btnDrawAgain");if(again)again.disabled=false;}};
+  grid.querySelectorAll("[data-flip]").forEach(el=>
+    el.addEventListener("click",()=>flip(Number(el.dataset.flip))));
+  const all=$("btnFlipAll");
+  if(all)all.addEventListener("click",()=>rewardReveal.forEach((r,i)=>
+    setTimeout(()=>flip(i),i*90)));
+  const again=$("btnDrawAgain");
+  if(again)again.addEventListener("click",()=>{
+    if((stats.pendingDraws||0)>0)renderRewardDrawHome();
+    else closeModal("modalDraw");});
 }
 /* ---------- 回合卡／戰鬥卡啟用 ---------- */
 function grantTurnCard(){
@@ -11162,7 +11300,7 @@ function renderInfo(){
     +(assumed?'<p class="muted small">尚未選擇班級，上方以八年級為例；選好班級登入後，會依你的年級開放。</p>':"")
     +`<h3>教師指派任務 × 學生自主學習</h3>
       <p>本遊戲同時兼顧兩種學習方式：老師指派任務範圍，學生自主決定練習節奏。不必一次做滿 10 題，做 1 題、3 題或更多都可以，隨時可回大廳保留進度、換小節，或結束修煉看戰報。</p>
-      <p>★ <b>教師指派任務</b>：只對應你自己的年級。在指派小節完成主線題，每 10 題抽 1 張戰鬥卡（魔法／攻擊／防禦）、每 20 題抽 1 張實質獎勵卡，可跨小節、跨次修煉累積；皆為三選一，實質獎勵卡集滿 3 張同款可生成兌換憑證，當場出示給數學老師，老師按下「兌換」即核銷並給你實體卡。每解一題另得下一回合一次性回合卡。</p>
+      <p>★ <b>教師指派任務</b>：只對應你自己的年級。在指派小節完成主線題，每 10 題抽 1 張戰鬥卡（魔法／攻擊／防禦）、每 20 題抽 1 張實質獎勵卡，可跨小節、跨次修煉累積；戰鬥卡三選一；實質獎勵卡依 SSS／SS／S／SR／R 等級機率單抽翻牌，十連抽保底 SS 以上，集滿 3 張同款可生成兌換憑證，當場出示給數學老師，老師按下「兌換」即核銷並給你實體卡。每解一題另得下一回合一次性回合卡。</p>
       <p>📘 <b>學生自主學習</b>：包含已學習範圍與教師指派小節，可自主選擇小節、例題類型與題數。未指派小節與基礎特訓只給經驗值，不推進戰鬥卡／獎勵卡進度。</p>
       <p>🧭 <b>先備知識建議</b>：答錯時，系統會依目前小節與例題類型，建議回到哪個年級、第幾章、哪個小節複習，並可一鍵前往先備小節練習。</p>
       <h3>例題類型</h3>
@@ -13350,9 +13488,9 @@ function renderResult(){
     ?`<div class="drawCard"><div class="ic">🎴</div>
         <div class="gold" style="font-weight:900;letter-spacing:.25em">卡片待抽</div>
         <b style="font-size:23px">戰鬥卡待抽 ${pendingBattle} 次・實質獎勵卡待抽 ${pendingReward} 次</b>
-        <div class="muted">抽卡三選一。</div>
+        <div class="muted">戰鬥卡三選一；實質獎勵卡依等級機率翻牌。</div>
         ${pendingBattle?`<button class="btn primary" id="btnResultDrawBattle" type="button" style="width:100%;margin-top:12px">立即抽戰鬥卡（魔法／攻擊／防禦）</button>`:""}
-        ${pendingReward?`<button class="btn primary" id="btnResultDraw" type="button" style="width:100%;margin-top:12px">立即抽實質獎勵卡（三選一）</button>`:""}
+        ${pendingReward?`<button class="btn primary" id="btnResultDraw" type="button" style="width:100%;margin-top:12px">立即抽實質獎勵卡</button>`:""}
       </div>`
     :`<div class="warnBanner" style="margin-top:18px">🎴 ${cardProgressText()} 已保留，可跨小節累積。</div>`;
   const drawBtn=$("btnResultDraw");
@@ -15091,7 +15229,8 @@ function sharedTeacherSettings(){
     questionMode:configuredQuestionMode(),
     textbookVersion:textbookVersion(),
     rewardOverrideEnabled:!!settings.rewardOverrideEnabled,
-    rewardStages:settings.rewardStages.slice()
+    rewardStages:settings.rewardStages.slice(),
+    rewardCardConfig:normalizeRewardCardConfig(settings.rewardCardConfig)
   };
 }
 function applySharedTeacherSettings(data,opts){
@@ -15139,6 +15278,16 @@ function applySharedTeacherSettings(data,opts){
   }
   if(typeof src.rewardOverrideEnabled==="boolean")
     settings.rewardOverrideEnabled=src.rewardOverrideEnabled;
+  if(src.rewardCardConfig&&typeof src.rewardCardConfig==="object"){
+    settings.rewardCardConfig=normalizeRewardCardConfig(src.rewardCardConfig);
+    /* 同步自訂卡定義進本機卡冊，學生抽到才顯示得出 */
+    settings.rewardCardConfig.customCards.forEach(c=>{
+      if(!customRewardCards.some(x=>x.id===c.id))
+        customRewardCards.push(Object.assign({},c,{group:"教師自訂",custom:true}));
+      if(!(c.id in cards))cards[c.id]=0;});
+    saveCustomRewardCards();LS.set("mq_cards",cards);
+    if(typeof tpRenderRewardPool==="function")tpRenderRewardPool();
+  }
   if(Array.isArray(src.rewardStages)){
     const valid=new Set(STAGES.map(st=>st.id));
     settings.rewardStages=[...new Set(src.rewardStages.filter(id=>valid.has(id)))];
@@ -23959,6 +24108,7 @@ function tpNormalizeCustomCard(c){
   return{customCardId:String(c.customCardId||c.id||""),
     name:String(c.name||""),description:String(c.description||c.desc||""),
     icon:String(c.icon||"🌟"),
+    grade:REWARD_GRADES.includes(c.grade)?c.grade:"R",
     status:c.status==="disabled"?"disabled":"active"};
 }
 async function tpLoadCustomCards(opts){
@@ -23983,8 +24133,47 @@ async function tpLoadCustomCards(opts){
   }
   tpRenderCustomList();tpRenderGrantOptions();
 }
+function tpRenderRewardPool(){
+  const rg=$("tpRateGrid"),list=$("tpRewardPoolList");if(!rg||!list)return;
+  const cfg=rewardCardConfig();
+  if(document.activeElement&&rg.contains(document.activeElement))return;
+  rg.innerHTML=REWARD_GRADES.map(g=>`<div><label class="f" for="tpRate${g}">${g}（%）</label>
+    <input type="number" id="tpRate${g}" min="0" max="100" step="0.1" value="${cfg.rates[g]}" inputmode="decimal"></div>`).join("");
+  const odds=rewardCardOdds();
+  list.innerHTML=odds.length?odds.map(o=>`<div class="memberRow">
+    <span>${esc(o.card.icon)} <b>${esc(o.card.name)}</b>
+    <span class="gradeBadge">${o.grade}</span> 實際 ${o.pct.toFixed(2)}%</span>
+    <select data-tp-card-grade="${esc(o.card.id)}" aria-label="${esc(o.card.name)}等級">
+    ${REWARD_GRADES.map(g=>`<option ${g===o.grade?"selected":""}>${g}</option>`).join("")}</select>
+  </div>`).join(""):"抽卡池是空的，請先建立實質獎勵卡。";
+}
+async function tpSaveRewardRates(){
+  const err=$("tpRateErr");err.textContent="";
+  const rates={};let sum=0;
+  for(const g of REWARD_GRADES){
+    const v=Number($("tpRate"+g).value);
+    if(!isFinite(v)||v<0||v>100){err.textContent=g+" 機率需為 0～100。";return;}
+    rates[g]=v;sum+=v;}
+  if(Math.abs(sum-100)>0.001){
+    err.textContent="五等級合計目前 "+sum.toFixed(1)+"%，須等於 100% 才能儲存。";return;}
+  const cfg=rewardCardConfig();cfg.rates=rates;
+  document.querySelectorAll("[data-tp-card-grade]").forEach(sel=>{
+    cfg.levels[sel.dataset.tpCardGrade]=sel.value;});
+  /* 自訂卡定義快照進設定，學生裝置才抽得到 */
+  cfg.customCards=tpCustomCards.filter(c=>c.status==="active").map(c=>({
+    id:c.customCardId,name:c.name,icon:c.icon,desc:c.description,
+    grade:cfg.levels[c.customCardId]||c.grade||"R"}));
+  settings.rewardCardConfig=normalizeRewardCardConfig(cfg);
+  saveSettings();tpRenderRewardPool();
+  let synced=false;
+  if(teacherLoggedIn){scheduleSharedTeacherSettingsSave();synced=true;}
+  if(tpSession&&tpSession.mode==="backend"){
+    try{await tpSaveAccountSettings();synced=true;}catch(e){}}
+  toast(synced?"🎴 等級機率已儲存並同步":"🎴 已儲存在這台裝置；登入教師帳號後同步給學生",4600);
+}
 function tpRenderCustomList(){
   const wrap=$("teacherCustomList");if(!wrap)return;
+  tpRenderRewardPool();
   const errHTML=tpLoadErrors.customCards
     ?tpErrorHTML("customCards",tpLoadErrors.customCards):"";
   if(!tpCustomCards.length){
@@ -23992,7 +24181,7 @@ function tpRenderCustomList(){
   }
   wrap.innerHTML=errHTML+tpCustomCards.map(c=>`<div class="memberRow">
     <span>${esc(c.icon)} <b>${esc(c.name)}</b>（${esc(c.description)}）
-    ${c.status==="disabled"?'<span class="badge el-fire">已停用</span>':""}</span>
+    <span class="gradeBadge">${esc(rewardCardConfig().levels[c.customCardId]||c.grade||"R")}</span> ${c.status==="disabled"?'<span class="badge el-fire">已停用</span>':""}</span>
     <button type="button" class="btn ghost small" data-tp-custom-toggle="${esc(c.customCardId)}">
       ${c.status==="disabled"?"重新啟用":"停用"}</button>
   </div>`).join("");
@@ -24003,13 +24192,14 @@ async function tpCreateCustom(){
   const icon=$("tpCustomIcon").value.trim()||"🌟";
   const name=$("tpCustomName").value.trim();
   const description=$("tpCustomDesc").value.trim();
+  const grade=REWARD_GRADES.includes($("tpCustomGrade").value)?$("tpCustomGrade").value:"R";
   const err=$("tpCustomErr");err.textContent="";
   if(!name||!description){err.textContent="請填卡名與兌換內容。";return;}
   let card=null;
   if(tpSession.mode==="backend"){
     try{
       const data=await v9Post({action:"teacher_custom_card_create",
-        token:tpSession.token,name,description});
+        token:tpSession.token,name,description,grade});
       if(!data||data.ok!==true){
         err.textContent=v8ErrorText(data,"建立自訂獎勵卡失敗。");return;}
       card=tpNormalizeCustomCard(data.customCard||data.card||{});
@@ -24019,7 +24209,7 @@ async function tpCreateCustom(){
     }catch(e){err.textContent="無法連上系統建立自訂獎勵卡。";return;}
   }else{
     card={customCardId:"demo_custom_"+Date.now().toString(36),name,
-      description,icon,status:"active"};
+      description,icon,grade,status:"active"};
     tpUpdateLocalAccount(acc=>{
       acc.customCards=Array.isArray(acc.customCards)?acc.customCards:[];
       acc.customCards.push(card);});
@@ -24030,12 +24220,19 @@ async function tpCreateCustom(){
   /* 本機卡冊定義：學生領到後可顯示卡名與兌換內容 */
   if(card&&card.customCardId
      &&!customRewardCards.some(c=>c.id===card.customCardId)){
-    customRewardCards.push({id:card.customCardId,icon,name,
+    customRewardCards.push({id:card.customCardId,icon,name,grade,
       group:"教師自訂",desc:description,custom:true});
     saveCustomRewardCards();
     if(!(card.customCardId in cards))cards[card.customCardId]=0;
     LS.set("mq_cards",cards);
   }
+  if(card&&card.customCardId){
+    const cfg=rewardCardConfig();cfg.levels[card.customCardId]=grade;
+    cfg.customCards=tpCustomCards.filter(c=>c.status==="active").map(c=>({
+      id:c.customCardId,name:c.name,icon:c.icon,desc:c.description,
+      grade:cfg.levels[c.customCardId]||c.grade||"R"}));
+    settings.rewardCardConfig=normalizeRewardCardConfig(cfg);saveSettings();
+    if(teacherLoggedIn)scheduleSharedTeacherSettingsSave();}
   $("tpCustomIcon").value="";$("tpCustomName").value="";$("tpCustomDesc").value="";
   sfx.victory();tpRenderCustomList();tpRenderGrantOptions();
   toast("✨ 自訂獎勵卡「"+name+"」已建立"
@@ -27102,6 +27299,7 @@ $("btnTpGrant").addEventListener("click",tpGrant);
 $("btnTpGrantRefresh").addEventListener("click",()=>{sfx.click();tpLoadGrants({force:true});});
 $("tpGrantKind").addEventListener("change",tpRenderGrantOptions);
 $("btnTpCreateCustom").addEventListener("click",tpCreateCustom);
+$("btnTpSaveRates").addEventListener("click",tpSaveRewardRates);
 $("btnTpSaveProfile").addEventListener("click",tpSaveProfile);
 $("btnTpChangePass").addEventListener("click",tpChangePassword);
 $("btnTpSettingsLoad").addEventListener("click",()=>tpLoadAccountSettings(true));
@@ -29645,7 +29843,7 @@ window.MQ={UPDATE_RELEASES,renderUpdateBanner,updateAudience,isParentEntryCode,p
   genSectionTraining,
   GENERATORS,elementMult,matchupInfo,ABILITIES,abilityById,stageAbility,abilityForQuestion,
   attackDamage,hitsToKill,incomingDamage,MONSTER_HP,BOSS_HP,enemyMaxHpFor,isBossEncounter,rewardEligible,
-  REWARD_CARDS,REWARD_DRAW_SIZE,rewardState,addRewardQuestion,ensureDrawOptions,
+  REWARD_CARDS,REWARD_GRADES,rewardPool,rewardCardOdds,drawRewardCard,drawRewardTen,normalizeRewardCardConfig,REWARD_DRAW_SIZE,rewardState,addRewardQuestion,ensureDrawOptions,
   LEGACY_REWARD_CARD_MAP,convertLegacyRewardCards,voucherStatusOf,
   exampleCategoriesForStage,exampleCategoryById,categoryMatches,questionTypeForCategory,
   PREREQUISITE_MAP,prerequisiteFor,stageGradeChapterLabel,
@@ -30116,6 +30314,9 @@ window.MQ.v7=window.MQ.v9;
       &&battleOptions.length===3
       &&new Set(battleOptions.map(id=>battleCardById(id).kind)).size===3
       &&rewardOptions.length===3&&new Set(rewardOptions).size===3
+      &&Math.abs(rewardCardOdds().reduce((a,o)=>a+o.pct,0)-100)<0.01
+      &&drawRewardTen(()=>0.999).some(o=>o.grade==="SSS"||o.grade==="SS"
+        ||o.fallbackGuarantee)
       &&BATTLE_DRAW_SIZE===10&&REWARD_DRAW_SIZE===20,
       "三層卡片 10／20 題進度檢查失敗",{ninth,tenth,battleOptions,rewardOptions});
     const savedG=G;
